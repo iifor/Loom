@@ -1,0 +1,118 @@
+.flow-section-title h2 { margin:0; padding:0; font:600 var(--pc-font-section)/1.5 var(--pc-font-family); color:var(--pc-text); }
+/* The studio fills the tab: name bar, canvas with inspector, launch dock. Only narrow panes fall back to scrolling. */
+.workflow-studio { height:100%; display:flex; flex-direction:column; container-type:inline-size; }
+.workflow-form { flex:1; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+.workflow-form .ant-form-item { margin-block-end:var(--pc-space-md); }
+.workflow-bar {
+  display:flex; align-items:center; gap:var(--pc-space-md); min-height:calc(var(--pc-row-height) + 2 * var(--pc-space-sm));
+  padding-inline:var(--pc-space-sm) var(--pc-space-md); border-block-end:1px solid var(--pc-border);
+}
+.workflow-name.ant-input { flex:1; min-width:0; max-width:480px; font-size:var(--pc-font-section); font-weight:600; transition:background-color var(--pc-motion-state); }
+.workflow-name.ant-input:is(:hover, :focus) { background:var(--pc-background); }
+.workflow-bar > .inline-option { margin-inline-start:auto; }
+.inline-option { display:inline-flex; align-items:center; gap:var(--pc-space-sm); min-height:var(--pc-row-height); color:var(--pc-muted); }
+/* The floor keeps the canvas usable where the studio is not given a full height, such as inside a dialog. */
+.template-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,360px); min-height:clamp(400px,56vh,620px); background:var(--pc-background); }
+.template-grid:not(:has(.step-inspector)) { grid-template-columns:minmax(0,1fr); }
+.template-grid .flow-section-title {
+  margin:0; padding-inline:var(--pc-space-md); min-height:calc(var(--pc-row-height) + 2 * var(--pc-space-sm)); border-block-end:1px solid var(--pc-border);
+}
+.template-grid .workflow-graph { height:100%; }
+.template-grid .workflow-graph { display:flex; flex-direction:column; min-height:0; }
+.template-grid .graph-viewport { flex:1; height:auto; border:0; border-radius:0; }
+.template-grid .graph-caption { padding-inline:var(--pc-space-md); border-block-start:1px solid var(--pc-border); background:var(--pc-surface); }
+.graph-add.ant-btn { position:absolute; z-index:5; inset-block-start:var(--pc-space-md); inset-inline-start:var(--pc-space-md); }
+.flow-section-title { display:flex; align-items:center; justify-content:space-between; gap:var(--pc-space-sm); min-height:var(--pc-row-height); margin-block-end:var(--pc-space-sm); }
+.workflow-graph { min-width:0; }
+.workflow-graph h2 { display:flex; align-items:center; gap:var(--pc-space-sm); }
+.graph-viewport {
+  position:relative; height:clamp(350px,54vh,560px); border:1px solid var(--pc-border); overflow:hidden;
+  border-radius:var(--pc-radius-lg); background:var(--pc-background);
+}
+.workflow-graph .react-flow {
+  --xy-edge-stroke:var(--pc-muted); --xy-edge-stroke-selected:var(--pc-primary); --xy-edge-stroke-width:1.5;
+  --xy-connectionline-stroke:var(--pc-primary); --xy-background-color:var(--pc-background);
+  --xy-controls-button-background-color:var(--pc-surface); --xy-controls-button-background-color-hover:var(--pc-fill);
+  --xy-controls-button-color:var(--pc-text); --xy-controls-button-border-color:var(--pc-border);
+  --xy-attribution-background-color:var(--pc-surface);
+}
+.workflow-graph .graph-done .react-flow__edge-path { stroke:var(--pc-success-border); }
+.workflow-graph .graph-live .react-flow__edge-path {
+  stroke:var(--pc-info); stroke-width:2; stroke-dasharray:6 6; animation:graph-flow .8s linear infinite;
+}
+@keyframes graph-flow { to { stroke-dashoffset:-12; } }
+.workflow-graph .react-flow__controls { overflow:hidden; border:1px solid var(--pc-border); border-radius:var(--pc-radius); box-shadow:none; }
+.workflow-graph .react-flow__node-step {
+  border:1px solid var(--pc-border-strong); border-radius:var(--pc-radius-lg); background:var(--pc-surface);
+  color:var(--pc-text); transition:border-color var(--pc-motion-state), box-shadow var(--pc-motion-state);
+}
+.workflow-graph .react-flow__node-step:hover { border-color:var(--pc-primary-border); }
+.workflow-graph .react-flow__node-step.selected, .workflow-graph .react-flow__node-step:focus-visible {
+  border-color:var(--pc-primary); box-shadow:0 0 0 2px var(--pc-primary-soft);
+}
+.graph-node-body { height:100%; display:flex; align-items:center; gap:10px; padding:0 12px; position:relative; }
+.graph-node-icon { flex:none; width:31px; height:31px; display:grid; place-items:center; color:var(--pc-muted); background:var(--pc-fill); border-radius:var(--pc-radius); }
+.selected .graph-node-icon { color:var(--pc-primary); background:var(--pc-primary-soft); }
+.graph-node-text { min-width:0; display:grid; }
+.graph-node-text :is(strong, small) { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.graph-node-text strong { font:600 14px/1.5 var(--pc-font-family); }
+.graph-node-text small, .graph-node-index { color:var(--pc-muted); font-size:12px; }
+.graph-node-meta { margin-inline-start:auto; align-self:stretch; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; padding-block:8px; }
+.graph-node-index { font-family:var(--pc-font-mono); }
+.graph-node-flags { display:flex; gap:var(--pc-space-xs); color:var(--pc-muted); }
+.graph-approval { color:var(--pc-warning); }
+.workflow-graph[data-readonly] .react-flow__handle { opacity:0; pointer-events:none; }
+.workflow-graph .react-flow__node-step:is(.graph-running, .graph-ready) { border-color:var(--pc-info-border); }
+.workflow-graph .react-flow__node-step.graph-running { animation:graph-running 1.6s ease-in-out infinite; }
+:is(.graph-running, .graph-ready) .graph-node-icon { color:var(--pc-info); background:var(--pc-info-soft); }
+.workflow-graph .react-flow__node-step.graph-succeeded { border-color:var(--pc-success-border); }
+.graph-succeeded .graph-node-icon { color:var(--pc-success); background:var(--pc-success-soft); }
+.workflow-graph .react-flow__node-step.graph-failed { border-color:var(--pc-danger); }
+.graph-failed .graph-node-icon { color:var(--pc-danger); background:var(--pc-danger-soft); }
+.workflow-graph .react-flow__node-step:is(.graph-awaiting_approval, .graph-pending) { border-color:var(--pc-warning); }
+:is(.graph-awaiting_approval, .graph-pending) .graph-node-icon { color:var(--pc-warning); background:var(--pc-warning-soft); }
+.workflow-graph .react-flow__node-step:is(.graph-returned, .graph-superseded, .graph-cancelled) { opacity:.55; border-style:dashed; }
+@keyframes graph-running {
+  0%, 100% { box-shadow:0 0 0 0 var(--pc-info-soft); }
+  50% { box-shadow:0 0 0 5px var(--pc-info-soft); }
+}
+.workflow-graph[data-readonly] .react-flow__node-step.selected { border-color:var(--pc-primary); border-style:solid; }
+.workflow-graph .react-flow__handle { width:10px; height:10px; border:2px solid var(--pc-muted); background:var(--pc-surface); opacity:0; transition:opacity var(--pc-motion-state); }
+.workflow-graph:not([data-readonly]) :is(.react-flow__node:hover, .react-flow__node.selected, .react-flow__node:focus-visible) .react-flow__handle,
+.workflow-graph[data-connecting] .react-flow__handle { opacity:1; }
+.workflow-graph .react-flow__handle::after { content:''; position:absolute; inset:-5px; border-radius:50%; }
+.workflow-graph .react-flow__handle.valid, .workflow-graph .react-flow__handle:hover { border-color:var(--pc-primary); background:var(--pc-primary-soft); }
+.workflow-graph .react-flow__handle.return-port { width:8px; height:8px; border-color:var(--pc-warning); }
+.workflow-graph .react-flow__handle.return-port:is(.valid, :hover) { border-color:var(--pc-warning); background:var(--pc-warning-soft); }
+.workflow-graph .graph-return .react-flow__edge-path { stroke:var(--pc-warning); stroke-dasharray:5 4; }
+.workflow-graph .react-flow__edge.selected .react-flow__edge-path { stroke-width:3; }
+.graph-caption { display:flex; align-items:center; flex-wrap:wrap; gap:var(--pc-space-sm); min-height:36px; color:var(--pc-muted); font-size:var(--pc-font-caption); }
+.graph-legend, .graph-hint { display:inline-flex; align-items:center; gap:var(--pc-space-xs); }
+.graph-legend i { width:16px; border-top:2px solid var(--pc-muted); }
+.graph-legend-return i { border-top:2px dashed var(--pc-warning); }
+.graph-hint { margin-inline-start:auto; }
+.graph-notice { color:var(--pc-warning); }
+.graph-link-name { margin-inline-end:auto; min-width:0; overflow-wrap:anywhere; }
+.graph-empty { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:var(--pc-space-sm); color:var(--pc-muted); pointer-events:none; }
+.step-inspector { min-width:0; overflow:auto; border-inline-start:1px solid var(--pc-border); background:var(--pc-surface); }
+.step-inspector > .flow-section-title { position:sticky; top:0; z-index:1; background:var(--pc-surface); }
+.step-inspector h2 small { margin-inline-start:var(--pc-space-sm); color:var(--pc-muted); font:400 var(--pc-font-caption) var(--pc-font-mono); }
+.step-fields { padding:var(--pc-space-md); }
+.step-identity { display:grid; grid-template-columns:1fr 1fr; gap:var(--pc-space-md); }
+.step-identity > * { min-width:0; }
+.step-identity .ant-form-item-control-input-content > label { display:grid; gap:var(--pc-space-sm); }
+.step-identity .ant-select { min-width:0; width:100%; }
+.protocol-preview { white-space:pre-line; }
+.step-options { margin-block-end:var(--pc-space-md); display:flex; flex-wrap:wrap; gap:var(--pc-space-xs) var(--pc-space-lg); }
+.workflow-save { padding-inline:var(--pc-space-xl); }
+@container (max-width: 700px) {
+  .workflow-studio { height:auto; }
+  .workflow-form { grid-template-rows:auto auto auto; }
+  .workflow-save { padding-inline:var(--pc-space-md); }
+  .template-grid { grid-template-columns:minmax(0,1fr); height:auto; }
+  .graph-viewport, .template-grid .graph-viewport { flex:none; height:clamp(320px,50vh,460px); }
+  .step-inspector { overflow:visible; border:0; border-block-start:1px solid var(--pc-border); }
+}
+@container (max-width: 440px) {
+  .step-identity { grid-template-columns:minmax(0,1fr); gap:0; }
+}

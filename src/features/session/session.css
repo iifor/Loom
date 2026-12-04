@@ -1,0 +1,61 @@
+.session-pane { height:100%; display:flex; flex-direction:column; gap:var(--pc-space-md); }
+.session-log { flex:1; overflow:auto; display:flex; flex-direction:column; gap:var(--pc-space-lg); padding-block:var(--pc-space-md); }
+.session-pane .composer { flex:none; }
+.timeline-item { animation:var(--pc-enter); }
+.message-user {
+  width:fit-content; max-width:80%; margin-left:auto; padding:var(--pc-space-sm) 14px;
+  border-radius:12px 12px var(--pc-radius) 12px; background:var(--pc-fill); white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.message-agent { display:flex; flex-direction:column; gap:var(--pc-space-sm); }
+/* Replies hang under the Agent's name, past its 24px glyph and the gap, so the reading edge stays one straight line. */
+.message-text { padding-inline-start:32px; }
+.agent-typing { display:flex; align-items:center; gap:var(--pc-space-sm); margin:0; color:var(--pc-muted); font-size:var(--pc-font-caption); }
+
+/* How a reply came about (DESIGN 5.1): a quiet summary line under the Agent's name that opens onto its steps. */
+.agent-process, .permission-card { margin-inline-start:32px; }
+.process-summary { display:inline-flex; align-items:center; gap:6px; color:var(--pc-muted); font-size:var(--pc-font-caption); }
+.process-count::before { content:'·'; margin-inline-end:6px; }
+.process-timer { display:inline-flex; }
+.process-steps { font-size:var(--pc-font-caption); }
+.process-steps .markdown { font-size:inherit; }
+.process-thought { color:var(--pc-text-tertiary); font-style:italic; }
+/* Monospace is kept for commands and code; a tool's title reads as text. */
+.process-tool { color:var(--pc-text); overflow-wrap:anywhere; }
+.process-tool[data-failed] { color:var(--pc-danger); }
+.process-notice { color:var(--pc-warning); }
+.process-plan { margin:0; padding:0; list-style:none; display:grid; gap:2px; }
+.process-plan li { display:flex; align-items:center; gap:6px; }
+.process-plan li[data-status=completed] { color:var(--pc-text-tertiary); text-decoration:line-through; }
+.process-plan li[data-status=in_progress] { color:var(--pc-text); }
+.permission-card { animation:var(--pc-enter); }
+
+/* Commands and tool output share one compact block: no title bar, copy appears on hover, long output scrolls inside. */
+.process-code .markdown-code { position:relative; margin:0; }
+.process-tool + .process-code { margin-block-start:var(--pc-space-xs); }
+.process-code[data-failed] .markdown-code { border-color:var(--pc-danger-border); }
+.process-code .markdown-code-bar { position:absolute; inset:2px 2px auto auto; padding:0; border:0; opacity:0; transition:opacity .15s; }
+.process-code .markdown-code-bar > span { display:none; }
+.process-code .markdown-code:hover .markdown-code-bar, .process-code .markdown-code-bar:focus-within { opacity:1; }
+.process-code .markdown-code pre { max-height:240px; padding:6px 32px 6px 10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.process-code .markdown-code pre code { white-space:inherit; }
+.process-code .hljs-meta { color:var(--pc-success); user-select:none; }
+
+/* Full output: one row per protocol message, each opening onto its JSON. */
+.process-output { display:flex; flex-direction:column; gap:var(--pc-space-sm); padding:var(--pc-space-md) 0 0; }
+.output-search { flex:none; margin-inline:var(--pc-space-md); width:auto; }
+.output-count { color:var(--pc-text-tertiary); font-size:var(--pc-font-caption); font-variant-numeric:tabular-nums; }
+.output-list { flex:1; min-height:0; overflow:auto; padding:0 var(--pc-space-sm) var(--pc-space-md); }
+.output-row { display:flex; align-items:center; gap:var(--pc-space-sm); min-width:0; font-size:var(--pc-font-caption); }
+.output-row svg { flex:none; }
+.output-row[data-direction=sent] svg { color:var(--pc-primary); }
+.output-row[data-direction=received] svg { color:var(--pc-assistant); }
+.output-row:is([data-direction=stderr], [data-direction=note]) svg { color:var(--pc-warning); }
+.output-row code { flex:none; font-family:var(--pc-font-mono); color:var(--pc-text); }
+.output-row[data-error] code { color:var(--pc-danger); }
+.output-summary { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pc-muted); }
+.json-view { padding:var(--pc-space-sm) 12px; border-radius:var(--pc-radius); background:var(--pc-background);
+  font-family:var(--pc-font-mono); font-size:var(--pc-font-caption); line-height:1.6; }
+.json-label { margin-inline-end:6px; color:var(--pc-info); font-weight:400; }
+.json-string { color:var(--pc-success); }
+.json-number, .json-literal { color:var(--pc-warning); }
+.json-punct { color:var(--pc-muted); }

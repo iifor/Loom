@@ -1,0 +1,2 @@
+ALTER TABLE tasks ADD COLUMN model TEXT;
+ALTER TABLE tasks ADD COLUMN effort TEXT;

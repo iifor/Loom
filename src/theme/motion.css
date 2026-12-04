@@ -1,0 +1,42 @@
+:root {
+  --pc-motion-press: 100ms;
+  --pc-motion-state: 160ms;
+  --pc-motion-panel: 240ms;
+  --pc-ease-out: cubic-bezier(.2, .75, .25, 1);
+  --pc-enter: pc-enter var(--pc-motion-panel) var(--pc-ease-out) backwards;
+  --pc-fade: pc-fade var(--pc-motion-state) ease-out backwards;
+  --pc-slide-in: pc-slide-in var(--pc-motion-panel) var(--pc-ease-out) backwards;
+}
+
+@keyframes pc-enter {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes pc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pc-slide-in {
+  from { opacity: 0; translate: 12px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Component styles can specialize these low-specificity defaults. */
+:where(button, a[href], summary, [role='separator']) {
+  transition: color var(--pc-motion-state), background-color var(--pc-motion-state),
+    border-color var(--pc-motion-state), box-shadow var(--pc-motion-state), scale var(--pc-motion-press);
+}
+:where(button, a[href], summary):focus-visible {
+  outline: 2px solid var(--pc-primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:not(:disabled, [aria-disabled='true']), a[href]):active { scale: .98; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-delay: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

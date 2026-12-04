@@ -1,0 +1,397 @@
+[
+  {
+    "id": "claude",
+    "name": "Claude",
+    "commands": [
+      "claude"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "codebuddy",
+    "name": "CodeBuddy",
+    "commands": [
+      "codebuddy",
+      "cbc"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "openclaude",
+    "name": "OpenClaude",
+    "commands": [
+      "openclaude"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "commands": [
+      "codex"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "autohand",
+    "name": "Autohand Code",
+    "commands": [
+      "autohand"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "ante",
+    "name": "Ante",
+    "commands": [
+      "ante"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "trae",
+    "name": "Trae",
+    "commands": [
+      "traecli"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "commands": [
+      "opencode"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "opencode2",
+    "name": "OpenCode 2",
+    "commands": [
+      "opencode2"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "mimo-code",
+    "name": "MiMo Code",
+    "commands": [
+      "mimo"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "pi",
+    "name": "Pi",
+    "commands": [
+      "pi"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "omp",
+    "name": "OMP",
+    "commands": [
+      "omp"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "prime-agent",
+    "name": "Prime Agent",
+    "commands": [
+      "prime-agent"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "qoder",
+    "name": "Qoder CLI",
+    "commands": [
+      "qodercli",
+      "qoder"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "qoder-cn",
+    "name": "Qoder CLI China",
+    "commands": [
+      "qoderclicn",
+      "qodercn"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "antigravity",
+    "name": "Antigravity",
+    "commands": [
+      "agy"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "aider",
+    "name": "Aider",
+    "commands": [
+      "aider"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "goose",
+    "name": "Goose",
+    "commands": [
+      "goose"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "amp",
+    "name": "Amp",
+    "commands": [
+      "amp"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "kilo",
+    "name": "Kilocode",
+    "commands": [
+      "kilo"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "kiro",
+    "name": "Kiro",
+    "commands": [
+      "kiro-cli"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "crush",
+    "name": "Charm",
+    "commands": [
+      "crush"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "aug",
+    "name": "Auggie",
+    "commands": [
+      "auggie"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "cline",
+    "name": "Cline",
+    "commands": [
+      "cline"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "freebuff",
+    "name": "Freebuff",
+    "commands": [
+      "freebuff"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "codebuff",
+    "name": "Codebuff",
+    "commands": [
+      "codebuff"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "command-code",
+    "name": "Command Code",
+    "commands": [
+      "command-code"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "continue",
+    "name": "Continue",
+    "commands": [
+      "cn"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "commands": [
+      "cursor-agent"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "droid",
+    "name": "Droid",
+    "commands": [
+      "droid"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "commands": [
+      "kimi",
+      "kimi-code"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "commands": [
+      "vibe",
+      "mistral-vibe"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "qwen-code",
+    "name": "Qwen Code",
+    "commands": [
+      "qwen"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "rovo",
+    "name": "Rovo Dev",
+    "commands": [
+      "acli"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes",
+    "commands": [
+      "hermes"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw",
+    "commands": [
+      "openclaw"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot",
+    "commands": [
+      "copilot"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "grok",
+    "name": "Grok",
+    "commands": [
+      "grok"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "muse",
+    "name": "Muse",
+    "commands": [
+      "muse"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "dsh",
+    "name": "DeepSeek Harness",
+    "commands": [
+      "dsh-tui",
+      "dst"
+    ],
+    "requires": [
+      "dsh"
+    ],
+    "unsupported": []
+  },
+  {
+    "id": "zcode",
+    "name": "ZCode",
+    "commands": [
+      "zcode"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "devin",
+    "name": "Devin",
+    "commands": [
+      "devin"
+    ],
+    "requires": [],
+    "unsupported": []
+  },
+  {
+    "id": "jcode",
+    "name": "Jcode",
+    "commands": [
+      "jcode"
+    ],
+    "requires": [],
+    "unsupported": []
+  }
+]

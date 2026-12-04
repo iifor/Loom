@@ -1,0 +1,18 @@
+@import '../theme/motion.css';
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+/* The app lays out its own scroll areas; the page itself never scrolls or bounces (WebKit's elastic scroll included). */
+html, body { height: 100%; overflow: clip; overscroll-behavior: none; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: -2px; }
+[hidden] { display: none !important; }
+.workbench { background: var(--pc-surface); color: var(--pc-text); font: var(--pc-font-body)/1.5 var(--pc-font-family); }
+h1 { font-weight:600; font-size:var(--pc-title-size); line-height:1.35; margin:var(--pc-space-sm) 0 var(--pc-space-md); overflow-wrap:anywhere; }
+code, pre { font-family:var(--pc-font-mono); font-size:var(--pc-font-caption); }
+td { overflow-wrap:anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .ant-select-dropdown { transition-property:opacity, transform; }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "loom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.5.0",
+  "scripts": {
+    "start": "pnpm db:migrate && pnpm tauri dev",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "db:migrate": "cargo run --locked --manifest-path src-tauri/Cargo.toml -- --migrate"
+  },
+  "dependencies": {
+    "@bytemd/plugin-gfm": "^1.22.0",
+    "@bytemd/react": "^1.22.0",
+    "@dagrejs/dagre": "2",
+    "@lobehub/icons-static-svg": "^1.107.0",
+    "@phosphor-icons/react": "2.1.10",
+    "@tanstack/react-query": "^5",
+    "@tauri-apps/api": "^2.9.0",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@xterm/addon-fit": "0.10.0",
+    "@xterm/xterm": "5.5.0",
+    "@xyflow/react": "12",
+    "antd": "^6.0.0",
+    "bytemd": "^1.22.0",
+    "monaco-editor": "0.55.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-json-view-lite": "2.5.0",
+    "react-markdown": "10.1.0",
+    "rehype-highlight": "7.0.2",
+    "remark-gfm": "4.0.1",
+    "yaml": "2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.0.0"
+  }
+}

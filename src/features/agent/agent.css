@@ -1,0 +1,96 @@
+.agent-list { list-style:none; margin:0; padding:0; }
+.agent-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--pc-space-md);
+  padding-block:12px; border-block-end:1px solid var(--pc-border);
+}
+.agent-row:last-child { border-block-end:0; }
+.agent-identity { min-width:0; display:grid; gap:2px; }
+.agent-identity > span { display:flex; align-items:baseline; gap:var(--pc-space-sm); min-width:0; }
+.agent-identity strong { font-weight:500; }
+.agent-identity small { color:var(--pc-muted); font-size:var(--pc-font-caption); }
+.agent-identity code { color:var(--pc-text-tertiary); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.agent-default { display:inline-flex; align-items:center; gap:var(--pc-space-xs); color:var(--pc-primary); font-size:var(--pc-font-caption); font-weight:500; animation:var(--pc-fade); }
+.agent-mark { display:inline-flex; align-items:center; gap:var(--pc-space-sm); min-width:0; color:var(--pc-muted); font-size:var(--pc-font-body); font-weight:500; }
+/* Next to a reply or a step the Agent is the speaker, so its mark is a size up from the glyph in menus and chips. */
+.agent-mark > .agent-glyph { width:24px; height:24px; }
+.agent-mark > .agent-glyph > svg { width:14px; height:14px; }
+.agent-glyph {
+  flex:none; width:20px; height:20px; display:grid; place-items:center; border-radius:50%;
+  color:var(--pc-assistant); background:var(--pc-assistant-soft); box-shadow:inset 0 0 0 1px var(--pc-assistant-border);
+}
+.agent-mark[data-pulse] .agent-glyph { animation:agent-pulse 1.2s ease-in-out infinite; }
+
+.agent-glyph[data-large] { width:32px; height:32px; }
+@keyframes agent-pulse { 50% { box-shadow:inset 0 0 0 1px var(--pc-assistant-border), 0 0 0 4px var(--pc-assistant-soft); } }
+/* Providers first (fixed width), then one panel per provider; widths stay put whatever the text inside. */
+/* A fixed width: level descriptions of different lengths wrap instead of resizing the menu. */
+.tuning-menu > .ant-dropdown-menu { width:280px; }
+.tuning-menu .ant-dropdown-menu-submenu-title > .ant-dropdown-menu-title-content { min-width:0; }
+.tuning-menu .ant-dropdown-menu-submenu-title > .ant-dropdown-menu-submenu-expand-icon {
+  position:static; flex:none; margin-inline-start:var(--pc-space-xs);
+}
+.tuning-menu .ant-dropdown-menu-submenu-title { padding-inline-end:var(--pc-space-sm); }
+.tuning-sub > .ant-dropdown-menu { width:300px; padding:0; }
+.tuning-menu .tuning-item > .agent-glyph { flex:none; width:20px; height:20px; }
+.tuning-panel { display:grid; gap:var(--pc-space-xs); padding:var(--pc-space-sm); }
+.tuning-group { display:flex; align-items:center; justify-content:space-between; gap:var(--pc-space-sm); padding:var(--pc-space-xs) var(--pc-space-sm) 0; color:var(--pc-muted); font-size:var(--pc-font-caption); }
+/* The model list scrolls on its own so the effort slider below is always in view. */
+.tuning-models { display:grid; max-height:min(36vh,260px); overflow-y:auto; }
+.tuning-row {
+  display:flex; align-items:center; gap:var(--pc-space-sm); min-width:0; padding:6px var(--pc-space-sm); border:0; border-radius:var(--pc-radius);
+  background:transparent; color:var(--pc-text); text-align:start; transition:background-color var(--pc-motion-state);
+}
+.tuning-row:hover { background:var(--pc-fill); }
+.tuning-row > span { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.tuning-row[aria-pressed="true"] > span { color:var(--pc-primary); font-weight:500; }
+.tuning-row svg { flex:none; color:var(--pc-primary); }
+.tuning-icon {
+  display:grid; place-items:center; width:24px; height:24px; padding:0; border:0; border-radius:var(--pc-radius);
+  background:transparent; color:var(--pc-muted); transition:background-color var(--pc-motion-state), color var(--pc-motion-state);
+}
+.tuning-icon:not(:disabled):hover { background:var(--pc-fill); color:var(--pc-text); }
+.tuning-icon[data-spinning] svg { animation:tuning-spin .9s linear infinite; }
+@keyframes tuning-spin { to { rotate:360deg; } }
+.tuning-item { display:flex; align-items:center; gap:var(--pc-space-sm); min-width:0; }
+.tuning-item > span { flex:1 0 auto; white-space:nowrap; }
+.tuning-item[data-selected] > span { color:var(--pc-primary); font-weight:500; }
+.tuning-item small { color:var(--pc-text-tertiary); font-size:var(--pc-font-caption); max-width:11em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.tuning-item svg { flex:none; color:var(--pc-primary); }
+.tuning-failed > span, .tuning-failed svg { color:var(--pc-warning); }
+.tuning-failed small { flex:none; color:var(--pc-primary); font-size:var(--pc-font-caption); }
+.tuning-note { display:block; padding:6px var(--pc-space-sm); color:var(--pc-muted); font-size:var(--pc-font-caption); }
+/* The effort row is not a choosable menu item itself; its buttons are the choices. */
+.tuning-effort { display:grid; gap:6px; margin-block-start:var(--pc-space-xs); padding:var(--pc-space-sm) var(--pc-space-sm) 0; border-block-start:1px solid var(--pc-border); }
+.tuning-effort-head { display:flex; align-items:center; justify-content:space-between; gap:var(--pc-space-sm); color:var(--pc-muted); font-size:var(--pc-font-caption); }
+.tuning-effort-head strong { color:var(--pc-text); font-weight:500; }
+.tuning-effort .ant-slider { margin:6px 10px 22px; }
+/* Clicking a stop glides the handle and track there; while dragging they follow the pointer directly. */
+.tuning-effort .ant-slider-handle:not(.ant-slider-handle-dragging) { transition:inset-inline-start 200ms var(--pc-ease-out), left 200ms var(--pc-ease-out); }
+.tuning-effort .ant-slider:not(:has(.ant-slider-handle-dragging)) .ant-slider-track { transition:width 200ms var(--pc-ease-out); }
+.tuning-effort-head > span { display:inline-flex; align-items:center; gap:var(--pc-space-xs); }
+.tuning-help-icon { color:var(--pc-text-tertiary); cursor:help; border-radius:50%; }
+.tuning-help-icon:hover, .tuning-help-icon:focus-visible { color:var(--pc-text); }
+.tuning-help-tip { max-width:280px; }
+.tuning-help p { margin:0 0 6px; }
+.tuning-help ul { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
+.tuning-help li { display:flex; align-items:baseline; gap:var(--pc-space-sm); opacity:.75; }
+.tuning-help li[data-current] { opacity:1; }
+.tuning-help li b { flex:none; min-width:3em; font-weight:500; }
+.tuning-help li em { flex:none; padding:0 4px; border-radius:4px; background:color-mix(in srgb, currentColor 18%, transparent); font-size:var(--pc-font-caption); font-style:normal; }
+.tuning-effort .ant-slider-mark-text { color:var(--pc-muted); font-size:var(--pc-font-caption); white-space:nowrap; }
+.tuning-effort .ant-slider-mark-text-active { color:var(--pc-text); }
+/* The model's own default level is the recommended one. */
+.tuning-effort [data-recommended] { color:var(--pc-primary); font-weight:500; }
+.toolbar-chip[data-field] {
+  width:100%; height:var(--pc-row-height); padding-inline:var(--pc-space-sm); border:1px solid var(--pc-border-strong);
+  background:var(--pc-surface); justify-content:flex-start;
+}
+.toolbar-chip[data-field] > svg:last-child { margin-inline-start:auto; }
+.toolbar-chip[data-field]:not(:disabled):hover { border-color:var(--pc-primary-hover); background:var(--pc-surface); }
+
+/* Permission level: the chip turns to the warning colour at full access, the one level that drops every check. */
+.toolbar-chip[data-level=full], .toolbar-chip[data-level=full]:not(:disabled):hover { color:var(--pc-warning); }
+.permission-menu > .ant-dropdown-menu { width:260px; }
+.permission-item { display:flex; flex-direction:column; min-width:0; line-height:1.4; padding-block:2px; }
+.permission-item small { color:var(--pc-text-tertiary); font-size:var(--pc-font-caption); white-space:normal; }
+.permission-menu .ant-dropdown-menu-item-extra svg { color:var(--pc-primary); }

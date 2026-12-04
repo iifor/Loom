@@ -1,0 +1,48 @@
+# Dependencies and build outputs
+node_modules/
+.pnpm-store/
+dist/
+*.tsbuildinfo
+src-tauri/target/
+src-tauri/gen/
+coverage/
+__pycache__/
+
+# Local tools and previews
+/.agents/
+/.augment/
+/.codex/
+/.codegraph/
+/skills-lock.json
+/output/
+.idea/
+.vscode/
+.DS_Store
+*.log
+
+# Local environment, credentials and signing keys
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.npmrc
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+/.tauri/
+
+# Local databases and transient handoff directories
+*.sqlite
+*.sqlite3
+*.db
+*-wal
+*-shm
+*-journal
+.loom-handoff-*/
+.ifor-handoff-*/

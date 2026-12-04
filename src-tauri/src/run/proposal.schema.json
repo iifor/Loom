@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "properties": {
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "agent": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude",
+              "antigravity"
+            ]
+          },
+          "requires_approval": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "prompt",
+          "needs",
+          "agent",
+          "requires_approval"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reason": {
+      "type": "string"
+    },
+    "change": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "reason",
+    "change",
+    "steps"
+  ],
+  "additionalProperties": false
+}

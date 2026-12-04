@@ -1,0 +1,35 @@
+.markdown-editor { flex:1; min-height:0; min-width:0; }
+.markdown-editor > div { height:100%; }
+.markdown-editor .bytemd {
+  display:flex; flex-direction:column; height:100%; border:0;
+  color:var(--pc-text); background:var(--pc-surface); font-family:var(--pc-font-family);
+}
+.markdown-editor .bytemd-toolbar, .markdown-editor .bytemd-status {
+  flex:none; background:var(--pc-surface); border-color:var(--pc-border); color:var(--pc-muted);
+}
+.markdown-editor .bytemd-toolbar { background:var(--pc-background); }
+.markdown-editor .bytemd-toolbar-icon { margin-inline:var(--pc-space-xs); }
+/* ByteMD 1.22 assigns right-toolbar action 5 to its GitHub repository link. */
+.markdown-editor .bytemd-toolbar-right [bytemd-tippy-path="5"] { display:none; }
+.markdown-editor .bytemd-toolbar-icon:hover, .markdown-editor .bytemd-dropdown-item:hover { background:var(--pc-fill); }
+.markdown-editor .bytemd-body { flex:1; height:auto; min-height:0; }
+.markdown-editor .bytemd-editor .CodeMirror {
+  color:var(--pc-text); background:var(--pc-background); font:var(--pc-font-body)/1.75 var(--pc-font-mono);
+}
+.markdown-editor .CodeMirror-cursor { border-color:var(--pc-text); }
+.markdown-editor .CodeMirror-selected { background:var(--pc-primary-border); }
+.markdown-editor .cm-s-default :is(.cm-header,.cm-link,.cm-variable-2) { color:var(--pc-primary); }
+.markdown-editor .cm-s-default :is(.cm-quote,.cm-comment,.cm-url) { color:var(--pc-muted); }
+.markdown-editor .bytemd-preview, .markdown-editor .bytemd-sidebar { border-color:var(--pc-border); }
+.markdown-editor .bytemd-fullscreen { z-index:100; }
+.markdown-editor .markdown-body { color:var(--pc-text); font:var(--pc-font-body)/1.75 var(--pc-font-family); overflow-wrap:anywhere; }
+.markdown-editor .markdown-body > :first-child { margin-top:0; }
+.markdown-editor .markdown-body :is(h1,h2,h3) { margin-block:var(--pc-space-lg) var(--pc-space-sm); line-height:1.4; }
+.markdown-editor .markdown-body h1 { font-size:var(--pc-title-size); }
+.markdown-editor .markdown-body h2 { font-size:var(--pc-font-section); }
+.markdown-editor .markdown-body :is(pre,code) { background:var(--pc-fill); border-radius:var(--pc-radius); }
+.markdown-editor .markdown-body pre { padding:var(--pc-space-md); overflow:auto; }
+.markdown-editor .markdown-body blockquote { margin-inline:0; padding-inline-start:var(--pc-space-md); border-inline-start:2px solid var(--pc-border-strong); color:var(--pc-muted); }
+.markdown-editor .markdown-body table { border-collapse:collapse; }
+.markdown-editor .markdown-body :is(th,td) { padding:var(--pc-space-xs) var(--pc-space-sm); border:1px solid var(--pc-border); }
+.markdown-editor .markdown-body a { color:var(--pc-primary); }

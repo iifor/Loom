@@ -1,0 +1,37 @@
+.context-line { font-size: var(--pc-font-caption); }
+.nav-line, .changed-file { width: 100%; border: none; color: var(--pc-muted); background: transparent; border-radius: var(--pc-radius); text-align: left; display: flex; align-items: center; gap: var(--pc-space-sm); padding: var(--pc-space-xs) var(--pc-space-sm); min-height: var(--pc-row-height); }
+.nav-line { transition: background var(--pc-motion-state), color var(--pc-motion-state); }
+.nav-line:hover, .changed-file:hover { background: var(--pc-sidebar-hover); color: var(--pc-text); }
+.nav-line[aria-current="page"] { color: var(--pc-text); background: var(--pc-surface); box-shadow: 0 0 0 1px var(--pc-border); font-weight: 600; }
+.nav-line[aria-current="page"] > svg { color: var(--pc-primary); }
+.changed-file[aria-pressed="true"] { color: var(--pc-primary); background: var(--pc-primary-soft); font-weight: 600; }
+.nav-line svg, .context-line svg { flex: none; }
+.nav-line span:not(.state-dot), .nav-line strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.context-line, .pane-heading > div { display:flex; align-items:center; gap:var(--pc-space-sm); }
+.reading-pane, .session-pane, .draft-pane { margin:auto; padding:var(--pc-space-xl); max-width:var(--pc-reading-width); }
+.pane-heading { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:var(--pc-space-md); margin-bottom:var(--pc-space-lg); padding-bottom:var(--pc-space-md); border-bottom:1px solid var(--pc-border); }
+.pane-heading h1 { margin:0; }
+.context-line { color:var(--pc-muted); }
+.state-dot { width:var(--pc-space-sm); height:var(--pc-space-sm); background:var(--pc-text-tertiary); border-radius:50%; display:inline-block; flex:none; }
+.state-dot[data-state="running"], .state-dot[data-state="ready"] { background:var(--pc-info); }
+.state-dot[data-state="succeeded"] { background:var(--pc-success); }
+.state-dot[data-state="pending"], .state-dot[data-state="awaiting_approval"] { background:var(--pc-warning); }
+.state-dot[data-state="failed"] { background:var(--pc-danger); }
+.state-dot[data-state="planning"] { background:var(--pc-info); }
+.state-dot[data-state="paused"], .state-dot[data-state="question"] { background:var(--pc-warning); }
+@media (max-width: 960px) {
+  .reading-pane, .session-pane, .draft-pane { padding:var(--pc-space-lg); }
+}
+@container (max-width: 540px) {
+  .reading-pane, .session-pane, .draft-pane { padding:var(--pc-space-md); }
+}
+/* The composer ends the conversation column, so only a small margin stays under it. */
+.session-pane, .draft-pane { padding-block-end:var(--pc-space-md); }
+
+/* Pages edited in place (settings, the flow) end with one save bar: status on the left, undo and save on the right. */
+.save-bar {
+  position:sticky; inset-block-end:0; display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:var(--pc-space-sm);
+  padding-block:var(--pc-space-md); border-block-start:1px solid var(--pc-border); background:var(--pc-surface);
+}
+.save-status { display:inline-flex; align-items:center; gap:var(--pc-space-xs); margin-inline-end:auto; color:var(--pc-muted); font-size:var(--pc-font-caption); }
+.save-status[data-saved] { color:var(--pc-success); animation:var(--pc-fade); }

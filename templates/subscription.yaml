@@ -1,0 +1,29 @@
+version: 1
+name: 方案、开发、测试与验收
+subscription: true
+steps:
+  - key: 方案
+    instructions: [builtin-plan]
+    agent: claude
+    prompt: 阅读需求及代码，写出目标、编号任务、每项交付物和可验证的验收条件。只规划。缺少决定性信息时列出待确认的问题，本步视为未完成。
+    output: {files: [{id: plan, filename: plan.md}], topic: plan.ready, verdict: PLAN_READY, read_only: true}
+  - key: 开发
+    instructions: [builtin-implement]
+    agent: codex
+    needs: [方案]
+    on_return: {target: 方案, max_returns: 2}
+    prompt: 读取方案文档，按编号任务修改当前工作区的代码，记录实现、文件和未完成项。方案有误时说明需要修订的内容；环境阻塞时说明阻塞原因，本步视为未完成。
+    output: {files: [{id: implement, filename: implementation.md}], topic: code.ready, verdict: IMPLEMENTED}
+  - key: 测试
+    instructions: [builtin-test]
+    agent: antigravity
+    needs: [开发]
+    on_return: {target: 开发, max_returns: 2, failure: TESTS_FAILED}
+    prompt: 对当前工作区实际运行与验收条件相关的测试。记录命令、退出码、通过项、失败项和未测项。失败、未执行或证据不足时视为未通过。
+    output: {files: [{id: test, filename: tests.md}], topic: tests.passed, verdict: TESTS_PASSED}
+  - key: 验收
+    instructions: [builtin-review]
+    agent: claude
+    needs: [测试]
+    prompt: 对照方案、代码和测试报告逐项验收，写出结论和证据。存在未满足条件时列出原因，本步视为未通过。
+    output: {files: [{id: review, filename: acceptance.md}], topic: review.accepted, verdict: ACCEPTED, read_only: true}

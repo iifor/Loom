@@ -1,0 +1,36 @@
+.markdown { min-width:0; font-size:var(--pc-font-body); line-height:1.7; overflow-wrap:anywhere; }
+.markdown > :first-child { margin-block-start:0; }
+.markdown > :last-child { margin-block-end:0; }
+.markdown p { margin:0 0 var(--pc-space-sm); }
+.markdown :is(h1, h2, h3) { margin:var(--pc-space-md) 0 var(--pc-space-sm); font-size:var(--pc-font-section); font-weight:600; line-height:1.5; }
+.markdown :is(h4, h5, h6) { margin:12px 0 var(--pc-space-xs); font-size:var(--pc-font-body); font-weight:600; }
+.markdown :is(ul, ol) { margin:var(--pc-space-xs) 0 var(--pc-space-sm); padding-inline-start:20px; }
+.markdown li { margin-block:2px; }
+.markdown li > :is(ul, ol) { margin-block:2px; }
+.markdown blockquote { margin:var(--pc-space-sm) 0; padding-inline-start:12px; border-inline-start:2px solid var(--pc-border-strong); color:var(--pc-muted); }
+.markdown hr { margin:var(--pc-space-md) 0; border:0; border-block-start:1px solid var(--pc-border); }
+.markdown a { color:var(--pc-primary); text-decoration:underline; text-decoration-color:var(--pc-primary-border); text-underline-offset:2px; cursor:copy; }
+.markdown :not(pre) > code { padding:1px 5px; border-radius:4px; background:var(--pc-fill); font-family:var(--pc-font-mono); font-size:var(--pc-font-caption); }
+.markdown table { display:block; max-width:100%; overflow-x:auto; margin:var(--pc-space-sm) 0; border-collapse:collapse; font-size:var(--pc-font-caption); }
+.markdown :is(th, td) { padding:6px 10px; border:1px solid var(--pc-border); text-align:start; }
+.markdown th { background:var(--pc-background); font-weight:500; }
+
+/* Code blocks: a thin bar with the language and a copy button, then the code (DESIGN 3.1). */
+.markdown-code { margin:var(--pc-space-sm) 0; overflow:hidden; border:1px solid var(--pc-border); border-radius:var(--pc-radius-lg); background:var(--pc-background); }
+.markdown-code-bar {
+  display:flex; align-items:center; justify-content:space-between; gap:var(--pc-space-sm); padding:2px 4px 2px 12px;
+  border-block-end:1px solid var(--pc-border); color:var(--pc-muted); font-size:var(--pc-font-caption);
+}
+.markdown-code-bar .ant-typography-copy { margin:0; padding:4px; color:var(--pc-muted); }
+.markdown-code pre { margin:0; padding:12px; overflow-x:auto; font-family:var(--pc-font-mono); font-size:var(--pc-font-caption); line-height:1.6; }
+.markdown-code pre code { font:inherit; white-space:pre; }
+
+/* Highlight colours come from the theme's semantic tokens, so light and dark themes both work. */
+.markdown .hljs-comment, .markdown .hljs-quote { color:var(--pc-text-tertiary); font-style:italic; }
+.markdown :is(.hljs-keyword, .hljs-selector-tag, .hljs-doctag) { color:var(--pc-assistant); }
+.markdown :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-tag) { color:var(--pc-success); }
+.markdown :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet) { color:var(--pc-warning); }
+.markdown :is(.hljs-title, .hljs-section, .hljs-name) { color:var(--pc-primary); }
+.markdown :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-built_in, .hljs-type, .hljs-variable) { color:var(--pc-info); }
+.markdown :is(.hljs-meta, .hljs-tag) { color:var(--pc-muted); }
+.markdown .hljs-deletion { color:var(--pc-danger); }

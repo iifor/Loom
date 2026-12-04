@@ -1,0 +1,26 @@
+.instruction-page { padding:var(--pc-space-lg); margin-inline:auto; max-width:var(--pc-reading-width); }
+.instruction-bar { display:flex; align-items:center; justify-content:space-between; gap:var(--pc-space-md); margin-bottom:var(--pc-space-md); }
+.instruction-bar > .ant-input-affix-wrapper { max-width:200px; }
+
+.instruction-sheet { display:flex; flex-direction:column; height:100%; min-height:240px; }
+.instruction-navigation {
+  display:flex; align-items:center; gap:var(--pc-space-md); flex:none;
+  min-height:var(--pc-header-height); padding:var(--pc-space-sm) var(--pc-space-md);
+  border-bottom:1px solid var(--pc-border); background:var(--pc-surface);
+}
+.instruction-navigation .ant-btn-text, .instruction-saved { color:var(--pc-muted); }
+.instruction-navigation h1 {
+  flex:1; min-width:0; margin:0; border-inline-start:1px solid var(--pc-border);
+  padding-inline-start:var(--pc-space-sm); font-size:var(--pc-font-section);
+}
+.instruction-title.ant-input { color:var(--pc-text); font:inherit; padding:var(--pc-space-xs) var(--pc-space-sm); }
+.instruction-title.ant-input:is(:hover,:focus) { background:var(--pc-background); }
+.instruction-title.ant-input:focus-visible { outline:1px solid var(--pc-primary-border); }
+.instruction-saved { display:inline-flex; align-items:center; gap:var(--pc-space-xs); font-size:var(--pc-font-caption); }
+.instruction-validation { color:var(--pc-danger); padding:var(--pc-space-xs) var(--pc-space-md); }
+
+.delivery-description-field .markdown-editor {
+  height:clamp(220px, 38vh, 360px); border:1px solid var(--pc-border); border-radius:var(--pc-radius); overflow:hidden;
+}
+.delivery-description-field .markdown-editor:focus-within { border-color:var(--pc-primary); }
+.delivery-description-field.ant-form-item-has-error .markdown-editor { border-color:var(--pc-danger); }
