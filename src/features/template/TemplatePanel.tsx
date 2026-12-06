@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useContext, useEffect, useState } from 'react';
-import { Alert, Button, Checkbox, Dropdown, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Spin, Tag, Tooltip } from 'antd';
-import { ArrowCounterClockwiseIcon, ArrowDownIcon, ArrowUpIcon, CaretDownIcon, CheckIcon, CodeIcon, DotsThreeIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Alert, Button, Checkbox, Dropdown, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Spin, Tag, Tooltip, type InputRef } from 'antd';
+import { ArrowCounterClockwiseIcon, ArrowDownIcon, ArrowUDownLeftIcon, ArrowUDownRightIcon, ArrowUpIcon, CaretDownIcon, CheckIcon, CodeIcon, DotsThreeIcon, FloppyDiskIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flowApi, ipcErrorMessage, isTauri } from '../../api';
 import { TuningPicker } from '../agent/TuningPicker';
@@ -67,7 +67,7 @@ function ancestors(steps: Step[], step: Step) {
 }
 
 // Visual v2 flow editor: directly reads and writes `flows/v2/*.yaml`.
-export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) => void; onSaved?: () => void }) {
+export function TemplatePanel({ onDirty, onSaved, active = true }: { onDirty: (dirty: boolean) => void; onSaved?: () => void; active?: boolean }) {
   const settings = useContext(SettingsContext);
   const queries = useQueryClient();
   const library = useInstructions();
@@ -82,11 +82,25 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
   const [selected, select] = useState(0);
+  type Snapshot = { template: Template; selected: number };
+  const [past, setPast] = useState<Snapshot[]>([]);
+  const [future, setFuture] = useState<Snapshot[]>([]);
   const [draftKey, setDraftKey] = useState<string>();
+  const keyInput = useRef<InputRef>(null);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [newFlowId, setNewFlowId] = useState('');
   const [yamlOpen, setYamlOpen] = useState(false);
   const [yamlDraft, setYamlDraft] = useState('');
+  const studio = useRef<HTMLElement>(null);
+  const canvasReady = !busy || template.steps.length > 0;
+  useEffect(() => {
+    if (!active || !canvasReady) return;
+    const canvas = studio.current?.querySelector<HTMLElement>('.graph-viewport');
+    const focused = document.activeElement;
+    if (!canvas?.getClientRects().length || studio.current?.contains(focused) ||
+        focused?.closest('input, textarea, select, [contenteditable="true"]')) return;
+    canvas.focus({preventScroll:true});
+  }, [active, canvasReady]);
 
   const activeFlow = flows.find(f => f.id === flowId);
   const step = template.steps[selected];
@@ -105,6 +119,8 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
   }, [dirty, changingKey, onDirty]);
 
   function openFlow(saved: SavedDynamicFlow) {
+    setPast([]);
+    setFuture([]);
     const mapped = fromV2Spec(saved.spec);
     setFlowId(saved.id);
     setTemplate(mapped);
@@ -177,6 +193,8 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
   }
 
   function edit(t: Template) {
+    setPast(history => [...history.slice(-49), {template, selected}]);
+    setFuture([]);
     const steps = t.steps.map(s =>
       s.on_return && !ancestors(t.steps, s).some(p => p.key === s.on_return?.target)
         ? { ...s, ...returnSettings(s, undefined, failureMarker(s)) }
@@ -186,6 +204,29 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
     setDirty(true);
     setJustSaved(false);
     setError('');
+  }
+
+  function restoreSnapshot(snapshot: Snapshot) {
+    setTemplate(snapshot.template);
+    select(snapshot.selected);
+    setDraftKey(undefined);
+    setDirty(snapshot.template !== baseline);
+    setJustSaved(false);
+    setError('');
+  }
+
+  function undo() {
+    if (busy || !past.length) return;
+    setFuture(history => [...history, {template, selected}]);
+    restoreSnapshot(past[past.length - 1]);
+    setPast(past.slice(0, -1));
+  }
+
+  function redo() {
+    if (busy || !future.length) return;
+    setPast(history => [...history, {template, selected}]);
+    restoreSnapshot(future[future.length - 1]);
+    setFuture(future.slice(0, -1));
   }
 
   const prepareTemplate = useCallback((): Template => {
@@ -231,6 +272,8 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
           setTemplate(next);
           setBaseline(next);
         }
+        setPast([]);
+        setFuture([]);
         setDirty(false);
         setJustSaved(true);
         await queries.invalidateQueries({ queryKey: dynamicFlowsKey });
@@ -244,18 +287,14 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
     [busy, invalidKey, template.steps.length, flowId, prepareTemplate, queries, onSaved],
   );
 
-  // Support Ctrl/Cmd + S to save directly inside the flow studio.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
-        if (!dirty || busy || invalidKey || !template.steps.length) return;
-        event.preventDefault();
-        void save();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dirty, busy, invalidKey, template.steps.length, save]);
+  function openYaml() {
+    try {
+      setYamlDraft(toV2Yaml(prepareTemplate()));
+    } catch {
+      setYamlDraft(activeFlow?.yaml ?? toV2Yaml(template));
+    }
+    setYamlOpen(true);
+  }
 
   async function saveAs() {
     const id = newFlowId.trim();
@@ -326,11 +365,24 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
     edit({ ...template, steps: template.steps.map((s, index) => (index === i ? { ...s, ...delta } : s)) });
   }
 
-  function add(between?: WorkflowLink) {
-    if (template.steps.length >= 256) return;
+  function nextStepKey() {
     let n = template.steps.length + 1;
     while (template.steps.some(s => s.key === 'step-' + n)) n++;
-    const key = 'step-' + n;
+    return 'step-' + n;
+  }
+
+  function duplicateSelected() {
+    if (!step || template.steps.length >= 256) return;
+    const steps = [...template.steps];
+    steps.splice(selected + 1, 0, {...step, key: nextStepKey()});
+    edit({...template, steps});
+    setDraftKey(undefined);
+    select(selected + 1);
+  }
+
+  function add(between?: WorkflowLink, after?: string) {
+    if (template.steps.length >= 256) return;
+    const key = nextStepKey();
     const index = between
       ? template.steps.findIndex(s => s.key === between.to && s.needs.includes(between.from))
       : template.steps.length;
@@ -344,7 +396,7 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
       agent: settings?.value?.defaultWorker ?? 'codex',
       prompt: '',
       output: { verdict: 'DONE' },
-      needs: between ? [between.from] : [],
+      needs: between ? [between.from] : after ? [after] : [],
     });
     edit({ ...template, steps });
     setDraftKey(undefined);
@@ -417,6 +469,7 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
   function move(d: number) {
     const steps = [...template.steps];
     const next = selected + d;
+    if (!steps[selected] || !steps[next]) return;
     [steps[selected], steps[next]] = [steps[next], steps[selected]];
     edit({ ...template, steps });
     select(next);
@@ -434,6 +487,14 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
   }
 
   const moreMenu = [
+    ...(baseline && dirty ? [{
+      key: 'discard', label: '放弃所有未保存修改', disabled: busy,
+      onClick: () => {
+        setPast(history => [...history.slice(-49), {template, selected}]);
+        setFuture([]);
+        restoreSnapshot({template: baseline, selected: 0});
+      },
+    }] : []),
     ...(isTauri()
       ? [
           {
@@ -488,7 +549,16 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
   ];
 
   return (
-    <section className="workflow-studio" aria-label="流程编排">
+    <section ref={studio} className="workflow-studio" aria-label="流程编排" onKeyDown={event => {
+      if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey ||
+          !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's' ||
+          !event.currentTarget.contains(event.target as Node) || yamlOpen || saveAsOpen) return;
+      event.preventDefault();
+      if (busy || invalidKey || event.repeat || !template.steps.length) return;
+      if (event.shiftKey) {
+        if (isTauri()) setSaveAsOpen(true);
+      } else if (dirty) void save();
+    }}>
       {modalHolder}
       {error && <Alert type="error" showIcon banner title={error} />}
       {library.isError && (
@@ -529,13 +599,14 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
                 className="workflow-name"
                 variant="borderless"
                 aria-label="流程名称"
+                title={template.name}
                 placeholder="未命名流程"
                 maxLength={128}
                 value={template.name}
                 onChange={e => edit({ ...template, name: e.target.value })}
               />
-              <Tag bordered={false} className="workflow-badge">
-                {activeFlow?.builtIn ? '内置' : flowId}
+              <Tag bordered={false} className="workflow-badge" title={flowId}>
+                {activeFlow?.builtIn ? '内置' : '自定义'}
               </Tag>
             </div>
             <div className="workflow-bar-actions">
@@ -543,32 +614,17 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
                 {justSaved && <CheckIcon size={13} aria-hidden="true" />}
                 {justSaved ? '已保存' : dirty ? '未保存' : ''}
               </span>
-              {dirty && baseline && (
-                <Button
-                  size="small"
-                  type="text"
-                  disabled={busy}
-                  onClick={() => {
-                    setTemplate(baseline);
-                    setDirty(false);
-                    setDraftKey(undefined);
-                  }}
-                >
-                  撤销
-                </Button>
-              )}
+              <Tooltip title="撤销（Ctrl / ⌘ + Z）">
+                <Button size="small" type="text" aria-label="撤销" icon={<ArrowUDownLeftIcon size={16}/>} disabled={busy || !past.length} onClick={undo}/>
+              </Tooltip>
+              <Tooltip title="重做（Ctrl / ⌘ + Shift + Z）">
+                <Button size="small" type="text" aria-label="重做" icon={<ArrowUDownRightIcon size={16}/>} disabled={busy || !future.length} onClick={redo}/>
+              </Tooltip>
               <Button
                 size="small"
                 icon={<CodeIcon size={14} />}
                 disabled={busy || !template.steps.length}
-                onClick={() => {
-                  try {
-                    setYamlDraft(toV2Yaml(prepareTemplate()));
-                  } catch {
-                    setYamlDraft(activeFlow?.yaml ?? toV2Yaml(template));
-                  }
-                  setYamlOpen(true);
-                }}
+                onClick={openYaml}
               >
                 YAML
               </Button>
@@ -577,22 +633,23 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
                   <Button size="small" type="text" aria-label="更多流程操作" icon={<DotsThreeIcon size={18} weight="bold" />} />
                 </Dropdown>
               )}
-              <Tooltip title="Ctrl+S">
+              <Tooltip title="保存流程（Ctrl / ⌘ + S）">
                 <Button
                   size="small"
                   type="primary"
+                  aria-label="保存流程"
+                  icon={<FloppyDiskIcon size={16}/>}
                   disabled={!dirty || !!invalidKey || !template.steps.length}
                   loading={busy && dirty}
                   onClick={() => void save()}
-                >
-                  保存
-                </Button>
+                />
               </Tooltip>
             </div>
           </header>
 
           <div className="template-grid">
             <WorkflowCanvas
+              key={flowId}
               steps={template.steps}
               selected={selected}
               disabled={busy || !!invalidKey}
@@ -602,11 +659,18 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
               }}
               edit={{
                 onAdd: add,
+                onUndo: undo,
+                onRedo: redo,
                 connectionIssue,
                 onConnect: connect,
                 returnIssue,
                 onReturn: setReturn,
                 onDisconnect: disconnect,
+                onRemoveSelected: remove,
+                onDuplicateSelected: duplicateSelected,
+                onMoveSelected: move,
+                onRename: () => keyInput.current?.focus({cursor:'all'}),
+                onOpenYaml: openYaml,
               }}
             />
             {step && (
@@ -651,16 +715,20 @@ export function TemplatePanel({ onDirty, onSaved }: { onDirty: (dirty: boolean) 
                         help={invalidKey ? '请输入唯一的步骤标识，最长 128 字节。' : undefined}
                       >
                         <Input
+                          ref={keyInput}
                           aria-label="步骤标识"
                           value={draftKey ?? step.key}
                           onChange={e => setDraftKey(e.target.value === step.key ? undefined : e.target.value)}
                           onBlur={commitKey}
                           onPressEnter={e => {
                             e.preventDefault();
-                            e.currentTarget.blur();
+                            if (!invalidKey) e.currentTarget.closest('.workflow-studio')?.querySelector<HTMLElement>('.graph-viewport')?.focus();
                           }}
                           onKeyDown={e => {
-                            if (e.key === 'Escape') setDraftKey(undefined);
+                            if (e.key !== 'Escape') return;
+                            const canvas = e.currentTarget.closest('.workflow-studio')?.querySelector<HTMLElement>('.graph-viewport');
+                            setDraftKey(undefined);
+                            requestAnimationFrame(() => canvas?.focus({preventScroll:true}));
                           }}
                         />
                       </Form.Item>
