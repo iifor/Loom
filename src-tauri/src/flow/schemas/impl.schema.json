@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["DONE", "BLOCKED", "NEED_REPLAN"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "block_reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "summary",
+    "changed_files",
+    "evidence",
+    "block_reason"
+  ],
+  "additionalProperties": false
+}

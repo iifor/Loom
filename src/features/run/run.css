@@ -243,3 +243,11 @@
 .trace-text { margin:0 !important; color:var(--pc-muted); font-size:var(--pc-font-caption); white-space:pre-wrap; overflow-wrap:anywhere; }
 .trace-detail { animation:var(--pc-fade); }
 .trace-detail .trace-text { max-height:360px; overflow:auto; color:var(--pc-text); }
+.dynamic-flow-select.ant-select { max-width:min(100%, 24ch); }
+.human-gate { display:grid; gap:var(--pc-space-md); padding-top:var(--pc-space-md); border-top:1px solid var(--pc-border); }
+.human-plan-review, .human-final-summary { display:grid; gap:var(--pc-space-sm); }
+.human-plan-goal { margin:0; font-weight:500; color:var(--pc-text); }
+.human-plan-list { display:grid; gap:var(--pc-space-sm); margin:0; padding:0; list-style:none; }
+.human-plan-list li { display:grid; gap:var(--pc-space-xs); padding:var(--pc-space-sm) 0; border-bottom:1px solid var(--pc-border); }
+.human-plan-meta { padding-inline-start:24px; color:var(--pc-muted); font-size:var(--pc-font-body); }
+.human-plan-json { font-family:var(--pc-font-mono); font-size:var(--pc-font-caption); }

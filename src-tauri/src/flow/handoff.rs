@@ -88,6 +88,51 @@ pub(crate) async fn snapshot(dir: &Path, id: Uuid) -> Result<(), &'static str> {
     publish_snapshot(dir, id, &snapshot_commit(dir).await?)
 }
 
+fn nearest_snapshot_workspaces(
+    conn: &rusqlite::Connection,
+    run: &str,
+    key: &str,
+) -> Result<Vec<String>, &'static str> {
+    const READ: &str = "无法读取前置步骤产物";
+    let mut visited = std::collections::HashSet::new();
+    let mut frontier = vec![key.to_owned()];
+    let mut found: Vec<(i64, String)> = Vec::new();
+    let mut seen_ws = std::collections::HashSet::new();
+
+    let mut stmt = conn
+        .prepare(
+            "SELECT d.needs,t.ordinal,w.workspace_id FROM task_dependencies d
+             JOIN tasks t ON t.run_id=d.run_id AND t.step_key=d.needs
+             LEFT JOIN worker_dispatches w ON w.run_id=t.run_id AND w.step_key=t.step_key
+             WHERE d.run_id=?1 AND d.step_key=?2 ORDER BY t.ordinal",
+        )
+        .map_err(|_| READ)?;
+
+    while let Some(cur) = frontier.pop() {
+        let rows: Vec<(String, i64, Option<String>)> = stmt
+            .query_map(params![run, cur], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .map_err(|_| READ)?
+            .collect::<Result<_, _>>()
+            .map_err(|_| READ)?;
+        for (dep, ordinal, ws) in rows {
+            if !visited.insert(dep.clone()) {
+                continue;
+            }
+            if let Some(id) = ws {
+                if seen_ws.insert(id.clone()) {
+                    found.push((ordinal, id));
+                }
+            } else {
+                // Transparent orchestrator step (e.g. `human` / `expand`) has no worktree;
+                // continue walking upstream to inherit the nearest code snapshot(s).
+                frontier.push(dep);
+            }
+        }
+    }
+    found.sort_by_key(|(ordinal, _)| *ordinal);
+    Ok(found.into_iter().map(|(_, id)| id).collect())
+}
+
 pub(crate) async fn prepare(
     db: &Path,
     run: &str,
@@ -97,49 +142,50 @@ pub(crate) async fn prepare(
     merge_files: bool,
 ) -> Result<String, &'static str> {
     const READ: &str = "无法读取前置步骤产物";
-    let previous = {
+    let (previous, snapshot_ids) = {
         let conn = tasks::ready(db)?;
         let mut stmt = conn
             .prepare(
-                "SELECT d.needs,t.result,w.workspace_id FROM task_dependencies d
+                "SELECT d.needs,t.result FROM task_dependencies d
           JOIN tasks t ON t.run_id=d.run_id AND t.step_key=d.needs
-          LEFT JOIN worker_dispatches w ON w.run_id=t.run_id AND w.step_key=t.step_key
           WHERE d.run_id=?1 AND d.step_key=?2 ORDER BY t.ordinal",
             )
             .map_err(|_| READ)?;
         let rows = stmt
             .query_map(params![run, key], |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, Option<String>>(1)?,
-                    r.get::<_, Option<String>>(2)?,
-                ))
+                Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
             })
             .map_err(|_| READ)?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(|_| READ)?
+        let previous = rows.collect::<Result<Vec<_>, _>>().map_err(|_| READ)?;
+        let snapshots = if merge_files {
+            nearest_snapshot_workspaces(&conn, run, key)?
+        } else {
+            Vec::new()
+        };
+        (previous, snapshots)
     };
-    let mut input = prompt.to_owned();
-    for (name, text, id) in previous {
-        if let Some(id) = id.filter(|_| merge_files) {
-            let uuid = Uuid::parse_str(&id).map_err(|_| READ)?;
-            let result = reference(uuid);
-            let mut probe = git(dir);
-            probe.args(["show-ref", "--verify", "--quiet", &result]);
-            if !probe.status().await.map_err(|_| READ)?.success() {
-                return Err("前置步骤缺少结果快照，无法交接文件");
-            }
-            let mut merge = git(dir);
-            author(&mut merge);
-            merge.args([
-                "-c",
-                "commit.gpgsign=false",
-                "merge",
-                "--no-edit",
-                "--no-stat",
-                &result,
-            ]);
-            output(merge, "前置步骤的文件无法自动合并，请检查本步骤的工作区").await?;
+    for id in snapshot_ids {
+        let uuid = Uuid::parse_str(&id).map_err(|_| READ)?;
+        let result = reference(uuid);
+        let mut probe = git(dir);
+        probe.args(["show-ref", "--verify", "--quiet", &result]);
+        if !probe.status().await.map_err(|_| READ)?.success() {
+            return Err("前置步骤缺少结果快照，无法交接文件");
         }
+        let mut merge = git(dir);
+        author(&mut merge);
+        merge.args([
+            "-c",
+            "commit.gpgsign=false",
+            "merge",
+            "--no-edit",
+            "--no-stat",
+            &result,
+        ]);
+        output(merge, "前置步骤的文件无法自动合并，请检查本步骤的工作区").await?;
+    }
+    let mut input = prompt.to_owned();
+    for (name, text) in previous {
         input.push_str(&format!("\n\n前置步骤 {name} 的结果：\n"));
         if let Some(text) = text {
             input.extend(text.chars().take(12000));

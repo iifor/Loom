@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert, Button, Modal, Spin } from 'antd';
 import { ArrowLeftIcon, FolderOpenIcon, GitBranchIcon } from '@phosphor-icons/react';
-import { FlowStart, TaskModeSwitch, type TaskMode } from '../run/FreeTaskPanel';
+import { DynamicFlowStart, FlowStart, TaskModeSwitch, type TaskMode } from '../run/FreeTaskPanel';
 import { SessionPanel } from '../session/SessionPanel';
 import { emptyDraft, type MessageDraft } from '../../shared/attachments';
 import { RunCard } from '../run/RunCard';
@@ -30,7 +30,10 @@ interface Props {
 export function WorkspaceConversation({directory, workspace, visible, draft, setDraft, sent, flowDraft, updateFlowDraft, session, openFiles, review, onDirty}: Props) {
   // The mode only picks the input. Messages and flow runs share one timeline either way.
   const preference = 'ifor-workbench.workspace-mode/' + workspace.id;
-  const [chosen, setChosen] = useState<TaskMode>(() => localStorage.getItem(preference) === 'subscription' ? 'subscription' : 'free');
+  const [chosen, setChosen] = useState<TaskMode>(() => {
+    const saved = localStorage.getItem(preference);
+    return saved === 'subscription' || saved === 'dynamic' ? saved : 'free';
+  });
   const [chatting, setChatting] = useState(false);
   const [selectedAgent,setSelectedAgent] = useState<string>();
   const hasWorktree = workspace.path !== directory;
@@ -41,7 +44,8 @@ export function WorkspaceConversation({directory, workspace, visible, draft, set
   const editorDirty = useRef(false);
   const [modal,holder] = Modal.useModal();
   // Once a task has started its mode is fixed: a conversation stays a conversation, a flow stays a flow.
-  const fixed: TaskMode | undefined = workspace.chat || chatting ? 'free' : runs.length ? 'subscription' : undefined;
+  const hasDynamicRun = runs.some(r => r.tasks.some(t => t.step_kind && t.step_kind !== 'agent'));
+  const fixed: TaskMode | undefined = workspace.chat || chatting ? 'free' : runs.length ? (hasDynamicRun ? 'dynamic' : 'subscription') : undefined;
   const mode = fixed ?? chosen;
   const selected = following.map(id => runs.find(run => run.id === id));
   const current = selected.find(run => run && inQueue(run)) ?? selected.at(-1);
@@ -52,9 +56,13 @@ export function WorkspaceConversation({directory, workspace, visible, draft, set
     if (!editorDirty.current || await modal.confirm({title:'放弃本次流程编辑？',okText:'放弃',cancelText:'继续编辑'})) setEditing(false);
   }
   const modeSwitch = !fixed && <TaskModeSwitch mode={mode} disabled={starting} onChange={next => {setChosen(next); localStorage.setItem(preference,next);}}/>;
-  const flowInput = <FlowStart directory={workspace.path} queued={runs.some(inQueue)} busy={starting} setBusy={setStarting}
-    value={flowDraft} onChange={value=>updateFlowDraft(()=>value)} onCreated={refresh}
-    onSent={value=>updateFlowDraft(old=>old===value?emptyDraft:old)} editFlow={()=>setEditing(true)} leading={modeSwitch}/>;
+  const flowInput = mode === 'dynamic'
+    ? <DynamicFlowStart directory={workspace.path} queued={runs.some(inQueue)} busy={starting} setBusy={setStarting}
+        value={flowDraft} onChange={value=>updateFlowDraft(()=>value)} onCreated={refresh}
+        onSent={value=>updateFlowDraft(old=>old===value?emptyDraft:old)} leading={modeSwitch}/>
+    : <FlowStart directory={workspace.path} queued={runs.some(inQueue)} busy={starting} setBusy={setStarting}
+        value={flowDraft} onChange={value=>updateFlowDraft(()=>value)} onCreated={refresh}
+        onSent={value=>updateFlowDraft(old=>old===value?emptyDraft:old)} editFlow={()=>setEditing(true)} leading={modeSwitch}/>;
   return <section className="workspace-conversation">
     {holder}
     {current ? <>
@@ -74,7 +82,7 @@ export function WorkspaceConversation({directory, workspace, visible, draft, set
           aria-label={'打开工作目录：' + workspace.path} title={workspace.path}>
           {hasWorktree ? <GitBranchIcon size={16} aria-hidden="true"/> : <FolderOpenIcon size={16} aria-hidden="true"/>}
           {hasWorktree ? <span>{workspace.id.slice(0, 8)}</span> : <span className="worktree-location"><bdi>{workspace.path}</bdi></span>}
-        </button></>} input={mode === 'subscription' ? flowInput : undefined} onHistory={setChatting}/>
+        </button></>} input={mode !== 'free' ? flowInput : undefined} onHistory={setChatting}/>
     </>}
     <Modal open={editing} destroyOnHidden footer={null} width="var(--pc-reading-width)" aria-label="编辑工作区流程" onCancel={closeEditor}>
       <TemplatePanel onDirty={dirty=>{editorDirty.current=dirty;onDirty(dirty);}} onSaved={()=>setEditing(false)}/>

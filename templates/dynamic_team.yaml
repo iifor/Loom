@@ -1,0 +1,65 @@
+version: 2
+name: 智能拆解、逐项编码验收与人工总验收
+description: Agy 负责理解需求与任务拆解，人工确认清单后逐项由 Codex 编码、Claude 验收，全部完成后通知人类接管验收。
+steps:
+  - key: 拆解规划
+    kind: agent
+    agent: antigravity
+    read_only: true
+    contract: plan
+    prompt: >-
+      阅读原始需求与代码仓库，提炼不可变的总目标与全局约束。
+      若存在决定性歧义无法安全开工，返回 NEED_INPUT 并提出明确问题；
+      否则将任务拆解为边界清晰、粒度适中、带目标文件与可验证验收条件的子任务清单（READY）。
+    routes:
+      NEED_INPUT: { action: wait_human_reply }
+      READY: { action: next }
+
+  - key: 确认拆解清单
+    kind: human
+    needs: [拆解规划]
+    notify: [desktop]
+    prompt: 请审阅大脑拆解的子任务清单与验收条件，确认或修改后放行执行。
+    routes:
+      APPROVE: { action: next }
+      REWORK: { action: return, target: 拆解规划, max: 3, code_base: reset }
+
+  - key: 子任务执行
+    kind: expand
+    needs: [确认拆解清单]
+    from: 拆解规划.data.items
+    mode: sequential
+    subflow:
+      - key: 编码
+        kind: agent
+        agent: codex
+        contract: impl
+        prompt: >-
+          严格按照本子任务的 spec、目标文件范围和验收条件修改代码，
+          运行相关自测并在交接输出中汇报实现摘要、改动文件与验证证据。
+        routes:
+          DONE: { action: next }
+          NEED_REPLAN: { action: return, target: 拆解规划, max: 2, code_base: reset }
+
+      - key: 子任务验收
+        kind: agent
+        agent: claude
+        needs: [编码]
+        read_only: true
+        contract: review
+        prompt: >-
+          对照本子任务的 spec、逐条验收条件、单步代码 Diff 与验证证据逐项审查。
+          存在实现缺陷返回 FIX_CODE；若方案拆分有根本问题返回 REPLAN；全部满足返回 PASS。
+        routes:
+          PASS: { action: next }
+          FIX_CODE: { action: return, target: 编码, max: 2, code_base: keep }
+          REPLAN: { action: return, target: 拆解规划, max: 1, code_base: reset }
+
+  - key: 人工总验收
+    kind: human
+    needs: [子任务执行]
+    notify: [desktop]
+    prompt: 全部子任务已通过自动验收，请审阅累计改动与验收报告并决定放行或打回。
+    routes:
+      APPROVE: { action: next }
+      REWORK: { action: return, target: 拆解规划, max: 2, code_base: keep }

@@ -129,6 +129,64 @@ async fn insert(
     Ok(id)
 }
 
+pub(crate) async fn insert_dynamic(
+    db: &Path,
+    store: &Path,
+    project: &Path,
+    request: &str,
+    spec: &crate::flow::protocol::FlowSpec,
+) -> Result<String, String> {
+    let request = request.trim();
+    if request.is_empty() || request.len() > 20000 || request.contains('\0') {
+        return Err("任务需求为空或超过 20000 字节".into());
+    }
+    spec.validate()?;
+    let template = serde_json::to_string(spec).map_err(|_| ERROR)?;
+    let snapshot = workspaces::workspace_snapshot(project, store).await?;
+    let id = Uuid::new_v4().to_string();
+    let worker = spec
+        .steps
+        .iter()
+        .find_map(|s| s.agent.as_deref().filter(|a| providers::command(a).is_some()))
+        .unwrap_or("codex");
+    let mut conn = tasks::ready(db)?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(|_| ERROR)?;
+    tx.execute(
+        "INSERT INTO runs(id,project,title) VALUES(?1,?2,?3)",
+        params![id, project.to_str().ok_or(ERROR)?, request],
+    )
+    .map_err(|_| ERROR)?;
+    tx.execute(
+        "INSERT INTO run_queue(run_id,request,worker,template) VALUES(?1,?2,?3,?4)",
+        params![id, request, worker, template],
+    )
+    .map_err(|_| ERROR)?;
+    let reference = workspaces::run_base(&id);
+    if let Some(hash) = &snapshot {
+        let output = workspaces::git(project)
+            .into_std()
+            .args(["update-ref", &reference, hash, ""])
+            .output()
+            .map_err(|_| ERROR)?;
+        if !output.status.success() {
+            return Err("无法保存工作区流程基线".into());
+        }
+    }
+    if tx.commit().is_err() {
+        if let Some(hash) = &snapshot {
+            let _ = workspaces::git(project)
+                .into_std()
+                .args(["update-ref", "-d", &reference, hash])
+                .output();
+        }
+        return Err(ERROR.into());
+    }
+    WAKE.notify_one();
+    Ok(id)
+}
+
 pub(crate) async fn submit(
     app: &tauri::AppHandle,
     directory: PathBuf,
@@ -226,7 +284,15 @@ fn update(
             } else {
                 text.to_owned()
             };
-            tx.execute("UPDATE run_queue SET guidance=trim(guidance || char(10) || ?2),revision=revision+1,phase=CASE WHEN phase='question' THEN 'planning' ELSE phase END,detail='' WHERE run_id=?1",params![id,message]).map_err(|_|ERROR)?;
+            tx.execute(
+                "UPDATE run_queue SET guidance=trim(guidance || char(10) || ?2),revision=revision+1,
+                 phase=CASE WHEN phase='question' AND EXISTS(SELECT 1 FROM tasks WHERE run_id=?1) THEN 'running'
+                            WHEN phase='question' THEN 'planning'
+                            ELSE phase END,
+                 detail='' WHERE run_id=?1",
+                params![id, message],
+            )
+            .map_err(|_| ERROR)?;
         }
         _ => return Err("不支持的任务控制操作"),
     }
@@ -311,14 +377,49 @@ struct Prepared {
 }
 async fn prepare(db: &Path, project: &Path, id: &str) -> Result<(), &'static str> {
     let conn = tasks::ready(db)?;
-    let (request, worker, template): (String, String, Option<String>) = conn
+    let (request, worker, template_raw): (String, String, Option<String>) = conn
         .query_row(
             "SELECT request,worker,template FROM run_queue WHERE run_id=?",
             [id],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )
         .map_err(|_| ERROR)?;
-    let template: Option<Template> = template
+    let is_v2 = template_raw
+        .as_deref()
+        .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
+        .is_some_and(|v| v.get("version").and_then(|n| n.as_u64()) == Some(2));
+    if is_v2 {
+        let spec: crate::flow::protocol::FlowSpec =
+            serde_json::from_str(template_raw.as_deref().unwrap_or_default()).map_err(|_| ERROR)?;
+        spec.validate().map_err(|_| "动态流程模板无效")?;
+        let mut conn = tasks::ready(db)?;
+        let tx = conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|_| ERROR)?;
+        let changed = tx
+            .execute(
+                "UPDATE run_queue SET phase='running',detail='' WHERE run_id=?1 AND phase='planning'",
+                [id],
+            )
+            .map_err(|_| ERROR)?;
+        if changed == 1 {
+            let keys: Vec<_> = spec.steps.iter().map(|s| s.key.as_str()).collect();
+            trace::keep(
+                &tx,
+                id,
+                Span::schedule(
+                    None,
+                    "开始运行",
+                    true,
+                    format!("按动态流程生成步骤：{}", keys.join("、")),
+                ),
+            );
+            crate::flow::expand::write_flow_steps(&tx, id, &spec, &request, 0)
+                .map_err(|_| "无法初始化动态流程步骤")?;
+        }
+        return tx.commit().map_err(|_| ERROR);
+    }
+    let template: Option<Template> = template_raw
         .map(|s| serde_json::from_str(&s))
         .transpose()
         .map_err(|_| ERROR)?;

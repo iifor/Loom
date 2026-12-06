@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FIX_CODE", "REPLAN"]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "criterion": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": ["criterion", "passed", "evidence"],
+        "additionalProperties": false
+      }
+    },
+    "feedback": {
+      "type": "string"
+    },
+    "code_base": {
+      "type": "string",
+      "enum": ["default", "keep", "reset"]
+    }
+  },
+  "required": [
+    "status",
+    "checks",
+    "feedback",
+    "code_base"
+  ],
+  "additionalProperties": false
+}

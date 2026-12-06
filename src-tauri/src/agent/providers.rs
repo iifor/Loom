@@ -115,6 +115,7 @@ pub(crate) async fn check_installed(steps: &[crate::run::tasks::Step]) -> Result
 struct WorkerOutput {
     missing_summary: Option<Uuid>,
     verifying: bool,
+    custom_schema: bool,
     response_step: Option<u64>,
     response_text: String,
 }
@@ -166,9 +167,21 @@ impl WorkerOutput {
                 {
                     return Err("Antigravity 执行失败，请检查本机 CLI 的服务与登录状态");
                 }
-                let structured_reply = result["structured_output"]["reply"]
-                    .as_str()
-                    .filter(|s| !s.trim().is_empty());
+                let structured_reply = if self.custom_schema {
+                    if result["structured_output"].is_object()
+                        || result["structured_output"].is_array()
+                    {
+                        self.response_text =
+                            serde_json::to_string(&result["structured_output"]).unwrap_or_default();
+                        Some(self.response_text.as_str()).filter(|s| !s.trim().is_empty())
+                    } else {
+                        None
+                    }
+                } else {
+                    result["structured_output"]["reply"]
+                        .as_str()
+                        .filter(|s| !s.trim().is_empty())
+                };
                 if self.verifying
                     && (result["structured_output"]["completed"].as_bool() != Some(true)
                         || structured_reply.is_none())
@@ -209,6 +222,19 @@ pub(crate) async fn worker_turn(
     tuning: &Tuning,
     capture: &Mutex<Capture>,
 ) -> Result<String, &'static str> {
+    worker_turn_with_schema(agent, directory, prompt, read_only, limit, tuning, None, capture).await
+}
+
+pub(crate) async fn worker_turn_with_schema(
+    agent: &str,
+    directory: &Path,
+    prompt: &str,
+    read_only: bool,
+    limit: Duration,
+    tuning: &Tuning,
+    output_schema: Option<&str>,
+    capture: &Mutex<Capture>,
+) -> Result<String, &'static str> {
     capture.lock().unwrap().input = prompt.to_owned();
     let env = EnvDiscovery::discover().await;
     let agent = Agent::parse(agent).ok_or("该 Agent 尚无 worker 适配器")?;
@@ -246,6 +272,7 @@ pub(crate) async fn worker_turn(
             ExternalMode {
                 read_only,
                 verify: None,
+                output_schema,
             },
             tuning,
             capture,
@@ -264,6 +291,7 @@ pub(crate) async fn worker_turn(
                     ExternalMode {
                         read_only,
                         verify: Some(id),
+                        output_schema: None,
                     },
                     tuning,
                     capture,
@@ -286,9 +314,10 @@ enum ExternalReply {
     MissingSummary(Uuid),
 }
 
-struct ExternalMode {
+struct ExternalMode<'a> {
     read_only: bool,
     verify: Option<Uuid>,
+    output_schema: Option<&'a str>,
 }
 
 async fn external_turn(
@@ -297,7 +326,7 @@ async fn external_turn(
     path: &OsStr,
     directory: &Path,
     prompt: &str,
-    mode: ExternalMode,
+    mode: ExternalMode<'_>,
     tuning: &Tuning,
     capture: &Mutex<Capture>,
 ) -> Result<ExternalReply, &'static str> {
@@ -311,8 +340,10 @@ async fn external_turn(
     let ExternalMode {
         read_only,
         verify: resume,
+        output_schema,
     } = mode;
     let verifying = resume.is_some();
+    let custom_schema = output_schema.is_some() && !verifying;
     match agent {
         Agent::Claude => {
             cmd.args([
@@ -335,6 +366,8 @@ async fn external_turn(
             }
             let schema = if verifying {
                 r#"{"type":"object","properties":{"completed":{"type":"boolean"},"reply":{"type":"string","minLength":1}},"required":["completed","reply"],"additionalProperties":false}"#
+            } else if let Some(custom) = output_schema {
+                custom
             } else {
                 r#"{"type":"object","properties":{"reply":{"type":"string","minLength":1}},"required":["reply"],"additionalProperties":false}"#
             };
@@ -374,6 +407,7 @@ async fn external_turn(
         let read = async {
             let mut output = WorkerOutput {
                 verifying,
+                custom_schema,
                 ..Default::default()
             };
             let mut reply = None;

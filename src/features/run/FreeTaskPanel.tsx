@@ -15,13 +15,13 @@ import type { Workspace } from '../workspace/Workspaces';
 import './run.css';
 import { agentNames } from './useTaskRuns';
 
-export type TaskMode = 'free' | 'subscription';
+export type TaskMode = 'free' | 'subscription' | 'dynamic';
 export interface TaskDraft { mode: TaskMode; request: MessageDraft; worker: string; independentWorktree: boolean }
 
-const modeNames: Record<TaskMode, string> = {free:'直接对话', subscription:'按流程执行'};
+const modeNames: Record<TaskMode, string> = {free:'直接对话', subscription:'固定流程', dynamic:'动态团队'};
 export function TaskModeSwitch({mode, onChange, disabled}: {mode:TaskMode; onChange:(mode:TaskMode)=>void; disabled?:boolean}) {
   return <Dropdown trigger={['click']} disabled={disabled} menu={{selectable:true, selectedKeys:[mode],
-    items:(['free','subscription'] as const).map(key => ({key, label:modeNames[key]})), onClick:({key}) => onChange(key as TaskMode)}}>
+    items:(['free','dynamic','subscription'] as const).map(key => ({key, label:modeNames[key]})), onClick:({key}) => onChange(key as TaskMode)}}>
     <button type="button" className="toolbar-chip" disabled={disabled} aria-label={'任务模式：' + modeNames[mode]}>
       <span>{modeNames[mode]}</span><CaretDownIcon size={12} aria-hidden="true"/>
     </button>
@@ -112,6 +112,87 @@ export function FlowStart({directory, queued, value, onChange, onCreated, onSent
   </div>;
 }
 
+interface DynamicFlowStep {
+  key: string;
+  kind: 'agent' | 'command' | 'human' | 'expand';
+  agent?: string;
+  subflow?: DynamicFlowStep[];
+}
+
+interface SavedDynamicFlow {
+  id: string;
+  builtIn: boolean;
+  yaml: string;
+  spec: {
+    version: number;
+    name: string;
+    description?: string;
+    steps: DynamicFlowStep[];
+  };
+}
+
+const kindLabels: Record<DynamicFlowStep['kind'], string> = {
+  agent: 'Agent',
+  command: '命令',
+  human: '人工',
+  expand: '子任务展开',
+};
+
+export function DynamicFlowStart({directory, queued, value, onChange, onCreated, onSent, busy, setBusy, leading}: {
+  directory:string; queued:boolean; value:MessageDraft; onChange:(value:MessageDraft)=>void; onCreated:(id:string)=>void; onSent:(value:MessageDraft)=>void;
+  busy:boolean; setBusy:(value:boolean)=>void; leading?:ReactNode;
+}) {
+  const flows = useQuery({
+    queryKey: ['dynamic-flows'],
+    queryFn: () => invoke<SavedDynamicFlow[]>('list_dynamic_flows'),
+  });
+  const [selectedId, setSelectedId] = useState('dynamic_team');
+  const [error, setError] = useState('');
+  const list = flows.data ?? [];
+  const activeFlow = list.find(item => item.id === selectedId) ?? list[0];
+  const label = queued ? '加入任务队列' : '启动动态流程';
+
+  async function submit() {
+    if (busy || !hasContent(value)) return;
+    setBusy(true); setError('');
+    try {
+      const request = await promptWithAttachments(value);
+      const id = await invoke<string>('enqueue_dynamic_flow', {
+        directory,
+        request,
+        flow: activeFlow?.spec ?? null,
+      });
+      onSent(value); onCreated(id);
+    } catch (e) { setError(typeof e === 'string' ? e : '动态流程入队失败'); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="task-form flow-start-form">
+    <section className="task-template" aria-label={activeFlow?.spec.name ?? '动态团队流程预览'}>
+      <span className="task-template-symbol" title={activeFlow?.spec.name}><FlowArrowIcon aria-hidden="true"/></span>
+      {list.length > 1 && <Select aria-label="选择动态流程" size="small" variant="borderless" className="dynamic-flow-select"
+        value={activeFlow?.id} disabled={busy} popupMatchSelectWidth={false}
+        options={list.map(item => ({value:item.id, label:item.spec.name}))} onChange={setSelectedId}/>}
+      {activeFlow?.spec.steps.length ? <ol className="task-template-steps" aria-label="动态流程步骤">
+        {activeFlow.spec.steps.map((step, index) => {
+          const subtitle = step.kind === 'expand' && step.subflow?.length
+            ? step.subflow.map(s => s.agent ? (agentNames[s.agent] ?? s.agent) : s.key).join('→')
+            : step.agent ? (agentNames[step.agent] ?? step.agent) : kindLabels[step.kind];
+          return <li key={step.key}>
+            {index > 0 && <CaretRightIcon className="task-step-separator" aria-hidden="true"/>}
+            <span className="task-step-label">{step.key}<small>{subtitle}</small></span>
+          </li>;
+        })}
+      </ol> : <span className="task-flow-placeholder">{activeFlow?.spec.name ?? '动态团队流程'}</span>}
+    </section>
+    <TaskComposer label="任务需求" placeholder="描述业务目标与约束，大脑将先拆解子任务清单供你确认…" value={value} onChange={onChange} busy={busy}
+      error={error || (flows.isError ? String(flows.error) : '')} onSend={submit} leading={leading}>
+      <Button type="primary" icon={queued ? <QueueIcon weight="bold"/> : <ArrowUpIcon weight="bold"/>} htmlType="submit"
+        title={label} aria-label={label} loading={busy} disabled={!hasContent(value)}/>
+    </TaskComposer>
+  </div>;
+}
+
 function useNewChat(directory: string, value: MessageDraft, onChange: (draft: MessageDraft) => void, onChat: (chat: Workspace) => void, initialDraft?: TaskDraft) {
   const settings = useContext(SettingsContext);
   const [override,setWorker] = useState(initialDraft?.worker);
@@ -162,8 +243,14 @@ export function FreeTaskPanel({directory, projects, initialDraft, switchingProje
         onChange={event => setIndependentWorktree(event.target.checked)}>Worktree</Checkbox>
     </Tooltip>}
   </>;
+  const clearSent = (sent: MessageDraft) => setRequest(current => current === sent ? emptyDraft : current);
   return <div className="task-form draft-form">
-    {mode === 'free' ? <CliComposer {...chat} busy={locked} leading={leading} autoFocus/> : <FlowStart directory={directory} queued={queued} value={request} onChange={setRequest} editFlow={editFlow}
-      busy={locked} setBusy={setStartingFlow} onCreated={onCreated} leading={leading} onSent={sent=>setRequest(current=>current===sent?emptyDraft:current)}/>}
+    {mode === 'free'
+      ? <CliComposer {...chat} busy={locked} leading={leading} autoFocus/>
+      : mode === 'dynamic'
+        ? <DynamicFlowStart directory={directory} queued={queued} value={request} onChange={setRequest}
+            busy={locked} setBusy={setStartingFlow} onCreated={onCreated} leading={leading} onSent={clearSent}/>
+        : <FlowStart directory={directory} queued={queued} value={request} onChange={setRequest} editFlow={editFlow}
+            busy={locked} setBusy={setStartingFlow} onCreated={onCreated} leading={leading} onSent={clearSent}/>}
   </div>;
 }

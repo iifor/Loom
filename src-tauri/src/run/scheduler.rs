@@ -9,26 +9,38 @@ use uuid::Uuid;
 
 const ERROR: &str = "无法读取流程运行状态";
 
-pub(crate) fn candidates(
+fn candidates_with_kind(
     db: &Path,
     project: &Path,
     run: &str,
-) -> Result<Vec<(String, String)>, &'static str> {
+) -> Result<Vec<(String, String, String)>, &'static str> {
     let conn = tasks::ready(db)?;
     let mut stmt = conn
         .prepare(
-            "SELECT t.step_key,t.dispatch_state FROM dispatchable_tasks t JOIN runs r ON r.id=t.run_id LEFT JOIN run_queue q ON q.run_id=r.id
-        WHERE r.project=?1 AND r.id=?2 AND (t.dispatch_state='running' OR (t.dispatch_state='ready' AND (q.run_id IS NULL OR (q.phase='running' AND q.paused=0)) AND NOT EXISTS (SELECT 1 FROM flow_changes WHERE run_id=r.id AND status IN ('preparing','pending'))))
+            "SELECT t.step_key,t.dispatch_state,t.step_kind FROM dispatchable_tasks t JOIN runs r ON r.id=t.run_id LEFT JOIN run_queue q ON q.run_id=r.id
+        WHERE r.project=?1 AND r.id=?2 AND t.step_kind<>'human' AND (t.dispatch_state='running' OR (t.dispatch_state='ready' AND (q.run_id IS NULL OR (q.phase='running' AND q.paused=0)) AND NOT EXISTS (SELECT 1 FROM flow_changes WHERE run_id=r.id AND status IN ('preparing','pending'))))
         ORDER BY CASE t.dispatch_state WHEN 'running' THEN 0 ELSE 1 END,t.ordinal",
         )
         .map_err(|_| ERROR)?;
     let rows = stmt
         .query_map(
             rusqlite::params![project.to_str().ok_or(ERROR)?, run],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )
         .map_err(|_| ERROR)?;
     rows.collect::<Result<_, _>>().map_err(|_| ERROR)
+}
+
+#[cfg(test)]
+pub(crate) fn candidates(
+    db: &Path,
+    project: &Path,
+    run: &str,
+) -> Result<Vec<(String, String)>, &'static str> {
+    Ok(candidates_with_kind(db, project, run)?
+        .into_iter()
+        .map(|(k, s, _)| (k, s))
+        .collect())
 }
 
 pub(crate) async fn drive(
@@ -55,16 +67,23 @@ pub(crate) async fn drive(
             Err(_) => return Err(ERROR),
         }
         loop {
-            let entries = candidates(db, project, run)?;
+            let _ = crate::run::dynamic::notify_ready_humans(db, run);
+            let entries = candidates_with_kind(db, project, run)?;
             let limit = crate::settings::read(&tasks::ready(db)?)?.parallel_workers;
             let mut active = entries
                 .iter()
-                .filter(|(_, state)| state == "running")
+                .filter(|(_, state, _)| state == "running")
                 .count();
             if entries.is_empty() && jobs.is_empty() {
                 break;
             }
-            for (key, state) in entries {
+            let mut expanded = false;
+            for (key, state, kind) in entries {
+                if kind == "expand" && state == "ready" {
+                    crate::run::dynamic::run_expand(db, run, &key)?;
+                    expanded = true;
+                    continue;
+                }
                 if state == "ready" && active >= limit {
                     continue;
                 }
@@ -81,6 +100,9 @@ pub(crate) async fn drive(
                     active += 1;
                 }
             }
+            if expanded {
+                continue;
+            }
             // Other windows can approve a step or change the limit while this process owns the lease.
             tokio::select! {
                 Some(result) = jobs.join_next() => result.map_err(|_| "worker 执行中断")??,
@@ -88,7 +110,7 @@ pub(crate) async fn drive(
             }
         }
         lease.unlock().map_err(|_| ERROR)?;
-        if candidates(db, project, run)?.is_empty() {
+        if candidates_with_kind(db, project, run)?.is_empty() {
             return Ok(());
         }
     }

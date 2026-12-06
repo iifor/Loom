@@ -1,13 +1,14 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Button, Flex, Popconfirm, Progress } from 'antd';
 import { GitDiffIcon, PulseIcon } from '@phosphor-icons/react';
 import { invoke } from '@tauri-apps/api/core';
 import { ProposalPanel, proposalOpen } from './ProposalPanel';
+import { HumanGatePanel } from './HumanGatePanel';
 import { RunProgressSidebar } from './RunProgressSidebar';
 import { AgentMark } from '../agent/AgentMark';
 import { Markdown } from '../../shared/Markdown';
 import { RunTrace } from './RunTrace';
-import { inQueue, runState, states, type Run, type Task } from './useTaskRuns';
+import { inQueue, isHumanWaiting, runState, states, type Run, type Task } from './useTaskRuns';
 import './run.css';
 
 interface ProgressProps {
@@ -30,13 +31,27 @@ function RunProgress({directory, run, refresh, review, session}: ProgressProps) 
   const [busy, setBusy] = useState('');
   const [focus, setFocus] = useState<string>();
   const detail = useRef<HTMLDivElement>(null);
+  const notified = useRef<Set<string>>(new Set());
   const [tracing, setTracing] = useState(false);
   const current = run.tasks.filter(t => t.state !== 'superseded' && t.state !== 'returned');
+  const waitingHuman = current.find(isHumanWaiting);
   const priority = ['running','failed','awaiting_approval','ready'].find(state => current.some(t => t.state === state));
-  const currentStep = current.find(t => t.state === priority)
+  const currentStep = waitingHuman
+    ?? current.find(t => t.state === priority)
     ?? [...current].reverse().find(t => t.result) ?? current[0];
   const selected = run.tasks.find(t => t.key === focus) ?? currentStep;
   const selectedKey = selected?.key ?? (run.planned_steps?.includes(focus ?? '') ? focus : run.planned_steps?.[0]);
+
+  useEffect(() => {
+    if (!waitingHuman) return;
+    const token = `${run.id}:${waitingHuman.key}`;
+    if (notified.current.has(token)) return;
+    notified.current.add(token);
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      new Notification(`待人工接管：${waitingHuman.key}`, { body: run.title });
+    }
+  }, [run.id, run.title, waitingHuman]);
+
   function inspect(key: string | undefined) {
     setFocus(key);
     requestAnimationFrame(() => detail.current?.scrollIntoView({block:'start'}));
@@ -53,14 +68,20 @@ function RunProgress({directory, run, refresh, review, session}: ProgressProps) 
   }
   function renderStep(task: Task) {
     const files = run.delivery_files?.[task.key] ?? [];
+    const humanWaiting = canDispatch && isHumanWaiting(task);
     return <section className="run-step-detail" aria-label={'步骤详情：' + task.key}>
-      <header><h2>{task.key}</h2><AgentMark agent={task.agent}/><span className="step-state">{states[task.state] ?? task.state}</span></header>
+      <header>
+        <h2>{task.key}</h2>
+        {(!task.step_kind || task.step_kind === 'agent') && <AgentMark agent={task.agent}/>}
+        <span className="step-state">{humanWaiting ? '待人工接管' : (states[task.state] ?? task.state)}</span>
+      </header>
       <div className="step-content"><p>{task.prompt}</p>
         {task.needs.length > 0 && <div className="context-line">依赖 {task.needs.join('、')}</div>}
         {files.length > 0 && <div className="run-deliveries"><span>交付清单</span>{files.map(file=><code key={file}>{file}</code>)}</div>}
         {task.result && <Markdown className="step-result" text={task.result}/>}
+        {humanWaiting && <HumanGatePanel key={task.key} directory={directory} run={run} task={task} refresh={refresh} review={review}/>}
         <Flex gap="small" wrap>
-          {canDispatch && task.state==='awaiting_approval' && !open && <>
+          {canDispatch && !humanWaiting && task.state==='awaiting_approval' && !open && <>
             <Button type="primary" loading={busy===task.key} onClick={()=>gate(task.key,true)}>放行此步骤</Button>
             <Popconfirm title="拒绝此步骤，并取消依赖它的后续步骤？" onConfirm={()=>gate(task.key,false)}><Button disabled={!!busy}>拒绝</Button></Popconfirm>
           </>}

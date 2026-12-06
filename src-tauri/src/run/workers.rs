@@ -17,13 +17,17 @@ use uuid::Uuid;
 const STORE_ERROR: &str = "无法记录 worker 派发状态";
 
 pub(crate) struct Job {
-    agent: String,
-    tuning: providers::Tuning,
-    id: Uuid,
-    prompt: String,
+    pub(crate) agent: String,
+    pub(crate) tuning: providers::Tuning,
+    pub(crate) id: Uuid,
+    pub(crate) prompt: String,
     subscription: Option<subscription::Stage>,
-    restored: bool,
-    limit: std::time::Duration,
+    pub(crate) restored: bool,
+    pub(crate) limit: std::time::Duration,
+    pub(crate) step_kind: String,
+    pub(crate) executor_json: String,
+    pub(crate) routes_json: String,
+    pub(crate) code_base_ref: Option<String>,
     _lease: File,
 }
 
@@ -62,24 +66,42 @@ pub(crate) fn claim_step(
         .map_err(|_| STORE_ERROR)?;
     let row = tx
         .query_row(
-            "SELECT t.dispatch_state,t.prompt,d.workspace_id,t.agent,t.model,t.effort FROM dispatchable_tasks t
-         JOIN runs r ON r.id=t.run_id LEFT JOIN worker_dispatches d USING(run_id,step_key)
-         WHERE r.project=?1 AND r.id=?2 AND t.step_key=?3",
+            "SELECT t.dispatch_state,t.prompt,d.workspace_id,t.agent,t.model,t.effort,
+                    t.step_kind,t.executor_json,t.routes_json,t.code_base_ref
+             FROM dispatchable_tasks t
+             JOIN runs r ON r.id=t.run_id LEFT JOIN worker_dispatches d USING(run_id,step_key)
+             WHERE r.project=?1 AND r.id=?2 AND t.step_key=?3",
             params![project.to_str().ok_or("仓库路径编码不受支持")?, run, key],
             |r| {
                 Ok((
                     r.get::<_, String>(0)?,
-                    r.get(1)?,
+                    r.get::<_, String>(1)?,
                     r.get::<_, Option<String>>(2)?,
-                    r.get(3)?,
+                    r.get::<_, String>(3)?,
                     r.get::<_, Option<String>>(4)?,
                     r.get::<_, Option<String>>(5)?,
+                    r.get::<_, String>(6)?,
+                    r.get::<_, String>(7)?,
+                    r.get::<_, String>(8)?,
+                    r.get::<_, Option<String>>(9)?,
                 ))
             },
         )
         .optional()
         .map_err(|_| STORE_ERROR)?;
-    let Some((state, prompt, workspace, agent, model, effort)) = row else {
+    let Some((
+        state,
+        prompt,
+        workspace,
+        agent,
+        model,
+        effort,
+        step_kind,
+        executor_json,
+        routes_json,
+        code_base_ref,
+    )) = row
+    else {
         return if scheduled {
             Ok(None)
         } else {
@@ -127,6 +149,10 @@ pub(crate) fn claim_step(
                         subscription,
                         restored: true,
                         limit,
+                        step_kind,
+                        executor_json,
+                        routes_json,
+                        code_base_ref,
                         _lease: lock,
                     }));
                 }
@@ -202,6 +228,10 @@ pub(crate) fn claim_step(
         subscription,
         restored: false,
         limit,
+        step_kind,
+        executor_json,
+        routes_json,
+        code_base_ref,
         _lease: lock,
     }))
 }
@@ -307,7 +337,7 @@ fn judge<'a>(
     }
 }
 
-fn still_running(conn: &Connection, run: &str, key: &str) -> Result<bool, &'static str> {
+pub(crate) fn still_running(conn: &Connection, run: &str, key: &str) -> Result<bool, &'static str> {
     conn.query_row(
         "SELECT status='running' FROM tasks WHERE run_id=? AND step_key=?",
         params![run, key],
@@ -324,6 +354,18 @@ pub(crate) async fn perform(
     key: &str,
     job: Job,
 ) -> Result<(), &'static str> {
+    if job.step_kind == "command" {
+        return crate::run::dynamic::perform_command(db, project, store, run, key, job).await;
+    }
+    if job.subscription.is_none()
+        && crate::run::dynamic::is_dynamic_step(
+            &job.step_kind,
+            &job.executor_json,
+            &job.routes_json,
+        )
+    {
+        return crate::run::dynamic::perform_dynamic_agent(db, project, store, run, key, job).await;
+    }
     let setup = async {
         let id = job.id.to_string();
         let path = if job.restored && store.join(&id).exists() {

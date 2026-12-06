@@ -3,12 +3,22 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { invoke } from '@tauri-apps/api/core';
 import { proposalOpen, type Proposal } from './ProposalPanel';
 
-export interface Task { dispatch_order?:number | null; original_step?:string | null; requires_approval:boolean; agent: string; model?: string | null; effort?: string | null; key: string; state: string; prompt: string; needs: string[]; workspace?: string; result?: string }
+export interface Task {
+  dispatch_order?:number | null; original_step?:string | null; requires_approval:boolean; agent: string;
+  model?: string | null; effort?: string | null; key: string; state: string; prompt: string; needs: string[];
+  workspace?: string; result?: string;
+  step_kind?: 'agent' | 'command' | 'human' | 'expand';
+  parent_key?: string | null;
+  output_json?: string | null;
+  routes?: string[];
+}
 export interface RunControl {
   phase: 'queued'|'planning'|'question'|'running'|'cancelling'|'cancelled'|'succeeded'|'failed';
   legacy_free?:boolean; paused:boolean; revision:number; sequence:number; guidance:string; detail:string;
 }
 export const inQueue = (run:Run) => !!run.control && !['cancelled','succeeded','failed'].includes(run.control.phase);
+export const isHumanWaiting = (task: Task) =>
+  task.step_kind === 'human' && (task.state === 'ready' || task.state === 'awaiting_approval');
 export interface Run { planned_steps?:string[]; planned_agents?:Record<string,string>; delivery_files?:Record<string,string[]>; control?:RunControl; id: string; title: string; created_at: number; tasks: Task[]; change?: Proposal; events: {topic:string;artifact?:string | null; artifacts?:string[]}[] }
 export const states: Record<string, string> = {
   returned:'已打回',superseded:'历史轮次',
@@ -19,6 +29,7 @@ export function runState(run: Run) {
   if (run.control?.paused) return 'paused';
   if (run.control && run.control.phase!=='running') return run.control.phase;
   if (proposalOpen(run.change)) return 'pending';
+  if (run.tasks.some(isHumanWaiting)) return 'awaiting_approval';
   for (const state of ['running', 'failed', 'awaiting_approval', 'ready', 'cancelled', 'waiting']) {
     if (run.tasks.some(task => task.state === state)) return state;
   }
@@ -48,7 +59,11 @@ export function runDigest(run: Run): RunDigest {
   switch (state) {
     case 'question': return { state, line: '等你回答' + (detail ? '：' + detail : ''), attention: 'action' };
     case 'pending': return { state, line: '流程变更待确认', attention: 'action' };
-    case 'awaiting_approval': return { state, line: '待放行：' + keys('awaiting_approval'), attention: 'action' };
+    case 'awaiting_approval': {
+      const waitingHumans = tasks.filter(isHumanWaiting).map(t => t.key);
+      if (waitingHumans.length) return { state, line: '待人工接管：' + waitingHumans.join('、'), attention: 'action' };
+      return { state, line: '待放行：' + keys('awaiting_approval'), attention: 'action' };
+    }
     case 'paused': return { state, line: '已暂停' };
     case 'failed': return { state, line: '失败：' + (keys('failed') || detail || '流程未完成'), attention: 'error' };
     case 'running': {

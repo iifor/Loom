@@ -24,6 +24,7 @@ const SCHEMA: &[&str] = &[
     include_str!("../../migrations/0013_processes.sql"),
     include_str!("../../migrations/0014_trace_spans.sql"),
     include_str!("../../migrations/0015_delivery_files.sql"),
+    include_str!("../../migrations/0016_dynamic_orchestration.sql"),
 ];
 const DB_ERROR: &str = "无法读写本地任务数据库";
 const MIGRATE: &str = "请先在工作台目录执行 pnpm db:migrate 初始化或更新任务存储";
@@ -49,12 +50,16 @@ fn connect(path: &Path, create: bool) -> Result<Connection, &'static str> {
         .map_err(|_| DB_ERROR)?;
     conn.pragma_update(None, "foreign_keys", true)
         .map_err(|_| DB_ERROR)?;
+    conn.pragma_update(None, "synchronous", "NORMAL")
+        .map_err(|_| DB_ERROR)?;
     Ok(conn)
 }
 
 pub(crate) fn migrate(path: &Path) -> Result<(), &'static str> {
     std::fs::create_dir_all(path.parent().ok_or(DB_ERROR)?).map_err(|_| DB_ERROR)?;
     let mut conn = connect(path, true)?;
+    conn.pragma_update(None, "journal_mode", "WAL")
+        .map_err(|_| DB_ERROR)?;
     let tx = conn
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(|_| DB_ERROR)?;
@@ -235,6 +240,10 @@ pub struct Task {
     pub(crate) needs: Vec<String>,
     pub(crate) result: Option<String>,
     pub(crate) workspace: Option<String>,
+    pub(crate) step_kind: String,
+    pub(crate) parent_key: Option<String>,
+    pub(crate) output_json: Option<String>,
+    pub(crate) routes: Vec<String>,
 }
 
 fn load(conn: &mut Connection, project: &str) -> rusqlite::Result<Vec<Run>> {
@@ -322,7 +331,8 @@ pub(crate) fn load_steps(conn: &Connection, run: &str) -> rusqlite::Result<Vec<T
     let mut tasks = conn.prepare(
         "SELECT t.step_key,CASE WHEN e.topic GLOB 'flow.replaced.return.*' THEN 'returned'
             WHEN e.topic IS NOT NULL THEN 'superseded' ELSE t.dispatch_state END,
-            t.prompt,t.result,d.workspace_id,t.agent,t.requires_approval,t.model,t.effort,d.rowid FROM dispatchable_tasks t
+            t.prompt,t.result,d.workspace_id,t.agent,t.requires_approval,t.model,t.effort,d.rowid,
+            t.step_kind,t.parent_key,t.output_json,t.routes_json FROM dispatchable_tasks t
          LEFT JOIN worker_dispatches d USING(run_id,step_key)
          LEFT JOIN subscription_events e ON e.run_id=t.run_id AND e.target_step=t.step_key AND e.topic GLOB 'flow.replaced.*'
          WHERE t.run_id=?1 ORDER BY t.ordinal",
@@ -331,6 +341,10 @@ pub(crate) fn load_steps(conn: &Connection, run: &str) -> rusqlite::Result<Vec<T
         "SELECT needs FROM task_dependencies WHERE run_id=?1 AND step_key=?2 ORDER BY needs",
     )?;
     for row in tasks.query_map([run], |r| {
+        let routes_raw: String = r.get(13)?;
+        let routes = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&routes_raw)
+            .map(|m| m.into_iter().map(|(k, _)| k).collect())
+            .unwrap_or_default();
         Ok(Task {
             key: r.get(0)?,
             state: r.get(1)?,
@@ -344,6 +358,10 @@ pub(crate) fn load_steps(conn: &Connection, run: &str) -> rusqlite::Result<Vec<T
             effort: r.get(8)?,
             dispatch_order: r.get(9)?,
             original_step: None,
+            step_kind: r.get(10)?,
+            parent_key: r.get(11)?,
+            output_json: r.get(12)?,
+            routes,
         })
     })? {
         let mut task = row?;
@@ -773,5 +791,51 @@ exit 1
         assert_eq!(runs[1].tasks[0].state, "ready");
         assert_eq!(runs[1].tasks[0].needs, ["implement"]);
         assert!(load(&mut db, "other").unwrap().is_empty());
+    }
+
+    #[test]
+    fn migration_enables_wal_and_dynamic_columns() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("tasks.db");
+        migrate(&path).unwrap();
+        let mut db = ready(&path).unwrap();
+        let mode: String = db
+            .pragma_query_value(None, "journal_mode", |r| r.get(0))
+            .unwrap();
+        assert_eq!(mode.to_ascii_lowercase(), "wal");
+
+        let id = insert_run(&mut db, "repo", "dynamic", &[step("plan", &[])]).unwrap();
+        let (kind, exec, routes, output, parent, base): (
+            String,
+            String,
+            String,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+        ) = db
+            .query_row(
+                "SELECT step_kind,executor_json,routes_json,output_json,parent_key,code_base_ref FROM tasks WHERE run_id=?1 AND step_key='plan'",
+                [&id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)),
+            )
+            .unwrap();
+        assert_eq!(kind, "agent");
+        assert_eq!(exec, "{}");
+        assert_eq!(routes, "{}");
+        assert!(output.is_none());
+        assert!(parent.is_none());
+        assert!(base.is_none());
+
+        assert!(db
+            .execute(
+                "UPDATE tasks SET step_kind='invalid' WHERE run_id=?1 AND step_key='plan'",
+                [&id],
+            )
+            .is_err());
+        db.execute(
+            "UPDATE tasks SET step_kind='human',parent_key='root',code_base_ref='refs/ifor-workbench/step-bases/1' WHERE run_id=?1 AND step_key='plan'",
+            [&id],
+        )
+        .unwrap();
     }
 }
