@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Checkbox, Flex, Input } from 'antd';
 import { GitDiffIcon } from '@phosphor-icons/react';
-import { invoke } from '@tauri-apps/api/core';
+import { ipcErrorMessage, runApi } from '../../api';
 import type { Run, Task } from './useTaskRuns';
 
 interface PlanTargetFile {
@@ -60,9 +60,15 @@ export function HumanGatePanel({
   review: (workspace: string, stepKey: string) => void;
 }) {
   const plan = useMemo(() => findUpstreamPlan(run, task), [run, task]);
+  const planSignature = useMemo(() => (plan ? JSON.stringify(plan) : ''), [plan]);
   const [selectedIds, setSelectedIds] = useState<string[]>(() => plan?.items?.map(i => i.id) ?? []);
   const [editingJson, setEditingJson] = useState(false);
   const [rawPlanJson, setRawPlanJson] = useState(() => (plan ? JSON.stringify(plan, null, 2) : ''));
+  useEffect(() => {
+    if (editingJson) return;
+    setSelectedIds(plan?.items?.map(i => i.id) ?? []);
+    setRawPlanJson(plan ? JSON.stringify(plan, null, 2) : '');
+  }, [planSignature, editingJson, plan]);
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -119,7 +125,7 @@ export function HumanGatePanel({
 
     setBusy(status);
     try {
-      await invoke('resolve_human_step', {
+      await runApi.resolveHumanStep({
         directory,
         run: run.id,
         stepKey: task.key,
@@ -129,7 +135,7 @@ export function HumanGatePanel({
       });
       refresh();
     } catch (e) {
-      setError(typeof e === 'string' ? e : '提交人工决策失败');
+      setError(ipcErrorMessage(e, '提交人工决策失败'));
     } finally {
       setBusy('');
     }

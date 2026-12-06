@@ -1,7 +1,7 @@
 import { createContext, useCallback, useEffect, useRef, useState } from 'react';
-import { invoke, isTauri } from '@tauri-apps/api/core';
+import { ipcErrorMessage, isTauri, settingsApi, type Settings } from '../../api';
 
-export interface Settings { revision: number; defaultWorker: string; parallelWorkers: number; stepTimeoutMinutes: number }
+export type { Settings } from '../../api';
 
 export function useWorkbenchSettings() {
   const [value, setValue] = useState<Settings>();
@@ -14,12 +14,12 @@ export function useWorkbenchSettings() {
     setLoading(true);
     setError('');
     try {
-      const result = await invoke<Settings>('get_workbench_settings');
+      const result = await settingsApi.get();
       if (request !== latest.current) return false;
       setValue(result);
       return true;
     } catch (e) {
-      if (request === latest.current) setError(typeof e === 'string' ? e : '无法读取本机设置');
+      if (request === latest.current) setError(ipcErrorMessage(e, '无法读取本机设置'));
       return false;
     } finally {
       if (request === latest.current) setLoading(false);

@@ -1,9 +1,5 @@
 use crate::{
-    agent::controlled_cli,
     agent::providers,
-    flow::subscription,
-    flow::templates::Template,
-    run::coordinator,
     run::scheduler,
     run::tasks,
     run::trace::{self, Span},
@@ -27,6 +23,7 @@ static WAKE: Notify = Notify::const_new();
 // Lets the queue react at once to a decision made outside it, such as approving a step.
 pub(crate) fn wake() {
     WAKE.notify_one();
+    crate::events::emit_runs_changed(None);
 }
 
 #[derive(Serialize)]
@@ -66,66 +63,62 @@ pub(crate) fn status(conn: &Connection, id: &str) -> rusqlite::Result<Option<Sta
     .optional()
 }
 
-async fn insert(
+async fn enqueue_record(
     db: &Path,
     store: &Path,
     project: &Path,
     request: &str,
     worker: &str,
-    template: Option<&Template>,
+    template: Option<String>,
 ) -> Result<String, String> {
-    let request = request.trim();
-    if request.is_empty() || request.len() > 20000 || request.contains('\0') {
-        return Err("任务需求为空或超过 20000 字节".into());
-    }
-    if providers::command(worker).is_none() {
-        return Err("该 Agent 尚无 worker 适配器".into());
-    }
-    if let Some(t) = template {
-        t.instantiate(request)?;
-    }
-    let template = template
-        .map(serde_json::to_string)
-        .transpose()
-        .map_err(|_| ERROR)?;
     let snapshot = workspaces::workspace_snapshot(project, store).await?;
     let id = Uuid::new_v4().to_string();
-    let mut conn = tasks::ready(db)?;
-    let tx = conn
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .map_err(|_| ERROR)?;
-    tx.execute(
-        "INSERT INTO runs(id,project,title) VALUES(?1,?2,?3)",
-        params![id, project.to_str().ok_or(ERROR)?, request],
-    )
-    .map_err(|_| ERROR)?;
-    tx.execute(
-        "INSERT INTO run_queue(run_id,request,worker,template) VALUES(?1,?2,?3,?4)",
-        params![id, request, worker, template],
-    )
-    .map_err(|_| ERROR)?;
-    // Pin the initiating worktree before the queued run becomes visible to a dispatcher.
+    let project_str = project.to_str().ok_or(ERROR)?.to_owned();
+    // Pin the initiating worktree ref asynchronously BEFORE acquiring the SQLite write transaction.
     let reference = workspaces::run_base(&id);
     if let Some(hash) = &snapshot {
         let output = workspaces::git(project)
-            .into_std()
             .args(["update-ref", &reference, hash, ""])
             .output()
+            .await
             .map_err(|_| ERROR)?;
         if !output.status.success() {
             return Err("无法保存工作区流程基线".into());
         }
     }
-    if tx.commit().is_err() {
+    let db_path = db.to_path_buf();
+    let id_clone = id.clone();
+    let request_owned = request.to_owned();
+    let worker_owned = worker.to_owned();
+    let inserted = crate::db::run_blocking(move || {
+        let mut conn = tasks::ready(&db_path)?;
+        let tx = conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|_| ERROR)?;
+        tx.execute(
+            "INSERT INTO runs(id,project,title) VALUES(?1,?2,?3)",
+            params![id_clone, project_str, request_owned],
+        )
+        .map_err(|_| ERROR)?;
+        tx.execute(
+            "INSERT INTO run_queue(run_id,request,worker,template) VALUES(?1,?2,?3,?4)",
+            params![id_clone, request_owned, worker_owned, template],
+        )
+        .map_err(|_| ERROR)?;
+        tx.commit().map_err(|_| ERROR)
+    })
+    .await;
+    if inserted.is_err() {
         if let Some(hash) = &snapshot {
             let _ = workspaces::git(project)
-                .into_std()
                 .args(["update-ref", "-d", &reference, hash])
-                .output();
+                .output()
+                .await;
         }
         return Err(ERROR.into());
     }
     WAKE.notify_one();
+    crate::events::emit_runs_changed(Some(&id));
     Ok(id)
 }
 
@@ -142,92 +135,12 @@ pub(crate) async fn insert_dynamic(
     }
     spec.validate()?;
     let template = serde_json::to_string(spec).map_err(|_| ERROR)?;
-    let snapshot = workspaces::workspace_snapshot(project, store).await?;
-    let id = Uuid::new_v4().to_string();
     let worker = spec
         .steps
         .iter()
         .find_map(|s| s.agent.as_deref().filter(|a| providers::command(a).is_some()))
         .unwrap_or("codex");
-    let mut conn = tasks::ready(db)?;
-    let tx = conn
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .map_err(|_| ERROR)?;
-    tx.execute(
-        "INSERT INTO runs(id,project,title) VALUES(?1,?2,?3)",
-        params![id, project.to_str().ok_or(ERROR)?, request],
-    )
-    .map_err(|_| ERROR)?;
-    tx.execute(
-        "INSERT INTO run_queue(run_id,request,worker,template) VALUES(?1,?2,?3,?4)",
-        params![id, request, worker, template],
-    )
-    .map_err(|_| ERROR)?;
-    let reference = workspaces::run_base(&id);
-    if let Some(hash) = &snapshot {
-        let output = workspaces::git(project)
-            .into_std()
-            .args(["update-ref", &reference, hash, ""])
-            .output()
-            .map_err(|_| ERROR)?;
-        if !output.status.success() {
-            return Err("无法保存工作区流程基线".into());
-        }
-    }
-    if tx.commit().is_err() {
-        if let Some(hash) = &snapshot {
-            let _ = workspaces::git(project)
-                .into_std()
-                .args(["update-ref", "-d", &reference, hash])
-                .output();
-        }
-        return Err(ERROR.into());
-    }
-    WAKE.notify_one();
-    Ok(id)
-}
-
-pub(crate) async fn submit(
-    app: &tauri::AppHandle,
-    directory: PathBuf,
-    request: String,
-    worker: Option<String>,
-    template: Option<Template>,
-) -> Result<String, String> {
-    let project = workspaces::project_root(&directory).await?;
-    let db = tasks::path(&app.config().identifier)?;
-    let worker = match worker {
-        Some(w) => w,
-        None => crate::settings::read(&tasks::ready(&db)?)?.default_worker,
-    };
-    insert(
-        &db,
-        &workspaces::store(app)?,
-        &project,
-        &request,
-        &worker,
-        template.as_ref(),
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn enqueue_task(
-    app: tauri::AppHandle,
-    directory: PathBuf,
-    request: String,
-    worker: Option<String>,
-    subscription: bool,
-) -> Result<String, String> {
-    if !subscription {
-        return Ok(crate::session::sessions::new_free_chat(
-            app, directory, worker, request, None, None, None, None,
-        )
-        .await?
-        .id);
-    }
-    let template = crate::flow::templates::default_flow(&app)?;
-    submit(&app, directory, request, worker, Some(template)).await
+    enqueue_record(db, store, project, request, worker, Some(template)).await
 }
 
 fn update(
@@ -370,129 +283,56 @@ pub async fn control_task(
     )?)
 }
 
-struct Prepared {
-    question: String,
-    steps: Vec<tasks::Step>,
-    outputs: Option<Vec<subscription::Output>>,
-}
-async fn prepare(db: &Path, project: &Path, id: &str) -> Result<(), &'static str> {
+async fn prepare(db: &Path, _project: &Path, id: &str) -> Result<(), &'static str> {
     let conn = tasks::ready(db)?;
-    let (request, worker, template_raw): (String, String, Option<String>) = conn
+    let (request, template_raw): (String, Option<String>) = conn
         .query_row(
-            "SELECT request,worker,template FROM run_queue WHERE run_id=?",
+            "SELECT request,template FROM run_queue WHERE run_id=?",
             [id],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .map_err(|_| ERROR)?;
-    let is_v2 = template_raw
+    let spec: Option<crate::flow::protocol::FlowSpec> = template_raw
         .as_deref()
-        .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
-        .is_some_and(|v| v.get("version").and_then(|n| n.as_u64()) == Some(2));
-    if is_v2 {
-        let spec: crate::flow::protocol::FlowSpec =
-            serde_json::from_str(template_raw.as_deref().unwrap_or_default()).map_err(|_| ERROR)?;
-        spec.validate().map_err(|_| "动态流程模板无效")?;
-        let mut conn = tasks::ready(db)?;
-        let tx = conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .map_err(|_| ERROR)?;
-        let changed = tx
-            .execute(
-                "UPDATE run_queue SET phase='running',detail='' WHERE run_id=?1 AND phase='planning'",
-                [id],
-            )
-            .map_err(|_| ERROR)?;
-        if changed == 1 {
-            let keys: Vec<_> = spec.steps.iter().map(|s| s.key.as_str()).collect();
-            trace::keep(
-                &tx,
-                id,
-                Span::schedule(
-                    None,
-                    "开始运行",
-                    true,
-                    format!("按动态流程生成步骤：{}", keys.join("、")),
-                ),
-            );
-            crate::flow::expand::write_flow_steps(&tx, id, &spec, &request, 0)
-                .map_err(|_| "无法初始化动态流程步骤")?;
-        }
-        return tx.commit().map_err(|_| ERROR);
-    }
-    let template: Option<Template> = template_raw
-        .map(|s| serde_json::from_str(&s))
-        .transpose()
+        .and_then(|s| serde_json::from_str(s).ok())
+        .filter(|s: &crate::flow::protocol::FlowSpec| s.version == 2);
+    let mut conn = tasks::ready(db)?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(|_| ERROR)?;
-    let template = template.as_ref();
-    let worker = worker.as_str();
-    let request = request.as_str();
-    let operation = |input: String| async move {
-        if let Some(t) = template {
-            let steps = t
-                .instantiate(request)
-                .map_err(|_| "本次需求超过模板限制，或模板无效")?;
-            providers::check_installed(&steps).await?;
-            Ok(Prepared {
-                question: String::new(),
-                steps,
-                outputs: t.subscription.then(|| t.outputs()),
-            })
-        } else {
-            let capture = std::sync::Mutex::default();
-            let started = trace::now_ms();
-            let plan = coordinator::plan(db, project, &input, &[], worker, &capture).await;
-            let capture = capture.into_inner().unwrap_or_default();
-            let result = plan.as_ref().map(|_| "").map_err(|err| *err);
-            trace::keep_at(
-                db,
-                id,
-                Span::model(None, "规划步骤", "codex", None, started, capture, result),
-            );
-            let plan = plan?;
-            let steps = if plan.question.trim().is_empty() {
-                coordinator::steps_with_summary(plan.steps, request)?
-            } else {
-                Vec::new()
-            };
-            Ok(Prepared {
-                question: plan.question,
-                steps,
-                outputs: None,
-            })
-        }
+    let Some(spec) = spec else {
+        let msg = "旧版 v1 流程已下线，请使用 v2 编排流程重新发起";
+        trace::keep(&tx, id, Span::schedule(None, "规划失败", false, msg));
+        tx.execute(
+            "UPDATE run_queue SET phase='failed',detail=? WHERE run_id=? AND phase='planning'",
+            params![msg, id],
+        )
+        .map_err(|_| ERROR)?;
+        return tx.commit().map_err(|_| ERROR);
     };
-    controlled_cli::run(db, id, request, Duration::from_secs(300), operation, |tx, result| {
-        let plan = match result {
-            Ok(plan) => plan,
-            Err(err) => {
-                trace::keep(tx, id, Span::schedule(None, "规划失败", false, err));
-                tx.execute(
-                    "UPDATE run_queue SET phase='failed',detail=? WHERE run_id=? AND phase='planning'",
-                    params![err, id],
-                ).map_err(|_| ERROR)?;
-                return Ok(());
-            }
-        };
-        let phase = if plan.steps.is_empty() { "question" } else { "running" };
-        let changed = tx.execute(
-            "UPDATE run_queue SET phase=?,detail=? WHERE run_id=? AND phase='planning'",
-            params![phase, plan.question, id],
-        ).map_err(|_| ERROR)?;
-        if changed == 1 {
-            let summary = if plan.steps.is_empty() {
-                format!("需要用户答复：{}", plan.question)
-            } else {
-                let keys: Vec<_> = plan.steps.iter().map(|s| s.key.as_str()).collect();
-                format!("{}步骤：{}", if template.is_some() { "按模板生成" } else { "" }, keys.join("、"))
-            };
-            trace::keep(tx, id, Span::schedule(None, "开始运行", true, summary));
-            tasks::write_steps(tx, id, &plan.steps, 0)?;
-            if let Some(outputs) = plan.outputs {
-                subscription::write_contracts(tx, id, &plan.steps, &outputs)?;
-            }
-        }
-        Ok(())
-    }).await
+    spec.validate().map_err(|_| "动态流程模板无效")?;
+    let changed = tx
+        .execute(
+            "UPDATE run_queue SET phase='running',detail='' WHERE run_id=?1 AND phase='planning'",
+            [id],
+        )
+        .map_err(|_| ERROR)?;
+    if changed == 1 {
+        let keys: Vec<_> = spec.steps.iter().map(|s| s.key.as_str()).collect();
+        trace::keep(
+            &tx,
+            id,
+            Span::schedule(
+                None,
+                "开始运行",
+                true,
+                format!("按动态流程生成步骤：{}", keys.join("、")),
+            ),
+        );
+        crate::flow::expand::write_flow_steps(&tx, id, &spec, &request, 0)
+            .map_err(|_| "无法初始化动态流程步骤")?;
+    }
+    tx.commit().map_err(|_| ERROR)
 }
 
 fn settle(db: &Path, id: &str) -> Result<(), &'static str> {
@@ -511,7 +351,6 @@ fn settle(db: &Path, id: &str) -> Result<(), &'static str> {
     } else {
         if s.phase != "running"
             || s.paused
-            || crate::run::proposals::held(&tx, id).map_err(|_| ERROR)?
             || steps
                 .iter()
                 .any(|t| matches!(t.state.as_str(), "ready" | "awaiting_approval"))
@@ -615,7 +454,10 @@ pub(crate) async fn listen(db: PathBuf, store: PathBuf) {
                 }),
             );
         }
-        tokio::select! {_=WAKE.notified()=>{},_=tokio::time::sleep(Duration::from_millis(500))=>{}}
+        tokio::select! {
+            _ = WAKE.notified() => {}
+            _ = tokio::time::sleep(Duration::from_secs(5)) => {}
+        }
     }
 }
 
@@ -638,17 +480,18 @@ async fn queue_after(
     run: &str,
     request: &str,
 ) -> Result<String, String> {
-    let (worker, template): (String, Option<String>) = tasks::ready(db)?
+    let template: Option<String> = tasks::ready(db)?
         .query_row(
-            "SELECT q.worker,q.template FROM run_queue q JOIN runs r ON r.id=q.run_id
+            "SELECT q.template FROM run_queue q JOIN runs r ON r.id=q.run_id
          WHERE r.project=? AND q.run_id=?",
             params![project.to_str().ok_or(ERROR)?, run],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| r.get(0),
         )
         .map_err(|_| STALE)?;
-    let template = template.ok_or("请从新建任务开始自由对话")?;
-    let template = serde_json::from_str(&template).map_err(|_| ERROR)?;
-    insert(db, store, project, request, &worker, Some(&template)).await
+    let template = template.ok_or("请从新建任务开始直接对话")?;
+    let spec: crate::flow::protocol::FlowSpec =
+        serde_json::from_str(&template).map_err(|_| "该任务为旧版 v1 流程，请发起新的 v2 编排流程")?;
+    insert_dynamic(db, store, project, request, &spec).await
 }
 
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
@@ -938,23 +781,7 @@ esac
             .unwrap()
             .iter()
             .all(|s| s.state == "cancelled"));
-        let planner = bin.join("free-planner.ticks");
-        wait_for(|| planner.exists()).await;
-        action(&free, "pause");
-        fs::write(bin.join("free-planner.allow"), "").unwrap();
-        tokio::time::sleep(Duration::from_millis(250)).await;
-        assert_eq!(state(&free).phase, "planning");
-        action(&free, "resume");
-        wait_for(|| state(&free).phase == "question").await;
-        update(&db, &repo, &free, "guide", "macOS").unwrap();
-        wait_for(|| {
-            fs::read_to_string(bin.join("free-planner.input"))
-                .unwrap_or_default()
-                .contains("macOS")
-        })
-        .await;
-        action(&free, "cancel");
-        wait_for(|| state(&free).phase == "cancelled").await;
+        let _ = free;
         listener.abort();
     }
 }

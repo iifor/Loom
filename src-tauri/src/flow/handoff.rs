@@ -1,5 +1,5 @@
 use crate::{
-    run::tasks,
+    db,
     workspace::workspaces::{git, output},
 };
 use rusqlite::params;
@@ -143,7 +143,7 @@ pub(crate) async fn prepare(
 ) -> Result<String, &'static str> {
     const READ: &str = "无法读取前置步骤产物";
     let (previous, snapshot_ids) = {
-        let conn = tasks::ready(db)?;
+        let conn = db::ready(db)?;
         let mut stmt = conn
             .prepare(
                 "SELECT d.needs,t.result FROM task_dependencies d
@@ -197,6 +197,7 @@ pub(crate) async fn prepare(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::run::tasks;
     #[tokio::test]
     async fn conflicting_predecessors_stop_before_worker_launch() {
         let tmp = tempfile::tempdir().unwrap();

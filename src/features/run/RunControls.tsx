@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Popconfirm, Tooltip } from 'antd';
 import { ArrowUpIcon, CompassIcon, FlowArrowIcon, PauseIcon, PlayIcon, QueueIcon, StopIcon } from '@phosphor-icons/react';
-import { invoke } from '@tauri-apps/api/core';
+import { ipcErrorMessage, runApi } from '../../api';
 import { TaskComposer } from './TaskComposer';
 import { emptyDraft, hasContent, promptWithAttachments, type MessageDraft } from '../../shared/attachments';
 import { inQueue, type Run, type RunControl } from './useTaskRuns';
@@ -46,16 +46,16 @@ export function RunControls({ directory, run, control, runs, refresh, openRun, o
     try {
       const text = action === 'queue' || action === 'guide' || action === 'change' ? (await promptWithAttachments(message)).trim() : null;
       if (action === 'change') {
-        await invoke('request_change', { directory, run: run.id, request: text });
+        await runApi.requestChange(directory, run.id, text);
       } else if (action === 'queue') {
-        const id = await invoke<string>('queue_next_task', { directory, run: run.id, request: text });
+        const id = await runApi.queueNext(directory, run.id, text);
         onQueued(run.id, id);
       } else {
-        await invoke('control_task', { directory, run: run.id, action, text });
+        await runApi.control(directory, run.id, action, text);
       }
       if (text !== null) updateMessage(current => current === message ? emptyDraft : current);
     } catch (reason) {
-      setError(typeof reason === 'string' ? reason : '操作失败，请重试');
+      setError(ipcErrorMessage(reason, '操作失败，请重试'));
     } finally {
       refresh();
       setBusy(undefined);

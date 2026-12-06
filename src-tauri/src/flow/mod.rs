@@ -1,10 +1,7 @@
 pub mod contract;
-pub mod deliverables;
 pub mod expand;
 pub mod handoff;
 pub mod instructions;
-pub mod processes;
 pub mod protocol;
 pub mod rework;
 pub mod subscription;
-pub mod templates;

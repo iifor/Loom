@@ -1,7 +1,5 @@
 use crate::{
     agent::providers,
-    flow::subscription,
-    run::proposals,
     run::tasks,
     run::trace::{self, Span},
     workspace::workspaces,
@@ -21,7 +19,6 @@ pub(crate) struct Job {
     pub(crate) tuning: providers::Tuning,
     pub(crate) id: Uuid,
     pub(crate) prompt: String,
-    subscription: Option<subscription::Stage>,
     pub(crate) restored: bool,
     pub(crate) limit: std::time::Duration,
     pub(crate) step_kind: String,
@@ -119,7 +116,6 @@ pub(crate) fn claim_step(
     {
         return Ok(None);
     }
-    let subscription = subscription::subscribed_stage(&tx, run, key)?;
     let limit = crate::settings::read(&tx)?.step_timeout();
     // Values were checked when the step was saved; a row that no longer passes runs with the CLI defaults.
     let tuning = providers::Tuning::new(model, effort).unwrap_or_default();
@@ -146,7 +142,6 @@ pub(crate) fn claim_step(
                         tuning,
                         id,
                         prompt,
-                        subscription,
                         restored: true,
                         limit,
                         step_kind,
@@ -161,17 +156,12 @@ pub(crate) fn claim_step(
                     run,
                     key,
                     Err("上次派发已中断，请检查保留的工作区"),
-                    subscription.as_ref(),
-                    None,
                 )?,
                 Err(std::fs::TryLockError::WouldBlock) => {}
                 Err(_) => return Err(STORE_ERROR),
             }
         }
         tx.commit().map_err(|_| STORE_ERROR)?;
-        return Ok(None);
-    }
-    if proposals::held(&tx, run).map_err(|_| STORE_ERROR)? {
         return Ok(None);
     }
     if state != "ready" {
@@ -225,7 +215,6 @@ pub(crate) fn claim_step(
         tuning,
         id,
         prompt,
-        subscription,
         restored: false,
         limit,
         step_kind,
@@ -255,8 +244,6 @@ fn finish(
     run: &str,
     key: &str,
     result: Result<&str, &str>,
-    subscription: Option<&subscription::Stage>,
-    artifact: Option<&Path>,
 ) -> Result<(), &'static str> {
     if !still_running(conn, run, key)? {
         return Ok(());
@@ -292,49 +279,7 @@ fn finish(
         run,
         Span::schedule(Some(key), name, result.is_ok(), text),
     );
-    if let Some(stage) = subscription {
-        stage.publish(conn, run, result.is_ok(), artifact)?;
-    }
     Ok(())
-}
-
-#[derive(Debug, PartialEq)]
-struct Judgement<'a> {
-    failed_verdict: bool,
-    outcome: Result<&'a str, &'a str>,
-    change: Option<&'a str>,
-}
-
-// Reads a finished reply without touching storage. `verdict` is the success marker of a subscribed step.
-fn judge<'a>(
-    reply: Result<&'a str, &'a str>,
-    verdict: Option<&str>,
-    artifact: Result<(), &'a str>,
-) -> Judgement<'a> {
-    let failed_verdict = match (reply, verdict) {
-        (Ok(text), Some(verdict)) => !subscription::accepted(text, verdict),
-        _ => false,
-    };
-    let outcome = match (reply, artifact) {
-        (_, Err(err)) => Err(err),
-        (Ok(text), _) if failed_verdict => Err(text),
-        (reply, _) => reply,
-    };
-    let change = reply
-        .ok()
-        .filter(|_| verdict.is_none())
-        .and_then(|s| s.trim_end().lines().last())
-        .and_then(|line| {
-            line.strip_prefix("LOOM_CHANGE_REQUEST:")
-                .or_else(|| line.strip_prefix("IFOR_CHANGE_REQUEST:"))
-        })
-        .map(str::trim)
-        .filter(|s| !s.is_empty() && s.len() <= 24000);
-    Judgement {
-        failed_verdict,
-        outcome,
-        change,
-    }
 }
 
 pub(crate) fn still_running(conn: &Connection, run: &str, key: &str) -> Result<bool, &'static str> {
@@ -344,6 +289,24 @@ pub(crate) fn still_running(conn: &Connection, run: &str, key: &str) -> Result<b
         |r| r.get(0),
     )
     .map_err(|_| STORE_ERROR)
+}
+
+pub(crate) async fn wait_superseded<T>(
+    db: &Path,
+    run: &str,
+    key: &str,
+) -> Result<T, &'static str> {
+    let conn = tasks::ready(db)?;
+    let mut runs_rx = crate::events::subscribe_runs();
+    loop {
+        tokio::select! {
+            _ = runs_rx.changed() => {}
+            _ = tokio::time::sleep(std::time::Duration::from_secs(3)) => {}
+        }
+        if !still_running(&conn, run, key)? {
+            return Err("本轮已被新的步骤替代");
+        }
+    }
 }
 
 pub(crate) async fn perform(
@@ -357,13 +320,11 @@ pub(crate) async fn perform(
     if job.step_kind == "command" {
         return crate::run::dynamic::perform_command(db, project, store, run, key, job).await;
     }
-    if job.subscription.is_none()
-        && crate::run::dynamic::is_dynamic_step(
-            &job.step_kind,
-            &job.executor_json,
-            &job.routes_json,
-        )
-    {
+    if crate::run::dynamic::is_dynamic_step(
+        &job.step_kind,
+        &job.executor_json,
+        &job.routes_json,
+    ) {
         return crate::run::dynamic::perform_dynamic_agent(db, project, store, run, key, job).await;
     }
     let setup = async {
@@ -402,53 +363,34 @@ pub(crate) async fn perform(
             let tx = conn
                 .transaction_with_behavior(TransactionBehavior::Immediate)
                 .map_err(|_| STORE_ERROR)?;
-            finish(&tx, run, key, Err(err), job.subscription.as_ref(), None)?;
+            finish(&tx, run, key, Err(err))?;
             return tx.commit().map_err(|_| STORE_ERROR);
         }
     };
-    let instruction = if job.subscription.is_some() {
-        job.prompt.clone()
-    } else {
-        format!("{base}\n若发现剩余流程必须调整，请在最终回复最后单列一行 LOOM_CHANGE_REQUEST: 并在同一行给出理由；正常完成时省略该行。")
-    };
     let instruction = if job.restored {
-        format!("{instruction}\n工作台曾在当前步骤暂停。先检查现有工作区和进度，再完成剩余工作。")
+        format!("{base}\n工作台曾在当前步骤暂停。先检查现有工作区和进度，再完成剩余工作。")
     } else {
-        instruction
+        base
     };
     let execute = |input: String| {
         let workspace = &path;
         let job = &job;
         async move {
-            let (prompt, docs) = match &job.subscription {
-                Some(stage) => stage.input(db, run, workspace, &input)?,
-                None => (input, None),
-            };
-            let read_only = job
-                .subscription
-                .as_ref()
-                .is_some_and(|s| s.output.read_only);
             let capture = std::sync::Mutex::default();
             let started = trace::now_ms();
             let turn = providers::worker_turn(
                 &job.agent,
                 workspace,
-                &prompt,
-                read_only,
+                &input,
+                false,
                 job.limit,
                 &job.tuning,
                 &capture,
             );
-            let superseded = async {
-                let conn = tasks::ready(db)?;
-                loop {
-                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-                    if !still_running(&conn, run, key)? {
-                        return Err("本轮已被新的步骤替代");
-                    }
-                }
+            let reply = tokio::select! {
+                result = turn => result,
+                result = wait_superseded(db, run, key) => result,
             };
-            let reply = tokio::select! { result = turn => result, result = superseded => result };
             let name = if job.restored {
                 "步骤执行（恢复）"
             } else {
@@ -466,72 +408,29 @@ pub(crate) async fn perform(
             );
             trace::keep_at(db, run, span);
             let reply = reply?;
-            if let Some(docs) = docs {
-                docs.close().map_err(|_| "无法清理交接工作副本")?;
-            }
             let commit = crate::flow::handoff::snapshot_commit(workspace).await?;
             Ok((reply, commit))
         }
     };
-    let change = crate::agent::controlled_cli::run(
+    crate::agent::controlled_cli::run(
         db,
         run,
         &instruction,
         job.limit,
         execute,
         |tx, result| {
-            if !still_running(tx,run,key)? {return Ok(None);}
+            if !still_running(tx, run, key)? {
+                return Ok(());
+            }
             let result = result.and_then(|(text, commit)| {
                 crate::flow::handoff::publish_snapshot(&path, job.id, &commit)?;
                 Ok(text)
             });
-            let artifact = match (&job.subscription, &result) {
-                (Some(stage), Ok(text)) => stage.save(db, run, text).map(Some),
-                _ => Ok(None),
-            };
-            let file = artifact.as_ref().ok().and_then(|a| a.as_deref());
-            let judgement = judge(
-                result.as_deref().map_err(|err| *err),
-                job.subscription.as_ref().map(|stage| stage.output.verdict.as_str()),
-                artifact.as_ref().map(|_| ()).map_err(|err| *err),
-            );
-            if let (Ok(text), Ok(_)) = (&result,&artifact) {
-                match crate::flow::rework::route(tx, run, key, text, judgement.failed_verdict, file).map_err(|_| "无法记录步骤打回")? {
-                    crate::flow::rework::Decision::Returned => {
-                        trace::keep(tx, run, Span::schedule(Some(key), "打回上游", false, text.as_str()));
-                        return Ok(None);
-                    }
-                    crate::flow::rework::Decision::Stop(reason) => {
-                        trace::keep(tx, run, Span::schedule(Some(key), "打回次数用尽", false, reason.as_str()));
-                        tx.execute("UPDATE tasks SET status='cancelled',result='流程打回已停止' WHERE run_id=? AND status='pending'",[run]).map_err(|_|STORE_ERROR)?;
-                        tx.execute("UPDATE run_queue SET detail=?2 WHERE run_id=?1",params![run,reason.lines().next()]).map_err(|_|STORE_ERROR)?;
-                        finish(tx,run,key,Err(&reason),job.subscription.as_ref(),file)?;
-                        return Ok(None);
-                    }
-                    crate::flow::rework::Decision::Unconfigured => {}
-                }
-            }
-            finish(
-                &tx,
-                run,
-                key,
-                judgement.outcome,
-                job.subscription.as_ref(),
-                file,
-            )?;
-            let change = match judgement.change {
-                Some(text) => {
-                    proposals::begin(&tx, project, run, text)?.map(|id| (id, text.to_owned()))
-                }
-                None => None,
-            };
-            Ok(change)
+            finish(tx, run, key, result.as_deref().map_err(|e| *e))?;
+            Ok(())
         },
     )
     .await?;
-    if let Some((id, request)) = change {
-        let _ = proposals::evaluate(db, project, run, &id, &request).await;
-    }
     Ok(())
 }
 
@@ -609,59 +508,6 @@ mod tests {
         .unwrap();
         (db, run)
     }
-    #[test]
-    fn judge_reads_success_markers_failures_and_change_requests() {
-        let done = "已完成改动\nIMPLEMENTED";
-        assert_eq!(
-            judge(Ok(done), Some("IMPLEMENTED"), Ok(())),
-            Judgement {
-                failed_verdict: false,
-                outcome: Ok(done),
-                change: None
-            }
-        );
-        let failed = "测试未通过\nTESTS_FAILED";
-        assert_eq!(
-            judge(Ok(failed), Some("TESTS_PASSED"), Ok(())),
-            Judgement {
-                failed_verdict: true,
-                outcome: Err(failed),
-                change: None
-            }
-        );
-        // A marker without a report body is not a success.
-        assert!(judge(Ok("TESTS_PASSED"), Some("TESTS_PASSED"), Ok(())).failed_verdict);
-        assert_eq!(
-            judge(Ok(done), Some("IMPLEMENTED"), Err("无法保存步骤交接文档")).outcome,
-            Err("无法保存步骤交接文档")
-        );
-        assert_eq!(
-            judge(Err("CLI 执行超时"), Some("IMPLEMENTED"), Ok(())),
-            Judgement {
-                failed_verdict: false,
-                outcome: Err("CLI 执行超时"),
-                change: None
-            }
-        );
-        let request = "已完成\nLOOM_CHANGE_REQUEST:  需要增加回归测试 ";
-        assert_eq!(
-            judge(Ok(request), None, Ok(())).change,
-            Some("需要增加回归测试")
-        );
-        assert_eq!(
-            judge(Ok("IFOR_CHANGE_REQUEST: 旧流程"), None, Ok(())).change,
-            Some("旧流程")
-        );
-        // Subscribed steps change their flow through returns, not proposals.
-        assert_eq!(judge(Ok(request), Some("IMPLEMENTED"), Ok(())).change, None);
-        assert_eq!(
-            judge(Ok("完成\nLOOM_CHANGE_REQUEST:   "), None, Ok(())).change,
-            None
-        );
-        let long = format!("完成\nLOOM_CHANGE_REQUEST:{}", "长".repeat(8001));
-        assert_eq!(judge(Ok(&long), None, Ok(())).change, None);
-    }
-
     #[test]
     fn only_one_dispatch_per_ready_task_and_recover_lost_owner() {
         let tmp = tempfile::tempdir().unwrap();

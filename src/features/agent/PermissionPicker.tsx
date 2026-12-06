@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import { Dropdown, Modal, type MenuProps } from 'antd';
 import { CheckIcon, HandPalmIcon, ShieldCheckIcon, ShieldWarningIcon, type IconProps } from '@phosphor-icons/react';
-import { agentNames } from '../run/useTaskRuns';
+import { agentNames } from '../../shared/agents';
 import './agent.css';
 
 export type Permission = 'ask' | 'auto' | 'full';

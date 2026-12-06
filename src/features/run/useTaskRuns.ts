@@ -1,25 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { invoke } from '@tauri-apps/api/core';
-import { proposalOpen, type Proposal } from './ProposalPanel';
+import { ipcErrorMessage, runApi, type Run, type Task } from '../../api';
+import { onRunsChanged } from '../../shared/events';
+import { proposalOpen } from './ProposalPanel';
 
-export interface Task {
-  dispatch_order?:number | null; original_step?:string | null; requires_approval:boolean; agent: string;
-  model?: string | null; effort?: string | null; key: string; state: string; prompt: string; needs: string[];
-  workspace?: string; result?: string;
-  step_kind?: 'agent' | 'command' | 'human' | 'expand';
-  parent_key?: string | null;
-  output_json?: string | null;
-  routes?: string[];
-}
-export interface RunControl {
-  phase: 'queued'|'planning'|'question'|'running'|'cancelling'|'cancelled'|'succeeded'|'failed';
-  legacy_free?:boolean; paused:boolean; revision:number; sequence:number; guidance:string; detail:string;
-}
+export type { Run, RunControl, Task } from '../../api';
 export const inQueue = (run:Run) => !!run.control && !['cancelled','succeeded','failed'].includes(run.control.phase);
 export const isHumanWaiting = (task: Task) =>
   task.step_kind === 'human' && (task.state === 'ready' || task.state === 'awaiting_approval');
-export interface Run { planned_steps?:string[]; planned_agents?:Record<string,string>; delivery_files?:Record<string,string[]>; control?:RunControl; id: string; title: string; created_at: number; tasks: Task[]; change?: Proposal; events: {topic:string;artifact?:string | null; artifacts?:string[]}[] }
 export const states: Record<string, string> = {
   returned:'已打回',superseded:'历史轮次',
   queued:'排队中',planning:'规划中',question:'等待答复',paused:'已暂停',cancelling:'正在取消',
@@ -36,7 +24,8 @@ export function runState(run: Run) {
   return run.control?.phase ?? 'succeeded';
 }
 
-export const agentNames: Record<string, string> = { codex: 'Codex', claude: 'Claude', antigravity: 'Antigravity' };
+import { agentNames } from '../../shared/agents';
+export { agentNames } from '../../shared/agents';
 // How a step state reads on antd Steps: done, under way, failed, or not started yet.
 export function stepStatus(state: string): 'finish' | 'process' | 'error' | 'wait' {
   if (state === 'succeeded') return 'finish';
@@ -88,12 +77,16 @@ export function useTaskRuns(directory?: string) {
   // Tauri commands reject with the backend's message string, not an Error.
   const query = useQuery<Run[], unknown>({
     queryKey,
-    queryFn: () => invoke<Run[]>('list_task_runs', {directory}),
+    queryFn: () => runApi.list(directory!),
     enabled: !!directory,
-    // Poll only while something can still change; a failed read waits for an explicit refresh.
-    refetchInterval: ({state}) => state.status !== 'error' && state.data && active(state.data) ? 1200 : false,
+    // Backend events drive live refreshes; keep a coarse 10s fallback while active.
+    refetchInterval: ({state}) => state.status !== 'error' && state.data && active(state.data) ? 10000 : false,
   });
+  useEffect(() => {
+    if (!directory) return;
+    return onRunsChanged(() => void client.invalidateQueries({queryKey: ['task-runs', directory]}));
+  }, [client, directory]);
   const refresh = useCallback(() => void client.invalidateQueries({queryKey}), [client, directory]);
-  const error = query.error ? (typeof query.error === 'string' ? query.error : '无法读取任务记录') : '';
+  const error = query.error ? ipcErrorMessage(query.error, '无法读取任务记录') : '';
   return { runs: query.data ?? noRuns, error, refresh };
 }

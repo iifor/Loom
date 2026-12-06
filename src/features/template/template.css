@@ -1,18 +1,24 @@
 .flow-section-title h2 { margin:0; padding:0; font:600 var(--pc-font-section)/1.5 var(--pc-font-family); color:var(--pc-text); }
 /* The studio fills the tab: name bar, canvas with inspector, launch dock. Only narrow panes fall back to scrolling. */
 .workflow-studio { height:100%; display:flex; flex-direction:column; container-type:inline-size; }
-.workflow-form { flex:1; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
-.workflow-form .ant-form-item { margin-block-end:var(--pc-space-md); }
+.workflow-form { flex:1; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); }
+.workflow-form .ant-form-item { margin-block-end:var(--pc-space-sm); }
 .workflow-bar {
-  display:flex; align-items:center; gap:var(--pc-space-md); min-height:calc(var(--pc-row-height) + 2 * var(--pc-space-sm));
-  padding-inline:var(--pc-space-sm) var(--pc-space-md); border-block-end:1px solid var(--pc-border);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--pc-space-md);
+  min-height:calc(var(--pc-row-height) + 2 * var(--pc-space-sm));
+  padding-inline:var(--pc-space-md); border-block-end:1px solid var(--pc-border); background:var(--pc-surface);
 }
-.workflow-name.ant-input { flex:1; min-width:0; max-width:480px; font-size:var(--pc-font-section); font-weight:600; transition:background-color var(--pc-motion-state); }
+.workflow-bar-identity { display:flex; align-items:center; gap:var(--pc-space-xs); flex:1; min-width:0; }
+.workflow-switch-btn { flex:none; color:var(--pc-muted); }
+.workflow-name.ant-input { flex:1; min-width:120px; max-width:440px; font-size:var(--pc-font-section); font-weight:600; transition:background-color var(--pc-motion-state); }
 .workflow-name.ant-input:is(:hover, :focus) { background:var(--pc-background); }
-.workflow-bar > .inline-option { margin-inline-start:auto; }
-.inline-option { display:inline-flex; align-items:center; gap:var(--pc-space-sm); min-height:var(--pc-row-height); color:var(--pc-muted); }
+.workflow-badge { flex:none; margin:0; font-size:var(--pc-font-caption); color:var(--pc-muted); background:var(--pc-fill); }
+.workflow-bar-actions { display:flex; align-items:center; gap:var(--pc-space-xs); flex:none; }
+.workflow-status { display:inline-flex; align-items:center; gap:4px; margin-inline-end:var(--pc-space-xs); font-size:var(--pc-font-caption); color:var(--pc-muted); }
+.workflow-status[data-saved] { color:var(--pc-success); }
+.workflow-status[data-dirty] { color:var(--pc-warning); }
 /* The floor keeps the canvas usable where the studio is not given a full height, such as inside a dialog. */
-.template-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,360px); min-height:clamp(400px,56vh,620px); background:var(--pc-background); }
+.template-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,400px); min-height:clamp(420px,56vh,640px); background:var(--pc-background); }
 .template-grid:not(:has(.step-inspector)) { grid-template-columns:minmax(0,1fr); }
 .template-grid .flow-section-title {
   margin:0; padding-inline:var(--pc-space-md); min-height:calc(var(--pc-row-height) + 2 * var(--pc-space-sm)); border-block-end:1px solid var(--pc-border);
@@ -97,14 +103,19 @@
 .step-inspector { min-width:0; overflow:auto; border-inline-start:1px solid var(--pc-border); background:var(--pc-surface); }
 .step-inspector > .flow-section-title { position:sticky; top:0; z-index:1; background:var(--pc-surface); }
 .step-inspector h2 small { margin-inline-start:var(--pc-space-sm); color:var(--pc-muted); font:400 var(--pc-font-caption) var(--pc-font-mono); }
-.step-fields { padding:var(--pc-space-md); }
-.step-identity { display:grid; grid-template-columns:1fr 1fr; gap:var(--pc-space-md); }
+.step-fields { padding:var(--pc-space-md); display:grid; gap:var(--pc-space-md); }
+.step-group { display:grid; gap:var(--pc-space-xs); padding-block-end:var(--pc-space-md); border-block-end:1px solid var(--pc-border); }
+.step-group:last-of-type { padding-block-end:0; border-block-end:0; }
+.step-group-title { font-size:var(--pc-font-caption); font-weight:600; color:var(--pc-muted); letter-spacing:.02em; margin-block-end:var(--pc-space-xs); }
+.step-advanced { border-block-start:1px solid var(--pc-border); padding-block-start:var(--pc-space-sm); }
+.step-advanced summary { cursor:pointer; font-size:var(--pc-font-caption); color:var(--pc-muted); user-select:none; margin-block-end:var(--pc-space-sm); }
+.step-advanced summary:hover { color:var(--pc-text); }
+.step-identity { display:grid; grid-template-columns:1fr 1fr; gap:var(--pc-space-sm); }
 .step-identity > * { min-width:0; }
 .step-identity .ant-form-item-control-input-content > label { display:grid; gap:var(--pc-space-sm); }
 .step-identity .ant-select { min-width:0; width:100%; }
 .protocol-preview { white-space:pre-line; }
-.step-options { margin-block-end:var(--pc-space-md); display:flex; flex-wrap:wrap; gap:var(--pc-space-xs) var(--pc-space-lg); }
-.workflow-save { padding-inline:var(--pc-space-xl); }
+.step-options { display:flex; align-items:center; gap:var(--pc-space-lg); min-height:var(--pc-row-height); white-space:nowrap; }
 @container (max-width: 700px) {
   .workflow-studio { height:auto; }
   .workflow-form { grid-template-rows:auto auto auto; }

@@ -243,7 +243,9 @@
 .trace-text { margin:0 !important; color:var(--pc-muted); font-size:var(--pc-font-caption); white-space:pre-wrap; overflow-wrap:anywhere; }
 .trace-detail { animation:var(--pc-fade); }
 .trace-detail .trace-text { max-height:360px; overflow:auto; color:var(--pc-text); }
-.dynamic-flow-select.ant-select { max-width:min(100%, 24ch); }
+.task-template-switch { align-items:center; gap:2px; padding:2px 4px; border:0; border-radius:var(--pc-radius); background:transparent; cursor:pointer; }
+.task-template-switch:hover:not(:disabled) { color:var(--pc-text); background:var(--pc-fill); }
+.task-template-switch:disabled { opacity:.5; cursor:default; }
 .human-gate { display:grid; gap:var(--pc-space-md); padding-top:var(--pc-space-md); border-top:1px solid var(--pc-border); }
 .human-plan-review, .human-final-summary { display:grid; gap:var(--pc-space-sm); }
 .human-plan-goal { margin:0; font-weight:500; color:var(--pc-text); }

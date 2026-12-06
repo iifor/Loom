@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Alert, Button, Collapse, Drawer, Empty, Input, Segmented, Spin, Tooltip } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { invoke } from '@tauri-apps/api/core';
+import { ipcErrorMessage, sessionApi } from '../../api';
 import { ArrowClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, MagnifyingGlassIcon, WarningIcon } from '@phosphor-icons/react';
 import { JsonView, defaultStyles } from 'react-json-view-lite';
 import 'react-json-view-lite/dist/index.css';
@@ -66,7 +66,7 @@ export function FullOutput({ workspace, log, text, open, onClose }: { workspace?
   // The command rejects with the backend's message as a plain string.
   const output = useQuery<string, unknown>({
     queryKey: ['turn_log', workspace, log ?? null],
-    queryFn: () => invoke<string>('turn_log', { workspace, log: log ?? null }),
+    queryFn: () => sessionApi.turnLog(workspace, log ?? null),
     enabled: open && text === undefined, staleTime: log ? Infinity : 0,
   });
   const data = text ?? output.data;
@@ -77,7 +77,7 @@ export function FullOutput({ workspace, log, text, open, onClose }: { workspace?
       {!log && text === undefined && <Tooltip title="刷新"><Button type="text" aria-label="刷新完整输出" icon={<ArrowClockwiseIcon/>}
         loading={output.isFetching} onClick={() => void output.refetch()}/></Tooltip>}
     </>}>
-    {output.isError ? <Alert type="warning" title={typeof output.error === 'string' ? output.error : '无法读取完整输出'}/>
+    {output.isError ? <Alert type="warning" title={ipcErrorMessage(output.error, '无法读取完整输出')}/>
       : data === undefined ? <Spin/>
       : view === 'messages' ? <Messages entries={entries}/>
       : <Suspense fallback={<Spin/>}>

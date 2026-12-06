@@ -1,19 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Drawer, Empty, Segmented, Select, Spin, Tabs, Timeline, Tooltip, Typography, type TimelineProps } from 'antd';
-import { useQuery } from '@tanstack/react-query';
-import { invoke } from '@tauri-apps/api/core';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ipcErrorMessage, runApi, type Span } from '../../api';
 import { ArrowClockwiseIcon, GearSixIcon, TerminalWindowIcon } from '@phosphor-icons/react';
 import { AgentGlyph } from '../agent/AgentMark';
 import { FullOutput } from '../session/FullOutput';
 import { Markdown } from '../../shared/Markdown';
+import { onRunsChanged } from '../../shared/events';
 import { agentNames } from './useTaskRuns';
 
-// Mirrors the backend's `trace::Span`: one model call or one scheduling decision of a run.
-export interface Span {
-  stepKey?: string | null; kind: 'model' | 'schedule'; name: string; status: 'ok' | 'error';
-  startedAt: number; elapsedMs?: number | null; agent?: string | null; model?: string | null; effort?: string | null;
-  input?: string | null; output?: string | null; inputTokens?: number | null; outputTokens?: number | null; log?: string | null;
-}
+export type { Span } from '../../api';
 type Kind = 'all' | Span['kind'];
 
 const tokens = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
@@ -61,12 +57,19 @@ export function RunTrace({ run, live, open, onClose }: { run: string; live: bool
   const [kind, setKind] = useState<Kind>('all');
   const [step, setStep] = useState<string | null>(null);
   const [log, setLog] = useState<Span>();
+  const queries = useQueryClient();
   // The command rejects with the backend's message as a plain string.
   const trace = useQuery<Span[], unknown>({
     queryKey: ['run_trace', run],
-    queryFn: () => invoke<Span[]>('run_trace', { run }),
-    enabled: open, refetchInterval: open && live ? 2000 : false,
+    queryFn: () => runApi.trace(run),
+    enabled: open, refetchInterval: open && live ? 10000 : false,
   });
+  useEffect(() => {
+    if (!open) return;
+    return onRunsChanged(({ runId }) => {
+      if (!runId || runId === run) void queries.invalidateQueries({ queryKey: ['run_trace', run] });
+    });
+  }, [open, run, queries]);
   const spans = trace.data ?? [];
   const steps = useMemo(() => [...new Set(spans.map(s => s.stepKey).filter((k): k is string => !!k))], [spans]);
   const shown = spans.filter(s => (kind === 'all' || s.kind === kind) && (!step || s.stepKey === step));
@@ -83,7 +86,7 @@ export function RunTrace({ run, live, open, onClose }: { run: string; live: bool
   return <Drawer open={open} onClose={onClose} title="运行追踪" size="large" destroyOnHidden
     extra={<Tooltip title="刷新"><Button type="text" aria-label="刷新运行追踪" icon={<ArrowClockwiseIcon/>}
       loading={trace.isFetching} onClick={() => void trace.refetch()}/></Tooltip>}>
-    {trace.isError ? <Alert type="warning" title={typeof trace.error === 'string' ? trace.error : '无法读取运行追踪'}/>
+    {trace.isError ? <Alert type="warning" title={ipcErrorMessage(trace.error, '无法读取运行追踪')}/>
       : trace.data === undefined ? <Spin/>
       : spans.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="这次运行还没有追踪记录"/>
       : <>

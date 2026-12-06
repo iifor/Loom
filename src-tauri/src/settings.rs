@@ -1,4 +1,4 @@
-use crate::{agent::providers, run::tasks};
+use crate::{agent::providers, db};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 
@@ -54,7 +54,7 @@ fn update(conn: &mut Connection, value: Settings) -> Result<Settings, &'static s
 
 #[tauri::command]
 pub fn get_workbench_settings(app: tauri::AppHandle) -> Result<Settings, &'static str> {
-    read(&tasks::ready(&tasks::path(&app.config().identifier)?)?)
+    read(&db::ready(&db::path(&app.config().identifier)?)?)
 }
 #[tauri::command]
 pub fn save_workbench_settings(
@@ -62,7 +62,7 @@ pub fn save_workbench_settings(
     value: Settings,
 ) -> Result<Settings, &'static str> {
     update(
-        &mut tasks::ready(&tasks::path(&app.config().identifier)?)?,
+        &mut db::ready(&db::path(&app.config().identifier)?)?,
         value,
     )
 }
@@ -70,13 +70,14 @@ pub fn save_workbench_settings(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::run::tasks;
     #[test]
     fn settings_survive_reopening_and_control_both_dispatch_paths() {
         let tmp = tempfile::tempdir().unwrap();
         let project = tmp.path();
-        let db = project.join("tasks.db");
-        tasks::migrate(&db).unwrap();
-        let mut conn = tasks::ready(&db).unwrap();
+        let db_path = project.join("tasks.db");
+        db::migrate(&db_path).unwrap();
+        let mut conn = db::ready(&db_path).unwrap();
         let mut value = read(&conn).unwrap();
         let stale = read(&conn).unwrap();
         value.parallel_workers = 1;
@@ -90,7 +91,7 @@ mod tests {
         assert!(update(&mut conn, invalid).is_err());
         assert!(update(&mut conn, stale).is_err());
         assert_eq!(
-            read(&tasks::ready(&db).unwrap()).unwrap().default_worker,
+            read(&db::ready(&db_path).unwrap()).unwrap().default_worker,
             "claude"
         );
         let steps: Vec<_> = ["a", "b"]
@@ -106,20 +107,20 @@ mod tests {
             })
             .collect();
         let run = tasks::insert_run(&mut conn, project.to_str().unwrap(), "test", &steps).unwrap();
-        let _a = crate::run::workers::claim(&db, project, &run, "a")
+        let _a = crate::run::workers::claim(&db_path, project, &run, "a")
             .unwrap()
             .unwrap();
         assert!(
-            crate::run::workers::claim_step(&db, project, &run, "b", true)
+            crate::run::workers::claim_step(&db_path, project, &run, "b", true)
                 .unwrap()
                 .is_none()
         );
-        assert!(crate::run::workers::claim(&db, project, &run, "b").is_err());
+        assert!(crate::run::workers::claim(&db_path, project, &run, "b").is_err());
         let mut value = read(&conn).unwrap();
         value.parallel_workers = 2;
         update(&mut conn, value).unwrap();
         assert!(
-            crate::run::workers::claim_step(&db, project, &run, "b", true)
+            crate::run::workers::claim_step(&db_path, project, &run, "b", true)
                 .unwrap()
                 .is_some()
         );

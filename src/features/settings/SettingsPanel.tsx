@@ -1,7 +1,7 @@
 import { useContext, useEffect, useId, useState } from 'react';
 import { Alert, Button, Form, InputNumber, Popconfirm, Spin } from 'antd';
 import { CheckIcon, DesktopIcon } from '@phosphor-icons/react';
-import { invoke, isTauri } from '@tauri-apps/api/core';
+import { ipcErrorMessage, isTauri, settingsApi } from '../../api';
 import { AgentList } from '../agent/AgentList';
 
 import { SettingsContext, type Settings } from './useWorkbenchSettings';
@@ -58,11 +58,11 @@ export function SettingsPanel({ onDirty }: { onDirty: (dirty: boolean) => void }
     setSaving(true);
     setError('');
     try {
-      settings.acceptSaved(await invoke<Settings>('save_workbench_settings', { value: { ...draft, parallelWorkers: limit, stepTimeoutMinutes: timeout } }));
+      settings.acceptSaved(await settingsApi.save({ ...draft, parallelWorkers: limit, stepTimeoutMinutes: timeout }));
       setDraft(undefined);
       setSaved(true);
     } catch (e) {
-      setError(typeof e === 'string' ? e : '设置保存失败');
+      setError(ipcErrorMessage(e, '设置保存失败'));
     } finally {
       setSaving(false);
     }

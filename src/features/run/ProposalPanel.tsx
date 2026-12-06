@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Alert, Button, Flex, Input, Typography } from 'antd';
-import { invoke } from '@tauri-apps/api/core';
+import { ipcErrorMessage, runApi, type Proposal, type ProposalStep as Step } from '../../api';
 
-interface Step { requires_approval?:boolean; agent: string; key: string; prompt: string; needs: string[] }
-export interface Proposal { id: string; request: string; reason: string; status: string; steps: Step[] }
+export type { Proposal } from '../../api';
 export function proposalOpen(change?: Proposal) {
   return change?.status === 'preparing' || change?.status === 'pending';
 }
@@ -25,13 +24,13 @@ export function ProposalPanel({ directory, run, remaining, change, refresh, ask 
     setError('');
     try {
       if (accept === undefined) {
-        await invoke('request_change', { directory, run, request });
+        await runApi.requestChange(directory, run, request);
         setRequest('');
       } else {
-        await invoke('resolve_change', { directory, run, id: change?.id, accept });
+        await runApi.resolveChange(directory, run, change?.id, accept);
       }
     } catch (reason) {
-      setError(typeof reason === 'string' ? reason : '流程变更操作失败');
+      setError(ipcErrorMessage(reason, '流程变更操作失败'));
     } finally {
       setBusy(false);
       refresh();

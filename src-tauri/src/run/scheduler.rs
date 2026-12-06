@@ -1,7 +1,7 @@
 use crate::{run::tasks, run::workers};
 use std::{
     fs::OpenOptions,
-    path::{Path, PathBuf},
+    path::Path,
     time::Duration,
 };
 use tokio::task::JoinSet;
@@ -31,18 +31,6 @@ fn candidates_with_kind(
     rows.collect::<Result<_, _>>().map_err(|_| ERROR)
 }
 
-#[cfg(test)]
-pub(crate) fn candidates(
-    db: &Path,
-    project: &Path,
-    run: &str,
-) -> Result<Vec<(String, String)>, &'static str> {
-    Ok(candidates_with_kind(db, project, run)?
-        .into_iter()
-        .map(|(k, s, _)| (k, s))
-        .collect())
-}
-
 pub(crate) async fn drive(
     db: &Path,
     project: &Path,
@@ -60,6 +48,7 @@ pub(crate) async fn drive(
         .open(locks.join(id.to_string()))
         .map_err(|_| ERROR)?;
     let mut jobs = JoinSet::new();
+    let mut runs_rx = crate::events::subscribe_runs();
     loop {
         match lease.try_lock() {
             Ok(()) => {}
@@ -78,6 +67,7 @@ pub(crate) async fn drive(
                 break;
             }
             let mut expanded = false;
+            let mut spawned = false;
             for (key, state, kind) in entries {
                 if kind == "expand" && state == "ready" {
                     crate::run::dynamic::run_expand(db, run, &key)?;
@@ -98,15 +88,23 @@ pub(crate) async fn drive(
                         workers::perform(&db, &project, &store, &run, &key, job).await
                     });
                     active += 1;
+                    spawned = true;
                 }
+            }
+            if expanded || spawned {
+                crate::events::emit_runs_changed(Some(run));
             }
             if expanded {
                 continue;
             }
-            // Other windows can approve a step or change the limit while this process owns the lease.
+            // React immediately to local state changes; fall back to 5s for cross-process updates.
             tokio::select! {
-                Some(result) = jobs.join_next() => result.map_err(|_| "worker 执行中断")??,
-                _ = tokio::time::sleep(Duration::from_millis(800)) => {}
+                Some(result) = jobs.join_next() => {
+                    result.map_err(|_| "worker 执行中断")??;
+                    crate::events::emit_runs_changed(Some(run));
+                }
+                _ = runs_rx.changed() => {}
+                _ = tokio::time::sleep(Duration::from_secs(5)) => {}
             }
         }
         lease.unlock().map_err(|_| ERROR)?;
@@ -114,14 +112,6 @@ pub(crate) async fn drive(
             return Ok(());
         }
     }
-}
-
-pub(crate) fn launch(db: PathBuf, project: PathBuf, store: PathBuf, run: String) {
-    tauri::async_runtime::spawn(async move {
-        if let Err(message) = drive(&db, &project, &store, &run).await {
-            eprintln!("流程中断：{message}");
-        }
-    });
 }
 
 #[cfg(test)]

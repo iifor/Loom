@@ -3,8 +3,8 @@ import { Alert } from 'antd';
 import { CliComposer } from '../run/FreeTaskPanel';
 import { hasContent, promptWithAttachments, type MessageDraft } from '../../shared/attachments';
 import { SettingsContext } from '../settings/useWorkbenchSettings';
-import type { Workspace } from '../workspace/Workspaces';
-import { invoke } from '@tauri-apps/api/core';
+import { ipcErrorMessage, sessionApi, type Workspace } from '../../api';
+import { onSessionChanged } from '../../shared/events';
 import './session.css';
 import { AgentMark } from '../agent/AgentMark';
 import { Markdown } from '../../shared/Markdown';
@@ -56,25 +56,30 @@ export function SessionPanel({ directory, workspace, visible, chat, draft, setDr
   useEffect(() => {
     if (!visible) { setLoaded(false); return; }
     let active = true;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     async function poll() {
+      clearTimeout(timer);
       try {
-        const next = await invoke<View>('session_view', { workspace });
+        const next = await sessionApi.view<View>(workspace);
         if (active) {
           setView(next);
           setLoaded(true);
           setReadError('');
-          if (next.running) timer = setTimeout(poll, 500);
+          // Backend events notify start/permission/completion; keep a 1s fallback while streaming.
+          if (next.running) timer = setTimeout(poll, 1000);
         }
       } catch {
         if (active) {
           setReadError('无法读取会话');
-          timer = setTimeout(poll, 1500);
+          timer = setTimeout(poll, 2000);
         }
       }
     }
     void poll();
-    return () => { active = false; clearTimeout(timer); };
+    const stopEvents = onSessionChanged(payload => {
+      if (payload.workspace === workspace) void poll();
+    });
+    return () => { active = false; clearTimeout(timer); stopEvents(); };
   }, [workspace, version, visible]);
 
   const started = view.messages.length > 0;
@@ -89,15 +94,15 @@ export function SessionPanel({ directory, workspace, visible, chat, draft, setDr
     setPending(true);
     setError('');
     try {
-      if (cancel) await invoke('cancel_turn', { workspace });
+      if (cancel) await sessionApi.cancelTurn(workspace);
       else {
         const prompt = await promptWithAttachments(draft);
-        await invoke('send_turn', { directory, workspace, prompt, worker, model: tuning.model ?? null, effort: tuning.effort ?? null, permission });
+        await sessionApi.sendTurn({ directory, workspace, prompt, worker, model: tuning.model ?? null, effort: tuning.effort ?? null, permission });
         follow.current = true;
         sent(draft);
         setView(v => ({ ...v, running: true, agent:worker }));
       }
-    } catch (reason) { setError(typeof reason === 'string' ? reason : '会话操作失败'); }
+    } catch (reason) { setError(ipcErrorMessage(reason, '会话操作失败')); }
     finally { refresh(n => n + 1); setPending(false); }
   }
 

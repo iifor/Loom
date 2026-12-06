@@ -72,19 +72,27 @@ pub async fn list_files(
     }
     list(&folder)
 }
-fn read(path: &Path) -> Result<String, &'static str> {
-    let meta = path.symlink_metadata().map_err(|_| "文件无法读取")?;
+fn read_open(file: &mut fs::File, meta: &fs::Metadata) -> Result<String, &'static str> {
     if !meta.is_file() || meta.len() > LIMIT as u64 {
         return Err("编辑器支持 2 MiB 以内的普通文本文件");
     }
     let mut text = String::new();
-    fs::File::open(path)
-        .and_then(|f| f.take(LIMIT as u64 + 1).read_to_string(&mut text))
+    Read::by_ref(file)
+        .take(LIMIT as u64 + 1)
+        .read_to_string(&mut text)
         .map_err(|_| "文件不是可读的 UTF-8 文本")?;
     if text.len() > LIMIT || text.contains('\0') {
         return Err("文件超过编辑上限或包含二进制内容");
     }
     Ok(text)
+}
+fn read(path: &Path) -> Result<String, &'static str> {
+    let meta = path.symlink_metadata().map_err(|_| "文件无法读取")?;
+    if !meta.is_file() || meta.len() > LIMIT as u64 {
+        return Err("编辑器支持 2 MiB 以内的普通文本文件");
+    }
+    let mut file = fs::File::open(path).map_err(|_| "文件无法读取")?;
+    read_open(&mut file, &meta)
 }
 #[tauri::command]
 pub async fn read_file(
@@ -114,22 +122,22 @@ fn write(
     temp.write_all(content.as_bytes())
         .map_err(|_| "文件写入失败")?;
     if let Some(expected) = expected {
-        let lock = fs::OpenOptions::new()
+        let mut lock = fs::OpenOptions::new()
             .read(true)
             .write(true)
             .open(&path)
             .map_err(|_| "原文件已移动或无法写入")?;
         lock.lock().map_err(|_| "文件正在使用")?;
-        if read(&path)? != expected {
+        let meta = lock.metadata().map_err(|_| "无法读取文件权限")?;
+        if read_open(&mut lock, &meta)? != expected {
             return Err("文件已在磁盘上修改，请重新载入或另存为");
         }
         temp.as_file()
-            .set_permissions(
-                lock.metadata()
-                    .map_err(|_| "无法读取文件权限")?
-                    .permissions(),
-            )
+            .set_permissions(meta.permissions())
             .map_err(|_| "无法保留文件权限")?;
+        // Windows refuses replacing a file while an open handle holds it.
+        #[cfg(windows)]
+        drop(lock);
         temp.persist(path).map_err(|_| "保存文件失败")?;
     } else {
         temp.persist_noclobber(path)

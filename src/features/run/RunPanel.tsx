@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Button, Flex, Popconfirm, Progress } from 'antd';
 import { GitDiffIcon, PulseIcon } from '@phosphor-icons/react';
-import { invoke } from '@tauri-apps/api/core';
+import { ipcErrorMessage, runApi } from '../../api';
 import { ProposalPanel, proposalOpen } from './ProposalPanel';
 import { HumanGatePanel } from './HumanGatePanel';
 import { RunProgressSidebar } from './RunProgressSidebar';
@@ -63,8 +63,8 @@ function RunProgress({directory, run, refresh, review, session}: ProgressProps) 
   const canDispatch = !run.control || (run.control.phase==='running' && !run.control.paused);
   async function gate(key:string,allow:boolean){
     setBusy(key);setError('');
-    try{await invoke('decide_step',{directory,run:run.id,key,allow});refresh();}
-    catch(e){setError(String(e));}finally{setBusy('');}
+    try{await runApi.decideStep(directory,run.id,key,allow);refresh();}
+    catch(e){setError(ipcErrorMessage(e,'步骤确认失败'));}finally{setBusy('');}
   }
   function renderStep(task: Task) {
     const files = run.delivery_files?.[task.key] ?? [];

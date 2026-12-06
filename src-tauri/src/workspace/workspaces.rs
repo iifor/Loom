@@ -290,7 +290,9 @@ pub async fn project_workspaces(
 
 #[tauri::command]
 pub async fn new_workspace(app: AppHandle, directory: PathBuf) -> Result<Workspace, &'static str> {
-    create(&directory, &store(&app)?).await
+    let ws = create(&directory, &store(&app)?).await?;
+    crate::events::emit_workspaces_changed();
+    Ok(ws)
 }
 
 #[cfg(test)]

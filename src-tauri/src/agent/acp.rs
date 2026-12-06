@@ -264,7 +264,7 @@ impl Launch {
             .args(self.args)
             .envs(self.env);
         AcpAgent::new(config).with_debug(move |line, direction| {
-            raw.lock().unwrap().push(direction, line);
+            raw.lock().unwrap_or_else(|e| e.into_inner()).push(direction, line);
         })
     }
 }
@@ -380,7 +380,7 @@ pub(crate) async fn run_turn(
         .on_receive_notification(
             async move |notification: SessionNotification, _cx| {
                 if live.load(Ordering::SeqCst) {
-                    notes.lock().unwrap().apply(&notification.update);
+                    notes.lock().unwrap_or_else(|e| e.into_inner()).apply(&notification.update);
                 }
                 Ok(())
             },
@@ -496,7 +496,7 @@ pub(crate) async fn run_turn(
                         .await?;
                     }
                     Some(_) => {}
-                    None if !setup.modes.is_empty() => progress.lock().unwrap().note(format!(
+                    None if !setup.modes.is_empty() => progress.lock().unwrap_or_else(|e| e.into_inner()).note(format!(
                         "Agent 没有提供所选的权限档位，沿用它当前的模式 {current_mode_id}"
                     )),
                     None => {}
@@ -537,7 +537,7 @@ pub(crate) async fn run_turn(
                             .await?;
                         options = r.config_options;
                     }
-                    None => progress.lock().unwrap().note(format!(
+                    None => progress.lock().unwrap_or_else(|e| e.into_inner()).note(format!(
                         "Agent 不提供{label}「{wanted}」，本轮使用它的默认设置"
                     )),
                 }

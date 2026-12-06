@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { ConfigProvider, theme as antdTheme } from 'antd';
+import { flushSync } from 'react-dom';
 import zhCN from 'antd/locale/zh_CN';
 import { desktopTokens } from './desktop-tokens';
 import { applyDocumentPalette, defaultPalette, palettes, savePalette, savedPalette, type PaletteId } from './palettes';
@@ -28,7 +29,11 @@ export function WorkbenchTheme({ children }: { children: ReactNode }) {
   }, []);
   function select(next: PaletteId) {
     savePalette(next);
-    setId(next);
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => flushSync(() => setId(next)));
+    } else {
+      setId(next);
+    }
   }
   return <ThemeContext.Provider value={{ id, select }}>
     <ConfigProvider locale={zhCN} theme={theme} button={{ autoInsertSpace: false }}>

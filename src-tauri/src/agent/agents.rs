@@ -23,9 +23,9 @@ pub struct InstalledAgent {
 }
 
 fn json_settings(path: &Path) -> serde_json::Value {
-    std::fs::read(path)
+    std::fs::read_to_string(path)
         .ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .and_then(|raw| serde_json::from_str(raw.trim_start_matches('\u{feff}')).ok())
         .unwrap_or_default()
 }
 
@@ -61,12 +61,16 @@ fn configured_model(
                 .map(PathBuf::from)
                 .unwrap_or_else(|| home.join(".codex"));
             let config = std::fs::read_to_string(dir.join("config.toml")).ok()?;
-            config
+            let parsed = config
+                .trim_start_matches('\u{feff}')
                 .parse::<toml::Value>()
-                .ok()?
-                .get("model")?
-                .as_str()
-                .and_then(model_name)
+                .ok()?;
+            let profile_model = parsed
+                .get("profile")
+                .and_then(toml::Value::as_str)
+                .and_then(|name| parsed.get("profiles")?.get(name)?.get("model")?.as_str())
+                .and_then(model_name);
+            profile_model.or_else(|| parsed.get("model")?.as_str().and_then(model_name))
         }
         "antigravity" => json_settings(&home.join(".gemini/antigravity-cli/settings.json"))
             ["model"]
@@ -93,7 +97,7 @@ fn detect(
             let path = agent.commands.iter().find_map(|cmd| find(cmd))?;
             Some(InstalledAgent {
                 configured_model: home.as_deref().and_then(|dir| {
-                    configured_model(&agent.id, dir, |key| std::env::var(key).ok())
+                    configured_model(&agent.id, dir, crate::agent::env::fresh_var)
                 }),
                 worker: crate::agent::providers::command(&agent.id).is_some(),
                 session: crate::agent::providers::command(&agent.id).is_some(),
@@ -106,10 +110,14 @@ fn detect(
 }
 
 #[tauri::command]
-pub async fn detect_agents() -> Result<Vec<InstalledAgent>, &'static str> {
+pub async fn detect_agents(force: Option<bool>) -> Result<Vec<InstalledAgent>, &'static str> {
     let catalog = serde_json::from_str(include_str!("catalog.json"))
         .map_err(|_| "无法读取内置 Agent 清单")?;
-    let env = EnvDiscovery::discover().await;
+    let env = if force.unwrap_or(false) {
+        EnvDiscovery::refresh().await
+    } else {
+        EnvDiscovery::discover().await
+    };
     let runtime = if cfg!(windows) {
         "win32"
     } else if cfg!(target_os = "linux") && std::env::var_os("WSL_DISTRO_NAME").is_some() {
@@ -182,5 +190,25 @@ mod tests {
         std::fs::write(home.join(".claude/settings.json"), "{}").unwrap();
         assert_eq!(configured_model("claude", home, env), None);
         assert_eq!(configured_model("codex", home, |_| None), None);
+
+        // UTF-8 BOM and active Codex profile should be parsed cleanly.
+        std::fs::write(
+            home.join("codex-home/config.toml"),
+            "\u{feff}profile = 'work'\nmodel = 'fallback'\n[profiles.work]\nmodel = 'profile-model'\n",
+        )
+        .unwrap();
+        assert_eq!(
+            configured_model("codex", home, env).as_deref(),
+            Some("profile-model")
+        );
+        std::fs::write(
+            home.join(".claude/settings.json"),
+            "\u{feff}{\"model\":\"bom-sonnet\"}",
+        )
+        .unwrap();
+        assert_eq!(
+            configured_model("claude", home, env).as_deref(),
+            Some("bom-sonnet")
+        );
     }
 }

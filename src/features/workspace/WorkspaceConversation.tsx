@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react';
 import { Alert, Button, Modal, Spin } from 'antd';
 import { ArrowLeftIcon, FolderOpenIcon, GitBranchIcon } from '@phosphor-icons/react';
-import { DynamicFlowStart, FlowStart, TaskModeSwitch, type TaskMode } from '../run/FreeTaskPanel';
+import { FlowStart, TaskModeSwitch, type TaskMode } from '../run/FreeTaskPanel';
 import { SessionPanel } from '../session/SessionPanel';
 import { emptyDraft, type MessageDraft } from '../../shared/attachments';
 import { RunCard } from '../run/RunCard';
 import { RunPanel } from '../run/RunPanel';
 import { RunControls } from '../run/RunControls';
-import { TemplatePanel } from '../template/TemplatePanel';
+import { loadPanel } from '../../shared/loadPanel';
 import { inQueue, useTaskRuns } from '../run/useTaskRuns';
 import type { Workspace } from './Workspaces';
 import './shell.css';
+
+const TemplatePanel = loadPanel(() => import('../template/TemplatePanel').then(m => m.TemplatePanel));
 
 interface Props {
   visible: boolean;
@@ -32,7 +34,7 @@ export function WorkspaceConversation({directory, workspace, visible, draft, set
   const preference = 'ifor-workbench.workspace-mode/' + workspace.id;
   const [chosen, setChosen] = useState<TaskMode>(() => {
     const saved = localStorage.getItem(preference);
-    return saved === 'subscription' || saved === 'dynamic' ? saved : 'free';
+    return saved === 'flow' || saved === 'subscription' || saved === 'dynamic' ? 'flow' : 'free';
   });
   const [chatting, setChatting] = useState(false);
   const [selectedAgent,setSelectedAgent] = useState<string>();
@@ -44,8 +46,7 @@ export function WorkspaceConversation({directory, workspace, visible, draft, set
   const editorDirty = useRef(false);
   const [modal,holder] = Modal.useModal();
   // Once a task has started its mode is fixed: a conversation stays a conversation, a flow stays a flow.
-  const hasDynamicRun = runs.some(r => r.tasks.some(t => t.step_kind && t.step_kind !== 'agent'));
-  const fixed: TaskMode | undefined = workspace.chat || chatting ? 'free' : runs.length ? (hasDynamicRun ? 'dynamic' : 'subscription') : undefined;
+  const fixed: TaskMode | undefined = workspace.chat || chatting ? 'free' : runs.length ? 'flow' : undefined;
   const mode = fixed ?? chosen;
   const selected = following.map(id => runs.find(run => run.id === id));
   const current = selected.find(run => run && inQueue(run)) ?? selected.at(-1);
@@ -56,13 +57,9 @@ export function WorkspaceConversation({directory, workspace, visible, draft, set
     if (!editorDirty.current || await modal.confirm({title:'放弃本次流程编辑？',okText:'放弃',cancelText:'继续编辑'})) setEditing(false);
   }
   const modeSwitch = !fixed && <TaskModeSwitch mode={mode} disabled={starting} onChange={next => {setChosen(next); localStorage.setItem(preference,next);}}/>;
-  const flowInput = mode === 'dynamic'
-    ? <DynamicFlowStart directory={workspace.path} queued={runs.some(inQueue)} busy={starting} setBusy={setStarting}
-        value={flowDraft} onChange={value=>updateFlowDraft(()=>value)} onCreated={refresh}
-        onSent={value=>updateFlowDraft(old=>old===value?emptyDraft:old)} leading={modeSwitch}/>
-    : <FlowStart directory={workspace.path} queued={runs.some(inQueue)} busy={starting} setBusy={setStarting}
-        value={flowDraft} onChange={value=>updateFlowDraft(()=>value)} onCreated={refresh}
-        onSent={value=>updateFlowDraft(old=>old===value?emptyDraft:old)} editFlow={()=>setEditing(true)} leading={modeSwitch}/>;
+  const flowInput = <FlowStart directory={workspace.path} queued={runs.some(inQueue)} busy={starting} setBusy={setStarting}
+    value={flowDraft} onChange={value=>updateFlowDraft(()=>value)} onCreated={refresh}
+    onSent={value=>updateFlowDraft(old=>old===value?emptyDraft:old)} editFlow={()=>setEditing(true)} leading={modeSwitch}/>;
   return <section className="workspace-conversation">
     {holder}
     {current ? <>

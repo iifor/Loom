@@ -1,5 +1,5 @@
 import { CodeIcon, CpuIcon, PlanetIcon, SparkleIcon } from '@phosphor-icons/react';
-import { agentNames } from '../run/useTaskRuns';
+import { agentNames } from '../../shared/agents';
 import './agent.css';
 
 export const agentIcons: Record<string, typeof CpuIcon> = { claude: SparkleIcon, codex: CodeIcon, antigravity: PlanetIcon };

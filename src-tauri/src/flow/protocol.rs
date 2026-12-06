@@ -51,6 +51,10 @@ fn flows_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
         .join("v2"))
 }
 
+fn is_built_in_id(id: &str) -> bool {
+    id == BUILT_IN_ID
+}
+
 pub fn list_in_dir(dir: &Path) -> Result<Vec<SavedFlow>, String> {
     let mut flows = vec![SavedFlow {
         id: BUILT_IN_ID.to_owned(),
@@ -75,8 +79,8 @@ pub fn list_in_dir(dir: &Path) -> Result<Vec<SavedFlow>, String> {
         }
         if let Ok(yaml) = std::fs::read_to_string(&path) {
             if let Ok(spec) = parse_v2(&yaml) {
-                if stem == BUILT_IN_ID {
-                    flows[0] = SavedFlow {
+                if let Some(slot) = flows.iter_mut().find(|f| f.id == stem) {
+                    *slot = SavedFlow {
                         id: stem.to_owned(),
                         built_in: true,
                         yaml,
@@ -113,7 +117,7 @@ pub fn save_in_dir(dir: &Path, id: &str, yaml: &str) -> Result<SavedFlow, String
     temp.persist(&target).map_err(|_| "保存动态流程文件失败")?;
     Ok(SavedFlow {
         id: id.to_owned(),
-        built_in: id == BUILT_IN_ID,
+        built_in: is_built_in_id(id),
         yaml: yaml.to_owned(),
         spec,
     })
@@ -121,7 +125,7 @@ pub fn save_in_dir(dir: &Path, id: &str, yaml: &str) -> Result<SavedFlow, String
 
 pub fn delete_in_dir(dir: &Path, id: &str) -> Result<(), String> {
     validate_flow_id(id)?;
-    if id == BUILT_IN_ID {
+    if is_built_in_id(id) {
         return Err("内置动态流程不可删除".into());
     }
     let target = dir.join(format!("{id}.yaml"));
@@ -130,6 +134,21 @@ pub fn delete_in_dir(dir: &Path, id: &str) -> Result<(), String> {
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(_) => Err("无法删除动态流程文件".into()),
     }
+}
+
+pub fn reset_in_dir(dir: &Path, id: &str) -> Result<SavedFlow, String> {
+    validate_flow_id(id)?;
+    if !is_built_in_id(id) {
+        return Err("仅内置流程支持恢复默认".into());
+    }
+    let target = dir.join(format!("{id}.yaml"));
+    if target.exists() {
+        std::fs::remove_file(&target).map_err(|_| "无法移除已覆盖的流程文件")?;
+    }
+    list_in_dir(dir)?
+        .into_iter()
+        .find(|f| f.id == id)
+        .ok_or_else(|| "找不到内置流程".into())
 }
 
 #[tauri::command]
@@ -149,6 +168,11 @@ pub fn save_dynamic_flow(
 #[tauri::command]
 pub fn delete_dynamic_flow(app: tauri::AppHandle, id: String) -> Result<(), String> {
     delete_in_dir(&flows_dir(&app)?, &id)
+}
+
+#[tauri::command]
+pub fn reset_dynamic_flow(app: tauri::AppHandle, id: String) -> Result<SavedFlow, String> {
+    reset_in_dir(&flows_dir(&app)?, &id)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -663,6 +687,14 @@ steps:
         assert_eq!(listed[1].id, "my_release_flow");
 
         assert!(delete_in_dir(tmp.path(), BUILT_IN_ID).is_err());
+
+        // Overriding a built-in flow and resetting restores the original built-in spec.
+        let overridden = BUILT_IN_DYNAMIC.replace("人工总验收", "最终人工验收");
+        let saved_dyn = save_in_dir(tmp.path(), BUILT_IN_ID, &overridden).unwrap();
+        assert!(saved_dyn.spec.name.contains("最终人工验收"));
+        let restored = reset_in_dir(tmp.path(), BUILT_IN_ID).unwrap();
+        assert!(restored.spec.name.contains("人工总验收"));
+
         delete_in_dir(tmp.path(), "my_release_flow").unwrap();
         assert_eq!(list_in_dir(tmp.path()).unwrap().len(), 1);
     }

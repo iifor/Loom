@@ -1,5 +1,5 @@
 // Each attempt owns its process group. Manual workspace conversations keep their own lifecycle.
-use crate::{run::run_queue, run::tasks};
+use crate::{db, run::run_queue};
 use std::{
     future::Future,
     path::Path,
@@ -16,11 +16,94 @@ tokio::task_local! { static GROUP: Arc<AtomicU32>; }
 static LIVE: std::sync::LazyLock<std::sync::Mutex<Option<std::collections::HashSet<u32>>>> =
     std::sync::LazyLock::new(|| std::sync::Mutex::new(Some(std::collections::HashSet::new())));
 
+#[cfg(windows)]
+mod win_job {
+    use std::{
+        collections::HashMap,
+        ffi::c_void,
+        mem::{size_of, zeroed},
+        ptr::null_mut,
+        sync::{LazyLock, Mutex},
+    };
+    use windows_sys::Win32::{
+        Foundation::{CloseHandle, HANDLE},
+        System::JobObjects::{
+            AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+            SetInformationJobObject, TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+            JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        },
+    };
+
+    pub(super) struct Job(HANDLE);
+    // Win32 job object handles are process-global kernel handles safe to transfer across threads.
+    unsafe impl Send for Job {}
+
+    impl Job {
+        pub(super) fn create() -> std::io::Result<Self> {
+            unsafe {
+                let handle = CreateJobObjectW(null_mut(), null_mut());
+                if handle.is_null() {
+                    return Err(std::io::Error::last_os_error());
+                }
+                let job = Self(handle);
+                let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = zeroed();
+                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                let ok = SetInformationJobObject(
+                    job.0,
+                    JobObjectExtendedLimitInformation,
+                    (&raw const info).cast::<c_void>(),
+                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+                );
+                if ok == 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(job)
+            }
+        }
+
+        pub(super) fn assign(&self, process: HANDLE) -> std::io::Result<()> {
+            unsafe {
+                if AssignProcessToJobObject(self.0, process) == 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            }
+        }
+
+        pub(super) fn terminate(self) {
+            unsafe {
+                let _ = TerminateJobObject(self.0, 1);
+            }
+        }
+    }
+
+    impl Drop for Job {
+        fn drop(&mut self) {
+            unsafe {
+                let _ = CloseHandle(self.0);
+            }
+        }
+    }
+
+    pub(super) static LIVE: LazyLock<Mutex<Option<HashMap<u32, Job>>>> =
+        LazyLock::new(|| Mutex::new(Some(HashMap::new())));
+}
+
 pub(crate) fn shutdown() {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     if let Some(groups) = LIVE.lock().unwrap().take() {
         for pid in groups {
             let _ = signal(pid, rustix::process::Signal::KILL);
+        }
+    }
+    #[cfg(windows)]
+    if let Some(jobs) = win_job::LIVE
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .take()
+    {
+        for job in jobs.into_values() {
+            job.terminate();
         }
     }
 }
@@ -49,7 +132,18 @@ impl Drop for GroupGuard {
             {
                 let _ = signal(pid, rustix::process::Signal::KILL);
             }
-            #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+            #[cfg(windows)]
+            if pid != 0 {
+                if let Some(job) = win_job::LIVE
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .as_mut()
+                    .and_then(|live| live.remove(&pid))
+                {
+                    job.terminate();
+                }
+            }
+            #[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
             let _ = pid;
         }
     }
@@ -67,6 +161,17 @@ pub(crate) fn spawn(cmd: &mut Command) -> std::io::Result<(Child, GroupGuard)> {
     } else {
         None
     };
+    #[cfg(windows)]
+    let mut win_state = if group.is_some() {
+        let guard = win_job::LIVE.lock().unwrap_or_else(|e| e.into_inner());
+        if guard.is_none() {
+            return Err(std::io::Error::other("工作台正在退出"));
+        }
+        let job = win_job::Job::create()?;
+        Some((guard, job))
+    } else {
+        None
+    };
     let child = cmd.spawn()?;
     if let Some(group) = &group {
         let pid = child.id().unwrap_or(0);
@@ -74,6 +179,17 @@ pub(crate) fn spawn(cmd: &mut Command) -> std::io::Result<(Child, GroupGuard)> {
         #[cfg(any(target_os = "macos", target_os = "linux"))]
         if let Some(groups) = registry.as_mut().and_then(|guard| guard.as_mut()) {
             groups.insert(pid);
+        }
+        #[cfg(windows)]
+        if let Some((mut guard, job)) = win_state.take() {
+            if let Some(handle) = child.raw_handle() {
+                let _ = job.assign(handle);
+            }
+            if pid != 0 {
+                if let Some(jobs) = guard.as_mut() {
+                    jobs.insert(pid, job);
+                }
+            }
         }
     }
     Ok((child, GroupGuard(group)))
@@ -98,18 +214,22 @@ where
     F: Fn(String) -> Fut,
     Fut: Future<Output = Result<T, &'static str>>,
 {
-    let conn = tasks::ready(db)?;
+    let conn = db::ready(db)?;
     let read = move || run_queue::status(&conn, id).map_err(|_| "无法读取任务控制状态");
     let Some(mut state) = read()? else {
         return Ok((0, operation(prompt.to_owned()).await));
     };
-    let interval = Duration::from_millis(150);
+    let fallback = Duration::from_secs(2);
+    let mut runs_rx = crate::events::subscribe_runs();
     'attempt: loop {
         if state.stopped() {
             return Err("任务已取消");
         }
         if state.paused {
-            tokio::time::sleep(interval).await;
+            tokio::select! {
+                _ = runs_rx.changed() => {}
+                _ = tokio::time::sleep(fallback) => {}
+            }
             state = read()?.ok_or("任务状态缺失")?;
             continue;
         }
@@ -127,7 +247,8 @@ where
             let started = Instant::now();
             let result = tokio::select! {
                 result = &mut attempt => Some(result),
-                _ = tokio::time::sleep(interval.min(budget)) => None,
+                _ = runs_rx.changed() => None,
+                _ = tokio::time::sleep(fallback.min(budget)) => None,
             };
             budget = budget.saturating_sub(started.elapsed());
             state = read()?.ok_or("任务状态缺失")?;
@@ -144,7 +265,10 @@ where
                     let pid = group.load(Ordering::SeqCst);
                     signal(pid, Signal::STOP)?;
                     while state.paused {
-                        tokio::time::sleep(interval).await;
+                        tokio::select! {
+                            _ = runs_rx.changed() => {}
+                            _ = tokio::time::sleep(fallback) => {}
+                        }
                         state = read()?.ok_or("任务状态缺失")?;
                         if state.stopped() {
                             return Err("任务已取消");
@@ -183,6 +307,7 @@ where
     Fut: Future<Output = Result<T, &'static str>>,
 {
     const ERROR: &str = "无法提交任务步骤结果";
+    let mut runs_rx = crate::events::subscribe_runs();
     'retry: loop {
         let (revision, result) = match attempt(db, id, prompt, limit, &operation).await {
             Ok((revision, value)) => (Some(revision), value),
@@ -190,7 +315,7 @@ where
         };
         loop {
             {
-                let mut conn = tasks::ready(db)?;
+                let mut conn = db::ready(db)?;
                 let tx = conn
                     .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
                     .map_err(|_| ERROR)?;
@@ -209,11 +334,42 @@ where
                     };
                     let recorded = record(&tx, result)?;
                     tx.commit().map_err(|_| ERROR)?;
+                    crate::events::emit_runs_changed(Some(id));
                     return Ok(recorded);
                 }
             }
             // Hold a completed reply during a pause, without rerunning the CLI.
-            tokio::time::sleep(Duration::from_millis(150)).await;
+            tokio::select! {
+                _ = runs_rx.changed() => {}
+                _ = tokio::time::sleep(Duration::from_secs(2)) => {}
+            }
         }
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn dropping_group_guard_terminates_windows_job_process() {
+        let group = Arc::new(AtomicU32::new(0));
+        let (mut child, guard) = GROUP
+            .scope(group, async {
+                let mut cmd = Command::new("cmd");
+                cmd.args(["/C", "ping -n 30 127.0.0.1 >nul"]);
+                spawn(&mut cmd)
+            })
+            .await
+            .unwrap();
+
+        assert!(child.try_wait().unwrap().is_none());
+        drop(guard);
+
+        let status = tokio::time::timeout(Duration::from_secs(3), child.wait())
+            .await
+            .expect("process should exit promptly after Job termination")
+            .unwrap();
+        assert!(!status.success());
     }
 }

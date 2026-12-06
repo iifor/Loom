@@ -272,7 +272,7 @@ fn delete_conversation(
     lease
         .try_lock()
         .map_err(|_| "对话正在使用，请等回复结束或停止回复后重试")?;
-    let mut entries = sessions.0.lock().unwrap();
+    let mut entries = sessions.0.lock().unwrap_or_else(|e| e.into_inner());
     // Retain only the deletion marker so rediscovering the Git worktree won't restore its sidebar row.
     save(
         file,
@@ -326,11 +326,11 @@ pub fn session_view(
     workspace: String,
     sessions: State<Sessions>,
 ) -> Result<SessionView, &'static str> {
-    if let Some(session) = sessions.0.lock().unwrap().get(&workspace) {
+    if let Some(session) = sessions.0.lock().unwrap_or_else(|e| e.into_inner()).get(&workspace) {
         let mut view = session.view.clone();
         view.live = session.live.as_ref().map(|live| LiveView {
             started_at: live.started,
-            steps: live.progress.lock().unwrap().steps.clone(),
+            steps: live.progress.lock().unwrap_or_else(|e| e.into_inner()).steps.clone(),
             permission: live
                 .permission
                 .as_ref()
@@ -362,7 +362,7 @@ pub fn session_view(
 
 #[tauri::command]
 pub fn cancel_turn(workspace: String, sessions: State<Sessions>) {
-    if let Some(session) = sessions.0.lock().unwrap().get_mut(&workspace) {
+    if let Some(session) = sessions.0.lock().unwrap_or_else(|e| e.into_inner()).get_mut(&workspace) {
         if let Some(cancel) = session.cancel.take() {
             let _ = cancel.send(());
         }
@@ -419,7 +419,7 @@ pub fn turn_log(
             .unwrap()
             .get(&workspace)
             .and_then(|session| session.live.as_ref())
-            .map(|live| live.raw.lock().unwrap().text())
+            .map(|live| live.raw.lock().unwrap_or_else(|e| e.into_inner()).text())
             .ok_or("当前没有进行中的回复");
     };
     let valid = name
@@ -474,6 +474,7 @@ impl Reply {
 }
 
 #[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) async fn codex_turn(
     program: &Path,
     search_path: &OsStr,
@@ -561,7 +562,7 @@ pub(crate) async fn codex_exchange(
                 return Err("Agent 事件超过大小上限");
             }
             if let Some(capture) = capture {
-                capture.lock().unwrap().observe(&line);
+                capture.lock().unwrap_or_else(|e| e.into_inner()).observe(&line);
             }
             reply.record(&line)?;
             if let Some(id) = &reply.native_id {
@@ -690,8 +691,8 @@ pub async fn new_free_chat(
     let worker = match worker {
         Some(agent) => agent,
         None => {
-            let db = crate::run::tasks::path(&app.config().identifier)?;
-            crate::settings::read(&crate::run::tasks::ready(&db)?)?.default_worker
+            let db = crate::db::path(&app.config().identifier)?;
+            crate::settings::read(&crate::db::ready(&db)?)?.default_worker
         }
     };
     let (connect, modes) = acp_launch(&EnvDiscovery::discover().await, &worker, permission)?;
@@ -764,8 +765,8 @@ pub async fn send_turn(
     let agent = match view.agent.or(worker) {
         Some(agent) => agent,
         None => {
-            let db = crate::run::tasks::path(&app.config().identifier)?;
-            crate::settings::read(&crate::run::tasks::ready(&db)?)?.default_worker
+            let db = crate::db::path(&app.config().identifier)?;
+            crate::settings::read(&crate::db::ready(&db)?)?.default_worker
         }
     };
     let (connect, modes) = acp_launch(&EnvDiscovery::discover().await, &agent, permission)?;
@@ -805,7 +806,7 @@ fn launch(
     let raw = Arc::new(Mutex::new(RawLog::default()));
     let started = now_ms();
     let native_id = {
-        let mut entries = sessions.0.lock().unwrap();
+        let mut entries = sessions.0.lock().unwrap_or_else(|e| e.into_inner());
         if entries.get(workspace).is_some_and(|s| s.view.running) {
             return Err(BUSY);
         }
@@ -845,11 +846,12 @@ fn launch(
         binding
     };
     let workspace = workspace.to_string();
+    crate::events::emit_session_changed(&workspace, true);
     tauri::async_runtime::spawn(async move {
         let remember = {
             let (sessions, workspace, file) = (sessions.clone(), workspace.clone(), file.clone());
             move |id: &str| {
-                let mut entries = sessions.0.lock().unwrap();
+                let mut entries = sessions.0.lock().unwrap_or_else(|e| e.into_inner());
                 let session = entries.get_mut(&workspace).ok_or(STORE_ERROR)?;
                 session.native_id = Some(id.to_owned());
                 save(&file, session)
@@ -872,6 +874,7 @@ fn launch(
                         Some(live) => live.permission = Some((question, sender)),
                         None => return None,
                     }
+                    crate::events::emit_session_changed(&workspace, true);
                     answer.await.ok().flatten()
                 })
             })
@@ -890,9 +893,17 @@ fn launch(
         )
         .await;
         let elapsed = now_ms().saturating_sub(started);
-        let (steps, reply) = progress.lock().unwrap().clone().split_reply();
-        let log = write_log(&file, started, &raw.lock().unwrap());
-        let mut entries = sessions.0.lock().unwrap();
+        let (steps, reply) = progress
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+            .split_reply();
+        let log = write_log(
+            &file,
+            started,
+            &raw.lock().unwrap_or_else(|e| e.into_inner()),
+        );
+        let mut entries = sessions.0.lock().unwrap_or_else(|e| e.into_inner());
         let session = entries.get_mut(&workspace).expect("active session");
         session.cancel = None;
         session.live = None;
@@ -923,7 +934,9 @@ fn launch(
             }
             Err(error) => session.view.error = Some(error.into()),
         }
+        drop(entries);
         drop(lease);
+        crate::events::emit_session_changed(&workspace, false);
     });
     Ok(())
 }

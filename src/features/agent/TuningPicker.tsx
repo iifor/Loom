@@ -1,11 +1,11 @@
 import { useContext, useState } from 'react';
 import { Dropdown, Input, Slider, Tooltip, type MenuProps } from 'antd';
 import { ArrowClockwiseIcon, CaretDownIcon, CheckIcon, MagnifyingGlassIcon, QuestionIcon } from '@phosphor-icons/react';
-import { invoke, isTauri } from '@tauri-apps/api/core';
+import { agentApi, isTauri } from '../../api';
 import { useQuery } from '@tanstack/react-query';
 import { AgentInventory } from './AgentPicker';
 import { AgentGlyph } from './AgentMark';
-import { agentNames } from '../run/useTaskRuns';
+import { agentNames } from '../../shared/agents';
 import './agent.css';
 
 interface ModelOption { id: string; name: string; efforts: string[]; defaultEffort?: string | null }
@@ -21,15 +21,34 @@ const effortHelp: Record<string, string> = {
   high:'推理更深，适合复杂问题', xhigh:'推理更充分，适合疑难问题', max:'推理最深，最慢也最耗额度', ultra:'最深推理，可能自动拆分子任务',
 };
 const storageKey = (agent: string) => 'ifor-workbench.tuning/' + agent;
-const modelsKey = (agent: string) => 'ifor-workbench.models/' + agent;
+const modelsPrefix = 'ifor-workbench.models/';
+const modelsKey = (agent: string) => modelsPrefix + agent;
 // Lists change only when a CLI updates, so a stored copy is reused for a day and refreshed in the background after that.
 const MODELS_FRESH = 24 * 60 * 60_000;
 
+const modelsCache = new Map<string, { at: number; data: AgentModels } | null>();
+
+export function clearModelsCache() {
+  modelsCache.clear();
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(modelsPrefix)) localStorage.removeItem(key);
+    }
+  } catch { /* Ignore storage errors. */ }
+}
+
 function storedModels(agent: string): { at: number; data: AgentModels } | undefined {
+  if (modelsCache.has(agent)) return modelsCache.get(agent) ?? undefined;
   try {
     const stored = JSON.parse(localStorage.getItem(modelsKey(agent)) ?? 'null');
-    return stored && Array.isArray(stored.data?.models) ? stored : undefined;
-  } catch { return undefined; }
+    const valid = stored && Array.isArray(stored.data?.models) ? stored : null;
+    modelsCache.set(agent, valid);
+    return valid ?? undefined;
+  } catch {
+    modelsCache.set(agent, null);
+    return undefined;
+  }
 }
 
 export function savedTuning(agent: string): Tuning {
@@ -64,8 +83,10 @@ function ProviderPanel({ agent, tuning, configured, onChange }: {
     queryKey:['agent-models', agent], enabled:isTauri(), staleTime:MODELS_FRESH, retry:false,
     initialData:stored?.data, initialDataUpdatedAt:stored?.at,
     queryFn:async () => {
-      const data = await invoke<AgentModels>('list_agent_models', {agent});
-      try { localStorage.setItem(modelsKey(agent), JSON.stringify({at:Date.now(), data})); }
+      const data = await agentApi.listModels<AgentModels>(agent);
+      const entry = {at:Date.now(), data};
+      modelsCache.set(agent, entry);
+      try { localStorage.setItem(modelsKey(agent), JSON.stringify(entry)); }
       catch { /* The list still serves this window. */ }
       return data;
     },

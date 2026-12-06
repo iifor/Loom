@@ -1,15 +1,18 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Alert, Button, Collapse, Dropdown, Input, Modal, Spin, Tabs, Tooltip, type InputRef, type MenuProps } from 'antd';
-import { ArrowClockwiseIcon, ArrowUpRightIcon, CaretRightIcon, ChatsCircleIcon, CpuIcon, DotsThreeIcon, FolderOpenIcon, FolderPlusIcon, ListBulletsIcon, FilesIcon, FlowArrowIcon, GearSixIcon, GitBranchIcon, MagnifyingGlassIcon, NotePencilIcon, PaletteIcon, PlusIcon, SidebarSimpleIcon, SquareSplitHorizontalIcon, StackIcon, TerminalWindowIcon, TrashIcon, TreeStructureIcon, XIcon } from '@phosphor-icons/react';
-import { invoke, isTauri } from '@tauri-apps/api/core';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+﻿import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Button, Collapse, Dropdown, Input, Modal, Spin, Tabs, Tooltip, type InputRef } from 'antd';
+import { ArrowClockwiseIcon, ArrowUpRightIcon, CaretRightIcon, ChatsCircleIcon, CpuIcon, FolderOpenIcon, FolderPlusIcon, ListBulletsIcon, FlowArrowIcon, GearSixIcon, GitBranchIcon, MagnifyingGlassIcon, NotePencilIcon, MoonIcon, SunIcon, PlusIcon, SidebarSimpleIcon, SquareSplitHorizontalIcon, StackIcon, TerminalWindowIcon, TreeStructureIcon, XIcon } from '@phosphor-icons/react';
+import { ipcErrorMessage, isTauri, runApi, sessionApi, workspaceApi, type Project, type Run, type Workspace } from '../../api';
+import { useQueryClient } from '@tanstack/react-query';
 import { open } from '@tauri-apps/plugin-dialog';
 import { loadPanel } from '../../shared/loadPanel';
+import { onSessionChanged, onWorkspacesChanged } from '../../shared/events';
 import { FreeTaskPanel, type TaskDraft } from '../run/FreeTaskPanel';
 import { emptyDraft, type MessageDraft } from '../../shared/attachments';
-import { agentNames, inQueue, runDigest, useTaskRuns, type Run } from '../run/useTaskRuns';
+import { inQueue, useTaskRuns } from '../run/useTaskRuns';
 import { palettes } from '../../theme/palettes';
-import { paletteIds, useWorkbenchTheme } from '../../theme/WorkbenchTheme';
+import { useWorkbenchTheme } from '../../theme/WorkbenchTheme';
+import { DocumentArea, SidebarDivider } from './WorkbenchLayout';
+import { OtherProjectChildren, ProjectChildren, SidebarRow, sidebarEntries, type OpenIntent } from './ProjectSidebarList';
 import './shell.css';
 
 const DiffPanel = loadPanel(() => import('./DiffPanel').then(m => m.DiffPanel));
@@ -17,23 +20,20 @@ const RunPanel = loadPanel(() => import('../run/RunPanel').then(m => m.RunPanel)
 const RunControls = loadPanel(() => import('../run/RunControls').then(m => m.RunControls));
 const SettingsPanel = loadPanel(() => import('../settings/SettingsPanel').then(m => m.SettingsPanel));
 const WorkspaceConversation = loadPanel(() => import('./WorkspaceConversation').then(m => m.WorkspaceConversation));
-const DeliverablePanel = loadPanel(() => import('../deliverable/DeliverablePanel').then(m=>m.DeliverablePanel));
 const InstructionPanel = loadPanel(() => import('../instruction/InstructionPanel').then(m => m.InstructionPanel));
 const TemplatePanel = loadPanel(() => import('../template/TemplatePanel').then(m => m.TemplatePanel));
 const FilesPanel = loadPanel(() => import('./FilesPanel').then(m => m.default));
 const TerminalPanel = loadPanel(() => import('./TerminalPanel').then(m => m.default));
 
-export interface Workspace { id: string; path: string; chat?: { agent:string; title:string } | null; conversationDeleted?: boolean; running?: boolean }
-interface Project { root: string; workspaces: Workspace[] }
+export type { Workspace } from '../../api';
 // What to show once a project opens: a carried-over task draft, or an item picked from that project in the sidebar.
-type OpenIntent = { kind: 'new' } | { kind: 'workspaces' } | { kind: 'session'; id: string; title: string } | { kind: 'run'; id: string };
 type OpenProject = Project & { initialTaskDraft?: TaskDraft; initialOpen?: OpenIntent };
 type Tool = 'terminal' | 'files';
 const toolNames: Record<Tool,string> = {terminal:'终端',files:'文件'};
 const toolIcons = {terminal:TerminalWindowIcon, files:FolderOpenIcon};
 const toolPanels = {terminal:TerminalPanel, files:FilesPanel};
 const toolOrder: Tool[] = ['files', 'terminal'];
-type Tab = {kind:'tool'; tool:Tool; workspace?:string; id:string; title:string} | { kind: 'session'; id: string; title: string } | {kind: 'settings' | 'flows' | 'instructions' | 'deliverables'; id: 'settings' | 'flows' | 'instructions' | 'deliverables'; title: string};
+type Tab = {kind:'tool'; tool:Tool; workspace?:string; id:string; title:string} | { kind: 'session'; id: string; title: string } | {kind: 'settings' | 'flows' | 'instructions'; id: 'settings' | 'flows' | 'instructions'; title: string};
 const projectsKey = 'ifor-workbench.projects';
 interface ProjectList { roots: string[]; selected?: string }
 function readProjects(): ProjectList {
@@ -48,84 +48,14 @@ function readProjects(): ProjectList {
   return {roots:[]};
 }
 const compactNavigation = '(max-width: 760px)';
-const inspect = (directory: string) => invoke<Project>('project_workspaces', { directory });
+const inspect = (directory: string) => workspaceApi.inspect(directory);
 const tabKey = (tab: Tab) => tab.kind + '/' + tab.id;
 function tabIcon(tab: Tab) {
   const Icon = tab.kind === 'tool' ? toolIcons[tab.tool]
-    : {session:ChatsCircleIcon,flows:FlowArrowIcon,instructions:ListBulletsIcon,deliverables:FilesIcon,settings:GearSixIcon}[tab.kind];
+    : {session:ChatsCircleIcon,flows:FlowArrowIcon,instructions:ListBulletsIcon,settings:GearSixIcon}[tab.kind];
   return <Icon/>;
 }
 const nameOf = (path: string) => path.split(/[/\\]/).filter(Boolean).at(-1) || path;
-
-type IndexedRun = ReturnType<typeof runDigest> & { id: string; title: string; active: boolean };
-type ChatEntry = { title: string; agent: string; running: boolean };
-function sidebarEntries(workspaces: Workspace[], runs: Run[]) {
-  const chatTrees = new Map(workspaces.flatMap(ws => ws.chat ? [[ws.id, {...ws.chat, running: !!ws.running}] as const] : []));
-  const worktrees = new Map(workspaces.map(ws => [ws.id, ws.chat?.title ?? ws.id.slice(0, 8)]));
-  const hiddenTrees = new Set(workspaces.filter(ws => ws.conversationDeleted).map(ws => ws.id));
-  // Step checkouts keep their labels for tabs and tools but are reached from their run, not the sidebar.
-  for (const run of runs) for (const task of run.tasks) {
-    if (task.workspace) {
-      worktrees.set(task.workspace, task.key + ' · ' + task.workspace.slice(0, 8));
-      hiddenTrees.add(task.workspace);
-    }
-  }
-  const indexedRuns: IndexedRun[] = runs.map(run => ({id:run.id, title:run.title, active:inQueue(run), ...runDigest(run)}));
-  return {chatTrees, worktrees, hiddenTrees, indexedRuns};
-}
-
-// Task actions are available on the open project.
-function ProjectChildren({entries, filter, current, open, removeChat, removeRun, disabled}: {
-  entries: ReturnType<typeof sidebarEntries>; filter: string; current?: (key: string) => boolean;
-  open: (intent: OpenIntent) => void;
-  removeChat?: (id: string, title: string) => void; removeRun?: (run: IndexedRun) => void;
-  disabled?: boolean;
-}) {
-  const matches = (name: string) => name.toLowerCase().includes(filter);
-  const {chatTrees, indexedRuns} = entries;
-  const chats = [...chatTrees].filter(([, chat]) => matches(chat.title));
-  const runs = indexedRuns.filter(run => matches(run.title));
-  const row = (key: string, name: string, action: string, remove: (() => void) | undefined, child: ReactNode) => remove
-    ? <SidebarRow key={key} name={name} action={action} onAction={remove} disabled={disabled}>{child}</SidebarRow>
-    : <div key={key} className="sidebar-item">{child}</div>;
-  const chatRow = ([id, chat]: [string, ChatEntry]) => row(id, chat.title, '删除对话', removeChat && (() => removeChat(id, chat.title)),
-    <button className="nav-line task-row" title={chat.title} aria-current={current?.('session/' + id) ? 'page' : undefined}
-      onClick={() => open({kind:'session', id, title:chat.title})}>
-      {chat.running ? <span className="state-dot" data-state="running"/> : <ChatsCircleIcon/>}
-      <span className="task-row-text"><span>{chat.title}</span>
-        <small>{(agentNames[chat.agent] ?? chat.agent) + (chat.running ? ' · 回复中' : ' · 对话')}</small></span></button>);
-  return <div className="repo-children">
-    {chats.map(chatRow)}
-    {runs.map(run => row(run.id, run.title, '删除任务', removeRun && (() => removeRun(run)),
-      <button className="nav-line task-row" data-attention={run.attention} title={run.title + ' · ' + run.line}
-        aria-current={current?.('run/' + run.id) ? 'page' : undefined}
-        onClick={() => open({kind:'run', id:run.id})}><span className="state-dot" data-state={run.state}/>
-        <span className="task-row-text"><span>{run.title}</span><small>{run.line}</small></span></button>))}
-    {!chats.length && !runs.length && <small>{filter ? '没有匹配任务' : '暂无任务'}</small>}
-  </div>;
-}
-
-// A project that is expanded but not open reads its own lists; picking an item there switches to it.
-function OtherProjectChildren({root, filter, open}: {root: string; filter: string; open: (intent: OpenIntent) => void}) {
-  const project = useQuery({queryKey:['project-workspaces', root], queryFn:() => inspect(root), refetchInterval:5000});
-  const {runs, error} = useTaskRuns(root);
-  const entries = useMemo(() => sidebarEntries(project.data?.workspaces ?? [], runs), [project.data, runs]);
-  if (project.isPending) return <div className="repo-children"><small>正在读取…</small></div>;
-  if (project.isError || error) return <div className="repo-children"><small>{error || '无法读取该项目'}</small></div>;
-  return <ProjectChildren entries={entries} filter={filter} open={open}/>;
-}
-
-function SidebarRow({name, action, onAction, disabled, children, items = []}: {
-  name: string; action: string; onAction: () => void; disabled?: boolean; children: ReactNode; items?:MenuProps['items'];
-}) {
-  return <div className="sidebar-item">{children}
-    <Dropdown trigger={['click']} placement="bottomRight" autoFocus disabled={disabled} classNames={{root:'sidebar-item-menu'}}
-      menu={{items:[...items, {key:'remove',label:action,icon:<TrashIcon/>,danger:true,onClick:onAction}]}}>
-      <Button className="sidebar-more" type="text" size="small" disabled={disabled} title="更多操作"
-        aria-label={name + '的更多操作'} aria-haspopup="menu" icon={<DotsThreeIcon size={18} weight="bold"/>}/>
-    </Dropdown>
-  </div>;
-}
 
 export function Workspaces() {
   const [project, setProject] = useState<OpenProject>();
@@ -215,101 +145,6 @@ export function Workspaces() {
   return <Desk key={project?.root ?? ''} project={project} setProject={setProject} expanded={expanded} toggle={toggle}
     roots={list.roots} busy={busy} choose={choose} removeProject={removeProject} error={error}/>;
 }
-
-const sidebarWidthKey = 'ifor-workbench.sidebar-width';
-const minSidebarWidth = 180;
-const sidebarWidthLimit = 480;
-const maxSidebarWidth = () => Math.min(sidebarWidthLimit, Math.floor(window.innerWidth / 2));
-
-function SidebarDivider() {
-  const handle = useRef<HTMLDivElement>(null);
-  const dragOffset = useRef(0);
-  const [width, setWidth] = useState(0);
-
-  // Resize the grid directly so dragging does not rerender the task tree and open editors.
-  function applyWidth(value: number | null) {
-    const shell = handle.current?.closest<HTMLElement>('.desktop');
-    if (value === null) shell?.style.removeProperty('--sidebar-user-width');
-    else shell?.style.setProperty('--sidebar-user-width', value + 'px');
-  }
-  function saveWidth(value: number | null) {
-    applyWidth(value);
-    try {
-      if (value === null) localStorage.removeItem(sidebarWidthKey);
-      else localStorage.setItem(sidebarWidthKey, String(value));
-    } catch { /* The current window still keeps the chosen width. */ }
-  }
-  useLayoutEffect(() => {
-    try {
-      const saved = Number(localStorage.getItem(sidebarWidthKey));
-      if (Number.isFinite(saved) && saved >= minSidebarWidth && saved <= sidebarWidthLimit) applyWidth(saved);
-    } catch { /* Use the responsive default when storage is unavailable. */ }
-    const sidebar = handle.current!.parentElement!;
-    const measure = () => setWidth(Math.round(sidebar.getBoundingClientRect().width));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(sidebar);
-    return () => observer.disconnect();
-  }, []);
-  const clamp = (value: number) => Math.min(maxSidebarWidth(), Math.max(minSidebarWidth, Math.round(value)));
-  return <div ref={handle} className="sidebar-divider" role="separator" tabIndex={0} aria-label="调整侧栏宽度"
-    aria-controls="workbench-sidebar" aria-orientation="vertical" aria-valuemin={minSidebarWidth}
-    aria-valuemax={maxSidebarWidth()} aria-valuenow={width} aria-valuetext={width + ' 像素'}
-    title="拖动调整侧栏宽度，双击恢复默认"
-    onPointerDown={event => {
-      if (event.button !== 0 || !event.isPrimary) return;
-      event.preventDefault();
-      const rect = event.currentTarget.parentElement!.getBoundingClientRect();
-      dragOffset.current = event.clientX - rect.width;
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }}
-    onPointerMove={event => {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) applyWidth(clamp(event.clientX - dragOffset.current));
-    }}
-    onPointerUp={event => {
-      if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-      saveWidth(clamp(event.clientX - dragOffset.current));
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }}
-    onKeyDown={event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      saveWidth(clamp(event.currentTarget.parentElement!.getBoundingClientRect().width + (event.key === 'ArrowLeft' ? -8 : 8)));
-    }}
-    onDoubleClick={() => saveWidth(null)}/>;
-}
-
-function DocumentArea({ split, children }: { split?: 'columns' | 'rows'; children: ReactNode }) {
-  const [ratio, setRatio] = useState(50);
-  const surface = useRef<HTMLElement>(null);
-  const bounds = useRef<DOMRect | null>(null);
-  const clamp = (value: number) => Math.min(80, Math.max(20, Math.round(value)));
-  return <main ref={surface} className="document-area" aria-label="工作画布" data-split={split}
-    style={{ '--pane-a': ratio + 'fr', '--pane-b': (100 - ratio) + 'fr' } as CSSProperties}>
-    {split && <div className="pane-divider" role="separator" tabIndex={0} aria-label="调整窗格尺寸"
-      aria-valuenow={ratio} aria-valuemin={20} aria-valuemax={80} aria-orientation={split === 'columns' ? 'vertical' : 'horizontal'}
-      onPointerDown={event => {
-        event.preventDefault();
-        bounds.current = surface.current!.getBoundingClientRect();
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={event => {
-        const rect = bounds.current;
-        if (!rect || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-        const position = split === 'columns' ? (event.clientX - rect.left) / rect.width : (event.clientY - rect.top) / rect.height;
-        setRatio(clamp(position * 100));
-      }}
-      onLostPointerCapture={() => { bounds.current = null; }}
-      onKeyDown={event => {
-        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-        event.preventDefault();
-        setRatio(value => clamp(value + (['ArrowLeft', 'ArrowUp'].includes(event.key) ? -5 : 5)));
-      }}
-      onDoubleClick={() => setRatio(50)} />}
-    {children}
-  </main>;
-}
-
 function Desk({project, setProject, expanded, toggle, roots, busy, choose, removeProject, error}: {
   project?: OpenProject; setProject: React.Dispatch<React.SetStateAction<OpenProject | undefined>>;
   expanded: Set<string>; toggle: (root: string, open?: boolean) => void;
@@ -317,6 +152,8 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
   choose: (path:string | undefined, canSwitch:()=>Promise<boolean>, taskDraft?:TaskDraft, initialOpen?:OpenIntent) => Promise<string | undefined>;
 }) {
   const appearance = useWorkbenchTheme();
+  const nextTheme = appearance.id === 'paper' ? 'graphite' : 'paper';
+  const themeLabel = `切换到${palettes[nextTheme].name}主题`;
   const queryClient = useQueryClient();
   const directory = project?.root;
   const {runs, error: listError, refresh} = useTaskRuns(directory);
@@ -423,12 +260,11 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
     setTabs(current => current.some(t => tabKey(t) === key) ? current : [...current, tab]);
     select(key, tab);
   }
-  // A reply ends in the backend without telling the shell, so re-read workspaces until none is replying.
-  const replying = !!project?.workspaces.some(ws => ws.running);
+  // Sync workspace running/chat state immediately from backend push events.
   useEffect(() => {
-    if (!directory || !replying) return;
+    if (!directory) return;
     let active = true;
-    const timer = setTimeout(() => {
+    const syncWorkspaces = () => {
       inspect(directory).then(result => {
         if (!active) return;
         const latest = new Map(result.workspaces.map(ws => [ws.id, ws]));
@@ -438,9 +274,15 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
             return next ? {...ws, chat: next.chat, running: next.running, conversationDeleted: next.conversationDeleted} : ws;
           })} : current);
       }).catch(() => {});
-    }, 2000);
-    return () => { active = false; clearTimeout(timer); };
-  }, [directory, replying, project?.workspaces]);
+    };
+    const offSession = onSessionChanged(({ workspace, running }) => {
+      setProject(current => current?.root === directory ? {...current,
+        workspaces: current.workspaces.map(ws => ws.id === workspace ? {...ws, running} : ws)} : current);
+      if (!running) syncWorkspaces();
+    });
+    const offWs = onWorkspacesChanged(syncWorkspaces);
+    return () => { active = false; offSession(); offWs(); };
+  }, [directory, setProject]);
   function openFlows() { openTab({kind:'flows', id:'flows', title:'流程编排'}); }
   function openCreatedChat(ws: Workspace) {
     setProject(current => current && current.root === directory ? {...current, workspaces:[ws, ...current.workspaces]} : current);
@@ -483,26 +325,28 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
     modal.confirm({title:'删除对话「' + label + '」？',
       content:'将永久清除工作台保存的这段 CLI 对话，并移除侧栏条目。工作区文件和流程记录都会保留。' + (hasDraft ? '此对话中未保存的编辑将被放弃。' : ''),
       okText:'删除对话',cancelText:'取消',okButtonProps:{danger:true},onOk:async () => {
+        if (!directory) return;
         setWorkspaceError('');
         try {
-          const deleted = await invoke<Workspace>('delete_workspace_conversation', {directory, workspace:id});
+          const deleted = await sessionApi.deleteConversation(directory, id);
           setProject(current => current && current.root === directory ? {...current,
             workspaces:[...current.workspaces.filter(ws => ws.id !== id), ...(deleted.path === directory ? [] : [deleted])]} : current);
           closeTab(key);
           if (review?.workspace === id) setReview(undefined);
-        } catch (reason) { setWorkspaceError(typeof reason === 'string' ? reason : '无法删除对话，请重试。'); }
+        } catch (reason) { setWorkspaceError(ipcErrorMessage(reason, '无法删除对话，请重试。')); }
       }});
   }
   function confirmDeleteRun(run: {id: string; title: string; active: boolean}) {
     modal.confirm({title:'删除任务「' + run.title + '」？',
       content:(run.active ? '任务会先结束，再' : '') + '从侧栏移除。工作区文件和运行记录仍保留在本机。',
       okText:'删除任务',cancelText:'取消',okButtonProps:{danger:true},onOk:async () => {
+        if (!directory) return;
         setWorkspaceError('');
         try {
-          await invoke('delete_task_run', {directory, run:run.id});
+          await runApi.delete(directory, run.id);
           if (conversation.includes(run.id)) setConversation([]);
           refresh();
-        } catch (reason) { setWorkspaceError(typeof reason === 'string' ? reason : '无法删除任务，请重试。'); }
+        } catch (reason) { setWorkspaceError(ipcErrorMessage(reason, '无法删除任务，请重试。')); }
       }});
   }
   async function createTree() {
@@ -510,11 +354,11 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
     setCreating(true);
     setWorkspaceError('');
     try {
-      const ws = await invoke<Workspace>('new_workspace', { directory });
+      const ws = await workspaceApi.create(project.root);
       setProject(current => current?.root === project.root ? {...current, workspaces: [...current.workspaces, ws]} : current);
       setWorkspaceManager(false);
       openTab({kind:'session', id:ws.id, title:ws.id.slice(0,8)});
-    } catch (e) { setWorkspaceError(typeof e === 'string' ? e : '创建工作区失败'); }
+    } catch (e) { setWorkspaceError(ipcErrorMessage(e, '创建工作区失败')); }
     finally { setCreating(false); }
   }
   function showRun(id: string) {
@@ -638,15 +482,14 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
       </nav>
       <div className="side-footer">
         <button className="nav-line" aria-current={active === 'instructions/instructions' ? 'page' : undefined} onClick={()=>openTab({kind:'instructions',id:'instructions',title:'指令管理'})}><ListBulletsIcon/>指令管理</button>
-        <button className="nav-line" aria-current={active === 'deliverables/deliverables' ? 'page' : undefined} onClick={()=>openTab({kind:'deliverables',id:'deliverables',title:'交付内容管理'})}><FilesIcon/>交付内容管理</button>
         <button className="nav-line" aria-current={active === 'flows/flows' ? 'page' : undefined} onClick={openFlows}><FlowArrowIcon/>流程编排</button>
-        <Dropdown trigger={['click']} placement="topLeft" menu={{
-          selectable:true, selectedKeys:[appearance.id], items:paletteIds.map(id => ({
-            key:id, label:palettes[id].name, icon:<span className="theme-dot" style={{backgroundColor:palettes[id].primary.base}}/>,
-            onClick:()=>appearance.select(id),
-          })),
-        }}><button className="nav-line" aria-label={`主题：${palettes[appearance.id].name}`}><PaletteIcon/>主题</button></Dropdown>
-        <button className="nav-line" aria-current={active === 'settings/settings' ? 'page' : undefined} onClick={() => openTab({kind:'settings',id:'settings',title:'设置'})}><GearSixIcon/>设置</button></div>
+        <div style={{display:'flex', alignItems:'center'}}>
+          <button className="nav-line" aria-current={active === 'settings/settings' ? 'page' : undefined} onClick={() => openTab({kind:'settings',id:'settings',title:'设置'})}><GearSixIcon/>设置</button>
+          <button type="button" className="nav-line" style={{width:'auto'}} title={themeLabel} aria-label={themeLabel} onClick={() => appearance.select(nextTheme)}>
+            {nextTheme === 'graphite' ? <MoonIcon/> : <SunIcon/>}
+          </button>
+        </div>
+      </div>
       <SidebarDivider/>
     </aside>
     <div className="desk-main">
@@ -701,7 +544,7 @@ function Desk({project, setProject, expanded, toggle, roots, busy, choose, remov
             return <div key={key} className={isTerminal ? 'tab-content terminal-tab' : 'tab-content'} data-secondary={secondary===key} hidden={active !== key && secondary!==key}>
               {isTerminal && <Button className="terminal-close" type="text" size="small" aria-label="关闭终端" title="关闭终端"
                 icon={<XIcon size={16} aria-hidden="true"/>} onClick={() => { void close(key); terminalMenu.current?.focus(); }}/>}
-              {Panel && tab.kind === 'tool' && directory ? <Panel directory={directory} workspace={tab.workspace} visible={active === key || secondary === key} onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'deliverables' ? <DeliverablePanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'instructions' ? <InstructionPanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'flows' ? <TemplatePanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'settings' ? <SettingsPanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'session' && directory && workspace ? <WorkspaceConversation visible={active === key || secondary === key} directory={directory} workspace={workspace}
+              {Panel && tab.kind === 'tool' && directory ? <Panel directory={directory} workspace={tab.workspace} visible={active === key || secondary === key} onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'instructions' ? <InstructionPanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'flows' ? <TemplatePanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'settings' ? <SettingsPanel onDirty={dirty=>setDirty(key,dirty)}/> : tab.kind === 'session' && directory && workspace ? <WorkspaceConversation visible={active === key || secondary === key} directory={directory} workspace={workspace}
                 session={openTree} openFiles={()=>openTool('files', false, workspace.path === directory ? '' : workspace.id)} onDirty={dirty=>setDirty(key,dirty)} review={(workspace,step)=>{returnFocus.current=document.activeElement as HTMLElement;setReview({workspace,step});}}
                 flowDraft={drafts['flow/' + tab.id] ?? emptyDraft} updateFlowDraft={change=>updateDraft('flow/' + tab.id,change)}
                 draft={drafts[tab.id] ?? emptyDraft} setDraft={draft=>updateDraft(tab.id,()=>draft)}

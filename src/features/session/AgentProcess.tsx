@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { Alert, Button, Collapse, Space, Statistic, Timeline, Tooltip, type TimelineProps } from 'antd';
-import { invoke } from '@tauri-apps/api/core';
+import { sessionApi } from '../../api';
 import {
   ArrowsLeftRightIcon, ChatTextIcon, CheckCircleIcon, CircleDashedIcon, CircleIcon, FileTextIcon, GlobeIcon,
   InfoIcon, LightbulbIcon, ListChecksIcon, MagnifyingGlassIcon, PencilSimpleIcon, TerminalWindowIcon, TrashIcon, WrenchIcon, type IconProps,
@@ -107,7 +107,7 @@ export function PermissionCard({ workspace, ask, onAnswered }: { workspace: stri
   const reject = ask.options.find(o => o.kind === 'reject_once') ?? ask.options.find(o => o.kind.startsWith('reject'));
   async function reply(option: string | null) {
     setBusy(option);
-    try { await invoke('answer_permission', { workspace, option }); }
+    try { await sessionApi.answerPermission(workspace, option); }
     catch { /* Already answered or the turn ended; the next poll shows which. */ }
     finally { setBusy(undefined); onAnswered(); }
   }

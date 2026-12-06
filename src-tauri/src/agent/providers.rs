@@ -101,16 +101,6 @@ impl Tuning {
     }
 }
 
-pub(crate) async fn check_installed(steps: &[crate::run::tasks::Step]) -> Result<(), &'static str> {
-    let env = EnvDiscovery::discover().await;
-    for step in steps {
-        let cmd = command(&step.agent).ok_or("所选 CLI 尚无 worker 适配器")?;
-        env.find(cmd)
-            .ok_or("步骤指定的 CLI 未安装，请重新检测并选择执行 Agent")?;
-    }
-    Ok(())
-}
-
 #[derive(Default)]
 struct WorkerOutput {
     missing_summary: Option<Uuid>,

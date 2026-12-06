@@ -3,8 +3,8 @@ import dagre from '@dagrejs/dagre';
 import { Background, BaseEdge, ControlButton, Controls, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, useReactFlow,
   type Edge, type EdgeProps, type Node, type NodeProps, type OnConnectEnd, type XYPosition } from '@xyflow/react';
 import { Button } from 'antd';
-import { ArrowsInCardinalIcon, CpuIcon, EyeIcon, FlowArrowIcon, GitForkIcon, PlusIcon, ShieldCheckIcon, TreeStructureIcon, XIcon } from '@phosphor-icons/react';
-import type { Template } from './TemplatePanel';
+import { ArrowsInCardinalIcon, CpuIcon, EyeIcon, FlowArrowIcon, GitForkIcon, PlusIcon, ShieldCheckIcon, TerminalWindowIcon, TreeStructureIcon, UserCheckIcon, XIcon } from '@phosphor-icons/react';
+import type { Template } from './types';
 import { agentNames } from '../run/useTaskRuns';
 import { agentIcons } from '../agent/AgentMark';
 import '@xyflow/react/dist/style.css';
@@ -33,7 +33,7 @@ interface Props {
   status?: Record<string, StepStatus>;
 }
 
-const width = 188, height = 64;
+const width = 204, height = 66;
 const fit = { padding: 0.24, maxZoom: 1.1 };
 const idPrefix = 'step-';
 const nodeId = (key: string) => idPrefix + encodeURIComponent(key);
@@ -49,17 +49,34 @@ const labels = {
 const returnOut = 0.35, returnIn = 0.65;
 
 const StepCard = memo(function StepCard({ data: { step, index, status }, isConnectable }: NodeProps<StepNode>) {
-  const AgentIcon = agentIcons[step.agent] ?? CpuIcon;
+  const kind = step.kind ?? 'agent';
+  const NodeIcon =
+    kind === 'human'
+      ? UserCheckIcon
+      : kind === 'command'
+        ? TerminalWindowIcon
+        : kind === 'expand'
+          ? TreeStructureIcon
+          : (agentIcons[step.agent] ?? CpuIcon);
+  const subtitle =
+    kind === 'human'
+      ? '人工审批'
+      : kind === 'command'
+        ? (step.run?.trim() || '本地命令')
+        : kind === 'expand'
+          ? (step.v2Extra?.subflow?.length ? step.v2Extra.subflow.map(s => s.key).join(' → ') : '子任务展开')
+          : [agentNames[step.agent] ?? step.agent, step.model].filter(Boolean).join(' · ');
+  const fullSubtitle = [subtitle, status?.label].filter(Boolean).join(' · ');
   return <>
     <Handle type="target" id="in" position={Position.Top} isConnectable={isConnectable} title="接收前置步骤"/>
     <div className="graph-node-body">
-      <span className="graph-node-icon"><AgentIcon aria-hidden="true" size={19}/></span>
-      <div className="graph-node-text"><strong title={step.key}>{step.key}</strong><small title={[agentNames[step.agent] ?? step.agent, step.model, status?.label].filter(Boolean).join(' · ')}>{agentNames[step.agent] ?? step.agent}{step.model && ' · ' + step.model}{status && ' · ' + status.label}</small></div>
+      <span className="graph-node-icon" data-kind={kind}><NodeIcon aria-hidden="true" size={19}/></span>
+      <div className="graph-node-text"><strong title={step.key}>{step.key}</strong><small title={fullSubtitle}>{fullSubtitle}</small></div>
       <span className="graph-node-meta">
         <span className="graph-node-index">{String(index + 1).padStart(2, '0')}</span>
         <span className="graph-node-flags">
           {step.output?.read_only && <EyeIcon aria-label="只读执行" size={13}/>}
-          {step.requires_approval && <ShieldCheckIcon className="graph-approval" aria-label="执行前确认" size={13}/>}
+          {kind !== 'human' && step.requires_approval && <ShieldCheckIcon className="graph-approval" aria-label="执行前确认" size={13}/>}
         </span>
       </span>
     </div>
@@ -168,24 +185,27 @@ function Canvas({ steps, selected, disabled = false, onSelect, edit, status }: P
     const reason = paired ? (back ? edit?.returnIssue : edit?.connectionIssue)?.(stepKey(output.nodeId),stepKey(input.nodeId)) : undefined;
     setNotice(reason ?? (back ? '请把右侧打回端口连到上游步骤右侧的接收端口。' : '请将底部输出端连接到顶部输入端。'));
   };
-  const nodes: StepNode[] = steps.map((step, index) => {
+  const nodes: StepNode[] = useMemo(() => steps.map((step, index) => {
     const id = nodeId(step.key);
     const state = status?.[step.key];
     return { id, type: 'step', width, height, position: (manual?.base === positions && manual.points.get(id)) || positions.locations.get(id)!,
       data: { step, index, status: state }, selected: index === selected, className: state && 'graph-' + state.state,
       ariaLabel: '步骤 ' + (index + 1) + '，' + step.key + (state ? '，' + state.label : ''),
       ariaRole: 'button', domAttributes: {'aria-pressed':index===selected} };
-  });
-  const lanes = returnLanes(steps, key => nodes.find(n => n.id === nodeId(key))?.position.y);
-  const edges = steps.flatMap(step => {
-    const live = status?.[step.key]?.state === 'running';
-    const incoming = step.needs.map(from => flowEdge({ from, to: step.key, kind: 'dependency' }, manual?.base === positions ? undefined : positions.routes,
-      undefined, live ? 'live' : status?.[from]?.state === 'succeeded' ? 'done' : undefined));
-    if (step.on_return) incoming.push(flowEdge({ from: step.key, to: step.on_return.target, kind: 'return' }, undefined, lanes.get(step.key)));
-    return incoming.map(e => edit ? e : { ...e, selectable: false, focusable: false });
-  });
+  }), [steps, status, manual, positions, selected]);
+  const edges = useMemo(() => {
+    const yById = new Map(nodes.map(n => [n.id, n.position.y]));
+    const lanes = returnLanes(steps, key => yById.get(nodeId(key)));
+    const list = steps.flatMap(step => {
+      const live = status?.[step.key]?.state === 'running';
+      const incoming = step.needs.map(from => flowEdge({ from, to: step.key, kind: 'dependency' }, manual?.base === positions ? undefined : positions.routes,
+        undefined, live ? 'live' : status?.[from]?.state === 'succeeded' ? 'done' : undefined));
+      if (step.on_return) incoming.push(flowEdge({ from: step.key, to: step.on_return.target, kind: 'return' }, undefined, lanes.get(step.key)));
+      return incoming.map(e => edit ? e : { ...e, selectable: false, focusable: false });
+    });
+    return list.map(edge => edge.id === edgeId ? { ...edge, selected: true } : edge);
+  }, [steps, nodes, status, manual, positions, edit, edgeId]);
   const chosen = edges.find(edge => edge.id === edgeId);
-  if (chosen) chosen.selected = true;
   const link = chosen?.data?.link;
 
   useEffect(() => {
