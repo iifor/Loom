@@ -30,7 +30,6 @@ export const PR_CHECK_JOBS = [
   'xterm_patch_sync',
   'test',
   'orcad_browser',
-  'mobile_web_app',
   'cross-version-wire',
   'managed_hook_node18',
   'package',
@@ -64,7 +63,6 @@ const ORCAD_BROWSER_PREFIXES = [
   'src/main/orcad/browser-providers/electron/electron-serve-browser-process'
 ]
 
-// Include page build/verification/manifest/packaging, entry/routes/imported mobile sources and render-check shell policy.
 // Dependency visibility also matters; package.json/lockfile already force all jobs.
 const DEPENDENCY_ISOLATION_PREFIXES = [
   'pnpm-workspace.yaml',
@@ -78,45 +76,6 @@ const DEPENDENCY_ISOLATION_PREFIXES = [
   'native/windows-registry/package.json',
   'native/windows-security/package.json'
 ]
-
-const MOBILE_WEB_APP_PREFIXES = [
-  '.github/actions/check-mobile-web-session/',
-  '.github/scripts/prepare-ubuntu-apt.sh',
-  'config/scripts/build-mobile-web-app',
-  // Every file here feeds the page build (its plugins, chunking, manifest, verifier), so all of it.
-  'config/scripts/build/mobile-web-app/',
-  'src/packages/process-host/',
-  'config/scripts/verify-mobile-web-app-bundle',
-  'config/scripts/mobile-web-app-',
-  'config/scripts/mobile-web-app/',
-  'config/scripts/mobile-web-app/shell/',
-  'config/scripts/mobile-web-app/session/',
-  'config/scripts/mobile-web-app/routing/',
-  'config/scripts/mobile-web-app/terminal/',
-  'config/scripts/mobile-web-app/workspace/',
-  'config/scripts/mobile-web-bundle-',
-  'config/scripts/verify-packaged-mobile-web-bundle',
-  'config/scripts/desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle',
-  'config/scripts/mobile-web-source-line-endings',
-  'config/scripts/script-entry-detection',
-  'config/scripts/tool-invocation/script-entry-detection',
-  'mobile/web-entry/',
-  'mobile/app/',
-  'mobile/src/',
-  'mobile/packages/',
-  // The session check's mock host.
-  'mobile/scripts/mock-server',
-  'mobile/scripts/mobile-lag-scenario.ts',
-  'mobile/package.json',
-  'mobile/pnpm-lock.yaml',
-  'mobile/modules/orca-mobile-web-shell/',
-  // Chat visuals on both mobile surfaces share these CSP, shell and image-loading modules.
-  'src/shared/native-chat/visuals/'
-]
-
-function changesMobileWebApp(changedFiles) {
-  return changedFiles.some((file) => matchesPrefix(file, MOBILE_WEB_APP_PREFIXES))
-}
 
 const CROSS_VERSION_WIRE_PREFIXES = [
   'tests/e2e/cross-version-wire/',
@@ -279,14 +238,7 @@ const NATIVE_CACHE_PREFIXES = [
   'native/windows-security/'
 ]
 
-const DESKTOP_IRRELEVANT_PREFIXES = [
-  'mobile/',
-  'cloud/',
-  '.github/workflows/cloud-',
-  '.github/workflows/mobile.yml',
-  '.github/workflows/mobile-ios-release.yml',
-  '.github/workflows/mobile-android-release.yml'
-]
+const DESKTOP_IRRELEVANT_PREFIXES = ['cloud/', '.github/workflows/cloud-']
 
 const STATIC_ANALYSIS_AUDIT_SCRIPTS = [
   'lint:js-plugins',
@@ -313,7 +265,6 @@ function oxlintScanRoots(command) {
   return roots
 }
 
-// Derive lint trees from command argv: mobile is otherwise desktop-irrelevant, and duplicate scope lists let #20702 bypass audits.
 function readStaticAnalysisScanRoots() {
   const manifest = join(import.meta.dirname, '../../../../package.json')
   const { scripts = {} } = JSON.parse(readFileSync(manifest, 'utf8'))
@@ -365,11 +316,6 @@ export function shouldRunPrChecks(changedFiles) {
   return changedFiles.some((file) => !isDocsOnlyPath(file) && !isDesktopIrrelevantPath(file))
 }
 
-export function needsMobileDependencies(changedFiles) {
-  // Changed-mobile type-aware lint needs mobile/node_modules: root-only install resolves mobile types as error and produces phantom findings.
-  return changedFiles.length === 0 || changedFiles.some((file) => file.startsWith('mobile/'))
-}
-
 export const DAEMON_INIT_TEST_SUPPORT =
   'src/main/daemon/providers/lifecycle/testing/daemon-init-dependency-mocks.ts'
 
@@ -406,12 +352,9 @@ export function classifyPrJobs(
           ))
     ])
   )
-  // Keep repo-wide audits outside desktop should_run: mobile-only diffs still need lint; formatted/docs paths also require whole-tree formatting.
   jobs.static_analysis =
     jobs.static_analysis ||
     changedFiles.some((file) => isStaticAnalysisScannedPath(file) || isFormatCheckedPath(file))
-  // Page-bundle gate must bypass desktop should_run or mobile-only diffs skip the very build they change.
-  jobs.mobile_web_app = jobs.mobile_web_app || changesMobileWebApp(changedFiles)
   return {
     should_run: shouldRun,
     // Relay contracts exercise host/cloud code; any input outside the renderer keeps them.
@@ -420,8 +363,6 @@ export function classifyPrJobs(
       (forceAll ||
         changedFiles.some((file) => !file.startsWith('src/renderer/') && !isDocsOnlyPath(file))),
     native_cache_changed: shouldRun && (emptyDiff || changedFiles.some(isNativeCacheInputPath)),
-    mobile_dependencies:
-      (shouldRun || jobs.static_analysis) && needsMobileDependencies(changedFiles),
     ...jobs
   }
 }
@@ -432,9 +373,6 @@ function jobDetector(job) {
       return (files) => files.some((file) => matchesPrefix(file, XTERM_PREFIXES))
     case 'orcad_browser':
       return (files) => files.some((file) => matchesPrefix(file, ORCAD_BROWSER_PREFIXES))
-    // Handle inside map too: default detector otherwise runs this job on every desktop-relevant PR.
-    case 'mobile_web_app':
-      return changesMobileWebApp
     case 'cross-version-wire':
       return (files) => files.some((file) => matchesPrefix(file, CROSS_VERSION_WIRE_PREFIXES))
     case 'managed_hook_node18':

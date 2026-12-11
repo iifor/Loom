@@ -37,7 +37,6 @@ const SHARED_PACKAGE_PREFIXES = [
   '.npmrc',
   'pnpm-workspace.yaml',
   'config/pnpmfile.cjs',
-  '.github/actions/install-mobile-dependencies/',
   'electron.vite.config.ts',
   'config/electron-builder',
   'config/packaged-runtime',
@@ -54,7 +53,6 @@ const SHARED_PACKAGE_PREFIXES = [
   'config/scripts/web-build/execution/',
   'config/scripts/native-build/macos/build-',
   'config/scripts/desktop-distribution/macos/',
-  'config/scripts/build/mobile-web-app/build-',
   'config/scripts/native-build/composition/build-',
   'config/scripts/orcad-distribution/prebuilds/build-',
   'config/scripts/orcad-distribution/template/build-',
@@ -223,8 +221,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/cli/orchestration/recovery/orchestration-mutation-recovery.test.ts',
   'src/main/cli/launchers/cli-dev-launcher.win32.test.ts',
   'src/main/native-chat/checkpoints/git-checkpoint-blocking-ancestor.test.ts',
-  'src/main/native-chat/checkpoints/git-checkpoint-restore-preflight.test.ts',
-  'src/main/managed-server/install/remote-windows-script-file.windows.test.ts'
+  'src/main/native-chat/checkpoints/git-checkpoint-restore-preflight.test.ts'
 ]
 
 const WINDOWS_BOUNDARY_PREFIXES = [

@@ -33,7 +33,6 @@ import {
 } from './preload-api/host-capabilities/web-host-capability-api'
 import { createWebKeybindingsApi } from './preload-api/keybindings/web-keybindings-api'
 import { createMacosTccPromptsApi } from './preload-api/host-capabilities/web-macos-tcc-api'
-import { createWebMobileApi } from './preload-api/host-capabilities/web-mobile-api'
 import { createWebNativeChatApi } from './preload-api/agents/web-native-chat-api'
 import { createNotificationsApi } from './preload-api/app/web-notifications-api'
 import { createWebOnboardingApi } from './preload-api/app/web-onboarding-api'
@@ -194,7 +193,6 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
       isAvailable: () => callRuntimeResult<boolean>('host.gitBash.isAvailable').catch(() => false)
     },
     ...createWebAgentStatusApi(),
-    ...createWebMobileApi(),
     ...createWebTelemetryApi()
   }
 }

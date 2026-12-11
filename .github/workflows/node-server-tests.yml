@@ -265,92 +265,6 @@ jobs:
         if: runner.os == 'Windows'
         with:
           arches: ${{ (inputs.build_template && matrix.os == 'windows-2022') && 'x64 arm64' || (runner.arch == 'ARM64' && 'arm64' || 'x64') }}
-      # Overlap checkout/install with mobile_web_bundle; wait here only if the bundle isn't uploaded yet.
-      - name: Wait for mobile web bundle
-        if: needs.changes.outputs.qualification != 'false'
-        uses: actions/github-script@v8
-        with:
-          retries: 3
-          retry-exempt-status-codes: 400,401,403,404,422,429
-          script: |
-            const deadline = Date.now() + 15 * 60_000
-            const pollIntervalMs = 10_000
-            const maxTransientRetries = 5
-            let consecutiveErrors = 0
-            const isTransientError = (error) => {
-              const status = error?.status ?? error?.response?.status
-              if (typeof status === 'number') {
-                if (status >= 500 || status === 408 || status === 429) return true
-                if (status === 403) {
-                  const headers = error?.response?.headers ?? {}
-                  return (headers['retry-after'] != null && headers['retry-after'] !== '') ||
-                    String(headers['x-ratelimit-remaining']) === '0' ||
-                    /rate limit/i.test(String(error?.message ?? ''))
-                }
-                return false
-              }
-              const code = error?.code ?? error?.cause?.code
-              return (typeof code === 'string' && /^(ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|EHOSTUNREACH|ENETUNREACH|UND_ERR_)/.test(code)) ||
-                error?.name === 'AbortError' ||
-                /fetch failed|network|socket|timeout|econnreset/i.test(String(error?.message ?? ''))
-            }
-            const getRetryDelayMs = (error, fallbackMs) => {
-              const headers = error?.response?.headers ?? {}
-              const retryAfterSec = Number(headers['retry-after'])
-              let delayMs = fallbackMs
-              if (Number.isFinite(retryAfterSec) && retryAfterSec > 0) {
-                delayMs = Math.max(fallbackMs, Math.min(retryAfterSec * 1000, 60_000))
-              } else if (String(headers['x-ratelimit-remaining']) === '0') {
-                const resetMs = Number(headers['x-ratelimit-reset']) * 1000 - Date.now() + 1000
-                if (Number.isFinite(resetMs) && resetMs > fallbackMs) {
-                  delayMs = Math.min(resetMs, 60_000)
-                }
-              }
-              return delayMs
-            }
-            while (Date.now() < deadline) {
-              let jobs
-              try {
-                const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-                  ...context.repo, run_id: context.runId, per_page: 100
-                })
-                if (artifacts.some(a => a.name === 'orcad-mobile-web-bundle' && !a.expired)) return
-                jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-                  ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100
-                })
-                consecutiveErrors = 0
-              } catch (error) {
-                const remainingMs = deadline - Date.now()
-                if (!isTransientError(error) || ++consecutiveErrors > maxTransientRetries || remainingMs <= 0) throw error
-                const delayMs = Math.min(getRetryDelayMs(error, pollIntervalMs), remainingMs)
-                core.warning(`Transient GitHub API error while polling mobile_web_bundle (retry ${consecutiveErrors}/${maxTransientRetries}, status=${error?.status ?? error?.response?.status ?? error?.code ?? error?.cause?.code ?? 'network'}): ${error?.message ?? error}; retrying in ${Math.ceil(delayMs / 1000)}s`)
-                await new Promise(resolve => setTimeout(resolve, delayMs))
-                continue
-              }
-              const producer = jobs.find(j => j.name === 'mobile_web_bundle' || j.name.endsWith(' / mobile_web_bundle'))
-              if (producer && producer.status === 'completed' && producer.conclusion !== 'success') {
-                throw new Error(`mobile_web_bundle failed (${producer.conclusion})`)
-              }
-              await new Promise(resolve => setTimeout(resolve, pollIntervalMs))
-            }
-            throw new Error('Timed out waiting for orcad-mobile-web-bundle artifact.')
-      - uses: actions/download-artifact@v8
-        id: mobile-web-artifact
-        if: needs.changes.outputs.qualification != 'false'
-        continue-on-error: true
-        with:
-          name: orcad-mobile-web-bundle
-          path: out/mobile-web
-      - name: Retry mobile web artifact download
-        if: steps.mobile-web-artifact.outcome == 'failure'
-        uses: actions/download-artifact@v8
-        with:
-          name: orcad-mobile-web-bundle
-          path: out/mobile-web
-      # Narrow test-only runs skip the shared producer and never ship orcad; write a valid placeholder page.
-      - name: Write placeholder mobile web bundle for non-qualification tests
-        if: needs.changes.outputs.qualification == 'false' && !inputs.build_template
-        run: node config/scripts/build/mobile-web-app/write-placeholder-mobile-web-bundle.mjs
       - run: pnpm build:orcad
         env:
           ORCA_REUSE_PREPARED_WINDOWS_SECURITY: ${{ runner.os == 'Windows' && steps.dependencies.outcome == 'success' }}
@@ -520,31 +434,8 @@ jobs:
           overwrite: true
 
   # Every qualification lane tests the same platform-independent page.
-  mobile_web_bundle:
-    needs: changes
-    if: >-
-      ${{ !cancelled() && needs.changes.outputs.should_run != 'false' &&
-      needs.changes.outputs.qualification != 'false' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
-      - uses: ./.github/actions/install-node-dependencies
-      - uses: ./.github/actions/build-mobile-web-bundle
-      - uses: actions/upload-artifact@v7
-        with:
-          name: orcad-mobile-web-bundle
-          path: out/mobile-web/
-          if-no-files-found: error
-          retention-days: 1
-          overwrite: true
-
   linux_glibc_floor:
-    needs: [changes, mobile_web_bundle]
+    needs: [changes]
     permissions:
       contents: read
     concurrency:
@@ -555,7 +446,6 @@ jobs:
       ${{ !cancelled() &&
       needs.changes.outputs.should_run != 'false' &&
       needs.changes.outputs.qualification != 'false' &&
-      needs.mobile_web_bundle.result == 'success' &&
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) }}
     strategy:
       fail-fast: false
@@ -606,10 +496,6 @@ jobs:
           pnpm build:orcad-prebuilds
           pnpm build:orcad-prebuilds --require-slots "$(node "$(if [ -f config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs ]; then printf %s config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs; else printf %s config/scripts/build-orcad-prebuilds.mjs; fi)" --print-slot)"
           pnpm build:orcad-prebuilds --smoke
-      - uses: actions/download-artifact@v8
-        with:
-          name: orcad-mobile-web-bundle
-          path: out/mobile-web
       - run: pnpm build:orcad
       - run: pnpm test:node-server --artifact
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -712,7 +598,7 @@ jobs:
           overwrite: true
 
   linux_musl:
-    needs: [changes, mobile_web_bundle]
+    needs: [changes]
     permissions:
       contents: read
     concurrency:
@@ -722,7 +608,6 @@ jobs:
       ${{ !cancelled() &&
       needs.changes.outputs.should_run != 'false' &&
       needs.changes.outputs.qualification != 'false' &&
-      needs.mobile_web_bundle.result == 'success' &&
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) }}
     strategy:
       fail-fast: false
@@ -746,7 +631,6 @@ jobs:
           VERIFICATION_CACHE_PATH: ${{ steps.pnpm-verification.outputs.path }}
         run: |
           touch "$VERIFICATION_CACHE_PATH"
-          mkdir -p out/mobile-web
           # Multi-arch index digest of the tag; re-resolve it whenever NODE_RUNTIME_PIN moves.
           docker run --rm --init --detach --name orcad-alpine \
             -e ORCA_BACKGROUND_LAUNCH=1 \
@@ -763,10 +647,6 @@ jobs:
           pnpm build:orcad-prebuilds --require-slots "$(node "$(if [ -f config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs ]; then printf %s config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs; else printf %s config/scripts/build-orcad-prebuilds.mjs; fi)" --print-slot)"
           pnpm build:orcad-prebuilds --smoke
           NODE_SERVER_PREPARATION
-      - uses: actions/download-artifact@v8
-        with:
-          name: orcad-mobile-web-bundle
-          path: out/mobile-web
       - name: Verify native Alpine artifact and persistence
         run: |
           docker exec -i orcad-alpine sh -s <<'NODE_SERVER_QUALIFICATION'
@@ -921,7 +801,6 @@ jobs:
             }
             const expected = {
               persistence: 6,
-              mobile_web_bundle: 1,
               linux_glibc_floor: 2,
               linux_glibc217_compat: 1,
               linux_musl: 2
@@ -998,10 +877,6 @@ jobs:
           pnpm build:orcad-prebuilds --require-slots
           pnpm build:orcad-prebuilds --require-slots linux-x64-glibc217
       # The page the qualification lanes tested, not a rebuild.
-      - uses: actions/download-artifact@v8
-        with:
-          name: orcad-mobile-web-bundle
-          path: out/mobile-web
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: inputs.standalone_bun
         with:

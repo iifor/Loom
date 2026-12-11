@@ -10,7 +10,6 @@ Install Node 24, the pnpm version in `packageManager` in [`package.json`](https:
 
 ```bash
 pnpm install
-pnpm -C mobile install --frozen-lockfile   # mobile/ has its own lockfile; build and lint need it
 pnpm dev
 ```
 

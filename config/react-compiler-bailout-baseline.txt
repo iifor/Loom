@@ -318,7 +318,6 @@
 1 src/renderer/src/components/settings/developer-permissions/LocalNetworkConnectionTest.tsx
 1 src/renderer/src/components/settings/general/GlobalWorktreeVisibilitySourcesSetting.tsx
 1 src/renderer/src/components/settings/general/WorkspaceDirectorySetting.tsx
-1 src/renderer/src/components/settings/mobile/emulator/MobileEmulatorSettingsPane.tsx
 1 src/renderer/src/components/settings/navigation/use-settings-navigation-model.ts
 1 src/renderer/src/components/settings/navigation/useSettingsNavigationMetadata.ts
 1 src/renderer/src/components/settings/notifications/NotificationSoundSection.tsx

@@ -27,10 +27,6 @@ const NODE_RUNTIME_INCLUDE = [
   'src/main/network/node-env-proxy-fetch.performance.test.ts',
   // Electron main's spawn finds a bare name in the cwd through an empty PATH entry; Bun's skips it.
   'src/main/agent-launch/preflight/agent-cli-version-probe.test.ts',
-  // Exercises the packaged Node transport and a blocked Node fs stream close.
-  'src/main/managed-server/install/orcad-local-host-transport.test.ts',
-  'src/main/managed-server/install/orcad-local-install.test.ts',
-  'src/main/managed-server/install/orcad-local-install-reservation.test.ts',
   'src/cli/**/*.test.ts',
   'src/main/persistence/**/*.test.ts',
   'src/main/persistence*.test.ts',

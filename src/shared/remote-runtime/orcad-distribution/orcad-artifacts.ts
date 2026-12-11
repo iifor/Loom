@@ -354,11 +354,11 @@ export const ORCAD_INSTALL_COMPLETE_FILENAME = '.install-complete'
 /** Slot files in hash order for <os>-<arch>[-<libc>]; mobileWebAssets comes from the slot’s own page manifest. */
 export function orcadArtifactFilenames(
   target: string,
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
-  const filenames = ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map(
-    (artifact) => artifact.filename
-  )
+  const filenames = ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional)
+    .map(({ filename }) => filename)
+    .filter((filename) => mobileWebAssets !== null || filename !== ORCAD_MOBILE_WEB_MANIFEST)
   filenames.push(...orcadNodePtyNativeArtifacts(target), orcadRipgrepArtifact(target))
   if (isWindowsTarget(target)) {
     filenames.push(
@@ -370,21 +370,20 @@ export function orcadArtifactFilenames(
   } else {
     filenames.push(ORCAD_PROVIDER_EXEC_FILENAME)
   }
-  filenames.push(...mobileWebAssets)
-  return filenames
+  return filenames.concat(mobileWebAssets ?? [])
 }
 
 /** Files shared by every template target; the rest live under `targets/<target>/`. */
-export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
+export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[] | null): string[] {
   const filenames = ORCAD_ARTIFACTS.filter(
     (artifact) =>
       !artifact.optional &&
+      (mobileWebAssets !== null || artifact.filename !== ORCAD_MOBILE_WEB_MANIFEST) &&
       artifact.filename !== ORCAD_SERVER_TARGET_FILENAME &&
       artifact.filename !== ORCAD_NODE_RUNTIME_MARKER_FILENAME &&
       artifact.filename !== ORCAD_PARCEL_WATCHER_NATIVE
   ).map((artifact) => artifact.filename)
-  filenames.push(...mobileWebAssets)
-  return filenames
+  return filenames.concat(mobileWebAssets ?? [])
 }
 
 /** Files stored under the template's `targets/<target>/`, at their slot-relative paths. */

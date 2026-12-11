@@ -12,13 +12,16 @@ export function isTransientEditorContentType(contentType: TabContentType): boole
   )
 }
 
-/** Old HTML previews have no restorable document. Transient tabs return only with a saved edit file or retained view; otherwise their group would point at nothing. */
+/** Removed surfaces and old HTML previews have no restorable view. Transient tabs return only with a saved edit file or retained view; otherwise their group would point at nothing. */
 export function restoresSavedContentTab(
   tab: Pick<Tab, 'contentType' | 'entityId'>,
   savedEditFilePaths: ReadonlySet<string>,
   keepsView: () => boolean
 ): boolean {
-  if (tab.contentType === 'editor' && tab.entityId.startsWith('html-preview::')) {
+  if (
+    tab.contentType === 'simulator' ||
+    (tab.contentType === 'editor' && tab.entityId.startsWith('html-preview::'))
+  ) {
     return false
   }
   if (!isTransientEditorContentType(tab.contentType)) {

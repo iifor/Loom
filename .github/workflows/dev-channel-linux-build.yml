@@ -211,8 +211,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
       # Override non-executable pnpm node-gyp on Linux (run 25081763129).
       - name: Use external node-gyp to avoid pnpm's bundled copy
         shell: bash
@@ -250,10 +248,6 @@ jobs:
           max_attempts: 3
           retry_wait_seconds: 30
           command: pnpm install --frozen-lockfile
-
-      # Build required out/mobile-web from mobile’s React Native/Expo install.
-      - uses: ./.github/actions/install-mobile-dependencies
-        if: inputs.javascript_source_sha == ''
 
       # Validate packaging config after install, before the expensive build.
       - name: Verify dev-channel packaging identity

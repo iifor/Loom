@@ -3159,8 +3159,6 @@
         "93d88d20bf": "Apparence",
         "2d0659f6f0": "Onglets globaux de terminal, de navigateur et de markdown.",
         "65b19f5bde": "Espace de travail flottant",
-        "3d65d3f1b9": "Configurez la prise en charge des émulateurs mobiles pour Orca et les agents de codage.",
-        "1e761cff2b": "Émulateur mobile",
         "e815fd01bd": "Page d'accueil, routage des liens et cookies de session.",
         "8c197f74a1": "Navigateur",
         "42ae40842f": "Commandes de terminal enregistrées, globales ou par projet.",
@@ -9221,58 +9219,6 @@
           "detectedServers_many": "Détectés : {{detected}} · {{count}} serveurs",
           "283bebb198": "Configurations MCP"
         },
-        "MobileEmulatorAgentControlRow": {
-          "8af7a8bc38": "Les commandes ciblent l'émulateur actif du worktree courant. Les coordonnées sont normalisées entre 0 et 1.",
-          "c7f3fe0a6e": "Commandes d'émulateur courantes",
-          "d94ca6a623": "Permet aux agents d'utiliser les commandes CLI d'Orca, y compris le contrôle de l'émulateur mobile.",
-          "67e19ee03c": "Compétence CLI Orca",
-          "ff4b7e65d6": "Laisser les agents de codage contrôler l'émulateur mobile actif avec des commandes CLI Orca.",
-          "10243e70ff": "Contrôle de l'émulateur mobile par les agents"
-        },
-        "MobileEmulatorExamples": {
-          "edf13dd03b": "Copier",
-          "c12b253997": "Copier l'exemple de prompt",
-          "d151e25078": "\"",
-          "b525ff2b12": "\"",
-          "4daa95f25a": "Collez l'un de ces prompts dans Claude Code, Codex ou un autre agent, dans un projet où le skill CLI Orca est installé.",
-          "0820b3f84f": "Essayez — exemples de prompts",
-          "1f608e7d60": "Échec de la copie du prompt.",
-          "2b077b5544": "Prompt copié."
-        },
-        "MobileEmulatorSettingsPane": {
-          "19d39113b6": "Laisser les agents de codage contrôler l'émulateur mobile actif avec des commandes CLI Orca.",
-          "8aec2f99a0": "Actualiser la disponibilité des émulateurs",
-          "ae1612c58c": "Disponibilité",
-          "f9af91ea26": "Affiche l'action Nouvel émulateur mobile et permet aux agents de se rattacher à l'émulateur actif.",
-          "bc39d0f115": "Configurez la prise en charge des émulateurs mobiles pour Orca et les agents de codage.",
-          "a4f1c82d90": "Désactivé",
-          "b5e2d93e01": "Vérification...",
-          "c6f3ea4f12": "Prêt",
-          "d704fb5023": "Configuration requise",
-          "06b06429c6": "Vérification de la prise en charge du SDK Android et du simulateur iOS.",
-          "6d1483d4a0": "1 appareil émulateur détecté.",
-          "0a452d4d3b": "{{value0}} appareils émulateur détectés.",
-          "d2d8632e0d": "Émulateur mobile",
-          "b1e5af97e9": "Activer l'émulateur mobile",
-          "fd698d2d47": "Contrôle de l'émulateur mobile par les agents"
-        },
-        "MobilePane": {
-          "ee56f1c7e4": "Quand vous quittez l'app mobile",
-          "3939fd062c": "La révocation d'un appareil le déconnecte immédiatement.",
-          "254a6d09e4": "Appairé",
-          "ff865419dc": "Après 30 minutes",
-          "d4ba07d914": "Après 5 minutes",
-          "c474aa09d8": "Après 1 minute",
-          "aa1263e881": "Conserver à la taille téléphone (par défaut)",
-          "1b1b70279a": "Aucun appareil appairé pour le moment.",
-          "1592afcc7a": "Aucun appareil appairé pour le moment. Scannez le QR code avec l'app mobile Orca.",
-          "diagnosticsCopied": "Diagnostics copiés",
-          "diagnosticsCopyFailed": "Échec de la copie des diagnostics",
-          "5e2c7a1f84": "Lorsque vous utilisez un terminal sur votre téléphone, Orca le réduit pour l'adapter à l'écran de votre téléphone. Lorsque vous fermez l'application ou si vous la quittez, cela contrôle si elle reste à la taille du téléphone (afin que les outils CLI interactifs ne soient pas redistribués) ou si elle est redimensionnée sur votre bureau. Vous pouvez toujours utiliser Restaurer ou Tout restaurer sur la bannière pour la redimensionner manuellement.",
-          "legacyEncryption": "Utilise un ancien chiffrement. Mettez à jour l’app Orca sur cet appareil.",
-          "olderPairingMethod": "Utilise une ancienne méthode d’association. Mettez à jour l’app Orca sur ce téléphone.",
-          "5f539ff331": "Appareils appairés"
-        },
         "NotificationsPane": {
           "2772d2f257": "Ignorer les notifications quand le worktree déclencheur est déjà visible.",
           "2a42dd8d6f": "Volume du son de notification",
@@ -9672,7 +9618,6 @@
           "6d1a27e193": "Thème, zoom, apparence de l'app et du terminal, barres latérales et barre d'état.",
           "2b4474780a": "Apparence",
           "3d9adfe6a5": "Onglets globaux de terminal, de navigateur et de markdown.",
-          "01f9d36292": "Configurez la prise en charge des émulateurs mobiles pour Orca et les agents de codage.",
           "ad9788036f": "Page d'accueil, routage des liens et cookies de session.",
           "c46215ea03": "Navigateur",
           "6742c7932c": "Commandes de terminal enregistrées, globales ou par projet.",
@@ -9706,7 +9651,6 @@
           "tasksDescription": "Connectez des fournisseurs, installez le skill Linear et choisissez ce qui apparaît dans Tâches.",
           "noSettingsFoundForQuery": "Aucun paramètre trouvé pour \"{{value0}}\"",
           "c0900fa64a": "Sources de tâches",
-          "129ae9859c": "Émulateur mobile",
           "d09b9d8f00": "Git & gestion de code source",
           "3eac6fb97f": "Outils dev",
           "3f3e11cb5d": "Computer Use",
@@ -11059,48 +11003,6 @@
             }
           }
         },
-        "mobile": {
-          "emulator": {
-            "search": {
-              "2348045036": "Choisissez l'appareil émulateur qu'Orca ouvre par défaut.",
-              "2bb2e09225": "skill mobile",
-              "bbe4267416": "type d'émulateur",
-              "64494f03c3": "attach de l'émulateur",
-              "6f728f1456": "tap de l'émulateur",
-              "f8b871d655": "CLI de l'agent",
-              "2e0b45b2ba": "Utilisez les commandes CLI d'Orca pour lister, attacher, taper et saisir du texte dans un émulateur mobile.",
-              "8ef0f08d36": "runtime",
-              "27397fe8e9": "outils de ligne de commande Xcode",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
-              "42bfab45d8": "disponibilité",
-              "ea1f51b980": "Vérifiez que Xcode, simctl, serve-sim et les appareils émulateurs sont prêts.",
-              "04c5f5d901": "appareil",
-              "25d7bfbcd4": "udid",
-              "ec3c4043fd": "iPad par défaut",
-              "1dc8c52ffa": "iPhone par défaut",
-              "ab4814f3c5": "simulateur par défaut",
-              "b8ddd13195": "émulateur de l'agent",
-              "1ad6fb6230": "appareil par défaut",
-              "ac0a985873": "skill émulateur",
-              "9353854ff3": "émulateur Orca",
-              "d4b7833894": "CLI Orca",
-              "84e5706975": "serve-sim",
-              "7c5a8a2bee": "xcode",
-              "bec7231663": "iPad",
-              "49727355a3": "iPhone",
-              "6b6407dc1f": "émulateur",
-              "2d67f708ce": "simulateur",
-              "c5eca29310": "simulateur iOS",
-              "25159de808": "émulateur mobile",
-              "9595354cff": "Configurez la prise en charge des émulateurs mobiles pour Orca et les agents de codage.",
-              "de556a0911": "Disponibilité de l'émulateur",
-              "b8c9f903eb": "Appareil émulateur par défaut",
-              "0d6e7dba38": "Contrôle par CLI d'agent",
-              "f8468700d1": "Émulateur mobile"
-            }
-          }
-        },
         "notifications": {
           "search": {
             "aa288005c3": "test",
@@ -11980,19 +11882,6 @@
           "wslUnavailable": "WSL n'est pas disponible sur cette machine.",
           "distroRequired": "Choisissez une distro WSL avant que les projets puissent hériter de WSL.",
           "wslDescription": "Détecte et lance les agents dans {{value0}} via WSL pour les projets qui ne remplacent pas leur runtime."
-        },
-        "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
-          "f6d080d128": "Utilise le chemin configuré",
-          "7fe4bd5907": "Détecté à",
-          "2784f0b22d": "Introuvable. Installez Android Studio, puis créez un Virtual Device.",
-          "b94ff260e6": "Télécharger Android Studio",
-          "18925b082d": "Localiser le dossier du SDK",
-          "8c52684db8": "Effacer",
-          "76eb88b88e": "Simulateur iOS (Xcode)",
-          "c6f3ea4f12": "Prêt",
-          "e4f14b50d7": "Installez Xcode et ajoutez un runtime de simulateur iOS.",
-          "63fe73a1ea": "Impossible de mettre à jour le dossier du SDK Android."
         },
         "AppearanceAdvancedDisclosure": {
           "advanced": "Avancé"
@@ -15400,11 +15289,6 @@
               }
             }
           }
-        }
-      },
-      "mobile": {
-        "MobileHero": {
-          "34f878d04f": "Révoquer {{value0}}"
         }
       },
       "gitlab": {
@@ -26137,19 +26021,7 @@
       "startFailed": "Impossible de démarrer l’émulateur. Vérifiez que Xcode (iOS) ou Android Studio (Android) est configuré, puis essayez un autre appareil.",
       "shutdownFailed": "Impossible d’arrêter l’émulateur. Réessayez ou arrêtez-le depuis votre gestionnaire d’émulateurs."
     },
-    "settings": {
-      "availabilityCheckFailed": "Impossible de vérifier la disponibilité de l’émulateur."
-    },
     "opening": {
-      "when": "À l’ouverture",
-      "description": "S’applique aux nouveaux onglets d’émulateur sur cet ordinateur. Les sessions d’espace de travail existantes restent connectées.",
-      "lastUsed": "Dernier appareil utilisé",
-      "ask": "Demander à chaque fois",
-      "specific": "Appareil spécifique",
-      "fixed": "Appareil par défaut",
-      "fixedDescription": "Choisissez un appareil existant. S’il est absent ou indisponible, vous serez invité à en choisir un autre au lieu de démarrer une autre plateforme.",
-      "choose": "Choisir un appareil",
-      "notFound": "Introuvable",
       "missing": "L’appareil enregistré ne se trouve plus sur cet ordinateur. Choisissez un autre appareil.",
       "unavailable": "L’environnement d’exécution de l’appareil enregistré est indisponible. Choisissez un autre appareil ou installez son environnement d’exécution.",
       "askPrompt": "Choisissez un appareil à ouvrir.",

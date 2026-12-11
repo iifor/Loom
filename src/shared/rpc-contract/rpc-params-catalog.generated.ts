@@ -359,26 +359,6 @@ import {
   TypeText
 } from './computer/computer-schemas-params'
 import {
-  AttachParams as AttachParamsOfEmulatorParams,
-  AxParams,
-  ButtonParams,
-  EmulatorAvailabilityParams,
-  EmulatorListDevicesParams,
-  EmulatorListSimulatorsParams,
-  EmulatorUnregisterActiveParams,
-  ExecParams,
-  GestureParams,
-  KillParams,
-  LaunchParams,
-  ListParams,
-  LogcatParams,
-  PermissionsParams,
-  RotateParams,
-  ShutdownParams,
-  TapParams,
-  TypeParams
-} from './emulator/emulator-params'
-import {
   FileCommitUpload,
   FileCopy,
   FileDelete,
@@ -623,7 +603,6 @@ import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-c
 import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,
-  NotificationRegisterPushParams,
   NotificationReportDesktopPresenceParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
@@ -1490,26 +1469,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'desktopBrowserBridge.result': DesktopBrowserBridgeResultParams,
   'desktopBrowserBridge.resultChunk': DesktopBrowserBridgeResultChunkParams,
   'diagnostics.memory': null,
-  'emulator.attach': AttachParamsOfEmulatorParams,
-  'emulator.availability': EmulatorAvailabilityParams,
-  'emulator.ax': AxParams,
-  'emulator.button': ButtonParams,
-  'emulator.checkInput': ListParams,
-  'emulator.exec': ExecParams,
-  'emulator.gesture': GestureParams,
-  'emulator.kill': KillParams,
-  'emulator.launch': LaunchParams,
-  'emulator.list': ListParams,
-  'emulator.listDevices': EmulatorListDevicesParams,
-  'emulator.listSimulators': EmulatorListSimulatorsParams,
-  'emulator.logcat': LogcatParams,
-  'emulator.permissions': PermissionsParams,
-  'emulator.rotate': RotateParams,
-  'emulator.shutdown': ShutdownParams,
-  'emulator.syncKeyboardLayout': ListParams,
-  'emulator.tap': TapParams,
-  'emulator.type': TypeParams,
-  'emulator.unregisterActive': EmulatorUnregisterActiveParams,
   'environment.doctor': EnvironmentDoctorParams,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
@@ -1833,11 +1792,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'network.portForward': NetworkPortForwardAttachParams,
   'notifications.getMissedSince': NotificationGetMissedSinceParams,
   'notifications.pushCoverage': NotificationPushCoverageParams,
-  'notifications.registerPush': NotificationRegisterPushParams,
   'notifications.reportDesktopPresence': NotificationReportDesktopPresenceParams,
   'notifications.subscribe': NotificationsSubscribeParams,
-  'notifications.testPush': null,
-  'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
   'orcad.migration.abortCatalog': OrcadMigrationCatalogParams,
   'orcad.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
@@ -2152,7 +2108,6 @@ export const RPC_PARAMS_BY_METHOD = {
 // Why: these methods bind a schema the shared contract cannot hold because its value
 // graph reaches into src/main. Listing them keeps the gap visible instead of absent.
 export const RPC_METHODS_WITHOUT_SHARED_PARAMS: readonly string[] = [
-  'emulator.install',
   'orchestration.send',
   'orchestration.taskUpdate'
 ]

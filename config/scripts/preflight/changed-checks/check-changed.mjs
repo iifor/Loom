@@ -16,7 +16,6 @@ import {
   isUnitTestFile,
   selectImportingTests
 } from './check-changed-direct-tests.mjs'
-import { cmdEscapedLength, runMobileTests } from './check-changed-mobile-tests.mjs'
 import { planChangedChecks } from './check-changed-selection.mjs'
 import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocation.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
@@ -26,8 +25,6 @@ const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
 // Windows caps a command line near 32K characters; past this, lint the whole tree instead.
 const MAX_PATH_ARGUMENT_CHARS = 24_000
-// Leave room under cmd.exe's 8,191-character limit for the executable, flags, and report path.
-const MAX_MOBILE_SHELL_PATH_CHARS = 6_000
 // Concurrent agents each run this gate; automatic Vitest sizing per run overloaded shared hosts.
 const DEFAULT_VITEST_MAX_WORKERS = '2'
 const LINTABLE = /\.[cm]?[jt]sx?$/
@@ -138,16 +135,8 @@ function chunkForCommandLine(
   return chunks
 }
 
-export function chunkMobileTestFiles(files, platform = process.platform) {
-  return platform === 'win32'
-    ? chunkForCommandLine(files, MAX_MOBILE_SHELL_PATH_CHARS, (file) =>
-        cmdEscapedLength(`./${file}`)
-      )
-    : chunkForCommandLine(files)
-}
-
 // Changed tests plus tests that import a changed module; transitive fan-out stays with CI.
-function selectDirectTests(root, related, mobileOnly) {
+function selectDirectTests(root, related) {
   const direct = new Set(related.filter(isUnitTestFile))
   const sources = related.filter((file) => !isUnitTestFile(file))
   if (sources.length === 0) {
@@ -163,18 +152,14 @@ function selectDirectTests(root, related, mobileOnly) {
       '-e',
       importerPattern(sources),
       '--',
-      ...(mobileOnly
-        ? [':(glob)mobile/**/*.test.*']
-        : [
-            '*.test.ts',
-            '*.test.tsx',
-            '*.test.mts',
-            '*.test.cts',
-            '*.test.js',
-            '*.test.mjs',
-            '*.test.cjs',
-            '*.test.jsx'
-          ])
+      '*.test.ts',
+      '*.test.tsx',
+      '*.test.mts',
+      '*.test.cts',
+      '*.test.js',
+      '*.test.mjs',
+      '*.test.cjs',
+      '*.test.jsx'
     ],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   )
@@ -234,17 +219,13 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
   }
   const related = plan.unitTests.related.filter((file) => existsSync(path.join(root, file)))
   const colocated = plan.unitTests.colocated.filter((file) => existsSync(path.join(root, file)))
-  // The root import graph excludes mobile, so --related still needs mobile's direct importers.
-  const selection = selectDirectTests(root, related, transitive)
-  const isMobile = (file) => file.startsWith('mobile/')
-  const rootRelated = related.filter((file) => !isMobile(file) || !isUnitTestFile(file))
-  const useRelated = (transitive || selection.files === null) && rootRelated.length > 0
+  const selection = transitive ? { files: null } : selectDirectTests(root, related)
+  const useRelated = selection.files === null && related.length > 0
   const explicit = [
     ...new Set([...(selection.files ?? related.filter(isUnitTestFile)), ...colocated])
   ].sort()
-  const rootFiles = (useRelated ? colocated : explicit).filter((file) => !isMobile(file))
-  const mobileFiles = explicit.filter(isMobile).map((file) => file.slice('mobile/'.length))
-  if (useRelated || rootFiles.length > 0 || mobileFiles.length > 0) {
+  const rootFiles = useRelated ? colocated : explicit
+  if (useRelated || rootFiles.length > 0) {
     const workers = `--maxWorkers=${maxWorkers ?? DEFAULT_VITEST_MAX_WORKERS}`
     const vitest = (selection) => ({
       ...step(node, [
@@ -268,35 +249,13 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
         ...(useRelated
           ? [
               vitest(
-                fitsCommandLine(rootRelated)
-                  ? ['related', '--run', ...rootRelated]
+                fitsCommandLine(related)
+                  ? ['related', '--run', ...related]
                   : ['run', `--changed=${mergeBase}`]
               )
             ]
           : []),
         ...chunkForCommandLine(rootFiles).map((chunk) => vitest(['run', ...chunk]))
-      ])
-    }
-    // Keep root and mobile Vitest runs serial so the worker cap applies across both.
-    if (mobileFiles.length > 0) {
-      groups.push(
-        chunkMobileTestFiles(mobileFiles).map((chunk) => ({
-          label: 'mobile Vitest',
-          independent: true,
-          run: (context) => runMobileTests(context, chunk, workers)
-        }))
-      )
-    }
-    if (selection.error) {
-      groups.push([
-        {
-          label: 'mobile test selection',
-          run: () => {
-            throw new Error(
-              `Could not discover mobile tests importing changed files: ${selection.error}`
-            )
-          }
-        }
       ])
     }
     tasks.push({

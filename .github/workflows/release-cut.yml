@@ -1323,7 +1323,7 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
-          required=(.github/actions/install-mobile-dependencies/action.yml)
+          required=()
           always_restore=()
           if [[ "$PLATFORM" == win* ]]; then
             required+=(.github/actions/prepare-native-runtime/action.yml)
@@ -1389,8 +1389,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
       # Override non-executable pnpm node-gyp only on Linux (run 25081763129); runner.os keeps future Linux entries covered.
       - name: Use external node-gyp to avoid pnpm's bundled copy (Linux only)
         if: runner.os == 'Linux'
@@ -1477,10 +1475,6 @@ jobs:
         with:
           native-runtime: electron
           node-version: ${{ steps.setup-node.outputs.node-version }}
-
-      # Build required out/mobile-web only when shared release JavaScript is not restored.
-      - uses: ./.github/actions/install-mobile-dependencies
-        if: needs.release-javascript.outputs.supported != 'true'
 
       # Derive literal stable/rc telemetry identity from strict tag shape; refuse unclassified builds rather than ship silent null identity (#1385 follow-up).
       - name: Classify release tag for telemetry build identity
@@ -2003,8 +1997,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
       # Verify any existing draft ARM64 triple (or download and strictly verify a carried-forward triple:
       # digest, sha512, blockmap, Authenticode) BEFORE any SignPath submission so an ARM64 failure can never waste a signed x64 installer.
       - name: Carry forward previous Windows ARM64 release assets

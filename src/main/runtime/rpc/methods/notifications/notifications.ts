@@ -5,7 +5,6 @@ import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,
-  NotificationRegisterPushParams,
   NotificationReportDesktopPresenceParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
@@ -124,44 +123,5 @@ export const NOTIFICATION_METHODS = [
     share: 'not-shared',
     params: NotificationPushCoverageParams,
     handler: async (params, context) => pushCoverage(params, context)
-  }),
-  defineMethod({
-    name: 'notifications.registerPush',
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: NotificationRegisterPushParams,
-    // Register only the transport-proven revocable mobile device; CLI/in-process callers have no device identity.
-    handler: async (params, { runtime, clientKind, pairedDeviceId }) => {
-      if (clientKind !== 'mobile' || !pairedDeviceId) {
-        return { registered: false, reason: 'not_mobile' }
-      }
-      // The paired identity is spread last so no parameter can ever override it.
-      return await runtime.registerMobilePushDevice({ ...params, deviceId: pairedDeviceId })
-    }
-  }),
-  defineMethod({
-    name: 'notifications.testPush',
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: null,
-    handler: async (_params, { runtime, clientKind, pairedDeviceId }) => {
-      if (clientKind !== 'mobile' || !pairedDeviceId) {
-        return { accepted: false, reason: 'not_registered' }
-      }
-      return await runtime.testMobilePushDevice(pairedDeviceId)
-    }
-  }),
-  defineMethod({
-    name: 'notifications.unregisterPush',
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: null,
-    // Durable gateway deletion lets unregister succeed even while the gateway is offline.
-    handler: async (_params, { runtime, clientKind, pairedDeviceId }) => {
-      if (clientKind !== 'mobile' || !pairedDeviceId) {
-        return { unregistered: false }
-      }
-      return await runtime.unregisterMobilePushDevice(pairedDeviceId)
-    }
   })
 ]

@@ -114,9 +114,11 @@ export function orcadStandaloneArtifactFilenames(
 
 /** Files shared by every standalone Bun template target; the rest live under `targets/<target>/`. */
 export function orcadStandaloneTemplateCommonFilenames(
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
-  return [...STANDALONE_COMMON_FILES, ...mobileWebAssets]
+  return mobileWebAssets === null
+    ? STANDALONE_COMMON_FILES.filter((file) => file !== STANDALONE_MOBILE_WEB_MANIFEST)
+    : [...STANDALONE_COMMON_FILES, ...mobileWebAssets]
 }
 
 /** Files stored under a standalone Bun template's `targets/<target>/`. */

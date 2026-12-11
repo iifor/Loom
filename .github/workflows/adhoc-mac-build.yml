@@ -315,8 +315,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
       # Cache bundled host Node by exact pin, without restore keys, so bumps cannot restore old archives.
       - name: Locate the pinned Node runtime cache
         shell: bash
@@ -356,10 +354,6 @@ jobs:
           max_attempts: 3
           retry_wait_seconds: 30
           command: pnpm install --frozen-lockfile --cpu=current,${{ matrix.arch }}
-
-      # Build required out/mobile-web after installing its React Native/Expo dependencies.
-      - uses: ./.github/actions/install-mobile-dependencies
-        if: needs.release-javascript.outputs.supported != 'true'
 
       # Require signing cert before expensive build; unsigned macOS cannot update an existing install correctly.
       - name: Verify macOS signing environment

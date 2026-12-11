@@ -3463,8 +3463,6 @@
         "93d88d20bf": "Görünüm",
         "2d0659f6f0": "Genel terminal, tarayıcı ve markdown sekmeleri.",
         "65b19f5bde": "Yüzen Çalışma Alanı",
-        "3d65d3f1b9": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
-        "1e761cff2b": "Mobil Emülatör",
         "e815fd01bd": "Ana sayfa, bağlantı yönlendirme ve oturum çerezleri.",
         "8c197f74a1": "Tarayıcı",
         "42ae40842f": "Genel veya proje bazında kapsamlandırılmış, kayıtlı terminal komutları.",
@@ -9417,58 +9415,6 @@
           "detectedServers_other": "{{detected}} algılandı · {{count}} sunucu",
           "283bebb198": "MCP Yapılandırmaları"
         },
-        "MobileEmulatorAgentControlRow": {
-          "8af7a8bc38": "Komutlar, geçerli worktree için etkin emülatörü hedefler. Koordinatlar 0..1 aralığında normalleştirilir.",
-          "c7f3fe0a6e": "Yaygın emülatör komutları",
-          "d94ca6a623": "Ajanların mobil emülatör kontrolü de dahil olmak üzere Orca CLI komutlarını kullanmasını sağlar.",
-          "67e19ee03c": "Orca CLI becerisi",
-          "ff4b7e65d6": "Kodlama ajanlarının Orca CLI komutlarıyla etkin mobil emülatörü kontrol etmesine izin verin.",
-          "10243e70ff": "Ajan Mobil Emülatör Kontrolü"
-        },
-        "MobileEmulatorExamples": {
-          "edf13dd03b": "Kopyala",
-          "c12b253997": "Örnek istemi kopyala",
-          "d151e25078": "\"",
-          "b525ff2b12": "\"",
-          "4daa95f25a": "Orca CLI becerisinin yüklü olduğu bir projede bunlardan birini Claude Code, Codex veya başka bir ajana yapıştırın.",
-          "0820b3f84f": "Deneyin - örnek istemler",
-          "1f608e7d60": "İstem kopyalanamadı.",
-          "2b077b5544": "İstem kopyalandı."
-        },
-        "MobileEmulatorSettingsPane": {
-          "19d39113b6": "Kodlama ajanlarının Orca CLI komutlarıyla etkin mobil emülatörü kontrol etmesine izin verin.",
-          "8aec2f99a0": "Emülatör kullanılabilirliğini yenile",
-          "ae1612c58c": "Kullanılabilirlik",
-          "f9af91ea26": "Yeni Mobil Emülatör eylemini gösterir ve ajanların etkin emülatöre bağlanmasına izin verir.",
-          "bc39d0f115": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
-          "a4f1c82d90": "Devre Dışı",
-          "b5e2d93e01": "Kontrol ediliyor...",
-          "c6f3ea4f12": "Hazır",
-          "d704fb5023": "Kurulum gerekli",
-          "06b06429c6": "Android SDK ve iOS Simulator desteği kontrol ediliyor.",
-          "6d1483d4a0": "1 emülatör cihazı algılandı.",
-          "0a452d4d3b": "{{value0}} emülatör cihazı algılandı.",
-          "d2d8632e0d": "Mobil Emülatör",
-          "b1e5af97e9": "Mobil Emülatörü Etkinleştir",
-          "fd698d2d47": "Ajan Mobil Emülatör Kontrolü"
-        },
-        "MobilePane": {
-          "ee56f1c7e4": "Mobil uygulamadan çıktığınızda",
-          "3939fd062c": "Bir cihazı iptal etmek, o cihazın bağlantısını hemen keser.",
-          "254a6d09e4": "Eşleştirildi",
-          "ff865419dc": "30 dakika sonra",
-          "d4ba07d914": "5 dakika sonra",
-          "c474aa09d8": "1 dakika sonra",
-          "aa1263e881": "Telefon boyutunda tut (varsayılan)",
-          "1b1b70279a": "Henüz eşleştirilmiş cihaz yok.",
-          "1592afcc7a": "Henüz eşleştirilmiş cihaz yok. QR kodunu Orca mobil uygulamasıyla tarayın.",
-          "diagnosticsCopied": "Tanılama bilgileri kopyalandı",
-          "diagnosticsCopyFailed": "Tanılama bilgileri kopyalanamadı",
-          "5e2c7a1f84": "Telefonunuzda terminal kullanırken Orca, terminali telefon ekranına sığacak şekilde küçültür. Uygulamayı kapattığınızda veya başka bir uygulamaya geçtiğinizde bu ayar, terminalin telefon boyutunda kalmasını (etkileşimli CLI araçlarının düzeninin değişmemesi için) ya da masaüstü boyutuna geri dönmesini belirler. Boyutu elle değiştirmek için bildirim çubuğundaki Geri yükle veya Tümünü geri yükle seçeneklerini her zaman kullanabilirsiniz.",
-          "legacyEncryption": "Eski şifreleme kullanıyor. Bu cihazdaki Orca uygulamasını güncelleyin.",
-          "olderPairingMethod": "Eski bir eşleştirme yöntemi kullanıyor. Bu telefondaki Orca uygulamasını güncelleyin.",
-          "5f539ff331": "Eşleştirilmiş Cihazlar"
-        },
         "NotificationsPane": {
           "2772d2f257": "Tetikleyen worktree zaten görünürken bildirimleri atlayın.",
           "2a42dd8d6f": "Bildirim sesi düzeyi",
@@ -9867,7 +9813,6 @@
           "6d1a27e193": "Tema, yakınlaştırma, uygulama ve terminal görünümü, kenar çubukları ve durum çubuğu.",
           "2b4474780a": "Görünüm",
           "3d9adfe6a5": "Genel terminal, tarayıcı ve markdown sekmeleri.",
-          "01f9d36292": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
           "ad9788036f": "Ana sayfa, bağlantı yönlendirmesi ve oturum çerezleri.",
           "c46215ea03": "Tarayıcı",
           "6742c7932c": "Genel olarak veya proje başına kapsamlandırılmış, kayıtlı terminal komutları.",
@@ -9901,7 +9846,6 @@
           "tasksDescription": "Sağlayıcılara bağlanın, Linear becerisini yükleyin ve Görevler bölümünde nelerin görüneceğini seçin.",
           "noSettingsFoundForQuery": "\"{{value0}}\" için ayar bulunamadı",
           "c0900fa64a": "Görev Kaynakları",
-          "129ae9859c": "Mobil Emülatör",
           "d09b9d8f00": "Git ve Kaynak Kontrolü",
           "3eac6fb97f": "Geliştirici Araçları",
           "3f3e11cb5d": "Bilgisayar Kullanımı",
@@ -11254,48 +11198,6 @@
             }
           }
         },
-        "mobile": {
-          "emulator": {
-            "search": {
-              "2348045036": "Orca'nın varsayılan olarak hangi emülatör cihazını açacağını seçin.",
-              "2bb2e09225": "mobil beceri",
-              "bbe4267416": "emülatör türü",
-              "64494f03c3": "emülatöre bağlanma",
-              "6f728f1456": "emülatörde dokunma",
-              "f8b871d655": "ajan cli",
-              "2e0b45b2ba": "Bir mobil emülatörü listelemek, ona bağlanmak, dokunmak ve yazı yazmak için Orca CLI komutlarını kullanın.",
-              "8ef0f08d36": "çalışma zamanı",
-              "27397fe8e9": "xcode komut satırı araçları",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
-              "42bfab45d8": "kullanılabilirlik",
-              "ea1f51b980": "Xcode, simctl, serve-sim ve emülatör cihazlarının hazır olup olmadığını denetleyin.",
-              "04c5f5d901": "cihaz",
-              "25d7bfbcd4": "udid",
-              "ec3c4043fd": "varsayılan ipad",
-              "1dc8c52ffa": "varsayılan iphone",
-              "ab4814f3c5": "varsayılan simülatör",
-              "b8ddd13195": "ajan emülatörü",
-              "1ad6fb6230": "varsayılan cihaz",
-              "ac0a985873": "emülatör becerisi",
-              "9353854ff3": "orca emülatörü",
-              "d4b7833894": "orca cli",
-              "84e5706975": "serve-sim",
-              "7c5a8a2bee": "xcode",
-              "bec7231663": "ipad",
-              "49727355a3": "iphone",
-              "6b6407dc1f": "emülatör",
-              "2d67f708ce": "simülatör",
-              "c5eca29310": "ios simülatörü",
-              "25159de808": "mobil emülatör",
-              "9595354cff": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
-              "de556a0911": "Emülatör Kullanılabilirliği",
-              "b8c9f903eb": "Varsayılan Emülatör Cihazı",
-              "0d6e7dba38": "Ajan CLI Kontrolü",
-              "f8468700d1": "Mobil Emülatör"
-            }
-          }
-        },
         "notifications": {
           "search": {
             "aa288005c3": "test",
@@ -12174,19 +12076,6 @@
           "wslUnavailable": "Bu makinede WSL kullanılamıyor.",
           "distroRequired": "Projeler WSL'i devralabilmeden önce bir WSL dağıtımı seçin.",
           "wslDescription": "Çalışma zamanlarını geçersiz kılmayan projeler için WSL üzerinden {{value0}} içinde ajanları tespit edin ve başlatın."
-        },
-        "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
-          "f6d080d128": "Yapılandırılmış yol kullanılıyor",
-          "7fe4bd5907": "Şurada tespit edildi",
-          "2784f0b22d": "Bulunamadı. Android Studio'yu yükleyin, ardından bir Sanal Cihaz oluşturun.",
-          "b94ff260e6": "Android Studio'yu İndir",
-          "18925b082d": "SDK klasörünü bul",
-          "8c52684db8": "Temizle",
-          "76eb88b88e": "iOS Simulator (Xcode)",
-          "c6f3ea4f12": "Hazır",
-          "e4f14b50d7": "Xcode'u yükleyin ve bir iOS Simulator runtime'ı ekleyin.",
-          "63fe73a1ea": "Android SDK klasörü güncellenemedi."
         },
         "AppearanceAdvancedDisclosure": {
           "advanced": "Gelişmiş"
@@ -15528,11 +15417,6 @@
               }
             }
           }
-        }
-      },
-      "mobile": {
-        "MobileHero": {
-          "34f878d04f": "{{value0}} cihazını iptal et"
         }
       },
       "gitlab": {
@@ -25572,19 +25456,7 @@
       "startFailed": "Emülatör başlatılamadı. Xcode (iOS) veya Android Studio (Android) kurulumunun tamamlandığından emin olun, ardından başka bir cihaz deneyin.",
       "shutdownFailed": "Emülatör kapatılamadı. Yeniden deneyin veya emülatör yöneticinizden durdurun."
     },
-    "settings": {
-      "availabilityCheckFailed": "Emülatörün kullanılabilirliği kontrol edilemedi."
-    },
     "opening": {
-      "ask": "Her seferinde sor",
-      "notFound": "Bulunamadı",
-      "when": "Açarken",
-      "description": "Bu bilgisayardaki yeni emülatör sekmeleri için geçerlidir. Mevcut çalışma alanı oturumları bağlı kalır.",
-      "lastUsed": "Son kullanılan",
-      "specific": "Belirli bir cihaz",
-      "fixed": "Varsayılan cihaz",
-      "fixedDescription": "Mevcut bir cihaz seçin. Cihaz eksik veya kullanılamıyorsa farklı bir platform başlatmak yerine başka bir seçim yapmanız istenir.",
-      "choose": "Cihaz seç",
       "missing": "Kayıtlı cihaz artık bu bilgisayarda değil. Başka bir cihaz seçin.",
       "unavailable": "Kayıtlı cihazın çalışma zamanı kullanılamıyor. Başka bir cihaz seçin veya çalışma zamanını yükleyin.",
       "askPrompt": "Açılacak bir cihaz seçin.",

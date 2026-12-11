@@ -54,8 +54,6 @@ export async function attachOrcadRuntimeServices(args: {
   const { installHostPRCache } =
     await import('../../github/pull-requests/refresh/host-pr-cache-backfill')
   installHostPRCache(store, runtime)
-  const { installOrcadEmulatorBridge } = await import('./orcad-emulator-bridge')
-  installOrcadEmulatorBridge(runtime, registerCleanup)
   const relay = await installOrcadRelay(runtime, registerCleanup)
   // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')

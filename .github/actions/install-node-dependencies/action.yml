@@ -23,7 +23,7 @@ inputs:
     required: false
     default: ''
   cache-dependency-path:
-    description: Lockfiles for the pnpm download store; include mobile/pnpm-lock.yaml only when the job installs mobile dependencies.
+    description: Lockfiles for the pnpm download store.
     required: false
     default: pnpm-lock.yaml
   persist-native-cache:
@@ -95,7 +95,6 @@ runs:
     - name: Setup pnpm
       uses: ./.github/actions/setup-pnpm
 
-    # Desktop-only jobs should not miss their download cache when mobile dependencies change.
     # Hosted Linux and Windows install all ~1,200 packages in ~8s/~14s, so a ~650 MB store per lockfile costs quota for no time.
     - name: Setup Node.js
       id: default-node
@@ -127,7 +126,6 @@ runs:
         !((runner.os == 'Linux' || runner.os == 'Windows') && runner.environment == 'github-hosted') &&
         !((runner.os == 'Linux' || runner.os == 'macOS') && (runner.arch == 'X64' || runner.arch == 'ARM64') && inputs.cache-dependency-path == 'pnpm-lock.yaml') &&
         (runner.os != 'Windows' ||
-        !(runner.arch == 'X64' && contains(inputs.cache-dependency-path, 'mobile/pnpm-lock.yaml')) &&
         !((runner.arch == 'X64' || runner.arch == 'ARM64') && inputs.cache-dependency-path == 'pnpm-lock.yaml')) ||
         (github.event_name != 'pull_request' && inputs.cache-pnpm-store != 'false' &&
         steps.pnpm-store-mode.outputs.lookup-only == 'true')
@@ -154,7 +152,6 @@ runs:
         !((runner.os == 'Linux' || runner.os == 'Windows') && runner.environment == 'github-hosted') &&
         !((runner.os == 'Linux' || runner.os == 'macOS') && (runner.arch == 'X64' || runner.arch == 'ARM64') && inputs.cache-dependency-path == 'pnpm-lock.yaml') &&
         (runner.os != 'Windows' ||
-        !(runner.arch == 'X64' && contains(inputs.cache-dependency-path, 'mobile/pnpm-lock.yaml')) &&
         !((runner.arch == 'X64' || runner.arch == 'ARM64') && inputs.cache-dependency-path == 'pnpm-lock.yaml'))
       uses: actions/cache/restore@v5
       with:

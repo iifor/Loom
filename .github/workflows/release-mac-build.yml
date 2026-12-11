@@ -95,8 +95,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
       # Cache bundled host Node by exact pin, without restore keys.
       - name: Locate the pinned Node runtime cache
         shell: bash

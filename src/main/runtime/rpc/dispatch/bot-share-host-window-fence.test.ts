@@ -216,22 +216,6 @@ it('leaves the tier’s refusals of the host’s own screen in place', async () 
   expect(reachesHostWindow('test.unclassified', {}, callerOf(new OrcaRuntimeService()))).toBe(true)
 })
 
-it('admits a teammate’s emulator attach, which streams to their own tab and opens nothing on the host', async () => {
-  // Its attach sends the host's window no tab and no focus (teammate-emulator-stream.test.ts).
-  expect(
-    await asPairedDesktop('emulator.attach', { worktree: 'id:wt', focus: true })
-  ).toMatchObject({ ok: true })
-  expect(ran).toEqual(['emulator.attach'])
-  // Naming another screen still moves it, so the fence refuses that as for any method.
-  expect(
-    reachesHostWindow(
-      'emulator.attach',
-      { worktree: 'id:wt', navigation: 'host' },
-      callerOf(new OrcaRuntimeService())
-    )
-  ).toBe(true)
-})
-
 it('is never a teammate in a shipped build, whatever the switch says', () => {
   installFakeAppEnvironment({ isPackaged: () => true })
   expect(callerScopeOf(DESK_B)).toMatchObject({ kind: 'runtime-paired' })

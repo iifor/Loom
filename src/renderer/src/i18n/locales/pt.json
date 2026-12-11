@@ -3669,8 +3669,6 @@
         "93d88d20bf": "Aparência",
         "2d0659f6f0": "Abas globais de terminal, navegador e markdown.",
         "65b19f5bde": "Espaço de Trabalho Flutuante",
-        "3d65d3f1b9": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
-        "1e761cff2b": "Emulador Mobile",
         "e815fd01bd": "Página inicial, roteamento de links e cookies de sessão.",
         "8c197f74a1": "Navegador",
         "42ae40842f": "Comandos de terminal salvos, com escopo global ou por projeto.",
@@ -6112,48 +6110,6 @@
           "serverReconnecting": "Reconectando",
           "serverDisconnected": "Desconectado"
         },
-        "mobile": {
-          "emulator": {
-            "search": {
-              "2348045036": "Escolha qual dispositivo de emulador o Orca abre por padrão.",
-              "2bb2e09225": "skill mobile",
-              "bbe4267416": "tipo de emulador",
-              "64494f03c3": "anexar emulador",
-              "6f728f1456": "toque no emulador",
-              "f8b871d655": "cli do agente",
-              "2e0b45b2ba": "Use comandos da CLI do Orca para listar, anexar, tocar e digitar em um emulador mobile.",
-              "8ef0f08d36": "runtime",
-              "27397fe8e9": "ferramentas de linha de comando do Xcode",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
-              "42bfab45d8": "disponibilidade",
-              "ea1f51b980": "Verifica se o Xcode, simctl, serve-sim e os dispositivos de emulador estão prontos.",
-              "04c5f5d901": "dispositivo",
-              "25d7bfbcd4": "udid",
-              "ec3c4043fd": "ipad padrão",
-              "1dc8c52ffa": "iphone padrão",
-              "ab4814f3c5": "simulador padrão",
-              "b8ddd13195": "emulador do agente",
-              "1ad6fb6230": "dispositivo padrão",
-              "ac0a985873": "skill de emulador",
-              "9353854ff3": "emulador orca",
-              "d4b7833894": "cli do orca",
-              "84e5706975": "serve-sim",
-              "7c5a8a2bee": "xcode",
-              "bec7231663": "ipad",
-              "49727355a3": "iphone",
-              "6b6407dc1f": "emulador",
-              "2d67f708ce": "simulador",
-              "c5eca29310": "simulador ios",
-              "25159de808": "emulador mobile",
-              "9595354cff": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
-              "de556a0911": "Disponibilidade do Emulador",
-              "b8c9f903eb": "Dispositivo de Emulador Padrão",
-              "0d6e7dba38": "Controle via CLI do Agente",
-              "f8468700d1": "Emulador Mobile"
-            }
-          }
-        },
         "TerminalPane": {
           "4263e940e0": "Pressionar a tecla JIS Yen (¥) envia uma barra invertida (\\\\) em vez disso.",
           "19f4935159": "JIS Yen (¥) para Barra Invertida (\\\\)",
@@ -6393,7 +6349,6 @@
           "6d1a27e193": "Tema, zoom, aparência do aplicativo e do terminal, barras laterais e barra de status.",
           "2b4474780a": "Aparência",
           "3d9adfe6a5": "Abas globais de terminal, navegador e markdown.",
-          "01f9d36292": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
           "ad9788036f": "Página inicial, roteamento de links e cookies de sessão.",
           "c46215ea03": "Navegador",
           "6742c7932c": "Comandos de terminal salvos, com escopo global ou por projeto.",
@@ -6427,7 +6382,6 @@
           "tasksDescription": "Conecte provedores, instale a skill do Linear e escolha o que aparece em Tarefas.",
           "noSettingsFoundForQuery": "Nenhuma configuração encontrada para \"{{value0}}\"",
           "c0900fa64a": "Origens de Tarefas",
-          "129ae9859c": "Emulador Mobile",
           "d09b9d8f00": "Git e Controle de Versão",
           "3eac6fb97f": "Ferramentas de Dev",
           "3f3e11cb5d": "Uso do Computador",
@@ -7913,23 +7867,6 @@
           "507fdae102": "Uso do Navegador por Agente",
           "4451b3c0a6": "Instalar Skill Browser Use"
         },
-        "MobilePane": {
-          "ee56f1c7e4": "Ao sair do app mobile",
-          "3939fd062c": "Revogar um dispositivo o desconecta imediatamente.",
-          "254a6d09e4": "Pareado",
-          "ff865419dc": "Após 30 minutos",
-          "d4ba07d914": "Após 5 minutos",
-          "c474aa09d8": "Após 1 minuto",
-          "aa1263e881": "Manter no tamanho do celular (padrão)",
-          "1b1b70279a": "Nenhum dispositivo pareado ainda.",
-          "1592afcc7a": "Nenhum dispositivo pareado ainda. Escaneie o código QR com o app mobile do Orca.",
-          "diagnosticsCopied": "Diagnósticos copiados",
-          "diagnosticsCopyFailed": "Falha ao copiar diagnósticos",
-          "5e2c7a1f84": "Enquanto você usa um terminal no celular, o Orca o reduz para caber na tela. Ao fechar o aplicativo ou trocar para outro, isto controla se ele mantém o tamanho do celular (para que ferramentas interativas de CLI não reorganizem o conteúdo) ou volta ao tamanho do computador. Você sempre pode usar Restaurar ou Restaurar todos no aviso para redimensionar manualmente.",
-          "legacyEncryption": "Usa uma criptografia mais antiga. Atualize o app Orca neste dispositivo.",
-          "olderPairingMethod": "Usa um método de pareamento antigo. Atualize o app Orca neste telefone.",
-          "5f539ff331": "Dispositivos Pareados"
-        },
         "SshPane": {
           "e95d5ae10e": "Falha na conexão"
         },
@@ -8153,23 +8090,6 @@
           "bfba05dccd": "Sessão encerrada.",
           "c535cbdd09": "Não foi possível carregar as sessões.",
           "0e07cc838b": "Gerenciar Sessões"
-        },
-        "MobileEmulatorSettingsPane": {
-          "19d39113b6": "Permita que agentes de código controlem o emulador mobile ativo com comandos da CLI do Orca.",
-          "8aec2f99a0": "Atualizar disponibilidade do emulador",
-          "ae1612c58c": "Disponibilidade",
-          "f9af91ea26": "Mostra a ação Novo Emulador Mobile e permite que agentes se conectem ao emulador ativo.",
-          "bc39d0f115": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
-          "a4f1c82d90": "Desativado",
-          "b5e2d93e01": "Verificando...",
-          "c6f3ea4f12": "Pronto",
-          "d704fb5023": "Precisa de configuração",
-          "06b06429c6": "Verificando o suporte do Android SDK e do Simulador iOS.",
-          "6d1483d4a0": "1 dispositivo de emulador detectado.",
-          "0a452d4d3b": "{{value0}} dispositivos de emulador detectados.",
-          "d2d8632e0d": "Emulador Mobile",
-          "b1e5af97e9": "Ativar Emulador Mobile",
-          "fd698d2d47": "Controle do Emulador Mobile por Agente"
         },
         "SettingsFormControls": {
           "42a4d15a30": "Nenhuma fonte correspondente.",
@@ -8453,14 +8373,6 @@
           "2f3cda96f5": "Fixado para este repositório",
           "ee110e1830": "Nenhuma ref base padrão"
         },
-        "MobileEmulatorAgentControlRow": {
-          "8af7a8bc38": "Os comandos têm como alvo o emulador ativo da worktree atual. As coordenadas são normalizadas de 0 a 1.",
-          "c7f3fe0a6e": "Comandos comuns do emulador",
-          "d94ca6a623": "Permite que agentes usem comandos da CLI do Orca, incluindo controle do emulador mobile.",
-          "67e19ee03c": "Skill da CLI do Orca",
-          "ff4b7e65d6": "Permita que agentes de código controlem o emulador mobile ativo com comandos da CLI do Orca.",
-          "10243e70ff": "Controle do Emulador Mobile por Agente"
-        },
         "ShortcutCommandBlock": {
           "retryAfterError": "Pressione outro atalho ou Esc para cancelar.",
           "eb72c52c28": "Pressione um atalho, ou toque duas vezes em um modificador (ex.: {{value0}}). Esc cancela.",
@@ -8581,19 +8493,6 @@
           "providerAccounts": "Credenciais e verificações de conta pertencem ao cliente local ou servidor remoto selecionado que possui a integração do provedor.",
           "hostCollectionProjectScopes": "Coleção de hosts + escopos de projeto",
           "terminalQuickCommandHostCollections": "Os comandos são salvos no host Orca selecionado e depois têm escopo global ou de uma configuração de projeto. Comandos deste dispositivo também permanecem disponíveis em espaços de trabalho remotos."
-        },
-        "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
-          "f6d080d128": "Usando o caminho configurado",
-          "7fe4bd5907": "Detectado em",
-          "2784f0b22d": "Não encontrado. Instale o Android Studio e depois crie um Dispositivo Virtual.",
-          "b94ff260e6": "Baixar Android Studio",
-          "18925b082d": "Localizar pasta do SDK",
-          "8c52684db8": "Limpar",
-          "76eb88b88e": "Simulador iOS (Xcode)",
-          "c6f3ea4f12": "Pronto",
-          "e4f14b50d7": "Instale o Xcode e adicione um runtime do Simulador iOS.",
-          "63fe73a1ea": "Não foi possível atualizar a pasta do Android SDK."
         },
         "TaskSourceLinearSetup": {
           "connectTitle": "Conectar Linear",
@@ -8935,16 +8834,6 @@
           "81409d9362": "Link de sessão privada opcional para autenticação do Kagi.",
           "3e5b7c6c25": "Link de sessão do Kagi salvo.",
           "0911d5fa4c": "Digite um link de sessão privada do Kagi de https://kagi.com/search?token=..."
-        },
-        "MobileEmulatorExamples": {
-          "edf13dd03b": "Copiar",
-          "c12b253997": "Copiar prompt de exemplo",
-          "d151e25078": "\"",
-          "b525ff2b12": "\"",
-          "4daa95f25a": "Cole qualquer um destes no Claude Code, Codex, ou outro agente em um projeto onde a skill da CLI do Orca está instalada.",
-          "0820b3f84f": "Experimente — prompts de exemplo",
-          "1f608e7d60": "Falha ao copiar o prompt.",
-          "2b077b5544": "Prompt copiado."
         },
         "PrivacyDiagnosticsSection": {
           "af2fc82cde": "Enviar diagnósticos do app ao suporte",
@@ -17205,11 +17094,6 @@
               "c25cf350ef": "Escopo"
             }
           }
-        }
-      },
-      "mobile": {
-        "MobileHero": {
-          "34f878d04f": "Revogar {{value0}}"
         }
       },
       "PullRequestConfirmation": {
@@ -26068,19 +25952,7 @@
       "startFailed": "Não foi possível iniciar o emulador. Verifique se o Xcode (iOS) ou o Android Studio (Android) está configurado e tente outro dispositivo.",
       "shutdownFailed": "Não foi possível desligar o emulador. Tente novamente ou encerre-o pelo gerenciador de emuladores."
     },
-    "settings": {
-      "availabilityCheckFailed": "Não foi possível verificar a disponibilidade do emulador."
-    },
     "opening": {
-      "ask": "Perguntar sempre",
-      "notFound": "Não encontrado",
-      "when": "Ao abrir",
-      "description": "Aplica-se às novas abas de emulador neste computador. As sessões existentes dos espaços de trabalho permanecem conectadas.",
-      "lastUsed": "Último usado",
-      "specific": "Dispositivo específico",
-      "fixed": "Dispositivo padrão",
-      "fixedDescription": "Escolha um dispositivo existente. Se ele estiver ausente ou indisponível, será solicitado outro, em vez de iniciar outra plataforma.",
-      "choose": "Escolher dispositivo",
       "missing": "O dispositivo salvo não está mais neste computador. Escolha outro dispositivo.",
       "unavailable": "O runtime do dispositivo salvo está indisponível. Escolha outro dispositivo ou instale seu runtime.",
       "askPrompt": "Escolha um dispositivo para abrir.",

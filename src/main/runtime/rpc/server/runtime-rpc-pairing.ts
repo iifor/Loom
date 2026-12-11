@@ -268,6 +268,9 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
         webClientUrl: string | null
         offerExpiresAt: number | null
       } {
+    if (args.scope === 'mobile') {
+      return pairingUnavailable('websocket_unavailable', 'Phone pairing is unavailable in Loom.')
+    }
     const prerequisites = this.validatePairingOfferPrerequisites(args)
     if (!prerequisites.available) {
       return prerequisites

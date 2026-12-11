@@ -182,8 +182,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
       # Electron and builder releases fix what this downloads; the lockfile churns far more often.
       - name: Resolve electron-builder download versions
         id: eb-versions
@@ -214,10 +212,6 @@ jobs:
           max_attempts: 3
           retry_wait_seconds: 30
           command: pnpm install --frozen-lockfile
-
-      # Build required out/mobile-web from mobile’s React Native/Expo install.
-      - uses: ./.github/actions/install-mobile-dependencies
-        if: inputs.javascript_source_sha == ''
 
       # Validate packaging config after install, before the expensive build.
       - name: Verify dev-channel packaging identity

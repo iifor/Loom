@@ -44,7 +44,6 @@ const INTERFACE_PRIMARY_SECTIONS = new Set([
   'terminal',
   'quick-commands',
   'browser',
-  'mobile-emulator',
   'floating-workspace'
 ])
 
@@ -113,7 +112,6 @@ const LazyInterfacePrimaryGroup = lazyWithPreload(() =>
           {m.renderTerminalSettingsSection(context, t)}
           {m.renderQuickCommandsSettingsSection(context, t)}
           {m.renderBrowserSettingsSection(context, t)}
-          {m.renderMobileEmulatorSettingsSection(context, t)}
           {m.renderFloatingWorkspaceSettingsSection(context, t)}
         </>
       )

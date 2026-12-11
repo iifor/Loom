@@ -9,21 +9,6 @@ import {
   pairedCreatorOfTerminal
 } from '../../server/pairing/paired-terminal-creators'
 import {
-  DELEGATED_MOBILE_DEVICE_SYNC_METHOD,
-  DelegatedMobileDeviceSyncParamsSchema
-} from '../../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import {
-  DELEGATED_PHONE_SERVER_OFFER_METHOD,
-  DelegatedPhoneServerOfferParamsSchema
-} from '../../../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
-import {
-  PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-  PAIRED_DESKTOP_LIST_MOBILE_METHOD,
-  PAIRED_DESKTOP_REVOKE_MOBILE_METHOD,
-  PairedDesktopCreateMobileOfferParamsSchema,
-  PairedDesktopRevokeMobileParamsSchema
-} from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import {
   ORCAD_DECLARE_CLIENT_METHOD,
   ORCAD_PEER_DESKTOPS_METHOD,
   OrcadDeclareClientParamsSchema,
@@ -188,69 +173,6 @@ export const PAIRING_METHODS = [
       }
       ctx.peerDesktops.declare(params.clientInstanceId)
       return {}
-    }
-  }),
-  defineMethod({
-    name: DELEGATED_MOBILE_DEVICE_SYNC_METHOD,
-    // Paired desktops lack pairing-admin but must manage their children within rpc-caller-scope.
-    permission: 'workspace',
-    share: 'not-shared',
-    params: DelegatedMobileDeviceSyncParamsSchema,
-    handler: (params, ctx) => {
-      if (!ctx.delegatedMobileDevices) {
-        throw new Error('runtime_device_required')
-      }
-      return ctx.delegatedMobileDevices.sync(params.phones, params.clientInstanceId)
-    }
-  }),
-  defineMethod({
-    name: DELEGATED_PHONE_SERVER_OFFER_METHOD,
-    // A relayed phone can already run terminals here; this grants nothing new, and never pairing-admin.
-    permission: 'workspace',
-    share: 'not-shared',
-    params: DelegatedPhoneServerOfferParamsSchema,
-    handler: async (params, ctx) => {
-      if (!ctx.delegatedPhoneServerOffers) {
-        throw new Error('delegated_phone_required')
-      }
-      return await ctx.delegatedPhoneServerOffers.create(params)
-    }
-  }),
-  defineMethod({
-    name: PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-    // A paired desktop can already run terminals here; this grants no runtime links or pairing-admin.
-    permission: 'workspace',
-    share: 'not-shared',
-    params: PairedDesktopCreateMobileOfferParamsSchema,
-    handler: async (params, ctx) => {
-      if (!ctx.pairedDesktopMobileOffers) {
-        throw new Error('runtime_device_required')
-      }
-      return await ctx.pairedDesktopMobileOffers.create(params)
-    }
-  }),
-  defineMethod({
-    name: PAIRED_DESKTOP_LIST_MOBILE_METHOD,
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: (_params, ctx) => {
-      if (!ctx.pairedDesktopMobileOffers) {
-        throw new Error('runtime_device_required')
-      }
-      return ctx.pairedDesktopMobileOffers.listMobile()
-    }
-  }),
-  defineMethod({
-    name: PAIRED_DESKTOP_REVOKE_MOBILE_METHOD,
-    permission: 'workspace',
-    share: 'not-shared',
-    params: PairedDesktopRevokeMobileParamsSchema,
-    handler: ({ deviceId }, ctx) => {
-      if (!ctx.pairedDesktopMobileOffers) {
-        throw new Error('runtime_device_required')
-      }
-      return ctx.pairedDesktopMobileOffers.revokeMobile(deviceId)
     }
   })
 ]

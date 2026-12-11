@@ -1,7 +1,6 @@
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../../shared/workspace/identity/floating-workspace-id'
 import '../../../../../../shared/remote-runtime/protocol/protocol-version'
 import { BROWSER_SCREENCAST_RUNTIME_CAPABILITY } from '../../../../../../shared/browser/runtime/browser-runtime-capabilities'
-import { EMULATOR_SHARED_WORKSPACE_STREAM_CAPABILITY } from '../../../../../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import { sharedBotHostFor } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { isPairedWebClientWindow } from '../../../../app-shell/chrome/desktop-window-chrome'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../../ownership/worktree-runtime-owner'
@@ -26,8 +25,7 @@ export const FLOATING_BROWSER_UNAVAILABLE_MESSAGE =
   'Managed browser tabs are unavailable in the web client floating workspace.'
 export const LOCAL_BROWSER_UNAVAILABLE_MESSAGE =
   'Managed browser tabs in the web client must be created by a capable paired runtime.'
-export const MOBILE_EMULATOR_UNAVAILABLE_MESSAGE =
-  'Mobile Emulator is unavailable in the web client.'
+export const MOBILE_EMULATOR_UNAVAILABLE_MESSAGE = 'Mobile Emulator is unavailable.'
 export const SHARED_HOST_EMULATOR_UNAVAILABLE_MESSAGE =
   "Mobile Emulator needs a newer Orca on this shared workspace's computer."
 
@@ -65,12 +63,7 @@ export function resolveClientCreationActionPolicy(args: {
             ? 'paired-runtime'
             : 'local-client'
       },
-      // A shared workspace's host from before collaborators could stream its simulator refuses them.
-      'mobile-emulator':
-        args.sharedWorkspaceHost &&
-        !args.runtimeStatus?.capabilities?.includes(EMULATOR_SHARED_WORKSPACE_STREAM_CAPABILITY)
-          ? { state: 'hidden', reason: SHARED_HOST_EMULATOR_UNAVAILABLE_MESSAGE }
-          : { state: 'enabled', provider: 'local-client' }
+      'mobile-emulator': { state: 'hidden', reason: MOBILE_EMULATOR_UNAVAILABLE_MESSAGE }
     }
   }
 
@@ -80,7 +73,6 @@ export function resolveClientCreationActionPolicy(args: {
       : browserStreamingAvailable
         ? { state: 'enabled', provider: 'paired-runtime' }
         : { state: 'hidden', reason: MANAGED_BROWSER_UNAVAILABLE_MESSAGE },
-    // The web preload cannot stream emulator frames, even when the host can run emulator tasks.
     'mobile-emulator': { state: 'hidden', reason: MOBILE_EMULATOR_UNAVAILABLE_MESSAGE }
   }
 }

@@ -43,7 +43,6 @@ import {
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-agent-browser-name.ts'
 import { computeOrcadFullVersion } from './orcad-artifact-version.mjs'
 import { assertSafeOrcadBunOutDir } from './orcad-bun-out-dir-guard.mjs'
-import { stageOrcadMobileWebBundle } from './orcad-mobile-web-bundle.mjs'
 import { stageOrcadWindowsCliLauncher } from './orcad-windows-cli-launcher.mjs'
 import { stageOrcadWindowsProcessTree } from './orcad-windows-process-tree.mjs'
 import { stageOrcadWindowsSecurity } from './orcad-windows-security.mjs'
@@ -349,7 +348,7 @@ if (isWindowsTarget) {
   }
 }
 
-// 4. Stage static runtime assets (emoji shortcodes, ripgrep + licenses, computer-use runtimes, mobile-web, native-chat visuals).
+// 4. Stage static runtime assets (emoji shortcodes, ripgrep + licenses, computer-use runtimes, native-chat visuals).
 const emojiDest = join(outDir, ORCAD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDest), { recursive: true })
 copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDest)
@@ -405,12 +404,8 @@ if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
     stagedAgentBrowserFilename = browserName
   }
 }
-if (existsSync(join(ROOT, 'out', 'mobile-web', 'manifest.json'))) {
-  stageOrcadMobileWebBundle(outDir)
-}
 
 // Compute `.version` after all staged assets are in place (covers CLI, workers, addons, and assets
-// even when `out/mobile-web/manifest.json` is absent).
 const fullVersion = computeOrcadFullVersion(outDir, {
   target: serverTarget,
   agentBrowserFilename: stagedAgentBrowserFilename,

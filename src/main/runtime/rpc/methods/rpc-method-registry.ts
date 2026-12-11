@@ -13,7 +13,6 @@ import { GOOGLE_METHODS } from './google'
 import { GOOGLE_READ_METHODS } from './google-read'
 import { GOOGLE_FILES_METHODS } from './google-files'
 import { GOOGLE_WRITE_METHODS } from './google-write'
-import { EMULATOR_METHODS } from './emulator/emulator'
 import { GITLAB_METHODS } from './source-control/gitlab/gitlab'
 import { BITBUCKET_METHODS } from './source-control/bitbucket/bitbucket'
 import { HOSTED_REVIEW_METHODS } from './source-control/reviews/hosted-review'
@@ -115,7 +114,6 @@ const SERVICE_RPC_METHODS = [
   ...GOOGLE_READ_METHODS,
   ...GOOGLE_FILES_METHODS,
   ...GOOGLE_WRITE_METHODS,
-  ...EMULATOR_METHODS,
   ...GITLAB_METHODS,
   ...BITBUCKET_METHODS,
   ...HOSTED_REVIEW_METHODS,
