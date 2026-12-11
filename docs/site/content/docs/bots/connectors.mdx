@@ -1,0 +1,44 @@
+---
+title: Bot connectors
+description: 'Reach your bot from Slack, GitHub and Linear, start it from events and webhooks, and let it work in your Google account.'
+keywords:
+  [
+    'bots',
+    'connectors',
+    'slack bot',
+    'github bot',
+    'linear bot',
+    'google',
+    'gmail',
+    'webhooks',
+    'composio',
+    'mcp'
+  ]
+---
+
+import { Callout } from '@/components/docs/prose'
+
+Connectors do three things: let people ask your bot from Slack, GitHub and Linear; start its automations when something happens there, or when a webhook is called; and let it work in your other apps, such as Google.
+
+To add one, open the bot's **Connectors** tab, select **Add a connector** (or **Add** once it has one), and pick the service. Slack, GitHub and Linear cards have a **How to ask** line that shows exactly how to reach that bot.
+
+You can also ask the bot to connect something. It shows you a **Connect** card in its chat, and nothing connects until you finish it.
+
+## Google
+
+Google lets a bot work in your Gmail, Calendar, Drive, Docs and Sheets, and start automations on new mail or an event starting soon. It is off for each bot until you turn it on from that bot's **Connectors**.
+
+To set Google up, you create your own Google Cloud app, and the bot walks you through it in chat. It can do the clicks for you in Orca's browser, guide you there, or guide you in your own browser. You tick Google's terms box yourself. Because the app is yours, your Google sign-in stays on your computer, and the bot calls Google directly from there. What it reads can still reach its agent's model provider, and any answer it posts in Slack, GitHub or Linear. New-mail and calendar rules are checked on your computer about once a minute.
+
+A bot is told to draft mail rather than send it, unless you asked it to send. Orca doesn't enforce this. You can turn Google off for a bot at any time; Google stays connected on the computer for your other bots.
+
+## Other apps and tools
+
+- **Composio:** for apps Orca doesn't connect itself, such as Outlook, Notion or HubSpot, add your own Composio key. Your app sign-ins are held by Composio, and Orca keeps the key; the bot never sees it.
+- **MCP servers:** ask the bot to add an MCP server that only it gets. For a server it reaches over the web, Orca stores the keys and sign-ins encrypted and adds them to each call, so the bot doesn't hold them. A server that runs as a command gets its keys from its saved settings, which aren't encrypted. See [Security](/docs/bots/security#secrets).
+
+## Next steps
+
+- [Use cases](/docs/bots/use-cases): jobs that use these connectors, step by step.
+- [Security](/docs/bots/security): what each connector lets a bot reach, and how to take it back.
+- [Bots quickstart](/docs/bots): create a bot and give it its first job.

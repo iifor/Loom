@@ -1,0 +1,113 @@
+import type {
+  RemovedSshTargetTombstone,
+  SshTarget
+} from '../../../../shared/remote-runtime/ssh/ssh-types'
+import {
+  type SshTargetStateOperations,
+  addDeletedSshConfigAlias as addDeletedSshConfigAliasOperation,
+  addRemovedSshTargetTombstone as addRemovedSshTargetTombstoneOperation,
+  addSshTarget as addSshTargetOperation,
+  clearDeletedSshConfigAliases as clearDeletedSshConfigAliasesOperation,
+  getDeletedSshConfigAliases as getDeletedSshConfigAliasesOperation,
+  getRemovedSshTargetTombstones as getRemovedSshTargetTombstonesOperation,
+  getSshTarget as getSshTargetOperation,
+  getSshTargets as getSshTargetsOperation,
+  removeDeletedSshConfigAlias as removeDeletedSshConfigAliasOperation,
+  removeRemovedSshTargetTombstone as removeRemovedSshTargetTombstoneOperation,
+  releaseRemovedSshTargetTombstone as releaseRemovedSshTargetTombstoneOperation,
+  removeSshTarget as removeSshTargetOperation,
+  updateSshTarget as updateSshTargetOperation
+} from '../../leasing-ssh-ptys/ssh-target-state'
+import { allocateSshTargetGeneration as allocateSshTargetGenerationOperation } from '../../scheduling-automations/automation-owner-projection'
+
+import type { StoreRuntimeState } from '../store-runtime-state'
+import type { WriteSchedulingOperations } from '../profile-writing/write-scheduling'
+import { scheduleSave } from '../profile-writing/write-scheduling'
+import { forgetSshConnectionGeneration } from '../../../ssh/connection/authority/ssh-connection-generation'
+
+type SshProfileOperationsRuntime = Pick<StoreRuntimeState, 'protectedSecrets' | 'state'>
+
+const sshProfileOperationsContext = Symbol('SshProfileOperations')
+type SshProfileOperationsContext = {
+  runtime: SshProfileOperationsRuntime
+  scheduling: WriteSchedulingOperations
+}
+
+export class SshProfileOperations {
+  readonly [sshProfileOperationsContext]: SshProfileOperationsContext
+
+  constructor(runtime: SshProfileOperationsRuntime, scheduling: WriteSchedulingOperations) {
+    this[sshProfileOperationsContext] = { runtime, scheduling }
+  }
+
+  getSshTargets(): SshTarget[] {
+    return getSshTargetsOperation(this[sshProfileOperationsContext].runtime.state)
+  }
+
+  getSshTarget(id: string): SshTarget | undefined {
+    return getSshTargetOperation(this[sshProfileOperationsContext].runtime.state, id)
+  }
+
+  addSshTarget(target: SshTarget): void {
+    addSshTargetOperation(getSshTargetStateOperations(this), target)
+  }
+
+  updateSshTarget(id: string, updates: Partial<Omit<SshTarget, 'id'>>): SshTarget | null {
+    return updateSshTargetOperation(getSshTargetStateOperations(this), id, updates)
+  }
+
+  removeSshTarget(id: string): void {
+    const existed = this.getSshTarget(id) !== undefined
+    removeSshTargetOperation(getSshTargetStateOperations(this), id)
+    if (existed) {
+      forgetSshConnectionGeneration(id)
+    }
+  }
+
+  allocateSshTargetGeneration(): number {
+    const context = this[sshProfileOperationsContext]
+    return allocateSshTargetGenerationOperation(context.runtime.state, () =>
+      scheduleSave(context.scheduling, ['sshTargetGenerationCounter'])
+    )
+  }
+
+  getDeletedSshConfigAliases(): string[] {
+    return getDeletedSshConfigAliasesOperation(this[sshProfileOperationsContext].runtime.state)
+  }
+
+  addDeletedSshConfigAlias(alias: string): void {
+    addDeletedSshConfigAliasOperation(getSshTargetStateOperations(this), alias)
+  }
+
+  removeDeletedSshConfigAlias(alias: string): void {
+    removeDeletedSshConfigAliasOperation(getSshTargetStateOperations(this), alias)
+  }
+
+  clearDeletedSshConfigAliases(): void {
+    clearDeletedSshConfigAliasesOperation(getSshTargetStateOperations(this))
+  }
+
+  getRemovedSshTargetTombstones(): RemovedSshTargetTombstone[] {
+    return getRemovedSshTargetTombstonesOperation(this[sshProfileOperationsContext].runtime.state)
+  }
+
+  addRemovedSshTargetTombstone(tombstone: RemovedSshTargetTombstone): void {
+    addRemovedSshTargetTombstoneOperation(getSshTargetStateOperations(this), tombstone)
+  }
+
+  releaseRemovedSshTargetTombstone(oldTargetId: string): void {
+    releaseRemovedSshTargetTombstoneOperation(getSshTargetStateOperations(this), oldTargetId)
+  }
+
+  removeRemovedSshTargetTombstone(oldTargetId: string): void {
+    removeRemovedSshTargetTombstoneOperation(getSshTargetStateOperations(this), oldTargetId)
+  }
+}
+
+export function getSshTargetStateOperations(owner: SshProfileOperations): SshTargetStateOperations {
+  return {
+    state: owner[sshProfileOperationsContext].runtime.state,
+    protectedSecrets: owner[sshProfileOperationsContext].runtime.protectedSecrets,
+    scheduleSave: (domains) => scheduleSave(owner[sshProfileOperationsContext].scheduling, domains)
+  }
+}
