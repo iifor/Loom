@@ -22,7 +22,6 @@ const ownership = require('../../native-build/node-addons/node-pty-job-ownership
 export const WINDOWS_PREBUILD_LOCKED_PACKAGES = ['node-pty', 'node-gyp']
 const WINDOWS_PREBUILD_PACKAGE_SCRIPTS = ['build:loomd-prebuilds', 'build:packages']
 export const WINDOWS_PREBUILD_CACHE_INPUTS = [
-  '.github/actions/prepare-loomd-prebuilds/action.yml',
   'native/journal-file-lock/main.c',
   'config/scripts/native-build/build-journal-file-lock.mjs',
   'config/patches/node-pty@1.1.0.patch',

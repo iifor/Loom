@@ -8,7 +8,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript-api'
 import { defaultExclude } from 'vitest/config'
-import { UNIT_EXCLUDE, UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
+import { UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
 
 const VITEST_DEFAULT_INCLUDE = '**/*.{test,spec}.?(c|m)[jt]s?(x)'
 
@@ -88,19 +88,9 @@ const NON_UNIT_TEST_RUNNERS = [
   }))
 ]
 
-const DEDICATED_UNIT_FILES = UNIT_EXCLUDE.filter((glob) => !defaultExclude.includes(glob))
-
+// Local Vitest runs include cross-version tests without the shard exclusions.
 export const TEST_RUNNERS = [
-  { name: 'unit (config/vitest.config.ts)', include: UNIT_INCLUDE, exclude: UNIT_EXCLUDE },
-  {
-    // Why mirrors: an UNIT_EXCLUDE entry no workflow names would otherwise leave CI silently.
-    name: 'dedicated unit jobs (UNIT_EXCLUDE)',
-    include: DEDICATED_UNIT_FILES,
-    // Those jobs run config/vitest.config.ts, so a file there still needs a UNIT_INCLUDE name.
-    within: UNIT_INCLUDE,
-    sources: ['.github/workflows/pr.yml', '.github/workflows/unit-tests.yml'],
-    mirrors: DEDICATED_UNIT_FILES.map((glob) => glob.replace(/\*\*$/, ''))
-  },
+  { name: 'unit (config/vitest.config.ts)', include: UNIT_INCLUDE, exclude: defaultExclude },
   ...NON_UNIT_TEST_RUNNERS
 ]
 

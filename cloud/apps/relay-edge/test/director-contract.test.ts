@@ -1,4 +1,4 @@
-// Contract replay: the shipped desktop and phone clients (their own request builders and strict
+// Contract replay: the shipped desktop and shared clients (their own request builders and strict
 // response parsers, imported from the app sources) against the Worker's edge-native director
 // answers, end to end through the router and a real host object.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -8,7 +8,6 @@ import { RelayHttpError, requestRelayAssignment } from '../../../../src/main/run
 import { RelayAssignRateGate } from '../../../../src/main/runtime/mobile-cloud-relay/director/relay-assign-rate-gate'
 import { fetchRelayRegionCatalog } from '../../../../src/main/runtime/mobile-cloud-relay/region-selection/relay-region-catalog-fetch'
 import { resolveRelayEndpoint } from '../../../../src/shared/remote-runtime/relay/client/relay-director-resolve'
-import { resolvePairingInviteThroughDirector } from '../../../../mobile/src/pairing/mobile-relay-invite-director'
 import { DIRECTOR_URL, DIRECTOR_VARS, EDGE_URL, FRONT_DOOR_URL, baseEnv, hostNamespace, phoneSocketFactory, relaySigner, stubObjectGlobals, stubUpgradeGlobals, type RelaySigner } from './director-fixture'
 
 vi.mock('cloudflare:workers', () => ({
@@ -147,28 +146,29 @@ describe('phone: POST /v1/resolve through the shipped client', () => {
   })
 })
 
-describe('phone: invite move over WS /v1/connect/<host> through the shipped client', () => {
-  const pairing = (inviteToken: string, assignmentEpoch = 0) => ({
-    v: 1,
-    directorUrl: DIRECTOR_URL,
-    cellUrl: 'https://old.cell.example',
-    assignmentEpoch,
-    relayHostId: HOST,
-    inviteToken,
-    inviteExpiresAt: Date.now() + 60_000
-  }) as const
+describe('relay invite over WS /v1/connect/<host>', () => {
+  function requestMove(d: Director, credential: string) {
+    const socket = phoneSocketFactory(d.fetch)(`${DIRECTOR_URL}/v1/connect/${HOST}`)
+    return new Promise<string>((resolve, reject) => {
+      socket.onopen = () => socket.send(JSON.stringify({ type: 'relay-auth', v: 1, mode: 'connect', credential }))
+      socket.onmessage = ({ data }) => resolve(data)
+      socket.onclose = ({ code }) => reject(new Error(`Relay closed with code ${code}`))
+      socket.onerror = () => reject(new Error('Relay connection failed'))
+    })
+  }
 
-  it('a valid invite is answered relay-moved with the host cell and a newer epoch', async () => {
+  it('returns the assigned cell and epoch for a valid invite', async () => {
     const d = director()
     await assign(d)
-    const invite = await d.credentials().createInvite({ userId: USER, relayHostId: HOST }, 'phone-1')
-    const moved = await resolvePairingInviteThroughDirector({ relay: pairing(invite.inviteToken), createSocket: phoneSocketFactory(d.fetch) })
-    expect(moved).toMatchObject({ cellUrl: EDGE_URL, assignmentEpoch: 1 })
+    const invite = await d.credentials().createInvite({ userId: USER, relayHostId: HOST }, 'client-1')
+    const moved = await requestMove(d, invite.inviteToken)
+    expect(JSON.parse(moved)).toEqual({ type: 'relay-moved', v: 1, cellUrl: EDGE_URL, assignmentEpoch: 1 })
   })
 
-  it('an invalid invite is refused, as the legacy director refuses it', async () => {
+  it('refuses an invalid invite without disclosing the assigned cell', async () => {
     const d = director()
     await assign(d)
-    await expect(resolvePairingInviteThroughDirector({ relay: pairing('I'.repeat(43)), createSocket: phoneSocketFactory(d.fetch) })).rejects.toThrow('invalid relay director move')
+    const refusal = await requestMove(d, 'I'.repeat(43))
+    expect(JSON.parse(refusal)).toEqual({ type: 'relay-hello', ok: false, code: 4401 })
   })
 })

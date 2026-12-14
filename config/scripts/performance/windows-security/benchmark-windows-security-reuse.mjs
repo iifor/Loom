@@ -301,7 +301,6 @@ export async function benchmarkWindowsSecurityReuse(
       'pnpm-lock.yaml',
       'pnpm-workspace.yaml',
       'package.json',
-      '.github/actions/prepare-native-runtime/action.yml',
       'src/shared/node-runtime/node-runtime-pin.ts',
       'config/scripts/native-build/windows/build-windows-security-addon.mjs',
       'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',

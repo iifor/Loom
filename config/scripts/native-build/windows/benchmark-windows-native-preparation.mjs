@@ -32,7 +32,6 @@ const addonNames = nativeRuntimeModules('win32')
 const candidate = 'initialize-windows-native-toolchain.mjs'
 const control = 'ensure-native-runtime.mjs'
 const unchangedFiles = [
-  `.github/actions/prepare-native-runtime/action.yml`,
   'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
   'config/scripts/native-build/windows/initialize-windows-native-toolchain.mjs',
   'config/scripts/native-build/windows/capture-windows-native-environment.cmd',
@@ -271,19 +270,48 @@ export async function benchmarkWindowsNativePreparation(
     const tree = (await command('source-tree', 'git', ['rev-parse', 'HEAD^{tree}'])).stdout.trim()
     const pnpmVersion = (await pnpmCommand('pnpm-version', ['--version'], root)).stdout.trim()
     assert.equal(pnpmVersion, '12.18.0', 'Comparison requires pinned pnpm')
-    const action = readFileSync(
-      join(root, '.github/actions/prepare-native-runtime/action.yml'),
-      'utf8'
-    )
-    const hashExpression = action.match(/NATIVE_SOURCE_HASH: (.+)/)?.[1]
-    assert(hashExpression, 'Missing production source identity')
-    const inputs = [...hashExpression.matchAll(/'([^']+)'/g)].map((match) => match[1])
-    assert(
-      inputs.includes(
-        'config/scripts/native-build/windows/initialize-windows-native-toolchain.mjs'
-      ),
-      'Frozen source lacks the candidate native-cache fingerprint'
-    )
+    const inputs = [
+      'config/pnpmfile.cjs',
+      'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
+      'config/scripts/native-build/windows/initialize-windows-native-toolchain.mjs',
+      'config/scripts/native-build/windows/capture-windows-native-environment.cmd',
+      'config/scripts/native-build/node-addons/rebuild-native-deps.mjs',
+      'config/scripts/native-build/node-addons/node-pty-job-ownership.cjs',
+      'config/scripts/native-build/windows/windows-pe-machine.cjs',
+      'config/scripts/native-build/windows/windows-process-tree-gyp-rebuild.mjs',
+      'config/scripts/native-build/windows/windows-process-tree-creation-time.cjs',
+      'config/scripts/native-build/windows/windows-registry-contract.cjs',
+      'config/scripts/electron-installation/platform-layout/install-electron-package-binary.mjs',
+      'config/scripts/electron-installation/platform-layout/electron-platform-path.mjs',
+      'src/shared/archives/zip-extractor-command.ts',
+      'config/scripts/electron-installation/shared-dist-cache/shared-electron-dist-cache.mjs',
+      'config/scripts/artifact-storage/reflink-copy/space-sharing-copy.mjs',
+      'config/scripts/artifact-storage/atomic-publication/shared-tree-publish.mjs',
+      'config/scripts/native-build/node-addons/native-build-entry.cjs',
+      'config/scripts/native-build/node-addons/native-build-entry-probe.cjs',
+      'config/scripts/native-build/node-addons/shared-native-build.mjs',
+      'config/scripts/loomd-distribution/prebuilds/loomd-prebuild-node-gyp.mjs',
+      'config/scripts/native-build/windows/msbuild-file-tracking.mjs',
+      'config/scripts/native-build/node-addons/native-dependency-lock-digest.mjs',
+      'config/patches/node-pty@1.1.0.patch',
+      'config/patches/@vscode__windows-process-tree@0.8.0.patch',
+      'native/windows-notifications/src/addon.cc',
+      'native/windows-notifications/binding.gyp',
+      'native/windows-notifications/package.json',
+      'native/windows-notifications/index.js',
+      'native/windows-registry/src/addon.cc',
+      'native/windows-registry/binding.gyp',
+      'native/windows-registry/package.json',
+      'native/windows-registry/index.js',
+      'native/windows-security/src/addon.cc',
+      'native/windows-security/src/connection-owner.cc',
+      'native/windows-security/src/connection-owner.h',
+      'native/windows-security/src/isolated-spawn.cc',
+      'native/windows-security/src/isolated-spawn.h',
+      'native/windows-security/binding.gyp',
+      'native/windows-security/package.json',
+      'native/windows-security/index.js'
+    ]
     const requiredScriptHashes = digestFiles(root, unchangedFiles)
     assert.equal(
       Object.keys(requiredScriptHashes).length,
@@ -309,7 +337,6 @@ export async function benchmarkWindowsNativePreparation(
       sourceInputs,
       requiredScriptHashes,
       sourceInputDigest: hash(JSON.stringify(sourceInputs)),
-      productionHashExpression: hashExpression,
       parentCompilerEnvironment: parentBefore.compiler
     }
     await command('archive-source', 'git', ['archive', '--format=tar', '--output', archive, 'HEAD'])
