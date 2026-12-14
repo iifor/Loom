@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   publish-linux:
-    if: github.repository == 'stablyai/orca'
+    if: github.repository == 'stablyai/loom'
     environment: adhoc-mac-build
     runs-on: ubuntu-latest
     timeout-minutes: 165
@@ -62,13 +62,13 @@ jobs:
           set -euo pipefail
           for required in \
             latest-linux.yml \
-            orca-linux.AppImage \
-            "orca-ide_${VERSION}_amd64.deb" \
-            "orca-ide-${VERSION}.x86_64.rpm" \
+            loom-linux.AppImage \
+            "loom-ide_${VERSION}_amd64.deb" \
+            "loom-ide-${VERSION}.x86_64.rpm" \
             latest-linux-arm64.yml \
-            orca-linux-arm64.AppImage \
-            "orca-ide_${VERSION}_arm64.deb" \
-            "orca-ide-${VERSION}.aarch64.rpm"; do
+            loom-linux-arm64.AppImage \
+            "loom-ide_${VERSION}_arm64.deb" \
+            "loom-ide-${VERSION}.aarch64.rpm"; do
             if [[ ! -s "staged-linux/$required" ]]; then
               echo "::error::Missing or empty staged Linux artifact: $required"
               exit 1
@@ -103,7 +103,7 @@ jobs:
           app-id: ${{ secrets.HOURLY_RELEASE_APP_ID }}
           private-key: ${{ secrets.HOURLY_RELEASE_APP_PRIVATE_KEY }}
           owner: stablyai
-          repositories: orca-${{ inputs.channel }}
+          repositories: loom-${{ inputs.channel }}
 
       - name: Confirm the target release is live
         shell: bash
@@ -111,7 +111,7 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
           set -euo pipefail
-          draft="$(gh release view "$TAG" --repo "stablyai/orca-$CHANNEL" --json isDraft --jq '.isDraft')"
+          draft="$(gh release view "$TAG" --repo "stablyai/loom-$CHANNEL" --json isDraft --jq '.isDraft')"
           if [[ "$draft" != false ]]; then
             echo "::error::Release $TAG is not live; refusing to publish Linux artifacts."
             exit 1
@@ -126,14 +126,14 @@ jobs:
           command: >-
             gh release upload "$TAG"
             staged-linux/latest-linux.yml
-            staged-linux/orca-linux.AppImage
-            "staged-linux/orca-ide_${VERSION}_amd64.deb"
-            "staged-linux/orca-ide-${VERSION}.x86_64.rpm"
+            staged-linux/loom-linux.AppImage
+            "staged-linux/loom-ide_${VERSION}_amd64.deb"
+            "staged-linux/loom-ide-${VERSION}.x86_64.rpm"
             staged-linux/latest-linux-arm64.yml
-            staged-linux/orca-linux-arm64.AppImage
-            "staged-linux/orca-ide_${VERSION}_arm64.deb"
-            "staged-linux/orca-ide-${VERSION}.aarch64.rpm"
-            --clobber --repo "stablyai/orca-$CHANNEL"
+            staged-linux/loom-linux-arm64.AppImage
+            "staged-linux/loom-ide_${VERSION}_arm64.deb"
+            "staged-linux/loom-ide-${VERSION}.aarch64.rpm"
+            --clobber --repo "stablyai/loom-$CHANNEL"
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
 
@@ -145,9 +145,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          assets=(staged-linux/orca-runtime-*)
+          assets=(staged-linux/loom-runtime-*)
           if (( ${#assets[@]} > 0 )); then
-            gh release upload "$TAG" "${assets[@]}" --clobber --repo "stablyai/orca-$CHANNEL"
+            gh release upload "$TAG" "${assets[@]}" --clobber --repo "stablyai/loom-$CHANNEL"
           fi
 
       - name: Verify Linux update manifests published
@@ -156,16 +156,16 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
           set -euo pipefail
-          assets="$(gh release view "$TAG" --repo "stablyai/orca-$CHANNEL" --json assets --jq '.assets[].name')"
+          assets="$(gh release view "$TAG" --repo "stablyai/loom-$CHANNEL" --json assets --jq '.assets[].name')"
           for required in \
             latest-linux.yml \
-            orca-linux.AppImage \
-            "orca-ide_${VERSION}_amd64.deb" \
-            "orca-ide-${VERSION}.x86_64.rpm" \
+            loom-linux.AppImage \
+            "loom-ide_${VERSION}_amd64.deb" \
+            "loom-ide-${VERSION}.x86_64.rpm" \
             latest-linux-arm64.yml \
-            orca-linux-arm64.AppImage \
-            "orca-ide_${VERSION}_arm64.deb" \
-            "orca-ide-${VERSION}.aarch64.rpm"; do
+            loom-linux-arm64.AppImage \
+            "loom-ide_${VERSION}_arm64.deb" \
+            "loom-ide-${VERSION}.aarch64.rpm"; do
             if ! grep -qx "$required" <<<"$assets"; then
               echo "::error::$TAG is missing $required; Linux could not install this build."
               exit 1

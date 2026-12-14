@@ -1,25 +1,13 @@
 name: Shared xterm dependency cache
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/ci-xterm-cache.yml'
-      - '.github/actions/prepare-xterm-dependencies/**'
-      - 'config/patches/xterm-upstream.json'
-      - 'config/scripts/terminal-dependencies/xterm-patches/regenerate-xterm-patches.mjs'
-      - 'config/scripts/terminal-dependencies/xterm-patches/xterm-patch-text.mjs'
-      - 'package.json'
-  # Refresh after Node patch releases or cache eviction without rebuilding on hits.
-  schedule:
-    - cron: '17 5 * * *'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: xterm-cache-${{ github.event.pull_request.number || github.ref }}
+  group: xterm-cache-${{ github.ref }}
   cancel-in-progress: true
 env:
-  ORCA_BACKGROUND_LAUNCH: '1'
+  LOOM_BACKGROUND_LAUNCH: '1'
 jobs:
   seed:
     if: github.ref == 'refs/heads/main'

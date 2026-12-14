@@ -13,8 +13,8 @@ if [[ -o xtrace ]]; then
 fi
 set +x
 
-MAIN_REPO="stablyai/orca"
-HOURLY_REPO="stablyai/orca-hourly"
+MAIN_REPO="stablyai/loom"
+HOURLY_REPO="stablyai/loom-hourly"
 APP_ID_SECRET="HOURLY_RELEASE_APP_ID"
 APP_KEY_SECRET="HOURLY_RELEASE_APP_PRIVATE_KEY"
 
@@ -38,7 +38,7 @@ cat <<EOF
 Create a GitHub App (one time — the key never expires)
 ──────────────────────────────────────────────────────
   1. Open:  https://github.com/organizations/stablyai/settings/apps/new
-  2. Name ..................  orca-hourly-release
+  2. Name ..................  loom-hourly-release
      Homepage URL ..........  https://github.com/$HOURLY_REPO
      Webhook ...............  UNCHECK "Active"
   3. Repository permissions  ->  Contents: Read and write
@@ -78,7 +78,3 @@ echo
 echo "Delete your local copy of the key — the workflow reads it from the secret,"
 echo "and a .pem sitting in ~/Downloads is a standing credential:"
 echo "  rm '$KEY_PATH'"
-echo
-echo "Smoke-test the pipeline without waiting for the hour (after this merges):"
-echo "  gh workflow run hourly-mac-build.yml --repo $MAIN_REPO -f force=true"
-echo "  gh run watch --repo $MAIN_REPO"

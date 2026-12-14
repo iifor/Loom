@@ -1,5 +1,5 @@
 name: PR Checks
-run-name: "PR ${{ github.event.pull_request.number }} | source ${{ github.sha }} | workflow ${{ github.workflow_sha }} | unit ${{ github.event.pull_request.draft && vars.ORCA_UNIT_SELECTION_MODE == 'selected' && 'selected' || 'full' }}"
+run-name: "PR ${{ github.event.pull_request.number }} | source ${{ github.sha }} | workflow ${{ github.workflow_sha }} | unit ${{ github.event.pull_request.draft && vars.LOOM_UNIT_SELECTION_MODE == 'selected' && 'selected' || 'full' }}"
 
 on:
   pull_request:
@@ -37,7 +37,7 @@ jobs:
       xterm_patch_sync: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.xterm_patch_sync }}
       test: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.test }}
       relay_integration: ${{ steps.filter.outputs.relay_integration }}
-      orcad_browser: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.orcad_browser }}
+      loomd_browser: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.loomd_browser }}
       cross-version-wire: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.cross-version-wire }}
       managed_hook_node18: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.managed_hook_node18 }}
       package: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.package }}
@@ -306,7 +306,7 @@ jobs:
         continue-on-error: true
         env:
           NODE18_EXECUTABLE: ${{ steps.node18_executable.outputs.executable }}
-          ORCA_BACKGROUND_LAUNCH: '1'
+          LOOM_BACKGROUND_LAUNCH: '1'
         run: |
           test -n "$NODE18_EXECUTABLE"
           "$NODE18_EXECUTABLE" config/scripts/desktop-distribution/runtime-verification/smoke-process-host-node18.mjs
@@ -500,11 +500,11 @@ jobs:
       # Runs every config/scripts/check-*-ratchet(s).mjs, so a new ratchet needs no step here.
       - name: Enforce ratchets
         env:
-          ORCA_MAIN_BLOCKING_RATCHET_RUNTIME: bun
+          LOOM_MAIN_BLOCKING_RATCHET_RUNTIME: bun
         run: node config/scripts/static-analysis/ratchet-runner/run-ratchets.mjs
 
-  orcad_terminal_smoke:
-    name: orcad terminal smoke
+  loomd_terminal_smoke:
+    name: loomd terminal smoke
     needs: [code_paths]
     if: needs.code_paths.outputs.static_analysis == 'true'
     # Its own runner: the ~90s bundle and boot were static analysis's tail.
@@ -524,27 +524,27 @@ jobs:
           native-runtime: node
           node-version: '24'
 
-      - name: Decide whether the orcad terminal smoke runs
-        id: orcad-smoke-scope
+      - name: Decide whether the loomd terminal smoke runs
+        id: loomd-smoke-scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           # Detection failures run the smoke; renames retain the removed input path.
           DIFF_BASE="$(node config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs "$BASE_SHA")"
-          if git diff --name-only --no-renames -z "$DIFF_BASE" HEAD > "$RUNNER_TEMP/orcad-smoke-changes" &&
-            scope="$(node config/scripts/orcad-distribution/qualification/orcad-terminal-smoke-change-scope.mjs "$RUNNER_TEMP/orcad-smoke-changes")" && [ "$scope" = false ]; then
-            echo "Orcad terminal smoke inputs are unchanged."
+          if git diff --name-only --no-renames -z "$DIFF_BASE" HEAD > "$RUNNER_TEMP/loomd-smoke-changes" &&
+            scope="$(node config/scripts/loomd-distribution/qualification/loomd-terminal-smoke-change-scope.mjs "$RUNNER_TEMP/loomd-smoke-changes")" && [ "$scope" = false ]; then
+            echo "Loomd terminal smoke inputs are unchanged."
             echo 'run=false' >> "$GITHUB_OUTPUT"
           else
             echo 'run=true' >> "$GITHUB_OUTPUT"
           fi
 
       # Pair import-graph electron exclusion with built-Node boot/pair/worktree/PTY smoke; graph purity alone does not prove runtime operation.
-      - name: Boot orcad and round-trip a terminal
-        if: steps.orcad-smoke-scope.outputs.run == 'true'
+      - name: Boot loomd and round-trip a terminal
+        if: steps.loomd-smoke-scope.outputs.run == 'true'
         env:
-          ORCA_BACKGROUND_LAUNCH: '1'
-        run: pnpm run smoke:orcad-terminal
+          LOOM_BACKGROUND_LAUNCH: '1'
+        run: pnpm run smoke:loomd-terminal
 
   xterm_patch_sync:
     name: xterm patch sync
@@ -581,9 +581,9 @@ jobs:
     if: needs.code_paths.outputs.test == 'true'
     uses: ./.github/workflows/unit-plan.yml
     with:
-      selection_mode: ${{ vars.ORCA_UNIT_SELECTION_MODE || 'shadow' }}
+      selection_mode: ${{ vars.LOOM_UNIT_SELECTION_MODE || 'shadow' }}
       # Only selected drafts apply a plan before tests; everything else defers shadow analysis.
-      defer_shadow: ${{ !(vars.ORCA_UNIT_SELECTION_MODE == 'selected' && github.event.pull_request.draft == true) }}
+      defer_shadow: ${{ !(vars.LOOM_UNIT_SELECTION_MODE == 'selected' && github.event.pull_request.draft == true) }}
 
   test:
     needs: [code_paths, unit_plan]
@@ -640,7 +640,7 @@ jobs:
       - name: Runtime launcher change does not bump daemon protocol
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          ORCA_ALLOW_RUNTIME_LAUNCHER_PROTOCOL_BUMP: ${{ contains(github.event.pull_request.labels.*.name, 'allow-runtime-launcher-protocol-bump') }}
+          LOOM_ALLOW_RUNTIME_LAUNCHER_PROTOCOL_BUMP: ${{ contains(github.event.pull_request.labels.*.name, 'allow-runtime-launcher-protocol-bump') }}
         run: |
           DIFF_BASE="$(node config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs "$BASE_SHA")"
           pnpm run check:runtime-launcher-protocol-ratchet -- --base "$DIFF_BASE"
@@ -746,8 +746,8 @@ jobs:
 
       - name: Verify Linux daemon shutdown descendant cleanup
         env:
-          ORCA_BACKGROUND_LAUNCH: '1'
-          ORCA_DAEMON_SHUTDOWN_FIXTURE_CACHE_IMAGE: ${{ steps.daemon-fixture-cache.outputs.image }}
+          LOOM_BACKGROUND_LAUNCH: '1'
+          LOOM_DAEMON_SHUTDOWN_FIXTURE_CACHE_IMAGE: ${{ steps.daemon-fixture-cache.outputs.image }}
         run: node config/scripts/runtime-verification/daemon-lifecycle/run-daemon-shutdown-descendants-docker.mjs
 
       # Load independent fixtures during builds; keep native lifecycle probes serial.
@@ -784,7 +784,7 @@ jobs:
         background: true
         run: |
           # Use the shell lane's bounded refresh; required tooling installation stays fatal.
-          sudo tee /etc/apt/apt.conf.d/99-orca-package-tools >/dev/null <<'APTCONF'
+          sudo tee /etc/apt/apt.conf.d/99-loom-package-tools >/dev/null <<'APTCONF'
           Acquire::http::Timeout "15";
           Acquire::https::Timeout "15";
           Acquire::Retries "1";
@@ -794,7 +794,7 @@ jobs:
 
       - name: Build package inputs
         env:
-          ORCA_CI_MAIN_SOURCEMAPS: '0'
+          LOOM_CI_MAIN_SOURCEMAPS: '0'
         run: |
           status=0
           pnpm run build:packages || exit 1
@@ -818,8 +818,8 @@ jobs:
 
       - name: Package unpacked app
         env:
-          ORCA_BACKGROUND_LAUNCH: '1'
-          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+          LOOM_BACKGROUND_LAUNCH: '1'
+          LOOM_REUSE_PREPARED_NATIVE_RUNTIME: '1'
         # Prepare once with every hook, then isolate the format-specific mutations.
         run: |
           pnpm exec electron-builder --config config/electron-builder.config.cjs --linux dir --x64 --publish never
@@ -833,23 +833,23 @@ jobs:
         id: headless-serve-shutdown
         background: true
         env:
-          ORCA_SHUTDOWN_FIXTURE_CACHE_IMAGE: ${{ steps.shutdown-fixture-cache.outputs.image }}
+          LOOM_SHUTDOWN_FIXTURE_CACHE_IMAGE: ${{ steps.shutdown-fixture-cache.outputs.image }}
           PACKAGE_PRIOR_SUCCESS: ${{ job.status == 'success' }}
         run: |
           if [ "$PACKAGE_PRIOR_SUCCESS" != true ]; then exit 0; fi
           node config/scripts/runtime-verification/daemon-lifecycle/run-headless-serve-shutdown-docker.mjs \
-            --appimage dist/orca-linux.AppImage --all-entrypoints
+            --appimage dist/loom-linux.AppImage --all-entrypoints
 
       - name: Verify root-package marker payloads
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
-          deb="dist/orca-ide_${version}_amd64.deb"
-          rpm="dist/orca-ide-${version}.x86_64.rpm"
+          deb="dist/loom-ide_${version}_amd64.deb"
+          rpm="dist/loom-ide-${version}.x86_64.rpm"
           test -s "$deb"
           test -s "$rpm"
-          deb_marker="$(dpkg-deb --fsys-tarfile "$deb" | tar -xOf - ./opt/Orca/resources/package-type)"
-          rpm_marker="$(rpm2cpio "$rpm" | cpio --quiet --extract --to-stdout ./opt/Orca/resources/package-type)"
+          deb_marker="$(dpkg-deb --fsys-tarfile "$deb" | tar -xOf - ./opt/Loom/resources/package-type)"
+          rpm_marker="$(rpm2cpio "$rpm" | cpio --quiet --extract --to-stdout ./opt/Loom/resources/package-type)"
           [[ "$deb_marker" == deb ]] || { echo "Expected deb marker, got: $deb_marker"; exit 1; }
           [[ "$rpm_marker" == rpm ]] || { echo "Expected rpm marker, got: $rpm_marker"; exit 1; }
           # Only the AppImage carries the pinned Node (config/scripts/desktop-distribution/linux/appimage-node-runtime.cjs).
@@ -863,17 +863,17 @@ jobs:
             echo "The rpm must not carry /usr/lib/.build-id links; they clash with other Electron RPMs (#53086)"; exit 1
           fi
           appimage_root="$(mktemp -d)"
-          (cd "$appimage_root" && "$GITHUB_WORKSPACE/dist/orca-linux.AppImage" --appimage-extract 'resources/node-runtime/bin/node' >/dev/null)
+          (cd "$appimage_root" && "$GITHUB_WORKSPACE/dist/loom-linux.AppImage" --appimage-extract 'resources/node-runtime/bin/node' >/dev/null)
           test -x "$appimage_root/squashfs-root/resources/node-runtime/bin/node"
           "$appimage_root/squashfs-root/resources/node-runtime/bin/node" --version
           rm -rf "$appimage_root"
-          ls -l dist/orca-linux.AppImage "$deb" "$rpm"
+          ls -l dist/loom-linux.AppImage "$deb" "$rpm"
 
       # Kept briefly so a reviewer can run this exact AppImage on a real Linux desktop.
       - uses: actions/upload-artifact@v7
         with:
-          name: orca-linux-appimage-${{ github.event.pull_request.head.sha }}
-          path: dist/orca-linux.AppImage
+          name: loom-linux-appimage-${{ github.event.pull_request.head.sha }}
+          path: dist/loom-linux.AppImage
           retention-days: 3
           compression-level: 0
 
@@ -882,8 +882,8 @@ jobs:
 
       - name: Verify Linux CLI launch contract
         env:
-          ORCA_CLI_FIXTURE_CACHE_IMAGE: ${{ steps.cli-fixture-cache.outputs.image }}
-        run: node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/orca-linux.AppImage
+          LOOM_CLI_FIXTURE_CACHE_IMAGE: ${{ steps.cli-fixture-cache.outputs.image }}
+        run: node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/loom-linux.AppImage
 
       - name: Smoke packaged CLI
         run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/linux-unpacked
@@ -916,7 +916,7 @@ jobs:
       # Files come from WINDOWS_BOUNDARY_TESTS, the same list that decides whether this job runs.
       - name: Test Windows-specific boundaries
         env:
-          ORCA_BACKGROUND_LAUNCH: '1'
+          LOOM_BACKGROUND_LAUNCH: '1'
         run: |
           $files = node config/scripts/workflow/source-routing/pr-package-test-paths.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -925,7 +925,7 @@ jobs:
       # Isolate slow-taskkill CPU burners so they cannot starve unrelated test files.
       - name: Test Windows tree kill under CPU load
         env:
-          ORCA_WINDOWS_TREE_KILL_LOAD: '1'
+          LOOM_WINDOWS_TREE_KILL_LOAD: '1'
         run: >-
           pnpm exec vitest run --config config/vitest.config.ts
           src/shared/__tests__/process-host/windows-tree-kill-late-taskkill.win32.test.ts
@@ -976,13 +976,13 @@ jobs:
 
       - name: Build host and CLI package inputs
         env:
-          ORCA_CI_MAIN_SOURCEMAPS: '0'
+          LOOM_CI_MAIN_SOURCEMAPS: '0'
         run: pnpm run build:native && pnpm run verify:computer-native && pnpm run build:cli
 
       - name: Build app package inputs
         shell: bash
         env:
-          ORCA_CI_MAIN_SOURCEMAPS: '0'
+          LOOM_CI_MAIN_SOURCEMAPS: '0'
         run: pnpm run build:electron-vite:parallel && pnpm run verify:built-skills-cli && pnpm run build:web-from-renderer
 
       - name: Prepare Electron native runtime
@@ -993,13 +993,13 @@ jobs:
 
       - name: Package unpacked app
         env:
-          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+          LOOM_REUSE_PREPARED_NATIVE_RUNTIME: '1'
         run: pnpm exec electron-builder --config config/electron-builder.config.cjs --dir
 
       - name: Smoke packaged Windows PTY native capability
         id: win-pty-smoke
         background: true
-        run: pnpm run smoke:windows-pty-native-capability -- --exe=dist/win-unpacked/Orca.exe
+        run: pnpm run smoke:windows-pty-native-capability -- --exe=dist/win-unpacked/Loom.exe
 
       - name: Smoke packaged CLI
         run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/win-unpacked
@@ -1042,7 +1042,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      ORCA_PNPM_FORCE_GLOBAL_VIRTUAL_STORE_IN_CI: '1'
+      LOOM_PNPM_FORCE_GLOBAL_VIRTUAL_STORE_IN_CI: '1'
 
     steps:
       # Persist layout via GITHUB_ENV (job env cannot read runner.temp) for every pnpm command/install check.
@@ -1097,7 +1097,7 @@ jobs:
       - typecheck
       - preflight_generated
       - preflight_ratchets
-      - orcad_terminal_smoke
+      - loomd_terminal_smoke
       - xterm_patch_sync
       - test
       - cross-version-wire
@@ -1110,7 +1110,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # Keep E2E advisory while main’s scheduled suite is red, allowing fixes to merge. To gate, add e2e to needs/E2E env and check success-or-skipped outside the strict required-job loop.
+      # E2E is advisory. To gate, add e2e to needs/E2E env and check success-or-skipped outside the strict required-job loop.
       - name: Require successful checks
         env:
           CODE_PATHS: ${{ needs.code_paths.result }}
@@ -1120,7 +1120,7 @@ jobs:
           TYPECHECK: ${{ needs.typecheck.result }}
           PREFLIGHT_GENERATED: ${{ needs.preflight_generated.result }}
           PREFLIGHT_RATCHETS: ${{ needs.preflight_ratchets.result }}
-          ORCAD_TERMINAL_SMOKE: ${{ needs.orcad_terminal_smoke.result }}
+          LOOMD_TERMINAL_SMOKE: ${{ needs.loomd_terminal_smoke.result }}
           STATIC_ANALYSIS_SHOULD_RUN: ${{ needs.code_paths.outputs.static_analysis }}
           TYPECHECK_SHOULD_RUN: ${{ needs.code_paths.outputs.typecheck }}
           PREFLIGHT_SHOULD_RUN: ${{ needs.code_paths.outputs.static_analysis == 'true' || needs.code_paths.outputs.managed_hook_node18 == 'true' }}
@@ -1175,7 +1175,7 @@ jobs:
           check_job typecheck "$TYPECHECK" "$TYPECHECK_SHOULD_RUN"
           check_job preflight_generated "$PREFLIGHT_GENERATED" "$STATIC_ANALYSIS_SHOULD_RUN"
           check_job preflight_ratchets "$PREFLIGHT_RATCHETS" "$STATIC_ANALYSIS_SHOULD_RUN"
-          check_job orcad_terminal_smoke "$ORCAD_TERMINAL_SMOKE" "$STATIC_ANALYSIS_SHOULD_RUN"
+          check_job loomd_terminal_smoke "$LOOMD_TERMINAL_SMOKE" "$STATIC_ANALYSIS_SHOULD_RUN"
           check_job xterm_patch_sync "$XTERM_PATCH_SYNC" "$XTERM_PATCH_SYNC_SHOULD_RUN"
           check_job test "$TEST" "$TEST_SHOULD_RUN"
           check_job cross-version-wire "$CROSS_VERSION_WIRE" "$CROSS_VERSION_WIRE_SHOULD_RUN"

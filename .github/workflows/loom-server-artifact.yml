@@ -3,18 +3,24 @@ name: Server-only Linux artifact
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'config/scripts/orcad-distribution/server-artifact/**'
-      - '.github/workflows/orca-server-artifact.yml'
+    paths: &server_paths
+      - 'config/scripts/loomd-distribution/**'
+      - '.github/workflows/loom-server-artifact.yml'
       # The launcher relies on how the CLI picks and starts its serve runtime.
+      - 'src/cli/cli-main.ts'
+      - 'src/cli/dispatch/handler-group-manifest.ts'
+      - 'src/cli/specs/core.ts'
+      - 'src/cli/runtime/commands/cli-lifecycle-handlers.ts'
       - 'src/cli/runtime/launch.ts'
-      - 'src/cli/runtime/orca-app-executable.ts'
-      - 'src/cli/runtime/serve/startup/serve-orcad-launch.ts'
-      - 'src/shared/remote-runtime/serve-supervisor/orcad-local-serve-selection.ts'
-      - 'src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
-  # Catch serve regressions on main between releases.
-  schedule:
-    - cron: '45 11 * * *'
+      - 'src/cli/runtime/loom-app-executable.ts'
+      - 'src/cli/runtime/serve/startup/serve-loomd-launch.ts'
+      - 'src/main/backend/core-runtime-activation.ts'
+      - 'src/main/loomd/host-runtime/loomd-runtime-rpc.ts'
+      - 'src/shared/remote-runtime/serve-supervisor/loomd-local-serve-selection.ts'
+      - 'src/shared/remote-runtime/loomd-distribution/**'
+  push:
+    branches: [main]
+    paths: *server_paths
   workflow_dispatch:
     inputs:
       standalone_bun:
@@ -29,7 +35,7 @@ on:
         type: string
         required: true
       template_artifact:
-        description: Name of this run's qualified orcad-template artifact; blank builds the host slot
+        description: Name of this run's qualified loomd-template artifact; blank builds the host slot
         type: string
         default: ''
       standalone_bun:
@@ -45,7 +51,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: orca-server-artifact-${{ inputs.ref && format('run-{0}', github.run_id) || github.event.pull_request.number || github.ref }}
+  group: loom-server-artifact-${{ inputs.ref && format('run-{0}', github.run_id) || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ !inputs.ref }}
 
 jobs:
@@ -65,7 +71,7 @@ jobs:
       contents: read
       actions: read
     env:
-      ORCA_BACKGROUND_LAUNCH: '1'
+      LOOM_BACKGROUND_LAUNCH: '1'
       TARGET: linux-${{ matrix.arch }}-glibc
     outputs:
       packed: ${{ steps.smoke.outcome == 'success' }}
@@ -78,7 +84,7 @@ jobs:
       - name: Check the ref can pack the tarball
         id: supported
         run: |
-          if [ -f config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs ]; then
+          if [ -f config/scripts/loomd-distribution/server-artifact/pack-loomd-server-artifact.mjs ]; then
             echo 'supported=true' >> "$GITHUB_OUTPUT"
           else
             echo '::notice::This ref predates the server-only tarball; skipping it.'
@@ -92,7 +98,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.template_artifact }}
-          path: out/orcad-template
+          path: out/loomd-template
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.supported.outputs.supported == 'true' && inputs.template_artifact == '' && inputs.standalone_bun
         with:
@@ -101,31 +107,31 @@ jobs:
       - name: Build Rust and POSIX helpers for standalone Bun slot
         if: steps.supported.outputs.supported == 'true' && inputs.template_artifact == '' && inputs.standalone_bun
         run: |
-          node config/scripts/native-build/build-orca-terminal-host.mjs --glibc-floor=server
-          node config/scripts/native-build/build-orca-sidecar.mjs --glibc-floor=server
+          node config/scripts/native-build/build-loom-terminal-host.mjs --glibc-floor=server
+          node config/scripts/native-build/build-loom-sidecar.mjs --glibc-floor=server
           node config/scripts/native-build/build-journal-file-lock.mjs
           node config/scripts/native-build/posix/build-provider-exec.mjs --target "$TARGET" --host-compiler
       - name: Build this runner's template slot
         if: steps.supported.outputs.supported == 'true' && inputs.template_artifact == ''
         env:
-          ORCA_ORCAD_STANDALONE_BUN: ${{ inputs.standalone_bun && '1' || '0' }}
-        run: pnpm build:orcad-template --targets "$TARGET"
+          LOOM_LOOMD_STANDALONE_BUN: ${{ inputs.standalone_bun && '1' || '0' }}
+        run: pnpm build:loomd-template --targets "$TARGET"
       - name: Pack the tarball
         if: steps.supported.outputs.supported == 'true'
         run: |
           pnpm build:packages
           EXPECTED_RUNTIME="${{ inputs.standalone_bun && 'standalone-bun' || 'node' }}"
-          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" node config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs --template out/orcad-template --target "$TARGET" --expected-runtime "$EXPECTED_RUNTIME" --out-dir out/orca-server
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" node config/scripts/loomd-distribution/server-artifact/pack-loomd-server-artifact.mjs --template out/loomd-template --target "$TARGET" --expected-runtime "$EXPECTED_RUNTIME" --out-dir out/loom-server
           {
-            echo "### orca-server-linux-${{ matrix.arch }}"
+            echo "### loom-server-linux-${{ matrix.arch }}"
             echo '```'
-            ls -l out/orca-server
-            cat out/orca-server/*.sha256
+            ls -l out/loom-server
+            cat out/loom-server/*.sha256
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Start and pair on the runner
         if: steps.supported.outputs.supported == 'true'
-        run: node config/scripts/orcad-distribution/server-artifact/smoke-orcad-server-artifact.mjs --archive "out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz"
+        run: node config/scripts/loomd-distribution/server-artifact/smoke-loomd-server-artifact.mjs --archive "out/loom-server/loom-server-linux-${{ matrix.arch }}.tar.gz"
       # Bare images with no Node, display, GTK or X11: the tarball's own runtime runs the smoke.
       - name: Start and pair on minimal images
         id: smoke
@@ -134,15 +140,15 @@ jobs:
           for image in ubuntu:24.04 debian:12-slim almalinux:8; do
             echo "::group::$image"
             docker run --rm --init \
-              -v "$PWD/out/orca-server:/artifacts:ro" \
-              -v "$PWD/config/scripts/orcad-distribution/server-artifact:/smoke:ro" \
+              -v "$PWD/out/loom-server:/artifacts:ro" \
+              -v "$PWD/config/scripts/loomd-distribution/server-artifact:/smoke:ro" \
               "$image" sh -ec '
                 mkdir -p /tmp/runtime
-                tar -xzf /artifacts/orca-server-linux-${{ matrix.arch }}.tar.gz -C /tmp/runtime --strip-components=1
-                if [ -x /tmp/runtime/orcad/orcad ] && [ ! -d /tmp/runtime/runtimes ]; then
-                  BUN_BE_BUN=1 /tmp/runtime/orcad/orcad /smoke/smoke-orcad-server-artifact.mjs --archive /artifacts/orca-server-linux-${{ matrix.arch }}.tar.gz
+                tar -xzf /artifacts/loom-server-linux-${{ matrix.arch }}.tar.gz -C /tmp/runtime --strip-components=1
+                if [ -x /tmp/runtime/loomd/loomd ] && [ ! -d /tmp/runtime/runtimes ]; then
+                  BUN_BE_BUN=1 /tmp/runtime/loomd/loomd /smoke/smoke-loomd-server-artifact.mjs --archive /artifacts/loom-server-linux-${{ matrix.arch }}.tar.gz
                 else
-                  /tmp/runtime/runtimes/node-*/bin/node /smoke/smoke-orcad-server-artifact.mjs --archive /artifacts/orca-server-linux-${{ matrix.arch }}.tar.gz
+                  /tmp/runtime/runtimes/node-*/bin/node /smoke/smoke-loomd-server-artifact.mjs --archive /artifacts/loom-server-linux-${{ matrix.arch }}.tar.gz
                 fi
               '
             echo '::endgroup::'
@@ -150,9 +156,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.supported.outputs.supported == 'true'
         with:
-          name: orca-server-linux-${{ matrix.arch }}
+          name: loom-server-linux-${{ matrix.arch }}
           path: |
-            out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz
-            out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz.sha256
+            out/loom-server/loom-server-linux-${{ matrix.arch }}.tar.gz
+            out/loom-server/loom-server-linux-${{ matrix.arch }}.tar.gz.sha256
           if-no-files-found: error
           retention-days: 7

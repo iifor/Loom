@@ -1,6 +1,6 @@
 name: Layout owner switch-on (advisory)
 
-# Runs the new layout path (startup setting ORCA_LAYOUT_OWNER=main) on every PR into and push to the layout-owner-v2 dev branch.
+# Runs the new layout path (startup setting LOOM_LAYOUT_OWNER=main) on every PR into and push to the layout-owner-v2 dev branch.
 # No path filter: switch-reading code is spread too widely for one. Advisory: not a required check.
 # Known switch-on failures are marked expected-fail with their census row; a fix turns them red so the mark is dropped.
 
@@ -35,11 +35,11 @@ jobs:
         with:
           native-runtime: node
 
-      # Build the shipped desktop (out/main, out/preload, out/renderer) and orcad bundles in
+      # Build the shipped desktop (out/main, out/preload, out/renderer) and loomd bundles in
       # production mode and fail if any test-only seam symbol from production-test-seam-symbols.mjs leaks.
       - name: Build production bundles and verify test seams are stripped
         env:
-          ORCA_CI_MAIN_SOURCEMAPS: '0'
+          LOOM_CI_MAIN_SOURCEMAPS: '0'
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/desktop-build/output-contracts/verify-production-test-seams.mjs --build
 
   units:
@@ -71,16 +71,16 @@ jobs:
       # Every test whose imports reach a switch-reading file, plus the restored layout invariants.
       - name: Run switch-on units
         run: |
-          export ORCA_LAYOUT_OWNER=main
-          export ORCA_LAYOUT_CACHE_ORACLE=1
-          echo "ORCA_LAYOUT_OWNER=$ORCA_LAYOUT_OWNER ORCA_LAYOUT_CACHE_ORACLE=$ORCA_LAYOUT_CACHE_ORACLE"
+          export LOOM_LAYOUT_OWNER=main
+          export LOOM_LAYOUT_CACHE_ORACLE=1
+          echo "LOOM_LAYOUT_OWNER=$LOOM_LAYOUT_OWNER LOOM_LAYOUT_CACHE_ORACLE=$LOOM_LAYOUT_CACHE_ORACLE"
           node config/scripts/workspace-package-build/build-workspace-packages.mjs
           node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node
-          mapfile -t SOURCES < <(git grep -l ORCA_LAYOUT_OWNER_IS_MAIN -- 'src/**' 'packages/**' ':!*.test.*' ':!*.spec.*')
+          mapfile -t SOURCES < <(git grep -l LOOM_LAYOUT_OWNER_IS_MAIN -- 'src/**' 'packages/**' ':!*.test.*' ':!*.spec.*')
           mapfile -t TESTS < config/scripts/ci/layout-owner/switch-on-unit-tests.txt
           # Vitest exits 1 for the listed failures; the check below judges every failure, so only a crash (>1) stops here.
           status=0
-          ORCA_SWITCH_ON_RUN_ERRORS=switch-on-run-errors.json \
+          LOOM_SWITCH_ON_RUN_ERRORS=switch-on-run-errors.json \
             node config/scripts/test-runtime/execution-policy/run-vitest.mjs related --run --config config/vitest.config.ts \
             --reporter=dot --reporter=json --reporter=./config/scripts/ci/layout-owner/switch-on-run-errors-reporter.mjs \
             --outputFile.json=switch-on-units.json "${SOURCES[@]}" "${TESTS[@]}" || status=$?
@@ -132,10 +132,10 @@ jobs:
       artifact_suffix: -layout-owner-paired
       layout_owner: main
 
-  # SSH workspaces run on an orcad the desktop deploys to a Docker host; both sides take the setting.
+  # SSH workspaces run on an loomd the desktop deploys to a Docker host; both sides take the setting.
   # The PR label ssh-switch-off-baseline adds a switch-off leg for comparison.
   e2e-ssh-docker:
-    name: switch-${{ matrix.owner == 'main' && 'on' || 'off' }} e2e (ssh orcad ${{ matrix.shard }})
+    name: switch-${{ matrix.owner == 'main' && 'on' || 'off' }} e2e (ssh loomd ${{ matrix.shard }})
     if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -148,7 +148,7 @@ jobs:
         owner: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'ssh-switch-off-baseline') && '["main","window"]' || '["main"]') }}
         shard: ['1/3', '2/3', '3/3']
     env:
-      ORCA_BACKGROUND_LAUNCH: '1'
+      LOOM_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -161,17 +161,17 @@ jobs:
         with:
           native-runtime: electron
       # Built to a path the app does not look at by default; the spec helpers point the app at it.
-      - name: Build the linux-x64-glibc orcad template
+      - name: Build the linux-x64-glibc loomd template
         env:
-          ORCA_E2E_BUILD: '1'
+          LOOM_E2E_BUILD: '1'
         run: |
-          # Only a build made with ORCA_LAYOUT_OWNER=main can take the new path; each leg's launch picks its own.
-          export ORCA_LAYOUT_OWNER=main
-          echo "ORCA_LAYOUT_OWNER=$ORCA_LAYOUT_OWNER"
-          pnpm build:orcad-prebuilds
-          pnpm build:orcad-prebuilds --require-slots linux-x64-glibc
-          node config/scripts/orcad-distribution/template/build-orcad-template.mjs --targets linux-x64-glibc --dark-test-template
-          mv out/orcad-template "$RUNNER_TEMP/orcad-convert-template"
+          # Only a build made with LOOM_LAYOUT_OWNER=main can take the new path; each leg's launch picks its own.
+          export LOOM_LAYOUT_OWNER=main
+          echo "LOOM_LAYOUT_OWNER=$LOOM_LAYOUT_OWNER"
+          pnpm build:loomd-prebuilds
+          pnpm build:loomd-prebuilds --require-slots linux-x64-glibc
+          node config/scripts/loomd-distribution/template/build-loomd-template.mjs --targets linux-x64-glibc --dark-test-template
+          mv out/loomd-template "$RUNNER_TEMP/loomd-convert-template"
       # Reuse the window leg's build as soon as it is uploaded, without waiting for its tests.
       - name: Wait for the window leg's build
         uses: actions/github-script@v8
@@ -197,30 +197,30 @@ jobs:
         with:
           name: e2e-build-out-layout-owner-window
           path: out/
-      - name: Run ssh-orcad specs
+      - name: Run ssh-loomd specs
         env:
           OWNER: ${{ matrix.owner }}
           SHARD: ${{ matrix.shard }}
         run: |
-          export ORCA_LAYOUT_OWNER="$OWNER"
-          export ORCA_SERVER_LAYOUT_OWNER="$OWNER"
+          export LOOM_LAYOUT_OWNER="$OWNER"
+          export LOOM_SERVER_LAYOUT_OWNER="$OWNER"
           if [ "$OWNER" = 'main' ]; then
-            export ORCA_LAYOUT_CACHE_ORACLE=1
-            export ORCA_LAYOUT_CACHE_ORACLE_LOG="$PWD/layout-cache-oracle-errors.jsonl"
+            export LOOM_LAYOUT_CACHE_ORACLE=1
+            export LOOM_LAYOUT_CACHE_ORACLE_LOG="$PWD/layout-cache-oracle-errors.jsonl"
           fi
-          echo "ORCA_LAYOUT_OWNER=$ORCA_LAYOUT_OWNER ORCA_SERVER_LAYOUT_OWNER=$ORCA_SERVER_LAYOUT_OWNER ORCA_LAYOUT_CACHE_ORACLE=${ORCA_LAYOUT_CACHE_ORACLE:-0}"
-          export SKIP_BUILD=1 ORCA_E2E_FORWARD_APP_LOGS=1 ORCA_E2E_SSH_DOCKER=1 ORCA_E2E_ORCAD_CONVERT_HOST=docker
-          export ORCA_E2E_ORCAD_CONVERT_TEMPLATE="$RUNNER_TEMP/orcad-convert-template"
-          export PLAYWRIGHT_JSON_OUTPUT_FILE="$PWD/ssh-orcad-results.json"
-          # Each desktop and host orcad reports the path it took; the next step checks them.
-          export ORCA_E2E_LAYOUT_OWNER_LOG="$PWD/layout-owner-processes.jsonl"
+          echo "LOOM_LAYOUT_OWNER=$LOOM_LAYOUT_OWNER LOOM_SERVER_LAYOUT_OWNER=$LOOM_SERVER_LAYOUT_OWNER LOOM_LAYOUT_CACHE_ORACLE=${LOOM_LAYOUT_CACHE_ORACLE:-0}"
+          export SKIP_BUILD=1 LOOM_E2E_FORWARD_APP_LOGS=1 LOOM_E2E_SSH_DOCKER=1 LOOM_E2E_LOOMD_CONVERT_HOST=docker
+          export LOOM_E2E_LOOMD_CONVERT_TEMPLATE="$RUNNER_TEMP/loomd-convert-template"
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="$PWD/ssh-loomd-results.json"
+          # Each desktop and host loomd reports the path it took; the next step checks them.
+          export LOOM_E2E_LAYOUT_OWNER_LOG="$PWD/layout-owner-processes.jsonl"
           pnpm run ensure:electron-runtime
           xvfb-run --auto-servernum bash .github/scripts/e2e-with-window-manager.sh \
             npx playwright test --config tests/layout-owner-playwright.config.ts --project=electron-headless \
-            tests/layout-owner-e2e/ssh-orcad- --workers=1 --shard="$SHARD" --reporter=list,json
+            tests/layout-owner-e2e/ssh-loomd- --workers=1 --shard="$SHARD" --reporter=list,json
       - name: Check each desktop and host server took the layout owner setting
         if: always() && matrix.owner == 'main'
-        run: node config/scripts/ci/layout-owner/check-layout-owner-processes.mjs layout-owner-processes.jsonl desktop,orcad
+        run: node config/scripts/ci/layout-owner/check-layout-owner-processes.mjs layout-owner-processes.jsonl desktop,loomd
       - name: Check layout cache oracle log
         if: always() && matrix.owner == 'main'
         run: |
@@ -232,16 +232,16 @@ jobs:
       - name: Summarize failures
         if: always()
         continue-on-error: true
-        run: node config/scripts/ci/e2e-failures/ci-e2e-failure-summary.mjs ssh-orcad-results.json
+        run: node config/scripts/ci/e2e-failures/ci-e2e-failure-summary.mjs ssh-loomd-results.json
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ssh-orcad-traces-${{ matrix.owner }}-${{ strategy.job-index }}
+          name: ssh-loomd-traces-${{ matrix.owner }}-${{ strategy.job-index }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
 
-  # Servers on the new path: orcad and Electron serve, with this build's clients, an old phone's
+  # Servers on the new path: loomd and Electron serve, with this build's clients, an old phone's
   # requests, the last release's desktop and CLI, and a server with its window open.
   e2e-servers:
     name: switch-on e2e (servers)
@@ -255,9 +255,9 @@ jobs:
       playwright_config: tests/layout-owner-playwright.config.ts
       artifact_suffix: -layout-owner-servers
       layout_owner: main
-      build_orcad: true
-      # The windowed server is a desktop; orcad and Electron serve are the headless servers.
-      layout_owner_processes: desktop,electron-server,orcad
+      build_loomd: true
+      # The windowed server is a desktop; loomd and Electron serve are the headless servers.
+      layout_owner_processes: desktop,electron-server,loomd
       # Bump with the wire-sample check's release tag above.
       old_release: 1.4.280
       old_release_sha512: vtJMfRfHdrmUYmODBajBAV4YNwdiuHkC85RRWmhMVOxMYD1dPnWN+cRIyQt5eqqB7lLkuYmKBrZJYnf+6DkGtQ==
