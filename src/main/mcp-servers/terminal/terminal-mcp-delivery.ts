@@ -33,7 +33,7 @@ import { resolveWslDistroName } from './terminal-mcp-wsl-servers'
 
 /** One terminal launch, with the servers it gets already shaped for a terminal. */
 export type TerminalMcpLaunch = {
-  /** Relayed ones carry `RELAY_AUTHORIZATION`; command servers with saved env run through `orca mcp exec`. */
+  /** Relayed ones carry `RELAY_AUTHORIZATION`; command servers with saved env run through `loom mcp exec`. */
   servers: readonly BotToolServer[]
   /** The relay token, when one of `servers` goes through the relay. */
   token: string | null
@@ -47,7 +47,7 @@ export type TerminalMcpLaunch = {
   /** Set when the agent runs in a WSL distro (null: the default one). */
   wsl?: {
     distro: string | null
-    /** Its servers that run the guest's `orca`, which reaches Windows over interop. */
+    /** Its servers that run the guest's `loom`, which reaches Windows over interop. */
     interop?: ReadonlySet<string>
   }
 }
@@ -72,7 +72,7 @@ export type TerminalMcpDelivery =
       command?: string
       /** Set in the spawn's env. */
       env?: Record<string, string>
-      /** The CLI reads the token from `ORCA_MCP_TOKEN` in its env. */
+      /** The CLI reads the token from `LOOM_MCP_TOKEN` in its env. */
       tokenInEnv: boolean
       /** Basename of the per-launch JSON file written under `mcp-terminal-launch`, if any. */
       launchFile?: string

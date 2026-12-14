@@ -1,7 +1,7 @@
 import { paneSessionPartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import type { Store } from '../../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../../runtime/loom-runtime'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import { paneKeyPtyId } from './key-state'
@@ -18,7 +18,7 @@ import {
 } from '../../../runtime/terminal/lifecycle/run-terminal-shell-alone'
 
 export function bindTerminalPaneStatusLifecycle(
-  runtime: OrcaRuntimeService | undefined,
+  runtime: LoomRuntimeService | undefined,
   store: Store | undefined
 ): void {
   agentHookServer.setTerminalPaneLifecycle({
@@ -120,7 +120,7 @@ export function bindTerminalPaneStatusLifecycle(
  *  a remote host, which reports no process tree to main. */
 /** The pane's PTY from the spawn-time index, else the runtime's pane search. */
 function resolvePanePty(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   paneKey: string
 ): { ptyId: string | null; incarnationId: string | null } {
   const ptyId = paneKeyPtyId.get(paneKey)
@@ -132,7 +132,7 @@ function resolvePanePty(
 }
 
 async function paneShellAlone(
-  runtime: OrcaRuntimeService | undefined,
+  runtime: LoomRuntimeService | undefined,
   paneKey: string,
   agent: string | undefined,
   stillCurrent: () => boolean = () => true

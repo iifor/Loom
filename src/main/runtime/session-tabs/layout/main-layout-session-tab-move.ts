@@ -1,7 +1,7 @@
 // COMPAT(layout-owner): translates session.tabs moves into layout commands; remove once no supported client (phone or older desktop) speaks session.tabs.
 // Move main-owned tabs through layout commands so every view follows main without a window relay.
-import type { OrcaRuntimeWithPruneMobileSessionTabGroupLayout } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import type { LoomRuntimeWithPruneMobileSessionTabGroupLayout } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type {
   RuntimeMobileSessionTabMove,
   RuntimeMobileSessionTabMoveResult,
@@ -15,19 +15,19 @@ import {
   type ProjectedSessionTabs
 } from '../../../../shared/workspace-layout/old-client/old-client-session-tabs-projection'
 import { startedMainTerminalSurfaces } from '../../terminal/surface/main-terminal-surfaces'
-import { OrcaRuntimeWithMainLayoutRenames } from './main-layout-renames'
+import { LoomRuntimeWithMainLayoutRenames } from './main-layout-renames'
 import { liveTerminalsOfTab } from '../../session-lifecycle/close/closed-tab-terminal'
 import type { WorkspaceLayout } from '../../../../shared/workspace-layout/workspace-layout-model'
 import type { CommandOf } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import { isPaneColumnSplitDropNoOp } from '../../../../shared/workspace-layout/tab-groups/pane-column-split-drop-no-op'
 import { selectMobileSessionTab } from './mobile-session-tab-selection'
 
-export abstract class OrcaRuntimeWithMainLayoutTabMoves extends OrcaRuntimeWithMainLayoutRenames {
+export abstract class LoomRuntimeWithMainLayoutTabMoves extends LoomRuntimeWithMainLayoutRenames {
   protected abstract toMobileSessionTabsResult(
     ...args: Parameters<
-      OrcaRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']
+      LoomRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']
     >
-  ): ReturnType<OrcaRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']>
+  ): ReturnType<LoomRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']>
 
   /** A closed tab's rows' live terminals, read before main's close drops their panes. */
   protected liveTerminalsOfClosedTab(
@@ -61,7 +61,7 @@ export abstract class OrcaRuntimeWithMainLayoutTabMoves extends OrcaRuntimeWithM
     move: RuntimeMobileSessionTabMove
   ): Promise<RuntimeMobileSessionTabMoveResult | null> {
     if (
-      !ORCA_LAYOUT_OWNER_IS_MAIN ||
+      !LOOM_LAYOUT_OWNER_IS_MAIN ||
       !startedMainTerminalSurfaces(this)?.ownsWorkspace(worktreeId)
     ) {
       return null

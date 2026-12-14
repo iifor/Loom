@@ -1,7 +1,7 @@
 // Share one loaded partition per saved WorkspaceSessionState (incrementally reloading changed workspaces on writes) across chat-tab lookups, sessionTabsOf, and unwatched partition reads.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   diffJsonValues,
   diffStringOrder,
@@ -189,7 +189,7 @@ export function forgetSavedPartitionLayout(
   owner: SavedPartitionCacheOwner,
   hostId?: WorkspaceSessionPartitionId
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   if (hostId === undefined) {
@@ -204,7 +204,7 @@ export function pruneSavedPartitionHosts(
   owner: SavedPartitionCacheOwner,
   activeHostIds: readonly WorkspaceSessionPartitionId[]
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   const hosts = lastByOwner.get(owner)
@@ -225,7 +225,7 @@ export function readSavedPartitionLayout(
   session: WorkspaceSessionState,
   owner?: SavedPartitionCacheOwner | null
 ): LoadedWorkspaceLayoutRead {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return loadWorkspaceLayoutWithoutReport(hostId, session, nameBasedLoadContext())
   }
   const cached = bySession.get(session)?.get(hostId)

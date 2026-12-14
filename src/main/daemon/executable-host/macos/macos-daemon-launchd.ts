@@ -2,11 +2,11 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/orcad-distribution/local-build-compatibility-contract'
+import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/loomd-distribution/local-build-compatibility-contract'
 import { NODE_RUNTIME_DARWIN_MINIMUM_OS } from '../../../../shared/node-runtime/node-runtime-pin'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { rm } from '../../../filesystem/asar-transparent-fs'
-import { compareDottedVersions } from '../../../orcad/native-runtime/native-host-abi'
+import { compareDottedVersions } from '../../../loomd/native-runtime/native-host-abi'
 import { DaemonClient } from '../../transport/client/daemon-client'
 import {
   DaemonEndpointOwnershipError,
@@ -66,8 +66,8 @@ function buildMacDaemonLaunchJob(
 ): Record<string, unknown> {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    ORCA_USER_DATA_PATH: options.userDataPath,
-    ORCA_PROVIDER_HOST: '1'
+    LOOM_USER_DATA_PATH: options.userDataPath,
+    LOOM_PROVIDER_HOST: '1'
   }
   // Plain Node does not use Electron’s Node-mode switch or inherited IPC descriptors.
   delete env.ELECTRON_RUN_AS_NODE
@@ -87,7 +87,7 @@ function buildMacDaemonLaunchJob(
     RunAtLoad: true,
     KeepAlive: false,
     AbandonProcessGroup: true,
-    // Associate plist-launched jobs with Orca for Local Network access.
+    // Associate plist-launched jobs with Loom for Local Network access.
     AssociatedBundleIdentifiers: [LOCAL_BUILD_COMPATIBILITY_CONTRACT.appId],
     ProcessType: 'Interactive',
     // launchd disables cloud-file downloads for jobs unless asked; shells need them like Terminal.app.

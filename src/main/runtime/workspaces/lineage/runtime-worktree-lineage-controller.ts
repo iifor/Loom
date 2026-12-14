@@ -155,7 +155,7 @@ export class RuntimeWorktreeLineageController {
       return {
         reason: conflict
           ? "this terminal's contexts name different workspaces."
-          : "Orca couldn't find this terminal's workspace."
+          : "Loom couldn't find this terminal's workspace."
       }
     }
     const { parent, capture } = resolution
@@ -164,10 +164,10 @@ export class RuntimeWorktreeLineageController {
       parent.type === 'folder' ? { id: parent.workspaceKey } : parent.worktree
     )
     if (!ref) {
-      return { reason: "Orca couldn't confirm this workspace's identity." }
+      return { reason: "Loom couldn't confirm this workspace's identity." }
     }
     if (!isCrossStoreInferredSource(capture.source)) {
-      return { reason: "Orca couldn't tell which workspace this command runs in." }
+      return { reason: "Loom couldn't tell which workspace this command runs in." }
     }
     const parentWorkspaceId = parent.type === 'folder' ? parent.workspaceKey : parent.worktree.id
     const parentHostId =

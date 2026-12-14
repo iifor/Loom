@@ -24,7 +24,7 @@ export const STATUS_METHODS = [
       // A workspace teammate reads the host; other teammates get the scoped view.
       const teammate = workspaceTeammateOf(context)
       const share = teammate ? undefined : botShareScopedView(context)?.['status.get']
-      const appVersion = process.env.ORCA_APP_VERSION ?? '0.0.0-dev'
+      const appVersion = process.env.LOOM_APP_VERSION ?? '0.0.0-dev'
       if (share) {
         return share({ ...runtime.getStatus(), appVersion })
       }

@@ -1,9 +1,9 @@
-import { PairingOfferSchema, type PairingOffer } from './mobile-relay-pairing-offer'
-import { normalizePairingBase64 } from './mobile-pairing-base64'
+import { PairingOfferSchema, type PairingOffer } from './relay-pairing-offer'
+import { normalizePairingBase64 } from './pairing-base64'
 import {
   PAIRING_CODE_MAX_CHARACTERS,
   PAIRING_INPUT_MAX_CHARACTERS
-} from './mobile-pairing-protocol-limits'
+} from './pairing-protocol-limits'
 
 export function encodePairingOffer(offer: PairingOffer): string {
   const json = JSON.stringify(PairingOfferSchema.parse(offer))
@@ -15,8 +15,7 @@ export function encodePairingOffer(offer: PairingOffer): string {
   if (base64url.length > PAIRING_CODE_MAX_CHARACTERS) {
     throw new Error('Pairing offer exceeds safe size')
   }
-  // Android camera intents and Expo Router retain custom-scheme query parameters more reliably than fragments.
-  return `orca://pair?code=${base64url}`
+  return `loom://pair?code=${base64url}`
 }
 
 export function decodePairingOffer(url: string): PairingOffer {
@@ -25,7 +24,7 @@ export function decodePairingOffer(url: string): PairingOffer {
   }
   const code = extractPairingCodeFromUrl(url)
   if (!code) {
-    throw new Error('Invalid pairing URL: must start with orca://pair and include a pairing code')
+    throw new Error('Invalid pairing URL: must start with loom://pair and include a pairing code')
   }
   return decodePairingBase64(code)
 }
@@ -37,8 +36,8 @@ function extractPairingCodeFromUrl(url: string): string | null {
   } catch {
     return null
   }
-  // Exact pairing host prevents prefix matches such as orca://pairing from carrying runtime credentials.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
+  // Exact pairing host prevents prefix matches such as loom://pairing from carrying runtime credentials.
+  if (parsed.protocol !== 'loom:' || parsed.hostname !== 'pair') {
     return null
   }
   if (parsed.pathname !== '' && parsed.pathname !== '/') {
@@ -61,7 +60,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (trimmed.toLowerCase().startsWith('loom://')) {
       return decodePairingOffer(trimmed)
     }
     return decodePairingBase64(trimmed)

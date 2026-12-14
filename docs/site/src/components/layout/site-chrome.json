@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "Orca",
+    "name": "Loom",
     "siteOrigin": "https://orca.dev"
   },
   "header": {
@@ -12,8 +12,8 @@
     ],
     "social": {
       "discord": "https://discord.gg/fzjDKHxv8Q",
-      "x": "https://x.com/orca_build",
-      "github": "https://github.com/stablyai/orca"
+      "x": "https://x.com/loom_build",
+      "github": "https://github.com/iifor/Loom"
     }
   },
   "footer": {
@@ -34,9 +34,9 @@
       {
         "title": "Community",
         "links": [
-          { "label": "GitHub", "href": "https://github.com/stablyai/orca", "external": true },
+          { "label": "GitHub", "href": "https://github.com/iifor/Loom", "external": true },
           { "label": "Discord", "href": "https://discord.gg/fzjDKHxv8Q", "external": true },
-          { "label": "X", "href": "https://x.com/orca_build", "external": true }
+          { "label": "X", "href": "https://x.com/loom_build", "external": true }
         ]
       },
       {

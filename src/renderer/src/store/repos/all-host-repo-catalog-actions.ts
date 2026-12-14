@@ -26,7 +26,7 @@ import {
 import {
   fetchRepoCatalogForTarget,
   filterSetupsForPrunedRepoRows,
-  filterTrustedOrcaHooksToValidRepos,
+  filterTrustedLoomHooksToValidRepos,
   mergeFetchedRepoCatalog,
   reconcileFetchedCatalogWorktreeState,
   reconcileSupersededSshRepos
@@ -151,8 +151,8 @@ export function createAllHostRepoCatalogActions(
               ),
               s.wslMovedProjects
             ),
-            trustedOrcaHooks: filterTrustedOrcaHooksToValidRepos(
-              s.trustedOrcaHooks,
+            trustedLoomHooks: filterTrustedLoomHooksToValidRepos(
+              s.trustedLoomHooks,
               retainedRepoIds
             )
           }

@@ -113,6 +113,6 @@ export function demoteRuntimeMobileAgentStatus(
     ...(status.orchestration ? { orchestration: status.orchestration } : {}),
     ...completedTurnFields(status),
     ...(status.providerSession ? { providerSession: status.providerSession } : {}),
-    ...(status.orcaSessionId !== undefined ? { orcaSessionId: status.orcaSessionId } : {})
+    ...(status.loomSessionId !== undefined ? { loomSessionId: status.loomSessionId } : {})
   }
 }

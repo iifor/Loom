@@ -134,8 +134,8 @@ export async function prepareManagedSkillCopy(args: {
     }
   }
 
-  // Matches `isSkillStagingEntryName` (`.*.orca-*`) so skill walkers ignore in-flight directories.
-  const staged = join(agentSkillsDir, `.${entry}.orca-stage-${process.pid}-${randomUUID()}`)
+  // Matches `isSkillStagingEntryName` (`.*.loom-*`) so skill walkers ignore in-flight directories.
+  const staged = join(agentSkillsDir, `.${entry}.loom-stage-${process.pid}-${randomUUID()}`)
   const stageStartedAtMs = Date.now()
   let keepStaged = false
   try {

@@ -1,7 +1,7 @@
 import { forgetWindowLayoutCopies } from '../../lib/workspace/persistence/main-owned-session-saves'
 import { useEffect } from 'react'
 import { useAppStore } from '../../store/index'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { subscribeWorkspaceSessionHostWrites } from '../../lib/workspace/persistence/workspace-session-host-write-subscriber'
 import { buildActiveViewUnloadPatch } from '../startup/active-view-persist'
 import {
@@ -33,13 +33,13 @@ import {
   isWindowCloseCheckpointInProgress
 } from '../shutdown/window-close-request-coordinator'
 import {
-  ORCA_APP_RESTART_ABORTED_EVENT,
-  ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT
+  LOOM_APP_RESTART_ABORTED_EVENT,
+  LOOM_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT
 } from '../../../../shared/updater/updater-renderer-events'
 import {
-  ORCA_NATIVE_UNLOAD_FAILED_EVENT,
-  ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
-  ORCA_RENDERER_UNLOAD_PREVENTED_EVENT
+  LOOM_NATIVE_UNLOAD_FAILED_EVENT,
+  LOOM_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
+  LOOM_RENDERER_UNLOAD_PREVENTED_EVENT
 } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
 
 // Capture unchanged-skipping resume records each minute to bound hard-kill loss.
@@ -53,7 +53,7 @@ export function useAppSessionPersistence(): void {
   useEffect(() => {
     // A remount starts from whole fields again.
     windowAcknowledgedSessionEntries.forget()
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       forgetWindowLayoutCopies()
     }
     forgetAcknowledgedDesktopRelays()
@@ -82,7 +82,7 @@ export function useAppSessionPersistence(): void {
         }
       },
       // Persist in-memory provider session IDs for cold resume after daemon death (#5232); layout-owner main captures its own panes during quit staging.
-      captureSleepingAgentSessions: ORCA_LAYOUT_OWNER_IS_MAIN
+      captureSleepingAgentSessions: LOOM_LAYOUT_OWNER_IS_MAIN
         ? () => {}
         : () => useAppStore.getState().captureAllSleepingAgentSessions('quit'),
       // Reread after capture setters populate scrollback; the earlier gating snapshot lacks it.
@@ -118,32 +118,32 @@ export function useAppSessionPersistence(): void {
       isPairedWebClientWindow() ? undefined : () => showShutdownCheckpointFailureToast('reload')
     )
     const reportNativeUnloadFailure = (): void => showShutdownCheckpointFailureToast('reload')
-    window.addEventListener(ORCA_NATIVE_UNLOAD_FAILED_EVENT, reportNativeUnloadFailure)
+    window.addEventListener(LOOM_NATIVE_UNLOAD_FAILED_EVENT, reportNativeUnloadFailure)
     window.addEventListener('beforeunload', persistBeforeUnload)
     window.addEventListener(
-      ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
+      LOOM_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
       shutdownCheckpoint.abortAfterCheckpointFailure
     )
-    window.addEventListener(ORCA_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
+    window.addEventListener(LOOM_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
     window.addEventListener(
-      ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
+      LOOM_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
       shutdownCheckpoint.abandonAttempt
     )
-    window.addEventListener(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT, shutdownCheckpoint.abandonAttempt)
+    window.addEventListener(LOOM_RENDERER_UNLOAD_PREVENTED_EVENT, shutdownCheckpoint.abandonAttempt)
     return () => {
-      window.removeEventListener(ORCA_NATIVE_UNLOAD_FAILED_EVENT, reportNativeUnloadFailure)
+      window.removeEventListener(LOOM_NATIVE_UNLOAD_FAILED_EVENT, reportNativeUnloadFailure)
       window.removeEventListener('beforeunload', persistBeforeUnload)
       window.removeEventListener(
-        ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
+        LOOM_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
         shutdownCheckpoint.abortAfterCheckpointFailure
       )
-      window.removeEventListener(ORCA_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
+      window.removeEventListener(LOOM_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
       window.removeEventListener(
-        ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
+        LOOM_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
         shutdownCheckpoint.abandonAttempt
       )
       window.removeEventListener(
-        ORCA_RENDERER_UNLOAD_PREVENTED_EVENT,
+        LOOM_RENDERER_UNLOAD_PREVENTED_EVENT,
         shutdownCheckpoint.abandonAttempt
       )
     }

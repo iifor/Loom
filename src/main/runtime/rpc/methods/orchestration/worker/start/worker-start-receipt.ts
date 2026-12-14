@@ -5,7 +5,7 @@ import {
 } from '../../../../../../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type { WorkerDispatchRow } from '../../../../../orchestration/db/orchestration-records'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../loom-runtime'
 import { tearDownFailedWorkerStart } from './readiness/failed-worker-start-teardown'
 import { reportFailedWorkerStart } from '../../../../../orchestration/workers/turn-stops/failed-worker-start-report'
 import {
@@ -21,7 +21,7 @@ import { replaceDispatchCapabilities } from '../../../../../orchestration/termin
 import { redactString } from '../../../../../../../shared/observability/redactor'
 
 type WorkerStartFailureArgs = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   structuredSession: Awaited<ReturnType<typeof createStructuredWorkerSessionForWorktree>> | null
   db: OrchestrationDb
   runId: string
@@ -141,18 +141,18 @@ function failedWorkerStartReceipt(args: WorkerStartFailureArgs): unknown {
     ...(args.warning ? { warning: args.warning } : {}),
     ...(releasable
       ? {
-          recovery: `This start left a worker session open. Close it with: orca orchestration worker-release --dispatch ${args.dispatchId}`
+          recovery: `This start left a worker session open. Close it with: loom orchestration worker-release --dispatch ${args.dispatchId}`
         }
       : {}),
     ...(unknown
       ? {
           nextCommands: [
-            `orca orchestration worker-show --dispatch ${args.dispatchId} --json`,
-            `orca orchestration worker-abandon --dispatch ${args.dispatchId} --json`
+            `loom orchestration worker-show --dispatch ${args.dispatchId} --json`,
+            `loom orchestration worker-abandon --dispatch ${args.dispatchId} --json`
           ]
         }
       : hostCap
-        ? { nextCommands: ['orca orchestration worker-list --terminal-state reclaimable --json'] }
+        ? { nextCommands: ['loom orchestration worker-list --terminal-state reclaimable --json'] }
         : {})
   }
 }

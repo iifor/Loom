@@ -5,7 +5,7 @@ import {
   unsafePluginDisplayTextPaths
 } from './plugin-display-text'
 import { pluginCapabilitySchema } from '../capabilities/plugin-capabilities'
-import { orcaEngineRangeSchema } from './plugin-manifest-engine-range'
+import { loomEngineRangeSchema } from './plugin-manifest-engine-range'
 import {
   pluginContributesFields,
   pluginReservedContributesFields
@@ -42,18 +42,18 @@ import {
 } from '../contributions/plugin-execution-profile'
 
 /**
- * Plugin manifest v1 and v2 (`orca-plugin.json` at the plugin root). The
+ * Plugin manifest v1 and v2 (`loom-plugin.json` at the plugin root). The
  * `contributes` key names deliberately mirror common Electron-ecosystem
  * manifest conventions so future adapters stay cheap.
  *
- * Lives in `shared` so the desktop app, the headless `orca serve` runtime,
+ * Lives in `shared` so the desktop app, the headless `loom serve` runtime,
  * the relay, and the CLI validate manifests identically (SSH/remote parity).
  */
 
 const SEMVER_RE =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 
-export { orcaEngineRangeSchema, satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+export { loomEngineRangeSchema, satisfiesLoomEngineRange } from './plugin-manifest-engine-range'
 
 const V1 = PLUGIN_SCHEMA_SINCE_V1
 const NEXT = PLUGIN_MANIFEST_V2_SINCE
@@ -70,9 +70,9 @@ const authorFields = {
 }
 const authorDoc = pluginFieldDoc('Who maintains the plugin.', V1)
 const enginesFields = {
-  orca: orcaEngineRangeSchema.meta(
+  loom: loomEngineRangeSchema.meta(
     pluginFieldDoc(
-      `Oldest Orca release this plugin runs on, as \`>=x.y.z\`. Raise it to the newest "Since" of any field you use; a format 2 manifest needs at least \`>=${NEXT}\`, because older Orca cannot read format 2.`,
+      `Oldest Loom release this plugin runs on, as \`>=x.y.z\`. Raise it to the newest "Since" of any field you use; a format 2 manifest needs at least \`>=${NEXT}\`, because older Loom cannot read format 2.`,
       V1,
       [`>=${NEXT}`]
     )
@@ -87,7 +87,7 @@ const enginesDoc = pluginFieldDoc(
 const pluginManifestFields = {
   id: pluginIdSchema.meta(
     pluginFieldDoc(
-      'Plugin id, kebab-case. The install identity is `<publisher>.<id>`, where Orca derives the publisher from the repository owner. The reserved names `constructor` and `prototype` are refused.',
+      'Plugin id, kebab-case. The install identity is `<publisher>.<id>`, where Loom derives the publisher from the repository owner. The reserved names `constructor` and `prototype` are refused.',
       V1,
       ['gleam-syntax']
     )
@@ -95,7 +95,7 @@ const pluginManifestFields = {
   // Why both ids: bare-id global uniqueness is unverifiable without a registry.
   publisher: pluginIdSchema.meta(
     pluginFieldDoc(
-      "Publisher slug, kebab-case. Must be the GitHub or GitLab user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), or the official and community catalogs reject the listing. The reserved names `constructor` and `prototype` are refused. The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `orca` (any case), and ids starting `orca-`, install only from Orca's official catalog.",
+      "Publisher slug, kebab-case. Must be the GitHub or GitLab user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), or the official and community catalogs reject the listing. The reserved names `constructor` and `prototype` are refused. The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `loom` (any case), and ids starting `loom-`, install only from Loom's official catalog.",
       V1,
       ['acme']
     )
@@ -116,7 +116,7 @@ const pluginManifestFields = {
     .max(2048)
     .optional()
     .meta(
-      pluginFieldDoc('Source repository URL.', V1, ['https://github.com/acme/orca-gleam-syntax'])
+      pluginFieldDoc('Source repository URL.', V1, ['https://github.com/acme/loom-gleam-syntax'])
     ),
   ...pluginManifestDetailFields,
   icon: pluginRelativePathSchema
@@ -133,7 +133,7 @@ const pluginManifestFields = {
     .optional()
     .meta(
       pluginPathFieldDoc(
-        `Node entry run in an out-of-process plugin worker: a \`.js\`/\`.mjs\` module, or a \`.ts\`/\`.mts\` module that Orca transpiles when it loads (needs \`engines.orca\` \`>=${PLUGIN_SOURCE_MODULES_SINCE}\`). Requires the \`trusted-worker\` execution profile, and is required by it, by \`contributes.events\`, by \`contributes.hooks\` and by any command without an \`action\`.`,
+        `Node entry run in an out-of-process plugin worker: a \`.js\`/\`.mjs\` module, or a \`.ts\`/\`.mts\` module that Loom transpiles when it loads (needs \`engines.loom\` \`>=${PLUGIN_SOURCE_MODULES_SINCE}\`). Requires the \`trusted-worker\` execution profile, and is required by it, by \`contributes.events\`, by \`contributes.hooks\` and by any command without an \`action\`.`,
         V1,
         ['dist/main.mjs']
       )
@@ -143,7 +143,7 @@ const pluginManifestFields = {
     .strict()
     // Why prefault: runs `{}` through the schema, so every family's own default applies.
     .prefault({})
-    .meta(pluginFieldDoc('What the plugin adds to Orca. Every point defaults to empty.', V1)),
+    .meta(pluginFieldDoc('What the plugin adds to Loom. Every point defaults to empty.', V1)),
   capabilities: z
     .array(pluginCapabilitySchema)
     .max(32)
@@ -166,7 +166,7 @@ export const pluginManifestV2Object = z
       .string()
       .max(2048)
       .optional()
-      .meta(pluginFieldDoc('JSON Schema URL for editor completion. Ignored by Orca.', NEXT)),
+      .meta(pluginFieldDoc('JSON Schema URL for editor completion. Ignored by Loom.', NEXT)),
     manifestVersion: z
       .literal(2)
       .meta(pluginFieldDoc('Manifest format. Use 2 for new plugins.', NEXT)),
@@ -178,11 +178,11 @@ export const pluginManifestV2Object = z
       )
     ),
     ...pluginManifestFields,
-    // Why optional: Orca derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
+    // Why optional: Loom derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
     publisher: pluginIdSchema.optional().meta({
       deprecated: true,
       ...pluginFieldDoc(
-        `Deprecated: leave it out. Orca derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.orca\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Orca requires it; if you keep it for older Orca, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`orca\`) and ids starting \`orca-\` install only from Orca's official catalog.`,
+        `Deprecated: leave it out. Loom derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.loom\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Loom requires it; if you keep it for older Loom, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`loom\`) and ids starting \`loom-\` install only from Loom's official catalog.`,
         V1,
         ['acme']
       )
@@ -222,15 +222,15 @@ function buildPluginManifestSchema(enforceEngineFloor: boolean) {
   )
 }
 
-/** Authoring schema: also refuses an engines.orca below the newest field it uses. */
+/** Authoring schema: also refuses an engines.loom below the newest field it uses. */
 export const pluginManifestSchema = buildPluginManifestSchema(true)
-// Why no floor at runtime: the floor only lets older hosts say "requires Orca X"; a host that
-// parses every field and meets engines.orca runs the plugin fine, so refusing it strands installs.
+// Why no floor at runtime: the floor only lets older hosts say "requires Loom X"; a host that
+// parses every field and meets engines.loom runs the plugin fine, so refusing it strands installs.
 const hostPluginManifestSchema = buildPluginManifestSchema(false)
 
 /** The manifest file as written; format 2 may leave `publisher` out. */
 export type PluginManifest = z.infer<typeof pluginManifestSchema>
-/** A manifest whose `publisher` Orca derived from its source (withPluginPublisher). */
+/** A manifest whose `publisher` Loom derived from its source (withPluginPublisher). */
 export type PluginManifestWithPublisher = PluginManifest & { publisher: string }
 export {
   PLUGIN_PANEL_LIMIT,
@@ -253,7 +253,7 @@ export {
   pluginCommandIdSchema
 } from './plugin-manifest-fields'
 
-export const PLUGIN_MANIFEST_FILENAME = 'orca-plugin.json'
+export const PLUGIN_MANIFEST_FILENAME = 'loom-plugin.json'
 
 /** Canonical install identity: `<publisher>.<id>` (also the install dir name). The publisher
  *  must be the derived one, never the file's own. */
@@ -299,7 +299,7 @@ export function parsePluginManifest(raw: unknown): PluginManifestParseResult {
   return iconFloor ? { ok: false, error: iconFloor } : parsed
 }
 
-/** Runtime read for install, discovery and update. Callers must still check engines.orca
+/** Runtime read for install, discovery and update. Callers must still check engines.loom
  *  against the host, which is what actually gates loading. */
 export function parseHostPluginManifest(raw: unknown): PluginManifestParseResult {
   return parseWith(hostPluginManifestSchema, raw)

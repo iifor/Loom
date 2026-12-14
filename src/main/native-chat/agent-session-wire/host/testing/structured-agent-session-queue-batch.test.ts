@@ -6,7 +6,7 @@ import {
 import { agentJournalSubmissionKey } from '../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { typedOnAnotherDevice } from '../../../../bots/bot-typed-in-orca'
+import { typedOnAnotherDevice } from '../../../../bots/bot-typed-in-loom'
 import type { AgentSessionQueueBatch } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import {
   HOST_TEST_NOW,

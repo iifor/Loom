@@ -1,4 +1,4 @@
-import type { OrcaRuntimeWithScheduleMobileSessionTabsChanged } from '../../session-tabs/publication/session-tabs-change-publication'
+import type { LoomRuntimeWithScheduleMobileSessionTabsChanged } from '../../session-tabs/publication/session-tabs-change-publication'
 import type {
   RuntimeMarkdownReadTabResult,
   RuntimeMarkdownSaveTabResult
@@ -16,9 +16,9 @@ export abstract class RuntimeMarkdownTabOperations extends RuntimeMobileSessionT
 
   protected abstract resolveMobileMarkdownWorktreeId(
     ...args: Parameters<
-      OrcaRuntimeWithScheduleMobileSessionTabsChanged['resolveMobileMarkdownWorktreeId']
+      LoomRuntimeWithScheduleMobileSessionTabsChanged['resolveMobileMarkdownWorktreeId']
     >
-  ): ReturnType<OrcaRuntimeWithScheduleMobileSessionTabsChanged['resolveMobileMarkdownWorktreeId']>
+  ): ReturnType<LoomRuntimeWithScheduleMobileSessionTabsChanged['resolveMobileMarkdownWorktreeId']>
 
   async readMobileMarkdownTab(
     worktreeSelector: string,

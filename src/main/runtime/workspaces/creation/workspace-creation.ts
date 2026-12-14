@@ -4,7 +4,7 @@ import type {
 } from '../lineage/runtime-worktree-lineage-resolution'
 import { RuntimeLineageError, LINEAGE_PARENT_AMBIGUOUS } from '../lineage/runtime-lineage-error'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { OrcaRuntimeWithGroupFolderSetup } from './runtime-group-folder-setup-host'
+import { LoomRuntimeWithGroupFolderSetup } from './runtime-group-folder-setup-host'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
 import type { CreateWorktreeResult } from '../../../../shared/worktree/create-types'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
@@ -18,10 +18,10 @@ import type { WorkspaceCreationHandle } from '../lifecycle/workspace-lifecycle-c
 import { workspaceLifecycleKey } from '../lifecycle/workspace-lifecycle-commands'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
-import { extendOrcaWorktreeSettle } from '../../../ipc/worktrees/listing/orca-worktree-mutation-echo'
+import { extendLoomWorktreeSettle } from '../../../ipc/worktrees/listing/loom-worktree-mutation-echo'
 import { createdWorktreeLifecycleIdentity } from '../lifecycle/worktree-lifecycle-event'
 
-export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWithGroupFolderSetup {
+export abstract class LoomRuntimeWithCreateManagedWorktree extends LoomRuntimeWithGroupFolderSetup {
   abstract resolveLineageForWorktreeCreate(
     input?: WorktreeLineageInput,
     childRepo?: Repo
@@ -226,7 +226,7 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
     // Invalidate this repo's authorized-root cache so CLI creates work; global invalidation needlessly rescans every repo.
     invalidateAuthorizedRootsCacheForRepo(store, repo)
 
-    extendOrcaWorktreeSettle(repo.id)
+    extendLoomWorktreeSettle(repo.id)
     notifyLineageRepos(this.notifyWorktreesChanged.bind(this), repo.id, lineage?.parentWorktreeId)
     const {
       warning: terminalWarning,

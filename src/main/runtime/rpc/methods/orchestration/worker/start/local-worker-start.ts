@@ -1,7 +1,7 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
 import type { RpcCallerScope } from '../../../../callers/rpc-caller-scope'
 import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
   DispatchContextRow,
@@ -53,7 +53,7 @@ import { placedWorkerParty, type WorkerFollowUp } from '../follow-up/worker-foll
 
 export async function startLocalWorker(args: {
   params: WorkerStartInput
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   /** Called only once effect-free validation passes, so a refused start binds no new Run. */
   bindRun: () => RunRow

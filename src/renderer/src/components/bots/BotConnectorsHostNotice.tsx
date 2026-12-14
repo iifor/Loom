@@ -10,20 +10,20 @@ import type { BotHostConnectorStatus } from '@/lib/bot-catalog-snapshot'
 import {
   cancelBotHostSignIn,
   startBotHostSignIn,
-  useBotHostOrcaAccount,
-  useBotHostOrcaAccountSettled,
+  useBotHostLoomAccount,
+  useBotHostLoomAccountSettled,
   useBotHostSignIn,
   type BotHostSignInView
-} from '@/lib/bot-host-orca-account'
+} from '@/lib/bot-host-loom-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
-import { useIsManagedWslExecutionHost } from '@/lib/bot-host-orca-account-browser'
+import { useIsManagedWslExecutionHost } from '@/lib/bot-host-loom-account-browser'
 import { useAppStore } from '@/store'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { botHasConnector, type Bot } from '../../../../shared/bot-types'
 import { botLinkOwners } from '../../../../shared/bot-link-owners'
-import { orcaCloudNeedsSignIn } from '../../../../shared/bots/host-orca-sign-in'
+import { loomCloudNeedsSignIn } from '../../../../shared/bots/host-loom-sign-in'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { OrcaAccountServerStatus } from '../../../../shared/orca-account-server-sign-in'
+import type { LoomAccountServerStatus } from '../../../../shared/loom-account-server-sign-in'
 import { joinSentences } from '../../../../shared/text/sentence-joining'
 import { useBotHostLabel } from './use-bot-host-label'
 import { BotHostSignInBlocked, useBotHostSignInFromHere } from './bot-host-sign-in-from-here'
@@ -40,13 +40,13 @@ export type BotHostNoticeState =
   | { kind: 'update-needed' }
   /** Its link waits on its sign-in, but its account couldn't be read: Try again reads it. */
   | { kind: 'unread' }
-  /** A build without Orca Cloud sign-in, for links that need one. */
+  /** A build without Loom Cloud sign-in, for links that need one. */
   | { kind: 'unconfigured' }
   | null
 
-/** The notice for a server bot, from its host's own account, its connector and its Orca's version. */
+/** The notice for a server bot, from its host's own account, its connector and its Loom's version. */
 export function botHostNoticeState(input: {
-  account: OrcaAccountServerStatus | null
+  account: LoomAccountServerStatus | null
   connector: BotHostConnectorStatus | undefined
   /** null until the host's status is verified. */
   hasConnectorSetup: boolean | null
@@ -65,11 +65,11 @@ export function botHostNoticeState(input: {
   }
   if (!account) {
     // Still reading says nothing; a failed read says so only where the link waits on a sign-in.
-    return input.settled && orcaCloudNeedsSignIn(connector) ? { kind: 'unread' } : null
+    return input.settled && loomCloudNeedsSignIn(connector) ? { kind: 'unread' } : null
   }
   if (account.state === 'unconfigured') {
     // Only where a sign-in would matter: the bot has links, or the link itself asks for one.
-    return connector !== 'ok' && (input.linkOwners.length > 0 || orcaCloudNeedsSignIn(connector))
+    return connector !== 'ok' && (input.linkOwners.length > 0 || loomCloudNeedsSignIn(connector))
       ? { kind: 'unconfigured' }
       : null
   }
@@ -145,7 +145,7 @@ function SignInWaiting({
             ? firstSignIn
               ? t(
                   'bots.host.signIn.waitingFirstSystemBrowser',
-                  'Log in with the Orca account {{host}} should use in your browser. Check the page shows {{code}}.',
+                  'Log in with the Loom account {{host}} should use in your browser. Check the page shows {{code}}.',
                   { host, code }
                 )
               : t(
@@ -156,12 +156,12 @@ function SignInWaiting({
             : firstSignIn
               ? t(
                   'bots.host.signIn.waitingFirst',
-                  'Log in with the Orca account {{host}} should use, in Orca’s browser for {{host}}. Check the page shows {{code}}.',
+                  'Log in with the Loom account {{host}} should use, in Loom’s browser for {{host}}. Check the page shows {{code}}.',
                   { host, code }
                 )
               : t(
                   'bots.host.signIn.waiting',
-                  'Approve in Orca’s browser for {{host}}. Check the page shows {{code}}.',
+                  'Approve in Loom’s browser for {{host}}. Check the page shows {{code}}.',
                   { host, code }
                 )}
         </span>
@@ -241,15 +241,15 @@ export function useServerNoticeState(
   bot: Bot | null
 ): {
   state: BotHostNoticeState
-  account: OrcaAccountServerStatus | null
+  account: LoomAccountServerStatus | null
   connector: BotHostConnectorStatus | undefined
 } {
-  const account = useBotHostOrcaAccount(hostId)
-  const settled = useBotHostOrcaAccountSettled(hostId)
+  const account = useBotHostLoomAccount(hostId)
+  const settled = useBotHostLoomAccountSettled(hostId)
   const connector = useBotHostConnectorStatus(hostId)
   const hasSetup = useBotHostHas(hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   const hasConnectorSetup = useBotHostVerified(hostId) ? hasSetup : null
-  const ownCloud = useAppStore((state) => state.orcaProfileAuthStatus?.cloud ?? null)
+  const ownCloud = useAppStore((state) => state.loomProfileAuthStatus?.cloud ?? null)
   const own = ownCloud ? { userId: ownCloud.userId, email: ownCloud.email } : null
   const state = botHostNoticeState({
     account,
@@ -317,7 +317,7 @@ function ServerNotice({
           <p>
             {t(
               'bots.host.notice.updateNeeded',
-              'Update Orca on {{host}} to set up {{name}}’s connectors from here.',
+              'Update Loom on {{host}} to set up {{name}}’s connectors from here.',
               { host, name }
             )}
           </p>
@@ -332,12 +332,12 @@ function ServerNotice({
           </>
         )
       case 'unreachable':
-        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Orca Cloud.', { host }))
+        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Loom Cloud.', { host }))
       case 'cant-save':
         return (
           <>
             {line(
-              t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+              t('bots.host.notice.cantSave', '{{host}} can’t save a Loom sign-in: {{reason}}', {
                 host,
                 reason: state.reason
               })
@@ -345,7 +345,7 @@ function ServerNotice({
             <p>
               {t(
                 'bots.host.notice.cantSaveNext',
-                'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
+                'Unlock or set up a keychain on {{host}} and restart Loom there, then sign it in here.',
                 { host }
               )}
             </p>
@@ -356,11 +356,11 @@ function ServerNotice({
           <>
             {line(
               state.email
-                ? t('bots.host.notice.lapsed', '{{host}}’s Orca sign-in for {{email}} changed.', {
+                ? t('bots.host.notice.lapsed', '{{host}}’s Loom sign-in for {{email}} changed.', {
                     host,
                     email: state.email
                   })
-                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Orca sign-in changed.', {
+                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Loom sign-in changed.', {
                     host
                   })
             )}
@@ -374,11 +374,11 @@ function ServerNotice({
               ? line(
                   joinSentences(
                     [
-                      t('bots.host.notice.signedOut', '{{host}} is signed out of Orca.', { host }),
+                      t('bots.host.notice.signedOut', '{{host}} is signed out of Loom.', { host }),
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
-                            '{{name}}’s connectors belong to another Orca account.',
+                            '{{name}}’s connectors belong to another Loom account.',
                             { name }
                           )
                         : state.linkedTo?.email
@@ -394,7 +394,7 @@ function ServerNotice({
               : line(
                   t(
                     'bots.host.notice.signedOutFirst',
-                    '{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.',
+                    '{{host}} is signed out of Loom, so {{name}} can’t use Slack, Linear or GitHub yet.',
                     { host, name }
                   )
                 )}

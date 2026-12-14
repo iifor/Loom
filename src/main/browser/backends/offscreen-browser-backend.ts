@@ -4,8 +4,8 @@ import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-p
 import { redactBrowserMetadata } from '../../../shared/browser/browser-metadata-redaction'
 import { redactKagiSessionToken } from '../../../shared/browser/navigation/browser-url'
 import { BrowserWindow } from 'electron'
-import '../../../shared/orca-profiles/constants'
-import { ORCA_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
+import '../../../shared/loom-profiles/constants'
+import { LOOM_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import { mapSettledWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import type { BrowserBackend, BrowserBackendCreateTab } from '../browser-backend'
 import type { BrowserManager } from '../guest-lifecycle/manager/browser-manager'
@@ -29,7 +29,7 @@ import {
 import { WEB_CONTENTS_MAX_LISTENERS_PER_EVENT } from '../../window/web-contents-listener-budget'
 import { loadOffscreenPageUrl } from './offscreen-page-load'
 
-// orca serve has no renderer for webviews; hidden offscreen BrowserWindows host its pages.
+// loom serve has no renderer for webviews; hidden offscreen BrowserWindows host its pages.
 // Headless Linux requires Xvfb; Electron --headless segfaults.
 
 const DEFAULT_VIEWPORT_WIDTH = 1280
@@ -95,7 +95,7 @@ export class OffscreenBrowserBackend implements BrowserBackend {
       width: DEFAULT_VIEWPORT_WIDTH,
       height: DEFAULT_VIEWPORT_HEIGHT,
       webPreferences: {
-        ...ORCA_BROWSER_GUEST_WEB_PREFERENCES,
+        ...LOOM_BROWSER_GUEST_WEB_PREFERENCES,
         partition,
         // Reports typed form input, so Memory Saver keeps these pages as it keeps desktop ones.
         preload: join(resolveMainBundleDir(__dirname), 'browser-offscreen-page-preload.js'),

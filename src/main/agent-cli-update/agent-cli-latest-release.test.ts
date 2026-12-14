@@ -51,7 +51,7 @@ describe('unified Grok/Cursor CLI release lookup', () => {
   let grokHome: string
 
   beforeEach(() => {
-    grokHome = mkdtempSync(join(tmpdir(), 'orca-grok-unified-'))
+    grokHome = mkdtempSync(join(tmpdir(), 'loom-grok-unified-'))
     // win32 skips /etc/grok/requirements.toml so the host's own file is never read.
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
   })

@@ -1,13 +1,13 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { WebContents } from 'electron'
 
-type OrcaWindows = {
+type LoomWindows = {
   byId: Map<number, WebContents>
   space: WebContents | null
   popout: WebContents | null
 }
 
-const windows = vi.hoisted<OrcaWindows>(() => ({ byId: new Map(), space: null, popout: null }))
+const windows = vi.hoisted<LoomWindows>(() => ({ byId: new Map(), space: null, popout: null }))
 
 vi.mock('electron', () => ({
   BrowserWindow: {},
@@ -22,7 +22,7 @@ vi.mock('../../window/dashboard-popout-window', () => ({
 }))
 
 const { setTrustedUIRendererWebContentsId } = await import('../ui')
-const { isOrcaAppWindowRenderer, routeAppRestartRequest } = await import('./app-restart-request')
+const { isLoomAppWindowRenderer, routeAppRestartRequest } = await import('./app-restart-request')
 
 function renderer(id: number, type: ReturnType<WebContents['getType']> = 'window') {
   const send = vi.fn()
@@ -31,7 +31,7 @@ function renderer(id: number, type: ReturnType<WebContents['getType']> = 'window
     send,
     isDestroyed: () => false,
     getType: () => type,
-    getURL: () => 'file:///orca/index.html'
+    getURL: () => 'file:///loom/index.html'
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the members read by the trust checks are stubbed.
   return { contents: contents as WebContents, send }
@@ -50,11 +50,11 @@ beforeEach(() => {
   setTrustedUIRendererWebContentsId(1)
 })
 
-it('accepts only Orca app windows, never guest content', () => {
-  expect(isOrcaAppWindowRenderer(main.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(space.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(popout.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(guest.contents)).toBe(false)
+it('accepts only Loom app windows, never guest content', () => {
+  expect(isLoomAppWindowRenderer(main.contents)).toBe(true)
+  expect(isLoomAppWindowRenderer(space.contents)).toBe(true)
+  expect(isLoomAppWindowRenderer(popout.contents)).toBe(true)
+  expect(isLoomAppWindowRenderer(guest.contents)).toBe(false)
   expect(() => routeAppRestartRequest(guest.contents)).toThrow('Unauthorized app restart request')
 })
 

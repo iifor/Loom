@@ -3,19 +3,19 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   closeTrackedTopologyStores,
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'empties held rows when a headless workspace closes its sole diff tab',
   async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-sole-diff-close-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-sole-diff-close-'))
     try {
       const store = await openTopologyStore(dir)
       const repo = {
@@ -28,7 +28,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
       }
       store.addRepo(repo)
       const wt = `${repo.id}::${dir}`
-      const runtime = new OrcaRuntimeService(store)
+      const runtime = new LoomRuntimeService(store)
       Object.assign(runtime, {
         resolveRuntimeFileTarget: vi.fn(async () => ({
           worktree: { id: wt, path: dir, repoId: repo.id },

@@ -1,9 +1,9 @@
 name: Build Bun AOT Desktop Runtime Asset
-description: Build optional standalone Bun AOT orca-runtime release asset and SHA-256 checksum for the current runner platform/arch.
+description: Build optional standalone Bun AOT loom-runtime release asset and SHA-256 checksum for the current runner platform/arch.
 
 inputs:
   out-dir:
-    description: Output directory for orca-runtime-<platform>-<arch>[.exe] and .sha256
+    description: Output directory for loom-runtime-<platform>-<arch>[.exe] and .sha256
     required: false
     default: .build/bun-aot-runtime
 

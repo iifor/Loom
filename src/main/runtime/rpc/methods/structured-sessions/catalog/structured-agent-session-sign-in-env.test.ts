@@ -7,7 +7,7 @@ vi.mock('../../../../../bots/bot-group-session-access', async (original) => ({
   assertBotGroupSessionAccess: () => {}
 }))
 
-import { antigravityAgyOrcaAccountHome } from '../../../../../antigravity/antigravity-agy-orca-home'
+import { antigravityAgyLoomAccountHome } from '../../../../../antigravity/antigravity-agy-loom-home'
 import { ACP_LAUNCH_SPECS } from '../../../../../acp/launch/acp-launch-registry'
 import { structuredAgentSettingsEnv } from '../../../../agent-session/environment/structured-agent-launch-env'
 import { overlayEnvironmentVariables } from '../../../../../../shared/shell/launch/environment-overlay'
@@ -75,8 +75,8 @@ describe('agentSessionSignInAccountEnv', () => {
   it('leaves borrowed logins on their own home', () => {
     const none = (provider: string, home: Parameters<typeof agentSessionSignInAccountEnv>[1]) =>
       agentSessionSignInAccountEnv(provider, home, {})
-    // agy's Orca home copies its login from agy's own home on every launch.
-    expect(none('antigravity', antigravityAgyOrcaAccountHome('/state'))).toEqual({})
+    // agy's Loom home copies its login from agy's own home on every launch.
+    expect(none('antigravity', antigravityAgyLoomAccountHome('/state'))).toEqual({})
     // Setting CodeBuddy's variable to its default moves its MCP file, as its launch avoids.
     expect(
       none('codebuddy', { variable: 'CODEBUDDY_CONFIG_DIR', path: join(homedir(), '.codebuddy') })

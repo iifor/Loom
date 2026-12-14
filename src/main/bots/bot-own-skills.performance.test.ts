@@ -59,7 +59,7 @@ describe('bot own skills managed copy performance contracts (PR #56296)', () => 
     counts.durableWrites = 0
     counts.fullDigests = 0
     counts.fingerprints = 0
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-own-skills-perf-'))
+    root = await mkdtemp(join(tmpdir(), 'loom-bot-own-skills-perf-'))
     home = join(root, 'bot-home')
     useBotToolCredentialsRoot(join(root, 'credentials'))
     await writeText(home, 'SOUL.md', '# Bot\n')

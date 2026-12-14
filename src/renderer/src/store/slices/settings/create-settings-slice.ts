@@ -28,10 +28,6 @@ import { normalizeUiLanguage } from '../../../../../shared/i18n/ui-language'
 import { normalizeDesktopTerminalScrollbackRows } from '../../../../../shared/terminal/replay/terminal-scrollback-policy'
 import { translate } from '@/i18n/i18n'
 import {
-  normalizeMobilePairingCustomAddress,
-  normalizeMobilePairingCustomAddresses
-} from '../../../../../shared/remote-runtime/pairing/mobile-pairing-custom-address'
-import {
   hydrateOwnerWorktreeVisibilityDefaults,
   loadWorktreeVisibilityDefaults,
   type WorktreeVisibilityDefaultsByHost
@@ -125,16 +121,6 @@ function normalizeSettingsUpdates(
       updates.terminalScrollbackRows
     )
   }
-  if ('mobilePairingCustomAddress' in updates) {
-    sanitizedUpdates.mobilePairingCustomAddress = normalizeMobilePairingCustomAddress(
-      updates.mobilePairingCustomAddress
-    )
-  }
-  if ('mobilePairingCustomAddresses' in updates) {
-    sanitizedUpdates.mobilePairingCustomAddresses = normalizeMobilePairingCustomAddresses(
-      updates.mobilePairingCustomAddresses
-    )
-  }
   return sanitizedUpdates
 }
 
@@ -206,7 +192,7 @@ export const createSettingsSlice: StateCreator<AppState, [], [], SettingsSlice> 
         runtimeEnvironments,
         runtimeStatusSubscriptionsFor(store).readStatuses()
       ) ||
-      // Why: coverage is blind to catalog edits from another client or the orca CLI.
+      // Why: coverage is blind to catalog edits from another client or the loom CLI.
       isRuntimeCatalogListingStale()
     ) {
       void get().hydrateRuntimeEnvironmentStatuses()

@@ -1,7 +1,7 @@
 import {
-  DELEGATED_PHONE_NAME_MAX_CHARS,
-  type DelegatedPhone
-} from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
+  DELEGATED_CLIENT_NAME_MAX_CHARS,
+  type DelegatedClient
+} from '../../../shared/remote-runtime/pairing/delegated-runtime-device-contract'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import type { DeviceEntry } from '../rpc/server/pairing/device-entry'
 
@@ -15,22 +15,22 @@ export class RelayedRuntimeClients {
 
   /** Returns the sync key: `browser` comes from the socket's proven caller scope, never a claim. */
   add(environmentId: string, deviceId: string, browser: boolean, connectionId: string): string {
-    const phoneKey = browser ? `browser:${deviceId}` : deviceId
+    const clientKey = browser ? `browser:${deviceId}` : deviceId
     const clients = this.byEnvironment.get(environmentId) ?? new Map<string, RelayedRuntimeClient>()
-    const client = clients.get(phoneKey) ?? { deviceId, browser, connections: new Set<string>() }
+    const client = clients.get(clientKey) ?? { deviceId, browser, connections: new Set<string>() }
     client.connections.add(connectionId)
-    clients.set(phoneKey, client)
+    clients.set(clientKey, client)
     this.byEnvironment.set(environmentId, clients)
-    return phoneKey
+    return clientKey
   }
 
   /** True when a client's last connection closed: the next sync must drop its child on the host. */
   dropConnection(connectionId: string): boolean {
     let dropped = false
     for (const clients of this.byEnvironment.values()) {
-      for (const [phoneKey, client] of clients) {
+      for (const [clientKey, client] of clients) {
         if (client.connections.delete(connectionId) && client.connections.size === 0) {
-          clients.delete(phoneKey)
+          clients.delete(clientKey)
           dropped = true
         }
       }
@@ -44,7 +44,7 @@ export class RelayedRuntimeClients {
     environmentId: string,
     devices: readonly DeviceEntry[],
     computerName: string
-  ): DelegatedPhone[] {
+  ): DelegatedClient[] {
     const clients = this.byEnvironment.get(environmentId)
     if (!clients || clients.size === 0) {
       return []
@@ -55,15 +55,15 @@ export class RelayedRuntimeClients {
         .filter((device) => device.scope === 'runtime' && device.parentDeviceId === undefined)
         .map((device) => [device.deviceId, device])
     )
-    return [...clients].flatMap(([phoneKey, client]) => {
+    return [...clients].flatMap(([clientKey, client]) => {
       const device = paired.get(client.deviceId)
       return device
         ? [
             {
-              phoneKey,
+              clientKey,
               name: sliceAtCodeUnitLimit(
                 `${device.name} via ${computerName}`,
-                DELEGATED_PHONE_NAME_MAX_CHARS
+                DELEGATED_CLIENT_NAME_MAX_CHARS
               ),
               scope: 'runtime' as const,
               ...(client.browser ? { browser: true as const } : {})

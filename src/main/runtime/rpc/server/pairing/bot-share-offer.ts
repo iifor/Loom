@@ -1,23 +1,16 @@
-// A teammate's device asked to reach a shared bot: its share device row, one per device key on that bot
-// and account (and, for a phone, the computer that asked for it), with a fresh Relay invite on it. An
-// invite lives ten minutes, so a repeat ask after it lapsed mints another on the same row, never a
-// second row.
 import type { BotTeamShareOffer } from '../../../../../shared/bots/bot-team-share-seal'
 import { isDevicePublicKeyB64 } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { MobileRelayPairingProvider } from '../runtime-rpc-pairing-types'
+import type { RelayPairingProvider } from '../runtime-rpc-pairing-types'
 import type { BotShareDevice, BotShareDeviceStore, BotShareGrant } from './bot-share-device-store'
 
-/** `devicePublicKey`: the device's Ed25519 key, which it signs in to Relay and this host with.
- *  `phone`: the teammate's computer that asked for a phone's key, and the share it is under. */
 export type BotShareOfferAsk = BotShareGrant & {
   devicePublicKey: string
-  phone?: { parentDeviceId: string; shareId: string }
 }
 
 export type BotShareOfferDeps = {
   store: BotShareDeviceStore
-  relay: Pick<MobileRelayPairingProvider, 'createPairingRelay'>
+  relay: Pick<RelayPairingProvider, 'createPairingRelay'>
   hostPublicKeyB64: string
   bindRelay: (deviceId: string, binding: RelayDeviceBinding) => Promise<boolean>
   revokeRelay: (binding: RelayDeviceBinding) => void
@@ -41,16 +34,16 @@ export async function bindBotShareDevice(
   }
   return await store.findOrAdd(
     (row) =>
-      row.parentDeviceId === ask.phone?.parentDeviceId &&
+      row.scope === 'runtime' &&
+      row.parentDeviceId === undefined &&
       row.devicePublicKeyB64 === ask.devicePublicKey &&
       row.botId === ask.botId &&
       row.accountId === ask.accountId,
     {
       botId: ask.botId,
       accountId: ask.accountId,
-      scope: ask.phone ? 'mobile' : 'runtime',
-      devicePublicKeyB64: ask.devicePublicKey,
-      ...ask.phone
+      scope: 'runtime',
+      devicePublicKeyB64: ask.devicePublicKey
     }
   )
 }

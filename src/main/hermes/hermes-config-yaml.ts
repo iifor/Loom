@@ -93,18 +93,18 @@ function updatePassthrough(
     : { ...config, terminal: { ...terminal, client_env_passthrough: next } }
 }
 
-function addOrcaPassthrough(config: HermesConfig): HermesConfig {
+function addLoomPassthrough(config: HermesConfig): HermesConfig {
   return updatePassthrough(config, (names) => [
     ...names,
     ...HERMES_CLIENT_ENV_PASSTHROUGH.filter((name) => !names.includes(name))
   ])
 }
 
-export function installOrcaStatusConfig(config: HermesConfig): HermesConfig {
-  return addOrcaPassthrough(enablePlugin(config))
+export function installLoomStatusConfig(config: HermesConfig): HermesConfig {
+  return addLoomPassthrough(enablePlugin(config))
 }
 
-export function removeOrcaStatusConfig(config: HermesConfig): HermesConfig {
+export function removeLoomStatusConfig(config: HermesConfig): HermesConfig {
   return updatePassthrough(disablePlugin(config), (names) =>
     names.filter((name) => !HERMES_CLIENT_ENV_PASSTHROUGH.includes(name))
   )
@@ -135,12 +135,12 @@ function updateWithPluginFallback(
   return next.content === null ? updateConfigContent(content, pluginOnly) : next
 }
 
-export function installOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, installOrcaStatusConfig, enablePlugin)
+export function installLoomStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, installLoomStatusConfig, enablePlugin)
 }
 
-export function removeOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, removeOrcaStatusConfig, disablePlugin)
+export function removeLoomStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, removeLoomStatusConfig, disablePlugin)
 }
 
 export function getConfigEnablement(config: HermesConfig): {
@@ -166,9 +166,9 @@ export function getConfigEnablement(config: HermesConfig): {
   }
 }
 
-/** A named profile's passthrough, refreshed only while the user keeps orca-status enabled there; a
+/** A named profile's passthrough, refreshed only while the user keeps loom-status enabled there; a
  *  profile Hermes runs (`wanted`) also gets it enabled unless the user disabled it. Null skips the profile. */
-export function refreshProfileOrcaStatusContent(
+export function refreshProfileLoomStatusContent(
   content: string | null,
   wanted: boolean
 ): { content: string | null } {
@@ -181,6 +181,6 @@ export function refreshProfileOrcaStatusContent(
     return { content: null }
   }
   return wanted
-    ? installOrcaStatusContent(content)
-    : updateConfigContent(content, addOrcaPassthrough)
+    ? installLoomStatusContent(content)
+    : updateConfigContent(content, addLoomPassthrough)
 }

@@ -74,10 +74,10 @@ export const EphemeralVmRecipeSshTargetSchema = lazyZodSchema(() =>
     .strict()
 )
 
-const EphemeralVmRecipeOrcaServerConnectionSchema = lazyZodSchema(() =>
+const EphemeralVmRecipeLoomServerConnectionSchema = lazyZodSchema(() =>
   z
     .object({
-      type: z.literal('orca-server'),
+      type: z.literal('loom-server'),
       pairingCode: z.string().min(1),
       projectRoot: z.string().min(1)
     })
@@ -96,7 +96,7 @@ const EphemeralVmRecipeSshConnectionSchema = lazyZodSchema(() =>
 
 export const EphemeralVmRecipeConnectionSchema = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
-    EphemeralVmRecipeOrcaServerConnectionSchema,
+    EphemeralVmRecipeLoomServerConnectionSchema,
     EphemeralVmRecipeSshConnectionSchema
   ])
 )
@@ -195,7 +195,7 @@ export function parseEphemeralVmRecipeResult(stdout: string): EphemeralVmRecipeR
     return { ok: false, error: result.error.issues[0]?.message ?? 'Invalid recipe result.' }
   }
   const connection = getEphemeralVmRecipeResultConnection(result.data)
-  if (connection.type === 'orca-server' && !parsePairingCode(connection.pairingCode)) {
+  if (connection.type === 'loom-server' && !parsePairingCode(connection.pairingCode)) {
     return { ok: false, ...ephemeralVmFailure('recipeResultPairingCodeInvalid') }
   }
   if (!isAbsoluteRuntimePath(connection.projectRoot)) {
@@ -211,7 +211,7 @@ export function getEphemeralVmRecipeResultConnection(
     return result.connection
   }
   return {
-    type: 'orca-server',
+    type: 'loom-server',
     pairingCode: result.pairingCode,
     projectRoot: result.projectRoot
   }
@@ -223,15 +223,15 @@ export function getEphemeralVmRecipeResultProjectRoot(result: EphemeralVmRecipeR
 
 export function getEphemeralVmRecipeResultCheckoutMode(
   result: EphemeralVmRecipeResult
-): 'orca-worktree' | 'provisioned-root' {
-  return result.schemaVersion === 2 ? 'provisioned-root' : 'orca-worktree'
+): 'loom-worktree' | 'provisioned-root' {
+  return result.schemaVersion === 2 ? 'provisioned-root' : 'loom-worktree'
 }
 
 export function getEphemeralVmRecipeResultPairingCode(
   result: EphemeralVmRecipeResult
 ): string | null {
   const connection = getEphemeralVmRecipeResultConnection(result)
-  return connection.type === 'orca-server' ? connection.pairingCode : null
+  return connection.type === 'loom-server' ? connection.pairingCode : null
 }
 
 export function isAbsoluteRuntimePath(path: string): boolean {

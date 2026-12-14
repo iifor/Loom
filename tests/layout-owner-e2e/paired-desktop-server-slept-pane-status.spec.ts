@@ -8,7 +8,7 @@
  * and the keys typed during the wake reach the woken terminal once, in order.
  */
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -96,7 +96,7 @@ function paneStart(page: Page, webTabId: string, leafId: string): Promise<string
 }
 
 test.describe('a slept server pane', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('shows as sleeping at once', async ({ testRepoPath }, testInfo) => {
     test.setTimeout(300_000)
@@ -142,7 +142,7 @@ for (const [switchName, owner] of SWITCH_SETTINGS) {
       testRepoPath
     }, testInfo) => {
       test.setTimeout(300_000)
-      const extraEnv = { ORCA_LAYOUT_OWNER: owner, ORCA_SERVER_LAYOUT_OWNER: owner }
+      const extraEnv = { LOOM_LAYOUT_OWNER: owner, LOOM_SERVER_LAYOUT_OWNER: owner }
       const host = await launchHeadlessPairedRuntimeHost({ extraEnv })
       const client = await launchPairedElectronClient(host.offer, testInfo, 'slept-pane-wake', {
         extraEnv

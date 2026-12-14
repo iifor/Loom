@@ -14,7 +14,7 @@ import {
 import { recordWireScenario, WIRE_SAMPLE_WORKSPACE } from './wire-sample-scenario.test-fixture'
 
 vi.mock('../layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 // Append-only: when today's samples change, record a new directory; never edit a recorded one (README.md).
@@ -65,8 +65,8 @@ function withPlacedGroupIds(recording: Recording): Recording {
   return JSON.parse(json)
 }
 
-// ORCA_RECORD_WIRE_SAMPLES=1 writes RECORDING; it refuses to touch a directory that exists.
-if (process.env.ORCA_RECORD_WIRE_SAMPLES === '1') {
+// LOOM_RECORD_WIRE_SAMPLES=1 writes RECORDING; it refuses to touch a directory that exists.
+if (process.env.LOOM_RECORD_WIRE_SAMPLES === '1') {
   const dir = join(SAMPLES_DIR, RECORDING)
   mkdirSync(dir, { recursive: false })
   const samples = live()

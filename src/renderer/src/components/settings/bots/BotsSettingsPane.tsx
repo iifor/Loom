@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { LOOM_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/loom-profiles/loom-cloud-team-policy'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { useLoomTeamFeatureBlocked } from '@/lib/loom-team-policy'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
@@ -15,7 +15,7 @@ import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/wor
 import { useBotSettingsComputers } from './bot-settings-computers'
 import { BotComputerGroup } from './BotSettingsGroups'
 
-/** The bots switch and this computer's bot settings, then each Orca account and each computer with bots. */
+/** The bots switch and this computer's bot settings, then each Loom account and each computer with bots. */
 export function BotsSettingsPane({
   settings,
   updateSettings,
@@ -31,7 +31,7 @@ export function BotsSettingsPane({
 }): React.JSX.Element {
   const t = useTranslate()
   const computers = useBotSettingsComputers()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots)
+  const blocked = useLoomTeamFeatureBlocked(LOOM_CLOUD_TEAM_POLICY_FLAGS.bots)
   const enabled = !blocked && settings.botsEnabled !== false
   const sharingOffered = useTeamSharingOffered()
   const query = useAppStateValue((state) => state.settingsSearchQuery)

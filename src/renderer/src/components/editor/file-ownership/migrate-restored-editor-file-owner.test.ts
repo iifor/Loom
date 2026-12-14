@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { useAppStore } from '@/store'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
@@ -68,7 +68,7 @@ beforeEach(async () => {
 
 afterEach(() => main.close())
 
-describe.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+describe.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   're-owning a restored file shared with another workspace',
   () => {
     it('leaves the other workspace view able to save', async () => {
@@ -100,7 +100,7 @@ describe.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-describe.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)('concurrent re-owns of one file', () => {
+describe.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)('concurrent re-owns of one file', () => {
   it('share one migration instead of the second reading as stale', async () => {
     useAppStore.setState({ openFiles: [view('a', 'wt-1')] })
 

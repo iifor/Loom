@@ -2,12 +2,12 @@
 // the checks that vouched for it.
 
 import { join } from 'node:path'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { antigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-orca-home'
+import type { LoomRuntimeService } from '../../../loom-runtime'
+import { antigravityAgyLoomAccountHome } from '../../../../antigravity/antigravity-agy-loom-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from '../../../../antigravity/antigravity-chat-home'
 import { agentModelCatalogFingerprint } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
 import { agentModelCatalogStore } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-store'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loom-profiles/profile-storage-paths'
 import {
   noteAgyLoginChanged,
   noteAntigravityAgySignedIn,
@@ -21,10 +21,10 @@ import { sharedAgyLaunchHome, type AgyLaunchSettingsRuntime } from './antigravit
 import type { AntigravityAccountTarget } from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
 
-function antigravityOrcaHomeCatalogFingerprints(): string[] {
+function antigravityLoomHomeCatalogFingerprints(): string[] {
   const data = getProfileUserDataPath()
   return [
-    antigravityAgyOrcaAccountHome(data),
+    antigravityAgyLoomAccountHome(data),
     { variable: 'GEMINI_HOME', path: join(data, ANTIGRAVITY_CHAT_HOME_FOLDER) }
   ].map((accountHome) =>
     agentModelCatalogFingerprint({ agent: 'antigravity', accountHome, wslDistro: null })
@@ -45,8 +45,8 @@ export function forgetAgyLogin(
     }
   }
   const launchHome = sharedAgyLaunchHome(runtime)
-  // Orca's homes list with agy's Google login too (Enterprise, the retired server's chats).
-  const own = [...antigravityHostCatalogFingerprints(), ...antigravityOrcaHomeCatalogFingerprints()]
+  // Loom's homes list with agy's Google login too (Enterprise, the retired server's chats).
+  const own = [...antigravityHostCatalogFingerprints(), ...antigravityLoomHomeCatalogFingerprints()]
   agentModelCatalogStore.forgetSeenRows(own)
   agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
   // A listing started after the change, such as a Refresh, is already the new login's.
@@ -63,7 +63,7 @@ export function forgetAgyLogin(
 }
 
 export async function syncAntigravityUsageAfterAccountMutation(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   target: AntigravityAccountTarget
 ): Promise<void> {
   await runtime
@@ -73,7 +73,7 @@ export async function syncAntigravityUsageAfterAccountMutation(
 }
 
 export async function refreshAntigravityUsageAfterSignIn(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   outgoingAccountId: string | null
 ): Promise<void> {
   await runtime
@@ -85,7 +85,7 @@ export async function refreshAntigravityUsageAfterSignIn(
     .catch(() => {})
 }
 
-/** Orca's sign-in had agy rewrite its keychain item in place, so the login read before it no
+/** Loom's sign-in had agy rewrite its keychain item in place, so the login read before it no
  *  longer names it. Pre-spawn clears pass `strict: true` so sign-in never runs with stale cache. */
 export async function forgetAgyLoginRead(strict = false): Promise<void> {
   try {

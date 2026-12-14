@@ -15,7 +15,7 @@ const { join } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
 
 const COMPILE_CACHE_DIRNAME = 'node-compile-cache'
-const GENERATE_COMPILE_CACHE_ENV = 'ORCA_GENERATE_COMPILE_CACHE'
+const GENERATE_COMPILE_CACHE_ENV = 'LOOM_GENERATE_COMPILE_CACHE'
 const READY_MARKER = '.ready'
 const GENERATION_TIMEOUT_MS = 120_000
 const KILL_ESCALATION_MS = 5_000
@@ -46,7 +46,7 @@ const SCRUBBED_ENV_KEYS = new Set([
   'XDG_STATE_HOME'
 ])
 
-// Skip darwin while Electron ships Node 24 without readOnly:true (0o555 dirs inside user-owned Orca.app break updates/uninstall).
+// Skip darwin while Electron ships Node 24 without readOnly:true (0o555 dirs inside user-owned Loom.app break updates/uninstall).
 function resolveGenerationCommandPrefix(
   platform,
   arch,
@@ -68,14 +68,14 @@ function resolvePackagedExecutablePath({ appOutDir, platform, productFilename, e
   if (platform === 'win32') {
     return join(appOutDir, `${executableName || productFilename}.exe`)
   }
-  return join(appOutDir, executableName || 'orca-ide')
+  return join(appOutDir, executableName || 'loom-ide')
 }
 
 function createGenerationEnv(scratchDir, parentEnv = process.env) {
   const env = {}
   for (const [key, value] of Object.entries(parentEnv)) {
     const upper = key.toUpperCase()
-    if (upper.startsWith('ORCA_') || SCRUBBED_ENV_KEYS.has(upper)) {
+    if (upper.startsWith('LOOM_') || SCRUBBED_ENV_KEYS.has(upper)) {
       continue
     }
     env[key] = value
@@ -91,8 +91,8 @@ function createGenerationEnv(scratchDir, parentEnv = process.env) {
   env.APPDATA = join(homeDir, 'AppData', 'Roaming')
   env.LOCALAPPDATA = join(homeDir, 'AppData', 'Local')
   env[GENERATE_COMPILE_CACHE_ENV] = '1'
-  env.ORCA_BACKGROUND_LAUNCH = '1'
-  env.ORCA_DISABLE_MACOS_LOGIN_SHELL = '1'
+  env.LOOM_BACKGROUND_LAUNCH = '1'
+  env.LOOM_DISABLE_MACOS_LOGIN_SHELL = '1'
   return env
 }
 
@@ -136,7 +136,7 @@ function removeCompileCacheDir(cacheDir) {
   rmSync(cacheDir, { recursive: true, force: true })
 }
 
-// Wait for exiting Chromium child processes to release Orca.exe on Windows before resEdit rewrites PE resources.
+// Wait for exiting Chromium child processes to release Loom.exe on Windows before resEdit rewrites PE resources.
 async function waitForExecutableWritable(executablePath, timeoutMs = WIN_UNLOCK_TIMEOUT_MS) {
   const deadline = Date.now() + timeoutMs
   while (true) {
@@ -394,7 +394,7 @@ async function generateNodeCompileCache({
   }
 
   removeCompileCacheDir(cacheDir)
-  const scratchDir = mkdtempSync(join(tmpdir(), 'orca-compile-cache-'))
+  const scratchDir = mkdtempSync(join(tmpdir(), 'loom-compile-cache-'))
   const userDataDir = join(scratchDir, 'user-data')
   mkdirSync(userDataDir, { recursive: true })
   const env = createGenerationEnv(scratchDir)

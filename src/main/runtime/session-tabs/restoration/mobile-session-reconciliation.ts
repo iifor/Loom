@@ -5,7 +5,7 @@ import { placeBotHomeInSnapshot, tabListHomeSessionId } from '../chat/bot-home-s
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { preserveTerminalRetirementProofs } from '../../terminal/surface/mobile-session-terminal-retirement-proof'
 import { stampMobileSnapshotVersion } from '../publication/mobile-session-snapshot-version'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { startedMainTerminalSurfaces } from '../../terminal/surface/main-terminal-surfaces'
 import {
   buildAcceptedRendererMobileSnapshot,
@@ -23,8 +23,8 @@ import {
   isPreservedMobileSnapshotNoOp,
   MobileSessionSyncTracker
 } from './mobile-session-sync-tracker'
-import type { OrcaRuntimeWithMergePreservedHeadlessMobileSessionTabs as MergePreservedHeadlessMobileSessionTabsMethods } from './mobile-session-preservation'
-import { OrcaRuntimeWithWriteOrchestrationPointerPty } from '../../orchestration/terminal-authority/write-orchestration-pointer-pty'
+import type { LoomRuntimeWithMergePreservedHeadlessMobileSessionTabs as MergePreservedHeadlessMobileSessionTabsMethods } from './mobile-session-preservation'
+import { LoomRuntimeWithWriteOrchestrationPointerPty } from '../../orchestration/terminal-authority/write-orchestration-pointer-pty'
 import type {
   RuntimeMobileSessionTabsPublication,
   RuntimeMobileSessionTabsSnapshot
@@ -34,7 +34,7 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 import { absorbHeadlessStructuredAliasSnapshots } from './mobile-session-structured-alias-merge'
 import type { MainSessionTabRows } from '../layout/main-session-tab-rows'
 
-export abstract class OrcaRuntimeWithSyncMobileSessionTabs extends OrcaRuntimeWithWriteOrchestrationPointerPty {
+export abstract class LoomRuntimeWithSyncMobileSessionTabs extends LoomRuntimeWithWriteOrchestrationPointerPty {
   private readonly nonMainSnapshotKeys = new NonMainSnapshotKeyCache()
 
   storeMobileSessionSnapshot(
@@ -48,7 +48,7 @@ export abstract class OrcaRuntimeWithSyncMobileSessionTabs extends OrcaRuntimeWi
     // Only a windowless host places Home; an attached window's own placer already did, and main-owned layouts are not yet covered.
     // A teammate's own workspace has no window placer and places its reader's Home.
     const homeSessionId =
-      ORCA_LAYOUT_OWNER_IS_MAIN || (windowOwns(worktreeId) && this.hasAuthoritativeWindow())
+      LOOM_LAYOUT_OWNER_IS_MAIN || (windowOwns(worktreeId) && this.hasAuthoritativeWindow())
         ? null
         : tabListHomeSessionId(this.store, worktreeId)
     if (homeSessionId) {
@@ -58,7 +58,7 @@ export abstract class OrcaRuntimeWithSyncMobileSessionTabs extends OrcaRuntimeWi
         getStructuredAgentSessionHost()?.getSessionTabId(homeSessionId) ?? null
       )
     }
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       const merged =
         startedMainTerminalSurfaces(this)?.withMainOrder(snapshot, projectedOrder) ?? snapshot
       // Main-order-only rebuilds are no-ops unless occupant/publication/retirement evidence changed.
@@ -185,7 +185,7 @@ export abstract class OrcaRuntimeWithSyncMobileSessionTabs extends OrcaRuntimeWi
     for (const worktreeId of blockedRecreatedWorktreeIds) {
       tracker.markNext(worktreeId, this.mobileSessionTabsByWorktree.has(worktreeId))
     }
-    const mainOwned = ORCA_LAYOUT_OWNER_IS_MAIN
+    const mainOwned = LOOM_LAYOUT_OWNER_IS_MAIN
       ? (startedMainTerminalSurfaces(this)?.ownedWorkspaces() ?? null)
       : null
     const mainWrites = mainOwned ? (worktreeId: string) => mainOwned.has(worktreeId) : () => false

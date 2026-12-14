@@ -7,7 +7,7 @@ import { stopAwaitingGitHub } from '@/lib/bot-github-state'
 import { cancelConnectorConnect } from '@/lib/connector-connect-state'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { makeRepo } from '../../worktree-jump/worktree-jump-palette-test-fixtures'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import type { Bot } from '../../../../../shared/bot-types'
 import type {
   ConnectorGitHubInstallation,
@@ -44,7 +44,7 @@ export const stablyai: ConnectorGitHubInstallation = {
   installationId: '1',
   accountLogin: 'stablyai',
   repositories: [
-    { fullName: 'stablyai/orca' },
+    { fullName: 'stablyai/loom' },
     { fullName: 'stablyai/website' },
     { fullName: 'acme/widgets' }
   ]
@@ -52,7 +52,7 @@ export const stablyai: ConnectorGitHubInstallation = {
 
 let installations: ConnectorGitHubInstallation[] = [stablyai]
 let account: { userId: string; login: string } | null = { userId: '42', login: 'carol-gh' }
-/** Several GitHub users linked to this Orca account; unset means only `account`. */
+/** Several GitHub users linked to this Loom account; unset means only `account`. */
 let accounts: ConnectorGitHubLinkedAccount[] | undefined
 /** GitHub's state read fails, e.g. a dropped connection while an install is followed. */
 let stateFails = false
@@ -92,7 +92,7 @@ export function stubGitHub(
   }
   stateFails = options.state === 'fails'
   stateError = 'fixture_unreachable'
-  useAppStore.setState({ orcaProfileAuthStatus: null })
+  useAppStore.setState({ loomProfileAuthStatus: null })
   stateHangs = options.state === 'hangs'
   stateReads = 0
   shownBot = options.bot ?? marketing
@@ -112,7 +112,7 @@ export function stubGitHub(
         : {
             ok: true,
             value: {
-              installUrl: 'https://github.com/apps/orca-ide/installations/new',
+              installUrl: 'https://github.com/apps/loom-ide/installations/new',
               account,
               ...(accounts ? { accounts } : {}),
               installations,
@@ -144,8 +144,8 @@ export function stubGitHub(
 }
 
 const WORKSPACE = makeWorktree({ id: 'repo-1::/marketing', repoId: 'repo-1', path: '/marketing' })
-// Link setting = open in Orca, in the bot's workspace.
-export const inOrcaStore = {
+// Link setting = open in Loom, in the bot's workspace.
+export const inLoomStore = {
   settings: { ...getDefaultSettings('/home/fixture'), openLinksInApp: true },
   activeWorktreeId: WORKSPACE.id,
   repos: [makeRepo()],
@@ -209,10 +209,10 @@ export function failGitHubReads(error = 'fixture_unreachable'): void {
   stateError = error
 }
 
-/** This computer's Orca sign-in lapses: setups that need Orca Cloud ask to sign in again. */
-export function signOutOfOrcaCloud(): void {
+/** This computer's Loom sign-in lapses: setups that need Loom Cloud ask to sign in again. */
+export function signOutOfLoomCloud(): void {
   useAppStore.setState({
-    orcaProfileAuthStatus: {
+    loomProfileAuthStatus: {
       activeProfileId: 'fixture',
       configured: true,
       state: 'local',

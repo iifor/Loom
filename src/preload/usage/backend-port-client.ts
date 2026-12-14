@@ -7,7 +7,7 @@ import {
   type BackendConnectionStatus,
   type BackendConnectionListener
 } from '../../shared/backend/backend-service-contract'
-import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
+import { LOOM_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
 import { acquireBackendPort } from '../backend/acquire-backend-port'
 
 let connection: BackendPortRpc | undefined
@@ -96,7 +96,7 @@ function runAttempt(
           }
         },
         incarnation,
-        ORCA_DESKTOP_CORE_OWNER_IS_BACKEND
+        LOOM_DESKTOP_CORE_OWNER_IS_BACKEND
           ? {
               stallTimeoutMs: 30_000,
               probeTimeoutMs: 5_000,

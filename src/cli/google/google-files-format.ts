@@ -1,4 +1,4 @@
-// How `orca drive|docs|sheets` print their answers: Orca's own lines plain, every file name and
+// How `loom drive|docs|sheets` print their answers: Loom's own lines plain, every file name and
 // every text someone else wrote fenced as content, and the whole answer capped.
 import type {
   DocsComment,
@@ -40,8 +40,8 @@ function fileLine(file: DriveFileSummary): string {
   ].join(' · ')
 }
 
-/** Orca's line for a file: only what Orca made (its id, kind, link), never its name. */
-const orcaFileLine = (file: DriveFileSummary) =>
+/** Loom's line for a file: only what Loom made (its id, kind, link), never its name. */
+const loomFileLine = (file: DriveFileSummary) =>
   [file.id, kind(file.mimeType), ...(file.link ? [file.link] : [])].join(' · ')
 
 /** Names as Google has them, fenced: a file name or title is anyone's text. */
@@ -49,7 +49,7 @@ const names = (lines: string[]) => untrustedContent('names as Google has them', 
 
 export function formatDriveList(view: DriveListView, more: string): string {
   const incomplete = view.incompleteSearch
-    ? ['[Orca: Google did not search every drive; some files may be missing.]']
+    ? ['[Loom: Google did not search every drive; some files may be missing.]']
     : []
   if (view.files.length === 0) {
     return [
@@ -60,7 +60,7 @@ export function formatDriveList(view: DriveListView, more: string): string {
   return [
     capToolOutput(
       [
-        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`orca drive read <id>\` opens one.`,
+        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`loom drive read <id>\` opens one.`,
         untrustedContent('files as Drive lists them', view.files.map(fileLine).join('\n'))
       ].join('\n'),
       'Pass --limit for fewer.'
@@ -75,7 +75,7 @@ export function formatDriveList(view: DriveListView, more: string): string {
 }
 
 const partLine = (part: { from: number; to: number; of: number } | undefined) =>
-  part ? [`[Orca: characters ${part.from}–${part.to} of ${part.of}]`] : []
+  part ? [`[Loom: characters ${part.from}–${part.to} of ${part.of}]`] : []
 
 export function formatDriveRead(view: DriveReadView): string {
   const about = [
@@ -88,7 +88,7 @@ export function formatDriveRead(view: DriveReadView): string {
   return [
     capToolOutput(
       [
-        `${orcaFileLine(view.file)} (${view.source})`,
+        `${loomFileLine(view.file)} (${view.source})`,
         untrustedContent('the file', [...about, '', view.text || '(no text)'].join('\n'))
       ].join('\n'),
       'Read on with --offset.'
@@ -96,7 +96,7 @@ export function formatDriveRead(view: DriveReadView): string {
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
       ? [
-          `More: orca drive read ${quoteCliCommandArgument(view.ref || view.file.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+          `More: loom drive read ${quoteCliCommandArgument(view.ref || view.file.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
         ]
       : [])
   ].join('\n')
@@ -104,7 +104,7 @@ export function formatDriveRead(view: DriveReadView): string {
 
 export function formatDriveWrite(view: DriveWriteView): string {
   return [
-    `${view.done}${view.folder ? ` into folder ${view.folder.id}` : ''}: ${orcaFileLine(view.file)}`,
+    `${view.done}${view.folder ? ` into folder ${view.folder.id}` : ''}: ${loomFileLine(view.file)}`,
     names([`Name: ${view.file.name}`, ...(view.folder ? [`Folder: ${view.folder.name}`] : [])])
   ].join('\n')
 }
@@ -129,12 +129,12 @@ export function formatDocsRead(view: DocsReadView): string {
     view.part && view.part.from > 0
       ? []
       : view.openComments === 0 && !view.moreComments
-        ? ['[Orca: no open comments]']
+        ? ['[Loom: no open comments]']
         : [
-            `[Orca: ${view.openComments}${atLeast} open comment${view.openComments === 1 && !atLeast ? '' : 's'}]`,
+            `[Loom: ${view.openComments}${atLeast} open comment${view.openComments === 1 && !atLeast ? '' : 's'}]`,
             ...view.comments.map(commentBlock),
             ...(hidden > 0
-              ? [`[Orca: ${hidden}${atLeast} more not shown; they are in the doc]`]
+              ? [`[Loom: ${hidden}${atLeast} more not shown; they are in the doc]`]
               : [])
           ]
   return [
@@ -146,8 +146,8 @@ export function formatDocsRead(view: DocsReadView): string {
           [`Title: ${view.title}`, '', view.text || '(empty)'].join('\n')
         ),
         view.suggestions
-          ? `[Orca: ${view.suggestions} pending suggestion${view.suggestions === 1 ? '' : 's'}, shown as [+added+] and [-removed-]]`
-          : '[Orca: no pending suggestions]',
+          ? `[Loom: ${view.suggestions} pending suggestion${view.suggestions === 1 ? '' : 's'}, shown as [+added+] and [-removed-]]`
+          : '[Loom: no pending suggestions]',
         ...commentLines
       ].join('\n'),
       'Read on with --offset.'
@@ -155,7 +155,7 @@ export function formatDocsRead(view: DocsReadView): string {
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
       ? [
-          `More: orca docs read ${quoteCliCommandArgument(view.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+          `More: loom docs read ${quoteCliCommandArgument(view.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
         ]
       : [])
   ].join('\n')
@@ -206,7 +206,7 @@ function moreRowsLines(view: SheetsReadView): string[] {
     ]
   }
   return [
-    `More rows: orca sheets read ${quoteCliCommandArgument(view.id)}${tab ? ` --tab ${quoteCliCommandArgument(tab)}` : ''} --range ${quoteCliCommandArgument(view.nextRange)}${accountFlag(view.account)}`
+    `More rows: loom sheets read ${quoteCliCommandArgument(view.id)}${tab ? ` --tab ${quoteCliCommandArgument(tab)}` : ''} --range ${quoteCliCommandArgument(view.nextRange)}${accountFlag(view.account)}`
   ]
 }
 

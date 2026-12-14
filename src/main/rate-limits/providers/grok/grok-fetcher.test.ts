@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
   resetGrokCliUsageCachesForTests()
-  grokHome = mkdtempSync(join(tmpdir(), 'orca-grok-auth-'))
+  grokHome = mkdtempSync(join(tmpdir(), 'loom-grok-auth-'))
   process.env.GROK_HOME = grokHome
   fetchMock.mockReset()
 })
@@ -116,7 +116,16 @@ it('reads Grok Build 2.0 usage from grok usage --json even when an expired xAI r
 
 it.each([
   // A monthly window weeks out names its date, not a weekday that reads as this week.
-  ['monthly', new Date(2026, 11, 29, 9), 'Dec 29, 9:00 AM'],
+  [
+    'monthly',
+    new Date(2026, 11, 29, 9),
+    new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    }).format(new Date(2026, 11, 29, 9))
+  ],
   ['weekly', new Date(2026, 11, 4, 9), 'Fri 9:00 AM']
 ])('says when a %s Grok window resets', async (period, resetsAt, description) => {
   writeAuth({ 'cursor::session': cursorSession })

@@ -1,7 +1,7 @@
 import { chmod, stat } from 'node:fs/promises'
 import type * as pty from 'node-pty'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
-import { usesNodePtySpawnHelper } from '../../orcad/native-runtime/node-pty-spawn-helper'
+import { usesNodePtySpawnHelper } from '../../loomd/native-runtime/node-pty-spawn-helper'
 import { getNodePtySpawnHelperCandidates } from '../../providers/local-pty/local-pty-executable-spawn'
 import { spawnWithSystemConptyFallback } from '../../windows/bundled-conpty-fallback'
 import { registerWslConsolePtyBackend } from '../../wsl/discovery/wsl-console-running-distros'
@@ -281,8 +281,8 @@ async function raceWithAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal)
 }
 
 /**
- * Spawns a PTY through the thin Rust `orca-terminal-host` bridge when available,
- * falling back to `node-pty` only when disabled via `ORCA_USE_RUST_PTY_HOST=0` or absent outside standalone Bun.
+ * Spawns a PTY through the thin Rust `loom-terminal-host` bridge when available,
+ * falling back to `node-pty` only when disabled via `LOOM_USE_RUST_PTY_HOST=0` or absent outside standalone Bun.
  */
 export async function spawnUnifiedPty(
   file: string,
@@ -296,7 +296,7 @@ export async function spawnUnifiedPty(
     return rustHost.spawnPty(file, args, options)
   }
   if (isBunStandaloneRuntime()) {
-    throw new Error('orca-terminal-host binary is missing or failed to start under standalone Bun')
+    throw new Error('loom-terminal-host binary is missing or failed to start under standalone Bun')
   }
   await ensureNodePtySpawnHelperExecutableAsync()
   const nodePty = await import('node-pty')

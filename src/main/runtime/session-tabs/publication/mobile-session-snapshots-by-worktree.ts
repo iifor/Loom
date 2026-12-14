@@ -1,5 +1,5 @@
 import { KeyedChangeJournal } from '../../../../shared/collections/keyed-change-journal'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { ReverseIndexedMap } from '../../../../shared/collections/reverse-indexed-map'
 import { worktreeIdentityKey } from '../../../../shared/worktree/id'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -197,7 +197,7 @@ export class MobileSessionSnapshotsByWorktree extends ReverseIndexedMap<
       }
       ids.add(key)
     }
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       this.changes.publish(new Set([key]))
     }
     return super.set(key, value)
@@ -210,7 +210,7 @@ export class MobileSessionSnapshotsByWorktree extends ReverseIndexedMap<
     this.agentSessionRevisions.delete(key)
     const deleted = super.delete(key)
     if (deleted) {
-      if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN) {
         this.changes.publish(new Set([key]))
       }
       const identity = worktreeIdentityKey(key)
@@ -226,7 +226,7 @@ export class MobileSessionSnapshotsByWorktree extends ReverseIndexedMap<
   }
 
   override clear(): void {
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && this.size > 0) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN && this.size > 0) {
       this.changes.publish(null)
     }
     this.owedVersions.clear()

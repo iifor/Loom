@@ -2,6 +2,11 @@ import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-metho
 
 export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   prefixRpcMethodGroup(
+    ['pairing.'],
+    async () => (await import('./pairing/pairing')).PAIRING_METHODS,
+    { exactNames: ['host.declareAccount', 'host.peerDesktops', 'host.declareClient'] }
+  ),
+  prefixRpcMethodGroup(
     [],
     async () => (await import('./host-management/desktop-window')).DESKTOP_WINDOW_METHODS,
     { exactNames: ['desktop.openWindowInBackground'] }

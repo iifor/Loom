@@ -1,5 +1,5 @@
-import { runProcess } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
+import { runProcess } from '@loom/process-host'
+import type { ProcessResult } from '@loom/process-host/process-spec'
 import {
   DEADLINE_PASSED,
   createSettleNotifier,

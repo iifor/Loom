@@ -19,7 +19,7 @@ import { loadTiedSlice, tieWorkspaces } from './workspace-layout-load-ties'
 import type { LoadedWorkspaceLayout } from './workspace-layout-load-types'
 import { nameBasedLoadContext } from './workspace-layout-minted-ids'
 import { collectLayoutLeafIdsInOrder } from '../terminal-topology/terminal-pane-tree'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import type { WorkspaceLayoutModel } from '../workspace-layout-model'
 
 /** Layout fields keyed by workspace key; terminal layouts are keyed by their row (terminal tab) id. */
@@ -137,7 +137,7 @@ export function windowViewRecordOf(
   changed: ReadonlySet<string> | null = null,
   options?: { alreadySliced?: boolean }
 ): WindowViewRecord {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { workspaces: [] }
   }
   const keys = workspaces ? [...workspaces] : null
@@ -200,7 +200,7 @@ export function withWindowViewRecord(
   record: WindowViewRecord,
   saved: WorkspaceSessionState
 ): LoadedWorkspaceLayout {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return loaded
   }
   const keys = record.workspaces
@@ -240,7 +240,7 @@ export function unkeptViewRecordEntries(
   record: WindowViewRecord,
   kept: WindowViewRecord
 ): Record<string, string[]> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return {}
   }
   const unkept: Record<string, Set<string>> = {}
@@ -271,7 +271,7 @@ const isMap = (value: unknown): value is Record<string, unknown> =>
 
 /** A record a window sent over IPC, or undefined when it is not one. */
 export function parseWindowViewRecord(value: unknown): WindowViewRecord | undefined {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return undefined
   }
   if (
@@ -294,7 +294,7 @@ export function viewRecordWorkspacesOf(
   windows: readonly WorkspaceSessionPatch[],
   patch: WorkspaceSessionEntriesPatch
 ): Set<string> | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   const changed = new Set<string>()

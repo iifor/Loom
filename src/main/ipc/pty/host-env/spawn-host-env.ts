@@ -12,9 +12,9 @@ import type { CodexSessionResumePreparation } from '../../../codex/history/resum
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { isSafePtySessionId } from '../../../daemon/sessions/pty-session-id'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
-import { stampWslOrchestrationCompatibilityHost } from '../../../pty/shell-startup/wsl-orca-env'
+import { stampWslOrchestrationCompatibilityHost } from '../../../pty/shell-startup/wsl-loom-env'
 import { getRuntimeSourceStamp } from '../../../runtime/hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../../runtime/loom-runtime'
 import { buildPtyHostEnv } from './assembly'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
@@ -24,7 +24,7 @@ import {
   getCompatibleSelectedCodexHomePath,
   resolveCodexHomeAfterManagedAuthReadiness,
   shouldSkipCodexHomeEnvForWindowsShell,
-  shouldStripInheritedOrcaCodexHome
+  shouldStripInheritedLoomCodexHome
 } from './codex-home'
 import type {
   CodexResumeLaunch,
@@ -62,14 +62,14 @@ export type PtySpawnHostEnv = {
   selectedCodexHomePath: string | null
   codexResumeHomeSelected: boolean
   skipCodexHomeEnv: boolean
-  stripInheritedOrcaCodexHome: boolean
+  stripInheritedLoomCodexHome: boolean
 }
 
 type PtySpawnHostEnvArgs = {
   launchAgent: TuiAgent | undefined
   command: string | undefined
   resumeProviderSession: AgentProviderSessionMetadata | undefined
-  /** The lane's spawn env before Orca's host env. */
+  /** The lane's spawn env before Loom's host env. */
   env: Record<string, string> | undefined
   cwd: string | undefined
   shellOverride: string | undefined
@@ -92,7 +92,7 @@ type PtySpawnHostEnvArgs = {
   requestedAgentTeamsPath: string | undefined
   provider: IPtyProvider
   deps: PtySpawnCodexResumeDeps & {
-    runtime?: OrcaRuntimeService
+    runtime?: LoomRuntimeService
     getSettings?: () => GlobalSettings | undefined
     getSelectedCodexHomePath?: GetSelectedCodexHomePath
   }
@@ -194,9 +194,9 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       codexResumeHome && codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
     ),
     skipCodexHomeEnv,
-    stripInheritedOrcaCodexHome:
+    stripInheritedLoomCodexHome:
       args.isDaemonHostSpawn &&
-      shouldStripInheritedOrcaCodexHome({
+      shouldStripInheritedLoomCodexHome({
         target,
         selectedCodexHomePath,
         skipCodexHomeEnv,
@@ -244,7 +244,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       userDataPath: getAppEnvironment().getPath('userData'),
       selectedCodexHomePath,
       skipCodexHomeEnv,
-      stripInheritedOrcaCodexHome: hostEnv.stripInheritedOrcaCodexHome,
+      stripInheritedLoomCodexHome: hostEnv.stripInheritedLoomCodexHome,
       launchCommand,
       launchAgent: isTuiAgent(args.launchAgent) ? args.launchAgent : undefined,
       shellPath: args.shellOverride,

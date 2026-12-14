@@ -14,7 +14,7 @@ await mkdir(out, { recursive: true })
 const profile = await mkdtemp(path.join(out, 'profile-'))
 const { url } = await ensureFixtureServer()
 const require = createRequire(import.meta.url)
-const env = { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' }
+const env = { ...process.env, LOOM_BACKGROUND_LAUNCH: '1' }
 delete env.ELECTRON_RUN_AS_NODE
 const app = await electron.launch({
   executablePath: require('electron'),
@@ -52,8 +52,8 @@ async function setup(theme) {
   )
   await page.waitForFunction(() => document.documentElement.dataset.fixtureState === 'ready')
   await page.evaluate(() => {
-    window.api.ui.getZoomLevel = window.__orcaNativeZoom.get
-    window.api.ui.setZoomLevel = window.__orcaNativeZoom.set
+    window.api.ui.getZoomLevel = window.__loomNativeZoom.get
+    window.api.ui.setZoomLevel = window.__loomNativeZoom.set
     const frame = document.querySelector('#component-fixture-frame')
     Object.assign(frame.style, { padding: '0', width: '220px' })
     document.querySelector('[data-sidebar-window]').style.height = '100dvh'
@@ -102,7 +102,7 @@ async function observe() {
         .hasAttribute('data-bot-search-field-only'),
       overscroll: getComputedStyle(scroller).overscrollBehaviorY,
       wheel: window.__botWheelHit,
-      level: window.__orcaNativeZoom.get(),
+      level: window.__loomNativeZoom.get(),
       cssHeight: innerHeight
     }
   })

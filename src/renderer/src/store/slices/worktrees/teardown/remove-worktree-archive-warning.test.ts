@@ -5,12 +5,12 @@ import {
   makeFolderWorkspace,
   makeProjectGroup
 } from '@/components/sidebar/workspace-creation/folder/folder-workspace-composer-submit-fixtures'
-import { requestSettingsOrcaYamlApproval } from '@/components/settings/repository/hooks/OrcaYamlApprovalRow'
+import { requestSettingsLoomYamlApproval } from '@/components/settings/repository/hooks/LoomYamlApprovalRow'
 import {
   confirmScriptContent,
   isDesktopHookRepoTrusted
 } from '@/runtime/repo-hooks/hook-script-confirmation'
-import { reviewOrcaYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
+import { reviewLoomYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
 import {
   hasEffectiveLocalArchiveScript,
   prepareWorktreeArchiveHookRemoval,
@@ -90,11 +90,11 @@ describe('archive hook warning state machine', () => {
       null,
       null,
       null,
-      "Archive script didn't run: orca.yaml hasn't been approved.",
+      "Archive script didn't run: loom.yaml hasn't been approved.",
       "Archive script didn't run: it failed to start or finish before deletion.",
       'Archive script failed (exit 7) before deletion.',
       "Archive script didn't run: the worktree checkout was already missing.",
-      "Archive script didn't run: Orca couldn't verify orca.yaml trust before deletion.",
+      "Archive script didn't run: Loom couldn't verify loom.yaml trust before deletion.",
       "Archive script didn't run: hook approval wasn't finished before deletion.",
       "Archive script didn't run: it wasn't attempted during deletion.",
       "Archive script didn't run: the workspace host needs an update to run archive scripts."
@@ -136,7 +136,7 @@ describe('archive hook warning state machine', () => {
     const closeModal = vi.fn()
     seedStore(store, {
       repos: [TEST_REPO],
-      trustedOrcaHooks: {},
+      trustedLoomHooks: {},
       openModal: vi.fn(() => ac.abort()),
       closeModal
     })
@@ -178,7 +178,7 @@ describe('archive hook warning state machine', () => {
         modalCalls.push(data)
         const decision = decisions.shift() ?? 'skip'
         if (decision === 'trust' && typeof data.repoId === 'string') {
-          store.getState().markOrcaHookRepoAlwaysTrusted(data.repoId)
+          store.getState().markLoomHookRepoAlwaysTrusted(data.repoId)
         }
         if (typeof data.onResolve === 'function') {
           data.onResolve(decision)
@@ -186,7 +186,7 @@ describe('archive hook warning state machine', () => {
       })
       seedStore(store, {
         repos: [TEST_REPO],
-        trustedOrcaHooks: {},
+        trustedLoomHooks: {},
         openModal,
         closeModal: vi.fn()
       })
@@ -201,7 +201,7 @@ describe('archive hook warning state machine', () => {
       expect(first.skipArchive).toBe(true)
       expect(first.warn({ archiveHookSkipped: { reason: 'skipped' } })).toBe(true)
       const lastToastCall = toastWarningSpy.mock.calls.at(-1)
-      expect(lastToastCall?.[0]).toBe("Archive script didn't run: orca.yaml hasn't been approved.")
+      expect(lastToastCall?.[0]).toBe("Archive script didn't run: loom.yaml hasn't been approved.")
       const toastOpts = lastToastCall?.[1]
       expect(toastOpts?.description).toBe('Or run the archive script manually from the repository.')
       expect(toastOpts?.action?.label).toBe('Review & approve')
@@ -232,7 +232,7 @@ describe('archive hook warning state machine', () => {
       expect(toastWarningSpy).not.toHaveBeenCalled()
 
       // (b) Revoke clears trust -> next delete prompts again.
-      store.getState().clearOrcaHookTrustForRepo(TEST_REPO.id)
+      store.getState().clearLoomHookTrustForRepo(TEST_REPO.id)
       expect(isDesktopHookRepoTrusted(store.getState(), TEST_REPO.id, 'workspace', 'archive')).toBe(
         false
       )
@@ -246,7 +246,7 @@ describe('archive hook warning state machine', () => {
       expect(modalCalls).toHaveLength(3)
 
       // (c) Settings Approve sets the same trust and next delete runs without prompting.
-      const settingsApproval = await reviewOrcaYamlApproval(
+      const settingsApproval = await reviewLoomYamlApproval(
         store.getState,
         TEST_REPO.id,
         'setup',
@@ -275,7 +275,7 @@ describe('archive hook warning state machine', () => {
     }
   })
 
-  it('fails closed when the reviewed repo owner disappears while orca.yaml read is pending', async () => {
+  it('fails closed when the reviewed repo owner disappears while loom.yaml read is pending', async () => {
     const { promise: checkStarted, resolve: markCheckStarted } = Promise.withResolvers<void>()
     const { promise: pendingCheck, resolve: resolveCheck } = Promise.withResolvers<unknown>()
     const checkHooks = vi.fn(() => {
@@ -292,12 +292,12 @@ describe('archive hook warning state machine', () => {
       const hostBRepo = { ...TEST_REPO, executionHostId: 'runtime:env-b' as const }
       seedStore(store, {
         repos: [hostARepo, hostBRepo],
-        trustedOrcaHooks: {},
+        trustedLoomHooks: {},
         openModal,
         closeModal: vi.fn()
       })
 
-      const approvalPromise = reviewOrcaYamlApproval(
+      const approvalPromise = reviewLoomYamlApproval(
         store.getState,
         TEST_REPO.id,
         'archive',
@@ -353,12 +353,12 @@ describe('archive hook warning state machine', () => {
       })
       seedStore(store, {
         repos: [TEST_REPO],
-        trustedOrcaHooks: {},
+        trustedLoomHooks: {},
         openModal,
         closeModal: vi.fn()
       })
       const ac = new AbortController()
-      const stalled = reviewOrcaYamlApproval(
+      const stalled = reviewLoomYamlApproval(
         store.getState,
         TEST_REPO.id,
         'setup',
@@ -367,7 +367,7 @@ describe('archive hook warning state machine', () => {
         undefined,
         ac.signal
       )
-      const successor = reviewOrcaYamlApproval(
+      const successor = reviewLoomYamlApproval(
         store.getState,
         TEST_REPO.id,
         'setup',
@@ -415,7 +415,7 @@ describe('archive hook warning state machine', () => {
       })
       seedStore(store, {
         repos: [TEST_REPO],
-        trustedOrcaHooks: {},
+        trustedLoomHooks: {},
         openModal,
         closeModal: vi.fn()
       })
@@ -432,15 +432,15 @@ describe('archive hook warning state machine', () => {
       failCheck = true
       reviewAction?.onClick()
       await vi.waitFor(() => expect(toastErrorSpy).toHaveBeenCalledTimes(1))
-      expect(toastErrorSpy).toHaveBeenLastCalledWith("Couldn't load orca.yaml for approval.", {
+      expect(toastErrorSpy).toHaveBeenLastCalledWith("Couldn't load loom.yaml for approval.", {
         description:
-          'Check that the repository host is reachable and orca.yaml is valid, then try again.'
+          'Check that the repository host is reachable and loom.yaml is valid, then try again.'
       })
 
       toastErrorSpy.mockClear()
       const activeAc = new AbortController()
       const onSettled = vi.fn()
-      await requestSettingsOrcaYamlApproval(
+      await requestSettingsLoomYamlApproval(
         TEST_REPO.id,
         'setup',
         'local',
@@ -454,7 +454,7 @@ describe('archive hook warning state machine', () => {
       toastErrorSpy.mockClear()
       const cancelledAc = new AbortController()
       cancelledAc.abort()
-      await requestSettingsOrcaYamlApproval(
+      await requestSettingsLoomYamlApproval(
         TEST_REPO.id,
         'setup',
         'local',
@@ -468,7 +468,7 @@ describe('archive hook warning state machine', () => {
     }
   })
 
-  it('shows an error toast on Approve when orca.yaml is malformed or empty (hasHooks true, hooks null)', async () => {
+  it('shows an error toast on Approve when loom.yaml is malformed or empty (hasHooks true, hooks null)', async () => {
     let unreadable = false
     vi.stubGlobal('window', {
       api: {
@@ -496,7 +496,7 @@ describe('archive hook warning state machine', () => {
       })
       seedStore(store, {
         repos: [TEST_REPO],
-        trustedOrcaHooks: {},
+        trustedLoomHooks: {},
         openModal,
         closeModal: vi.fn()
       })
@@ -516,7 +516,7 @@ describe('archive hook warning state machine', () => {
       await vi.waitFor(() => expect(toastErrorSpy).toHaveBeenCalledTimes(1))
       expect(openModal).not.toHaveBeenCalled()
 
-      const direct = await reviewOrcaYamlApproval(
+      const direct = await reviewLoomYamlApproval(
         store.getState,
         TEST_REPO.id,
         'archive',
@@ -527,7 +527,7 @@ describe('archive hook warning state machine', () => {
       expect(openModal).not.toHaveBeenCalled()
 
       toastErrorSpy.mockClear()
-      await requestSettingsOrcaYamlApproval(
+      await requestSettingsLoomYamlApproval(
         TEST_REPO.id,
         'setup',
         'local',
@@ -542,7 +542,7 @@ describe('archive hook warning state machine', () => {
     }
   })
 
-  it('keeps running local archive scripts under run-both when orca.yaml is valid empty (hasHooks true, hooks null)', async () => {
+  it('keeps running local archive scripts under run-both when loom.yaml is valid empty (hasHooks true, hooks null)', async () => {
     vi.stubGlobal('window', {
       api: {
         hooks: {
@@ -569,7 +569,7 @@ describe('archive hook warning state machine', () => {
       }
       seedStore(store, {
         repos: [repoWithLocalArchive],
-        trustedOrcaHooks: {},
+        trustedLoomHooks: {},
         openModal,
         closeModal: vi.fn()
       })

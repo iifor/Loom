@@ -15,7 +15,6 @@ const HIGH_PRIORITY_URLS = new Set([
   '/docs/ssh',
   '/docs/remote-servers',
   '/docs/cli/overview',
-  '/docs/mobile',
   '/docs/troubleshooting'
 ])
 

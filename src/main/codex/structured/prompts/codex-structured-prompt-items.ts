@@ -224,7 +224,7 @@ function questionOptions(
   return mapped
 }
 
-/** Use Orca keys for nonpersisted prompts; one tool item can issue several distinct asks. */
+/** Use Loom keys for nonpersisted prompts; one tool item can issue several distinct asks. */
 export function codexPromptIdentity(input: {
   threadId: string
   promptKey: string
@@ -234,7 +234,7 @@ export function codexPromptIdentity(input: {
   const threadId = codexJournalPromptIdPart(input.threadId)
   const promptKey = codexJournalPromptIdPart(input.promptKey)
   return {
-    provider: 'orca',
+    provider: 'loom',
     clientMessageId: `codex-prompt:${threadId}:${promptKey}${suffix}`
   }
 }

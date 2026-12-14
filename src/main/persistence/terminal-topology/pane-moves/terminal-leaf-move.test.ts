@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { makeRepo } from '../../persistence-test-harness'
@@ -25,7 +24,7 @@ import {
 vi.mock('electron', () => ({
   app: {
     getPath: () => tmpdir(),
-    getName: () => 'orca-test',
+    getName: () => 'loom-test',
     getVersion: () => '0.0.0-test',
     isPackaged: false,
     on: () => {},
@@ -85,24 +84,8 @@ describe('moving a pane to a new tab', () => {
     expect(ownersOf(session, 'pty-agent')).toEqual([TO])
   })
 
-  it('re-keys the SSH lease and moves within the partition that holds the tab', async () => {
+  it('moves within the partition that holds the tab', async () => {
     const dataFile = newDataFile()
-    // Seed relay-era leases from disk.
-    writeFileSync(
-      dataFile,
-      JSON.stringify({
-        sshRemotePtyLeases: [
-          {
-            targetId: 'ssh-1',
-            ptyId: 'pty-agent',
-            worktreeId: WT,
-            tabId: SOURCE,
-            leafId: MOVED,
-            state: 'attached'
-          }
-        ]
-      })
-    )
     const store = openStore(dataFile)
     const hostId = toSshExecutionHostId('ssh-1')
     await seedSplitSource(store, hostId)
@@ -113,9 +96,6 @@ describe('moving a pane to a new tab', () => {
 
     expect(tabsHoldingLeaf(store.getWorkspaceSession(hostId), MOVED)).toEqual([TARGET])
     expect(store.getWorkspaceSession().tabsByWorktree[WT]).toBeUndefined()
-    expect(store.getSshRemotePtyLeases('ssh-1')).toEqual([
-      expect.objectContaining({ ptyId: 'pty-agent', tabId: TARGET, leafId: MOVED })
-    ])
   })
 })
 

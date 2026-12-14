@@ -1,11 +1,11 @@
 // The host list's servers each chat actually got, after its agent's own same-named servers won, so
-// its `/mcp` tray can show them as Orca's and an edit to one it didn't get never restarts it.
+// its `/mcp` tray can show them as Loom's and an edit to one it didn't get never restarts it.
 import type {
-  AgentSessionMcpOrcaServer,
+  AgentSessionMcpLoomServer,
   AgentSessionMcpResult
 } from '../../shared/agent-session/options/protocol/agent-session-mcp'
 import { BoundedMap } from '../../shared/collections/bounded-map'
-import { ORCA_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
+import { LOOM_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { SessionMcpTools } from './session-mcp-tools'
 import { agentOwnMcpConfig } from './agent-own-mcp-server-names'
 import { SIGN_IN_NEEDED } from '../bots/tool-relay/bot-tool-relay-sign-in-answer'
@@ -59,8 +59,8 @@ export async function deliverHostMcpServers(
   const ownSet = new Set(own)
   const excluded = 'own' in read ? (read.excluded ?? []) : []
   const excludedSet = new Set(excluded)
-  // Bridged host servers reach the agent via Orca's entries in its own file, so they stay out of
-  // session launch args while still counting as delivered by Orca for change/restart tracking.
+  // Bridged host servers reach the agent via Loom's entries in its own file, so they stay out of
+  // session launch args while still counting as delivered by Loom for change/restart tracking.
   const bridged =
     'own' in read
       ? (read.bridged ?? []).filter(
@@ -71,7 +71,7 @@ export async function deliverHostMcpServers(
   const shadowed = skipped.filter((name) => ownSet.has(name))
   if (shadowed.length > 0) {
     console.warn(
-      `[mcp-servers] ${agent}'s own settings already have ${shadowed.join(', ')}; this session uses those instead of Orca's`
+      `[mcp-servers] ${agent}'s own settings already have ${shadowed.join(', ')}; this session uses those instead of Loom's`
     )
   }
   delivered.set(sessionId, new Set([...kept.hostNames, ...bridged]))
@@ -83,11 +83,11 @@ export function peekSessionHostMcpDelivered(sessionId: string): ReadonlySet<stri
   return delivered.peek(sessionId)
 }
 
-/** The agent's answer with the servers this session got from the host's list under Orca's group. */
-export function withOrcaMcpSource(
+/** The agent's answer with the servers this session got from the host's list under Loom's group. */
+export function withLoomMcpSource(
   sessionId: string,
   result: AgentSessionMcpResult,
-  orcaByName?: ReadonlyMap<string, AgentSessionMcpOrcaServer>
+  loomByName?: ReadonlyMap<string, AgentSessionMcpLoomServer>
 ): AgentSessionMcpResult {
   const names = delivered.peek(sessionId)
   if (result.status !== 'ok' || !names) {
@@ -99,13 +99,13 @@ export function withOrcaMcpSource(
       if (!names.has(server.name)) {
         return server
       }
-      const orca = orcaByName?.get(server.name)
+      const loom = loomByName?.get(server.name)
       const tagged = {
         ...server,
-        source: ORCA_MCP_SOURCE,
-        ...(orca ? { orca, ...(orca.signsIn ? { canSignIn: false } : {}) } : {})
+        source: LOOM_MCP_SOURCE,
+        ...(loom ? { loom, ...(loom.signsIn ? { canSignIn: false } : {}) } : {})
       }
-      // Agents report the relay's "sign in" answer as a failed connect; Orca signs in, not the agent.
+      // Agents report the relay's "sign in" answer as a failed connect; Loom signs in, not the agent.
       return server.status === 'failed' && server.error?.includes(SIGN_IN_NEEDED)
         ? {
             ...tagged,
@@ -118,8 +118,8 @@ export function withOrcaMcpSource(
   }
 }
 
-/** Orca's rows, the agent's or the ones Orca lists for it, marked when Orca removed or changed them since launch. */
-export function withOrcaMcpChanges(
+/** Loom's rows, the agent's or the ones Loom lists for it, marked when Loom removed or changed them since launch. */
+export function withLoomMcpChanges(
   result: AgentSessionMcpResult,
   changes: ReadonlyMap<string, 'removed' | 'changed'> | undefined
 ): AgentSessionMcpResult {
@@ -129,14 +129,14 @@ export function withOrcaMcpChanges(
   return {
     ...result,
     servers: result.servers.map((server) => {
-      const change = server.source === ORCA_MCP_SOURCE ? changes.get(server.name) : undefined
-      return change ? { ...server, orcaChange: change } : server
+      const change = server.source === LOOM_MCP_SOURCE ? changes.get(server.name) : undefined
+      return change ? { ...server, loomChange: change } : server
     })
   }
 }
 
-/** A reconnect to an Orca server the list no longer has would only fail again: say why instead. */
-export function refuseRemovedOrcaReconnect(
+/** A reconnect to a Loom server the list no longer has would only fail again: say why instead. */
+export function refuseRemovedLoomReconnect(
   sessionId: string,
   server: string,
   changes: ReadonlyMap<string, 'removed' | 'changed'>
@@ -144,7 +144,7 @@ export function refuseRemovedOrcaReconnect(
   return changes.get(server) === 'removed' && delivered.peek(sessionId)?.has(server)
     ? {
         status: 'failed',
-        message: 'Orca removed this server. Your next message restarts the chat without it.'
+        message: 'Loom removed this server. Your next message restarts the chat without it.'
       }
     : null
 }

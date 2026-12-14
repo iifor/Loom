@@ -61,7 +61,7 @@ describe('codexStructuredLaunchPart host-list name reservation', () => {
     writeServers(accountHome, 'docs', 'account-srv')
     writeServers(shellHome, 'third-srv')
     writeServers(join(repo, '.codex'), 'project-srv')
-    const environment = { CODEX_HOME: shellHome, ORCA_CODEX_HOME: accountHome }
+    const environment = { CODEX_HOME: shellHome, LOOM_CODEX_HOME: accountHome }
     const record = {
       ...agentSessionRecordFixture(),
       provider: 'codex',

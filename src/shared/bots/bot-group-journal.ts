@@ -161,10 +161,10 @@ export function botGroupTurnOperation(
   return submission ? botGroupSendOperation(submission) : null
 }
 
-/** Any host send naming no sender and not a queued card: in a group seat, Orca's own continue of
+/** Any host send naming no sender and not a queued card: in a group seat, Loom's own continue of
  *  the work before it (after a usage limit or a restart, an idle compaction). Room deliveries name
  *  the person and mail its sender, so neither matches. */
-export const botGroupOrcaContinue = (
+export const botGroupLoomContinue = (
   submission: Pick<AgentJournalSubmission, 'origin' | 'source' | 'queuedMessageId'>
 ): boolean =>
   submission.origin === 'host' &&
@@ -172,14 +172,14 @@ export const botGroupOrcaContinue = (
   submission.queuedMessageId === undefined
 
 /** The group operation of the newest turn through this one that a message opened: a turn the agent
- *  opened on its own, as a background task's end wakes it, or Orca's continue opened, continues
+ *  opened on its own, as a background task's end wakes it, or Loom's continue opened, continues
  *  the one before it. */
 export function botGroupLatestOperation(snapshot: GroupJournal, turnItemId: string): string | null {
   const anchors = structuredAgentTurnAnchors(snapshot.items, snapshot.submissions)
   const turns = [...anchors.keys()]
   for (let at = turns.lastIndexOf(turnItemId); at >= 0; at--) {
     const submission = turnSubmission(snapshot, turns[at], anchors)
-    if (submission && !botGroupOrcaContinue(submission)) {
+    if (submission && !botGroupLoomContinue(submission)) {
       return botGroupSendOperation(submission)
     }
   }

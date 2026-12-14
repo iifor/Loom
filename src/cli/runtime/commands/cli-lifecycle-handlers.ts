@@ -3,8 +3,15 @@ import type { CommandHandler } from '../../dispatch/dispatch'
 import { formatCliStatus, formatCliStatus as formatStatus } from '../status/cli-status-format'
 import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
-import { stripElectronRunAsNode } from '../orca-app-executable'
+import { stripElectronRunAsNode } from '../loom-app-executable'
 import { resolveCliStatusCaller } from '../status/status-caller'
+import { getPresentNonBlankStringFlag } from '../../arguments/flags'
+import { getOptionalServeBind } from './serve-bind-flag'
+import { getOptionalServePort } from './serve-port-flag'
+import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
+import { getServeSuperviseValidationError } from '../serve/supervision/serve-supervised-service'
+import { serveLoomApp } from '../launch'
+import { LOOMD_LOOPBACK_BIND_HOST } from '../../../shared/remote-runtime/loomd-lifecycle/loomd-bind-address'
 
 function envRecord(): Record<string, string> {
   // Inherited ELECTRON_RUN_AS_NODE would force nested Electron children into plain Node mode.
@@ -49,11 +56,11 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         'Claude Agent Teams native panes are not supported on Windows.'
       )
     }
-    const paneKey = process.env.ORCA_PANE_KEY
+    const paneKey = process.env.LOOM_PANE_KEY
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-        'orca claude-teams must be run inside an Orca terminal.'
+        'loom claude-teams must be run inside a Loom terminal.'
       )
     }
     const inheritedEnv = envRecord()
@@ -76,8 +83,30 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   open: async ({ client, json }) => {
-    const result = await client.openOrca()
+    const result = await client.openLoom()
     printResult(result, json, formatCliStatus)
+  },
+  serve: async ({ flags, json }) => {
+    const options = {
+      json,
+      bind: getOptionalServeBind(flags) ?? LOOMD_LOOPBACK_BIND_HOST,
+      port: getOptionalServePort(flags),
+      pairingAddress: getPresentNonBlankStringFlag(flags, 'pairing-address'),
+      projectRoot: getPresentNonBlankStringFlag(flags, 'project-root'),
+      noPairing: flags.get('no-pairing') === true,
+      grantDesktopControl: flags.get('grant-desktop-control') === true,
+      allowPublic: flags.get('allow-public') === true,
+      refusePublic: flags.get('refuse-public') === true,
+      recipeJson: flags.get('recipe-json') === true,
+      supervise: flags.get('supervise') === true,
+      force: flags.get('force') === true
+    }
+    const error =
+      getServeOptionValidationError(options) ?? getServeSuperviseValidationError(options)
+    if (error) {
+      throw new RuntimeClientError('invalid_argument', error)
+    }
+    process.exitCode = await serveLoomApp(options)
   },
   status: async ({ client, json }) => {
     const result = await client.getCliStatus()

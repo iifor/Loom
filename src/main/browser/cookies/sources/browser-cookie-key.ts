@@ -1,6 +1,6 @@
 import { pbkdf2Sync } from 'node:crypto'
 import { join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { readChromiumLocalStateDpapiKey } from '../../../windows-dpapi/chromium-local-state-key'
 import { unprotectWindowsDpapiCurrentUser } from '../../../windows-dpapi/current-user-unprotect'
 import { diag } from '../browser-cookie-import-diagnostics'

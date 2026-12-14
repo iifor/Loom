@@ -122,7 +122,7 @@ export async function materializePlainFolderTaskFolder(args: {
   const rollbacks: MaterializedRollbackItem[] = []
   const safeBranchName = assertSafeGitArg(branchName, 'branch')
   const usedRelativePaths = new Set<string>()
-  const occupiedTopLevel = new Set<string>(['.git', '.orca-task-folder.json'])
+  const occupiedTopLevel = new Set<string>(['.git', '.loom-task-folder.json'])
   const relTaskFromAnchor = path.relative(
     path.resolve(plan.anchor.sourcePath),
     path.resolve(taskRootPath)
@@ -233,7 +233,7 @@ export async function materializePlainFolderTaskFolder(args: {
         branch: branchName,
         ...(gitdirPath ? { gitdirPath } : {}),
         ...(gitMarkerInode ? { gitMarkerInode, gitMarkerIdentityOrigin: 'creation' as const } : {}),
-        branchCreatedByOrca: !existingBranch
+        branchCreatedByLoom: !existingBranch
       })
     }
 
@@ -283,7 +283,7 @@ export async function materializePlainFolderTaskFolder(args: {
       updatedAt: now
     }
     await fs.writeFile(
-      path.join(taskRootPath, '.orca-task-folder.json'),
+      path.join(taskRootPath, '.loom-task-folder.json'),
       `${JSON.stringify(record, null, 2)}\n`,
       'utf8'
     )

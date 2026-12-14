@@ -13,7 +13,7 @@ import { botTurnAskerLine, botTurnAudienceOf } from '../bot-turn-audience'
 import { makeTestBot } from '../bot.test-fixture'
 import { typedByOf } from '../../runtime/rpc/callers/rpc-caller-typed-by'
 import { ownerActor } from '../../runtime/rpc/methods/bots-items-owner-person'
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { LoomRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { botShareAsker } from './bot-share-chats'
 import { botShareListedBots, removeBotShare, type BotShareDevices } from './bot-share-access'
 
@@ -247,10 +247,10 @@ describe('teammate access from the share list', () => {
 
     // 3. Mirrored Slack post author uses pairedDeviceTypist -> typedByOf -> postSlackMirrorMessage.
     const dir = mkdtempSync(join(tmpdir(), 'bot-share-slack-mirror-'))
-    const prevSwitch = process.env.ORCA_TEST_TEAM_SHARING
-    process.env.ORCA_TEST_TEAM_SHARING = '1'
+    const prevSwitch = process.env.LOOM_TEST_TEAM_SHARING
+    process.env.LOOM_TEST_TEAM_SHARING = '1'
     try {
-      const server = new OrcaRuntimeRpcServer({
+      const server = new LoomRuntimeRpcServer({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: pairedDeviceTypist reads only runtime.bots.list().
         runtime: {
           bots: { list: () => [shared] },
@@ -297,14 +297,14 @@ describe('teammate access from the share list', () => {
             blocks: [{ type: 'text', text: 'please check this' }],
             typedBy
           },
-          orcaName: 'Scout'
+          loomName: 'Scout'
         }
       )
       expect(res.ok).toBe(true)
       expect(posted).toHaveLength(1)
       expect(posted[0]).toMatchObject({
         author: {
-          orcaName: 'Scout',
+          loomName: 'Scout',
           typist: { kind: 'account', name: 'Teammate' }
         }
       })
@@ -323,9 +323,9 @@ describe('teammate access from the share list', () => {
       })
     } finally {
       if (prevSwitch === undefined) {
-        delete process.env.ORCA_TEST_TEAM_SHARING
+        delete process.env.LOOM_TEST_TEAM_SHARING
       } else {
-        process.env.ORCA_TEST_TEAM_SHARING = prevSwitch
+        process.env.LOOM_TEST_TEAM_SHARING = prevSwitch
       }
       rmSync(dir, { recursive: true, force: true })
     }

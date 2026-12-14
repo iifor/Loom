@@ -240,8 +240,8 @@ it('preserves #, ?, and % in absolute paths while keeping relative refs, URLs, t
   expect(localImagePathToSrc('file:///tmp/already%20%231.png')).toBe(
     'file:///tmp/already%20%231.png'
   )
-  expect(localImagePathToSrc('orca-browser-file:abc/shot.png')).toBe(
-    'orca-browser-file:abc/shot.png'
+  expect(localImagePathToSrc('loom-browser-file:abc/shot.png')).toBe(
+    'loom-browser-file:abc/shot.png'
   )
   expect(() => localImagePathToSrc('/tmp/bad-\uD800.png')).not.toThrow()
   expect(

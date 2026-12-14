@@ -43,7 +43,7 @@ import {
   getOptInOnlyExperimentVisibility,
   type OptInOnlyExperimentVisibility
 } from '../advanced/experimental-search'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/orca-profiles/account-deletion'
+import { isLoomAccountSelfDeleteAvailable } from '../../../../../shared/loom-profiles/account-deletion'
 import { isFloatingWorkspaceInSettings } from '../../../../../shared/settings/floating-workspace-cohort'
 import { isWorkspaceBoardAvailable } from '../../../../../shared/settings/workspace-board-availability'
 import { selectFloatingWorkspaceShortcutsActive } from '../../../store/slices/keybindings/floating-workspace-shortcuts-selector'
@@ -177,7 +177,7 @@ export function useSettingsNavigationMetadata(
   const isWebClient = isWebClientLocation()
   const isLinearConnected = useLinearProviderConnected()
   const accountSelfDeleteAvailable = useAppStore(
-    (state) => !isWebClient && isOrcaAccountSelfDeleteAvailable(state.orcaProfileAuthStatus)
+    (state) => !isWebClient && isLoomAccountSelfDeleteAvailable(state.loomProfileAuthStatus)
   )
   const runtimeTarget = defaultScopeHost(settings)
   const mcpServersAvailable = useMcpServersAvailable(

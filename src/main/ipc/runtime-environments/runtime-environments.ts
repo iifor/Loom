@@ -22,8 +22,8 @@ import {
   getRuntimeEnvironmentStatusOwner
 } from './connections/runtime-environment-request-connections'
 import { setRefusedPairingHandlers } from './pairing/runtime-environment-pairing-refusal-registry'
-import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/orcad-managed-pairing-repaired-listener'
-import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/orcad-managed-tunnel'
+import { setManagedLoomdPairingRepairedListener } from '../../managed-server/lifecycle/loomd-managed-pairing-repaired-listener'
+import { forgetManagedLoomdAutomaticFailures } from '../../managed-server/lifecycle/loomd-managed-tunnel'
 import {
   advanceRuntimeEnvironmentTransportGeneration,
   onRuntimeEnvironmentTransportGenerationRetired
@@ -225,7 +225,7 @@ export async function registerRuntimeEnvironmentHandlers(
       recordHostRepoCatalogAnswer(store, environment, method, response),
     store
   )
-  setManagedOrcadPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
+  setManagedLoomdPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
   setRefusedPairingHandlers({
     recover: async (environmentId) => {
       const { recoverRefusedManagedPairing } =
@@ -238,7 +238,7 @@ export async function registerRuntimeEnvironmentHandlers(
       return await handleManagedSharedControlRefusal(getUserDataPath(), environmentId)
     },
     connectRequested: (environmentId) =>
-      forgetManagedOrcadAutomaticFailures(getUserDataPath(), environmentId)
+      forgetManagedLoomdAutomaticFailures(getUserDataPath(), environmentId)
   })
   registerLazyRuntimeEnvironmentHandlers({
     store,

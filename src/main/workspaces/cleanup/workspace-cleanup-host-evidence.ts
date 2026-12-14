@@ -1,6 +1,6 @@
 // Host-level workspace filtering, Git-scan gating, and local editor/activity blockers for cleanup.
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { worktreeIdentityKey } from '../../../shared/worktree/id'
 import { summaryHostId } from './workspace-cleanup-folder-membership'
 import { listClientUnsavedEditorWorktreeIds } from './workspace-cleanup-client-unsaved-editors'
@@ -50,7 +50,7 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** Repos whose checkouts this process owns; a host served by its own orcad is that server's to clean. */
+/** Repos whose checkouts this process owns; a host served by its own loomd is that server's to clean. */
 export function listWorkspaceCleanupOwnedRepos(store: RuntimeStore): Map<string, Repo> {
   const repos = new Map<string, Repo>()
   for (const repo of runtimeVisibleRepos(store)) {
@@ -126,7 +126,7 @@ export function cleanupInputWithoutGit(
 /** Every connected window, this host's own included, reports its unsaved buffers; the session adds drafts no window holds open. Keyed by identity so path spellings match. */
 export function dirtyEditorWorktreeIds(
   store: RuntimeStore,
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
 ): Set<string> {
   const session = store.getWorkspaceSession?.(LOCAL_EXECUTION_HOST_ID)
   const ids = new Set([...listClientUnsavedEditorWorktreeIds(runtime)].map(worktreeIdentityKey))
@@ -186,7 +186,7 @@ export async function findBotCleanupPRBackfillIds(args: {
   repos: ReadonlyMap<string, Repo>
   policies: ReadonlyMap<string, ResolvedWorkspaceCleanupPolicy>
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   preGit: BotCleanupPreGitContext
   anyRuleEnabled: boolean
   anyGeneralRuleEnabled: boolean

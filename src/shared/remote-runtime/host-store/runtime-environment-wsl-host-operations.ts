@@ -1,6 +1,6 @@
 /** WSL host pairing points at the desktop’s wsl.exe stdio bridge; deployment state lives in the WSL store. */
 import { parsePairingCode } from '../pairing/pairing'
-import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../pairing/relay-pairing-offer'
 import {
   createEnvironmentFromPairingOffer,
   getPreferredLoopbackRuntimePort,

@@ -122,7 +122,7 @@ function replay(host: Host, requestSelection: RuntimeRequestSelection) {
 }
 
 beforeEach(() => {
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-request-custody-'))
+  userDataPath = mkdtempSync(join(tmpdir(), 'loom-request-custody-'))
   configureRemoteRuntimeE2EEV2HostLatch(userDataPath)
 })
 

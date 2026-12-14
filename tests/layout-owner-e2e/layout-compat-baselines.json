@@ -2263,7 +2263,7 @@
         }
       }
     },
-    "old-cli-terminal-create.orcad.layout-owner": {
+    "old-cli-terminal-create.loomd.layout-owner": {
       "linux": {
         "exitCode": 0,
         "ok": true,
@@ -2595,7 +2595,7 @@
         ]
       }
     },
-    "old-desktop-on-new-server.orcad.layout-owner": {
+    "old-desktop-on-new-server.loomd.layout-owner": {
       "linux": {
         "oldDesktopVersion": "1.4.280",
         "steps": [
@@ -2886,7 +2886,7 @@
         ]
       }
     },
-    "old-phone-on-new-server.orcad.layout-owner": {
+    "old-phone-on-new-server.loomd.layout-owner": {
       "linux": {
         "steps": [
           {

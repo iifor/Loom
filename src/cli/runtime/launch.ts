@@ -1,6 +1,6 @@
 import { spawn, type SpawnOptions } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@loom/process-host'
+import type { ProcessSpec } from '@loom/process-host/process-spec'
 import {
   SERVE_UPDATE_HANDOFF_PATH_ENV,
   getServeUpdateHandoffPath
@@ -26,19 +26,19 @@ import {
   getExecutableAppArgs,
   resolveAppChildCwd,
   resolveAppRoot,
-  resolveForegroundOrcaExecutable,
+  resolveForegroundLoomExecutable,
   appLaunchEnv
-} from './orca-app-executable'
+} from './loom-app-executable'
 import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV
-} from '../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
+} from '../../shared/remote-runtime/serve-supervisor/loomd-local-serve-selection'
 import { findBundledWebClientRoot } from '../../shared/web-client/bundled-web-client-root'
-import { resolveLocalServeRuntime, serveWithOrcad } from './serve/startup/serve-orcad-launch'
+import { resolveLocalServeRuntime, serveWithLoomd } from './serve/startup/serve-loomd-launch'
 import {
   serveOptionArgs,
-  type ServeOrcaAppArgs
-} from '../../shared/remote-runtime/serve-supervisor/orcad-serve-argv'
+  type ServeLoomAppArgs
+} from '../../shared/remote-runtime/serve-supervisor/loomd-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
   preflightElectronServe,
@@ -68,16 +68,16 @@ import {
 
 const STARTUP_ABORT_MS = 30_000
 
-export function launchOrcaApp(): void {
-  const overrideCommand = process.env.ORCA_OPEN_COMMAND
+export function launchLoomApp(): void {
+  const overrideCommand = process.env.LOOM_OPEN_COMMAND
   if (typeof overrideCommand === 'string' && overrideCommand.trim().length > 0) {
     spawnDetached(overrideCommand, [], { shell: true })
     return
   }
 
-  // Launch on the same profile whose metadata openOrca awaits.
+  // Launch on the same profile whose metadata openLoom awaits.
   const userDataPath = resolveLaunchUserDataPath()
-  const overrideExecutable = process.env.ORCA_APP_EXECUTABLE
+  const overrideExecutable = process.env.LOOM_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
     const pinned = pinLaunchUserDataPath(
       [...getExecutableAppArgs(overrideExecutable), BACKGROUND_OPEN_ARG],
@@ -114,7 +114,7 @@ export function launchOrcaApp(): void {
 
   throw new RuntimeClientError(
     'runtime_open_failed',
-    'Could not determine how to launch Orca. Start Orca manually and try again.'
+    'Could not determine how to launch Loom. Start Loom manually and try again.'
   )
 }
 
@@ -139,17 +139,17 @@ function spawnDetached(command: string, args: string[], options: SpawnOptions): 
     stdio: 'ignore',
     ...options
   })
-  // Handle asynchronous spawn errors; openOrca reports startup failure via its timeout.
+  // Handle asynchronous spawn errors; openLoom reports startup failure via its timeout.
   child.once('error', () => {})
   child.unref()
 }
 
-export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
+export function serveLoomApp(args: ServeLoomAppArgs = {}): Promise<number> {
   // Install the PID 1 reaper before spawning so orphaned descendants are collected.
   reexecThisServeUnderInitReaper()
   noteServeSupervisorStart()
-  const executable = resolveForegroundOrcaExecutable()
-  // Runtime selection, orcad, and Electron must use the same profile.
+  const executable = resolveForegroundLoomExecutable()
+  // Runtime selection, loomd, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
     // Successful relocation replaces this process and never resolves.
@@ -177,7 +177,7 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
 
 function serveOnce(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoomAppArgs,
   userDataPath: string
 ): Promise<number> {
   if (process.env[SERVE_RUNTIME_ENV] === SERVE_RUNTIME_ELECTRON) {
@@ -188,7 +188,7 @@ function serveOnce(
 
 async function serveWithSelectedRuntime(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoomAppArgs,
   userDataPath: string
 ): Promise<number> {
   const selection = await resolveLocalServeRuntime({
@@ -197,14 +197,14 @@ async function serveWithSelectedRuntime(
     userDataPath,
     usesMacUpdateHandoff: args.recipeJson !== true && getMacAppBundlePath(executable) !== null
   })
-  if (selection.kind === 'orcad') {
-    // Exit 3 waits for the profile owner; orcad’s exit 78 would count against the crash brake.
+  if (selection.kind === 'loomd') {
+    // Exit 3 waits for the profile owner; loomd’s exit 78 would count against the crash brake.
     const refusal = args.supervise ? await refuseIfProfileServed(args, userDataPath) : null
     if (refusal !== null) {
       return refusal
     }
-    process.stderr.write(`[serve] running on orcad ${selection.version}\n`)
-    return serveWithOrcad(
+    process.stderr.write(`[serve] running on loomd ${selection.version}\n`)
+    return serveWithLoomd(
       selection,
       args,
       userDataPath,
@@ -230,7 +230,7 @@ function servedAppImageForBrowser(executable: string): string | undefined {
 
 function serveWithElectron(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoomAppArgs,
   userDataPath: string
 ): Promise<number> {
   const preflight = preflightElectronServe(args, userDataPath)
@@ -244,7 +244,7 @@ function serveWithElectron(
 
 function spawnElectronServe(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLoomAppArgs,
   userDataPath: string
 ): Promise<number> {
   const pinned = pinServeUserDataPath(

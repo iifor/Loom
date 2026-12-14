@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'
 import { relative } from 'node:path'
 
-const OUTPUT = process.env.ORCA_SWITCH_ON_RUN_ERRORS ?? 'switch-on-run-errors.json'
+const OUTPUT = process.env.LOOM_SWITCH_ON_RUN_ERRORS ?? 'switch-on-run-errors.json'
 const firstLine = (error) => String(error?.message ?? error).split('\n')[0]
 
 export default class SwitchOnRunErrorsReporter {

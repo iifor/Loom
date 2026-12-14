@@ -5,12 +5,12 @@ import {
 } from '../../shared/workspace-layout/layout-owner-startup'
 
 /** Substituted by the dark builds (config/dark-build-switches.cjs); undeclared elsewhere. */
-declare const ORCA_LAYOUT_OWNER: 'window' | 'main' | undefined
+declare const LOOM_LAYOUT_OWNER: 'window' | 'main' | undefined
 
 /** Runs before any page script, so the renderer's switch module reads main's value at its first import. */
 export function exposeLayoutOwner(argv: readonly string[]): void {
   // oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared outside dark builds; a bare read throws.
-  if (typeof ORCA_LAYOUT_OWNER === 'undefined' || ORCA_LAYOUT_OWNER !== 'main') {
+  if (typeof LOOM_LAYOUT_OWNER === 'undefined' || LOOM_LAYOUT_OWNER !== 'main') {
     return
   }
   const { owner, problem } = readLayoutOwnerArgument(argv)

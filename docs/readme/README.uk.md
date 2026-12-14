@@ -3,11 +3,11 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Загальна кількість завантажень усіх випусків" /></a>
+  <a href="https://github.com/iifor/Loom"><img src="https://img.shields.io/github/stars/stablyai/loom?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
+  <a href="https://github.com/iifor/Loom/releases"><img src="../assets/readme-downloads.svg" alt="Загальна кількість завантажень усіх випусків" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Ліцензія: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Приєднатися до спільноти Orca в Discord" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Підписатися на Orca в X" /></a>
+  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Приєднатися до спільноти Loom в Discord" /></a>
+  <a href="https://x.com/loom_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Підписатися на Loom в X" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Підтримувані платформи: macOS, Windows і Linux" />
 </p>
 
@@ -21,10 +21,10 @@
   Відкритий код. Користуйтеся власними Claude Code чи Codex, локальними чи віддаленими машинами та звичними інструментами. Давайте завдання зі Slack або з телефона. Коли боту потрібна ваша участь, достатньо відкрити його вкладку.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Завантажити Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Дізнатися про ботів →</ins></a></h3>
+<h3 align="center"><a href="https://orca.dev/download"><ins>Завантажити Loom</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Дізнатися про ботів →</ins></a></h3>
 
 <p align="center">
-  <img src="../assets/readme-hero.jpg" alt="Настільний застосунок Orca: агент-координатор запускає агентів-виконавців у паралельних робочих просторах; у куті — мобільний застосунок Orca" width="960" />
+  <img src="../assets/readme-hero.jpg" alt="Настільний застосунок Loom: агент-координатор запускає агентів-виконавців у паралельних робочих просторах; у куті — мобільний застосунок Loom" width="960" />
 </p>
 
 ## Можливості
@@ -33,15 +33,15 @@
 <tr>
 <td width="50%" valign="middle">
 
-### Боти Orca
+### Боти Loom
 
-Попросіть бота в Slack, Linear або GitHub виправити помилку, а згодом отримайте перевірений тестами пул-реквест. Бот працює у вашому Claude Code чи Codex. Відкрийте результати його роботи в Orca, щоб переглянути їх або втрутитися.
+Попросіть бота в Slack, Linear або GitHub виправити помилку, а згодом отримайте перевірений тестами пул-реквест. Бот працює у вашому Claude Code чи Codex. Відкрийте результати його роботи в Loom, щоб переглянути їх або втрутитися.
 
 [Огляд](https://orca.dev/bots) · [Безпека](https://orca.dev/docs/bots/security) · [Документація →](https://orca.dev/docs/bots)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/bots"><picture><source srcset="../assets/readme-features/bots.webp" type="image/webp"><img src="../assets/readme-features/bots.poster.jpg" alt="Бот в Orca разом із двома агентами-виконавцями виправив помилку оформлення замовлення, додав посилання на пул-реквест і чекає відповіді на запитання в розділі «Needs you»" width="100%" /></picture></a>
+  <a href="https://orca.dev/bots"><picture><source srcset="../assets/readme-features/bots.webp" type="image/webp"><img src="../assets/readme-features/bots.poster.jpg" alt="Бот в Loom разом із двома агентами-виконавцями виправив помилку оформлення замовлення, додав посилання на пул-реквест і чекає відповіді на запитання в розділі «Needs you»" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -77,7 +77,7 @@
 
 ### Робота будь-де
 
-Під’єднайте Remote Orca Server, працюйте на будь-якому хості через SSH або виділіть робочому дереву Git окрему хмарну віртуальну машину. Агенти продовжать працювати, навіть коли ноутбук перейде в режим сну.
+Під’єднайте Remote Loom Server, працюйте на будь-якому хості через SSH або виділіть робочому дереву Git окрему хмарну віртуальну машину. Агенти продовжать працювати, навіть коли ноутбук перейде в режим сну.
 
 [Документація →](https://orca.dev/docs/ways-to-run)
 
@@ -91,13 +91,13 @@
 
 ### Мобільний застосунок
 
-З’єднайте Orca з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
+З’єднайте Loom з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.73](https://github.com/stablyai/orca/releases/download/android-v0.0.73/app-release.apk) · [Документація →](https://orca.dev/docs/mobile)
+[iOS App Store](https://apps.apple.com/us/app/loom-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.loom.app) · [Android APK 0.0.73](https://github.com/iifor/Loom/releases/download/android-v0.0.73/app-release.apk) · [Документація →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Мобільний застосунок Orca отримує сповіщення, що Claude потребує відповіді; користувач відкриває сеанс і відповідає, після чого агент відкриває пул-реквест" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Мобільний застосунок Loom отримує сповіщення, що Claude потребує відповіді; користувач відкриває сеанс і відповідає, після чого агент відкриває пул-реквест" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -147,13 +147,13 @@
 
 ### Режим дизайну
 
-Натисніть будь-який елемент у браузері Orca, щоб скопіювати його HTML, стилі й селектор, а потім вставте їх у чат з агентом.
+Натисніть будь-який елемент у браузері Loom, щоб скопіювати його HTML, стилі й селектор, а потім вставте їх у чат з агентом.
 
 [Документація →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Вибір кнопки в браузері Orca й надсилання її до чату з агентом" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Вибір кнопки в браузері Loom й надсилання її до чату з агентом" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -167,21 +167,21 @@
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Завдання GitHub і Linear в Orca; з одного із завдань Linear створено робочий простір" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Завдання GitHub і Linear в Loom; з одного із завдань Linear створено робочий простір" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Loom CLI
 
-Агенти можуть робити все, що й ви в Orca: створювати робочі дерева Git, запускати агентів-виконавців, керувати браузером і настільними застосунками та планувати автоматизації — усе з командного рядка.
+Агенти можуть робити все, що й ви в Loom: створювати робочі дерева Git, запускати агентів-виконавців, керувати браузером і настільними застосунками та планувати автоматизації — усе з командного рядка.
 
 [Документація →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Агент виконує команду orca worktree create, щоб запустити агента-виконавця в новому робочому дереві Git" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/loom-cli.webp" type="image/webp"><img src="../assets/readme-features/loom-cli.poster.jpg" alt="Агент виконує команду loom worktree create, щоб запустити агента-виконавця в новому робочому дереві Git" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -195,7 +195,7 @@
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Встановлення теми Orca Midnight з каталогу плагінів" width="100%" /></picture></a>
+  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Встановлення теми Loom Midnight з каталогу плагінів" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -222,17 +222,17 @@
 - **[Швидкий перехід](https://orca.dev/docs/model/quick-open)**: однією комбінацією клавіш переходьте до будь-якого робочого простору чи вкладки в усіх репозиторіях і на всіх хостах.
 - **[Вбудований попередній перегляд](https://orca.dev/docs/editing/viewers)**: відкривайте зображення, PDF і Markdown прямо в робочому просторі поруч з агентом, який їх створив.
 - **[Емуляція мобільних пристроїв](https://orca.dev/docs/cli/overview#mobile-emulator)**: запускайте iOS Simulator або емулятор Android поруч з агентом і дозвольте йому натискати елементи, вводити текст і перевіряти результати своєї роботи.
-- **[Диктування](https://orca.dev/docs/settings#voice)**: натисніть комбінацію клавіш і говоріть. Orca введе сказане в поле запиту агента або в термінал.
+- **[Диктування](https://orca.dev/docs/settings#voice)**: натисніть комбінацію клавіш і говоріть. Loom введе сказане в поле запиту агента або в термінал.
 - **[Використання й облікові записи](https://orca.dev/docs/agents/usage-tracking)**: дізнавайтеся, яку частину лімітів використали агенти й коли ліміти оновляться, та перемикайте облікові записи без виходу з них.
 - **[Автоматизації](https://orca.dev/docs/cli/automations)**: плануйте виконання запитів у будь-якому репозиторії: нічне оновлення залежностей, щотижневе сортування завдань, пошук нестабільних тестів.
 - **[Керування комп’ютером](https://orca.dev/docs/cli/computer-use)**: якщо немає CLI чи API, агенти можуть бачити й керувати настільними застосунками та зовнішніми браузерами.
-- **І багато іншого**: ми випускаємо оновлення щодня, тож цей список не встигає за змінами. Актуальний перелік можливостей — у [журналі змін](https://github.com/stablyai/orca/releases).
+- **І багато іншого**: ми випускаємо оновлення щодня, тож цей список не встигає за змінами. Актуальний перелік можливостей — у [журналі змін](https://github.com/iifor/Loom/releases).
 
 ---
 
 ## Підтримувані агенти
 
-Працює з **будь-яким CLI-агентом**: якщо агент запускається в терміналі, він запускається і в Orca.
+Працює з **будь-яким CLI-агентом**: якщо агент запускається в терміналі, він запускається і в Loom.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Логотип Claude Code" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -279,56 +279,56 @@
 ### Настільний застосунок — macOS, Windows, Linux
 
 - **[Завантажити з orca.dev](https://orca.dev/download)**
-- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Усі збірки](https://github.com/stablyai/orca/releases/latest)
+- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/iifor/Loom/releases/latest/download/loom-macos-arm64.dmg) · [macOS Intel](https://github.com/iifor/Loom/releases/latest/download/loom-macos-x64.dmg) · [Windows (.exe)](https://github.com/iifor/Loom/releases/latest/download/loom-windows-setup.exe) · [Linux AppImage](https://github.com/iifor/Loom/releases/latest/download/loom-linux.AppImage) · [Усі збірки](https://github.com/iifor/Loom/releases/latest)
 
 _Або скористайтеся менеджером пакунків:_
 
 ```bash
 # macOS (Homebrew)
-# Завжди вказуйте повну назву: `orca` без префікса — інший пакет від Plotly.
-brew install --cask stablyai/orca/orca
+# Завжди вказуйте повну назву: `loom` без префікса — інший пакет від Plotly.
+brew install --cask stablyai/loom/loom
 # Оновлення встановленого пакета
-brew upgrade --cask stablyai/orca/orca
+brew upgrade --cask stablyai/loom/loom
 # Кандидат на випуск (RC): спочатку видаліть стабільний пакет, бо вони конфліктують.
-brew install --cask stablyai/orca/orca@rc
+brew install --cask stablyai/loom/loom@rc
 
-# Arch Linux (AUR) — для збирання з вихідного коду скористайтеся stably-orca-git
-yay -S stably-orca-bin
+# Arch Linux (AUR) — для збирання з вихідного коду скористайтеся stably-loom-git
+yay -S stably-loom-bin
 ```
 
 ### Мобільний застосунок — iOS, Android
 
 З’єднайте мобільний застосунок із настільним, щоб стежити за агентами й керувати ними з телефона.
 
-- **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Завантажити APK 0.0.73](https://github.com/stablyai/orca/releases/download/android-v0.0.73/app-release.apk) · [Посібник зі встановлення](https://orca.dev/docs/android-apk)
+- **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/loom-ide/id6766130217)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.loom.app) · [Завантажити APK 0.0.73](https://github.com/iifor/Loom/releases/download/android-v0.0.73/app-release.apk) · [Посібник зі встановлення](https://orca.dev/docs/android-apk)
 
 ---
 
 ## Спільнота й підтримка
 
 - **Discord:** Приєднуйтеся до спільноти в **[Discord](https://discord.gg/fzjDKHxv8Q)**.
-- **Twitter / X:** Підпишіться на **[@orca_build](https://x.com/orca_build)**, щоб отримувати новини й оголошення.
-- **WeChat:** Відскануйте QR-код, щоб приєднатися до групи 27 спільноти Orca у WeChat.
+- **Twitter / X:** Підпишіться на **[@loom_build](https://x.com/loom_build)**, щоб отримувати новини й оголошення.
+- **WeChat:** Відскануйте QR-код, щоб приєднатися до групи 27 спільноти Loom у WeChat.
 
-  <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи 27 спільноти Orca" width="160" />
+  <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи 27 спільноти Loom" width="160" />
 
-- **Відгуки й ідеї:** Ми швидко випускаємо оновлення. Чогось бракує? [Запропонуйте нову можливість](https://github.com/stablyai/orca/issues).
-- **Конфіденційність:** У [документації про конфіденційність і телеметрію](https://orca.dev/docs/telemetry) описано, які анонімні дані про використання збирає Orca та як вимкнути їх збирання.
-- **Підтримка проєкту:** [Поставте зірку репозиторію](https://github.com/stablyai/orca), щоб стежити за щоденними оновленнями.
+- **Відгуки й ідеї:** Ми швидко випускаємо оновлення. Чогось бракує? [Запропонуйте нову можливість](https://github.com/iifor/Loom/issues).
+- **Конфіденційність:** У [документації про конфіденційність і телеметрію](https://orca.dev/docs/telemetry) описано, які анонімні дані про використання збирає Loom та як вимкнути їх збирання.
+- **Підтримка проєкту:** [Поставте зірку репозиторію](https://github.com/iifor/Loom), щоб стежити за щоденними оновленнями.
 
 ---
 
 ## Розробка
 
-Хочете долучитися до розробки або запустити Orca локально? Див. посібник [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
+Хочете долучитися до розробки або запустити Loom локально? Див. посібник [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Учасники розробки Orca" />
+<a href="https://github.com/iifor/Loom/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=stablyai/loom&max=500&columns=30" alt="Учасники розробки Loom" />
 </a>
 
 <p align="center">
-  <img src="../assets/star-history.png" alt="Графік зміни кількості зірок репозиторію stablyai/orca на GitHub" width="880" />
+  <img src="../assets/star-history.png" alt="Графік зміни кількості зірок репозиторію stablyai/loom на GitHub" width="880" />
 </p>
 
 ## Підписані збірки
@@ -337,4 +337,4 @@ yay -S stably-orca-bin
 
 ## Ліцензія
 
-Orca — безплатне програмне забезпечення з відкритим кодом під [ліцензією MIT](../../LICENSE).
+Loom — безплатне програмне забезпечення з відкритим кодом під [ліцензією MIT](../../LICENSE).

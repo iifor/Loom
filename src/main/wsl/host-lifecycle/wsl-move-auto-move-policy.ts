@@ -1,7 +1,7 @@
 /**
  * This run's Stage 2 switch, from the remote WSL hosts policy. The cached policy read at launch
  * caps it; nothing moves on its own until a download this run confirms it, so a cache that went
- * stale while Orca was closed, or a launch racing a kill switch publish, never starts a move. A
+ * stale while Loom was closed, or a launch racing a kill switch publish, never starts a move. A
  * failed download proves nothing: the run waits for the next one (every few hours) and stays off
  * meanwhile, which is stricter than trusting a cache younger than some age. The cache can't date
  * itself anyway: an equal revision never rewrites it. A download can only narrow the switch

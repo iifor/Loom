@@ -1,7 +1,7 @@
 import React from 'react'
 import { useAppStore } from '@/store'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/loom-profiles/constants'
 import { buildWorktreeOccurrencePlan } from '../../../../shared/sidebar-list/lineage/worktree-occurrence-plan'
 import { appendWorktreeRows } from '../../../../shared/sidebar-list/sections/row-builders'
 import { getWorktreeLineageGroupKey } from '../../../../shared/sidebar-list/sections/group-keys'

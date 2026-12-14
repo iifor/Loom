@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isStructuredAgentSessionStartFailureRow } from '../../../../../shared/agent-session/failures/structured-agent-session-start-failure-row-key'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testLoomSessionId } from '../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
 import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { codexProviderHandle } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { latestStructuredAgentSessionRequest } from '../../../../../shared/agent-session/requests/structured-agent-session-latest-request'
@@ -39,14 +39,14 @@ import {
 } from '../../../../native-chat/agent-session-wire/startup/structured-agent-session-start-failure-row'
 import Database from '../../../../sqlite/sync-database'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorLoomSessionId } from '../../db/runs/run-coordinator-loom-session'
 import { DEFAULT_STRUCTURED_MAIL_START_RETRY_DELAYS_MS } from '../structured-mail/structured-mail-start-retry'
 import { offerMailToAnyAgent, offerRestoredMailOnlyToRunningAgent } from './restored-mail-admission'
 import { OrchestrationStructuredMailboxPointerDelivery } from './structured-mailbox-pointer-delivery'
 import type { StructuredPointerSendOutcome } from './structured-mailbox-pointer-host-contract'
 
-const SESSION_A = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c0a11')
-const SESSION_B = testOrcaSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c0a12')
+const SESSION_A = testLoomSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c0a11')
+const SESSION_B = testLoomSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c0a12')
 const openDbs = new Set<OrchestrationDb>()
 const restoredHandles = new Set<string>()
 const cleanups: (() => void)[] = []
@@ -76,7 +76,7 @@ function enqueue(db: OrchestrationDb, sessionId: typeof SESSION_A, body: string)
     objective: 'retry-test',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: sessionId
+    coordinatorLoomSessionId: sessionId
   })
   const mailbox = `run:${run.id}`
   const message = db.insertMessage({
@@ -102,10 +102,10 @@ function createHarness(db: OrchestrationDb, startRetryDelaysMs: readonly number[
     getMessageWaiters: () => undefined,
     resolveStructuredTarget: (handle) => {
       const run = handle.startsWith('run:') ? db.getRun(handle.slice(4)) : null
-      const owner = run ? currentRunCoordinatorOrcaSessionId(run) : null
+      const owner = run ? currentRunCoordinatorLoomSessionId(run) : null
       return owner ? { sessionId: owner, dispatchId: null } : null
     },
-    getCliCommand: () => 'orca',
+    getCliCommand: () => 'loom',
     senderSnapshot: () => ({ name: 'Worker', agent: null }),
     startRetryDelaysMs,
     host: {
@@ -285,7 +285,7 @@ describe('structured mail bounded start-failure retries', () => {
   }) {
     const db = new OrchestrationDb(':memory:')
     openDbs.add(db)
-    const directory = mkdtempSync(join(tmpdir(), 'orca-mail-start-retry-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loom-mail-start-retry-'))
     const journal = new Database(':memory:')
     cleanups.push(() => {
       journal.close()
@@ -312,10 +312,10 @@ describe('structured mail bounded start-failure retries', () => {
       getMessageWaiters: () => undefined,
       resolveStructuredTarget: (handle) => {
         const run = handle.startsWith('run:') ? db.getRun(handle.slice(4)) : null
-        const owner = run ? currentRunCoordinatorOrcaSessionId(run) : null
+        const owner = run ? currentRunCoordinatorLoomSessionId(run) : null
         return owner ? { sessionId: owner, dispatchId: null } : null
       },
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'loom',
       senderSnapshot: () => ({ name: 'Worker', agent: null }),
       ...(options?.startRetryDelaysMs ? { startRetryDelaysMs: options.startRetryDelaysMs } : {}),
       host: {

@@ -22,10 +22,10 @@ export const MAIN_WORKER_HEAP_LIMIT_MB = 512
 
 /** Owners of unflushed durable writes: losing one mid-session would drop writes silently. */
 const UNCAPPED_MAIN_ROLES: ReadonlySet<WorkerThreadRole> = new Set([
-  'orca-bots-db',
-  'orca-journal-sql-writer',
-  'orca-profile-state-backup',
-  'orca-profile-state-writer'
+  'loom-bots-db',
+  'loom-journal-sql-writer',
+  'loom-profile-state-backup',
+  'loom-profile-state-writer'
 ])
 
 /** Only Electron's main process shares its cage with the app; utility and child processes own theirs. */

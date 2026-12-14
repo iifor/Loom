@@ -277,12 +277,12 @@ export function AddHostSubmenuRow({
             <RunTargetRow
               icon={<Cloud className="size-3.5 shrink-0 text-muted-foreground" />}
               label={t(
-                'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServer',
-                'Add Remote Orca Server'
+                'auto.components.NewWorkspaceComposerCard.addRemoteLoomServer',
+                'Add Remote Loom Server'
               )}
               detail={t(
-                'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServerHint',
-                'Orca on another computer'
+                'auto.components.NewWorkspaceComposerCard.addRemoteLoomServerHint',
+                'Loom on another computer'
               )}
               armed={hoveredKey === 'remote'}
               current={false}

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   buildAwsOidcTrustPolicyJson,
   buildProjectOidcClaims,
-  ORCA_CLOUD_OIDC_AUDIENCE,
-  ORCA_CLOUD_OIDC_ISSUER
+  LOOM_CLOUD_OIDC_AUDIENCE,
+  LOOM_CLOUD_OIDC_ISSUER
 } from './project-cloud-oidc-contract'
 import {
   resolveCloudSnapshotBuildPolicy,
@@ -19,8 +19,8 @@ describe('Project Cloud OIDC contract & snapshot hygiene', () => {
       principalId: 'bot_deploy',
       nowSeconds: 1_700_000_000
     })
-    expect(claims.iss).toBe(ORCA_CLOUD_OIDC_ISSUER)
-    expect(claims.aud).toBe(ORCA_CLOUD_OIDC_AUDIENCE)
+    expect(claims.iss).toBe(LOOM_CLOUD_OIDC_ISSUER)
+    expect(claims.aud).toBe(LOOM_CLOUD_OIDC_AUDIENCE)
     expect(claims.sub).toBe('org:org_acme:project:proj_123:principal:bot:bot_deploy')
     expect(claims.exp - claims.iat).toBe(300)
 

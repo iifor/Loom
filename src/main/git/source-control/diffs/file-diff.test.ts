@@ -29,7 +29,7 @@ afterEach(async () => {
 })
 
 it('shows a file untracked by git rm --cached as added in the unstaged diff', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-git-file-diff-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loom-git-file-diff-'))
   repo = dir
   const git = (args: string[]) => gitExecFileAsync(args, { cwd: dir })
   await git(['init', '-q'])
@@ -48,7 +48,7 @@ it('shows a file untracked by git rm --cached as added in the unstaged diff', as
 it.skipIf(process.platform === 'win32')(
   'refreshes a cached binary diff once config or .gitattributes enables a textconv driver',
   async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-git-file-diff-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loom-git-file-diff-'))
     repo = dir
     const git = (args: string[]) => gitExecFileAsync(args, { cwd: dir })
     await git(['init', '-q'])

@@ -1,7 +1,7 @@
-import { ORCA_ISSUE_FIELDS, ORCA_PROJECT_FIELDS } from '../projects/linear-project-graphql'
+import { LOOM_ISSUE_FIELDS, LOOM_PROJECT_FIELDS } from '../projects/linear-project-graphql'
 
 export const CUSTOM_VIEWS_QUERY = `
-  query OrcaLinearCustomViews(
+  query LoomLinearCustomViews(
     $first: Int,
     $filter: CustomViewFilter,
     $orderBy: PaginationOrderBy
@@ -42,7 +42,7 @@ export const CUSTOM_VIEWS_QUERY = `
 `
 
 export const CUSTOM_VIEW_QUERY = `
-  query OrcaLinearCustomView($id: String!) {
+  query LoomLinearCustomView($id: String!) {
     customView(id: $id) {
       id
       name
@@ -74,7 +74,7 @@ export const CUSTOM_VIEW_QUERY = `
 `
 
 export const CUSTOM_VIEW_ISSUES_QUERY = `
-  query OrcaLinearCustomViewIssues(
+  query LoomLinearCustomViewIssues(
     $id: String!,
     $first: Int,
     $after: String,
@@ -85,7 +85,7 @@ export const CUSTOM_VIEW_ISSUES_QUERY = `
       modelName
       issues(first: $first, after: $after, orderBy: $orderBy) {
         nodes {
-          ${ORCA_ISSUE_FIELDS}
+          ${LOOM_ISSUE_FIELDS}
         }
         pageInfo {
           hasNextPage
@@ -97,13 +97,13 @@ export const CUSTOM_VIEW_ISSUES_QUERY = `
 `
 
 export const CUSTOM_VIEW_PROJECTS_QUERY = `
-  query OrcaLinearCustomViewProjects($id: String!, $first: Int, $orderBy: PaginationOrderBy) {
+  query LoomLinearCustomViewProjects($id: String!, $first: Int, $orderBy: PaginationOrderBy) {
     customView(id: $id) {
       id
       modelName
       projects(first: $first, orderBy: $orderBy) {
         nodes {
-          ${ORCA_PROJECT_FIELDS}
+          ${LOOM_PROJECT_FIELDS}
         }
         pageInfo {
           hasNextPage

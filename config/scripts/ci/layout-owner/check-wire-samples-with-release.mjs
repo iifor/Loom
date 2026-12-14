@@ -50,7 +50,7 @@ if (failures.length > 0) {
 }
 `
 
-const dir = mkdtempSync(join(tmpdir(), 'orca-wire-release-'))
+const dir = mkdtempSync(join(tmpdir(), 'loom-wire-release-'))
 try {
   const archive = execFileSync('git', ['archive', '--format=tar', RELEASE, 'src/shared'], {
     maxBuffer: 1 << 30

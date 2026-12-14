@@ -185,7 +185,7 @@ export async function runAvatarImageAgent(input: {
   if (signal.aborted) {
     return { ok: false, error: 'canceled' }
   }
-  const cwd = await mkdtemp(join(tmpdir(), 'orca-avatar-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'loom-avatar-'))
   let cleanup: string[] = []
   let antigravitySnapshot: AntigravityPreRunSnapshot | null = null
   let antigravityOwnedIds: string[] = []

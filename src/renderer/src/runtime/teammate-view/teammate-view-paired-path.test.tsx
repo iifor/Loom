@@ -66,7 +66,7 @@ import { offerTeamSharing } from '../hosts/shared-bot-hosts/team-sharing-offered
 
 const layoutOwner = vi.hoisted(() => ({ isMain: false }))
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  get ORCA_LAYOUT_OWNER_IS_MAIN() {
+  get LOOM_LAYOUT_OWNER_IS_MAIN() {
     return layoutOwner.isMain
   }
 }))

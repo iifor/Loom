@@ -117,10 +117,10 @@ export function installMainWindowCloseLifecycle(args: {
     if (nativeSettings.getUI().trayMinimizeNoticeShown !== true) {
       try {
         new Notification({
-          title: 'Orca',
+          title: 'Loom',
           body: translateMain(
             'tray.minimizeNotice.body',
-            'Orca is still running in the system tray'
+            'Loom is still running in the system tray'
           )
         }).show()
       } catch {

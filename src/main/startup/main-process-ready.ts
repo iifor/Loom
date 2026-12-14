@@ -1,4 +1,4 @@
-import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
+import { LOOM_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
 import { initializeMainProcessI18nAndMenu } from './main-window/main-process-i18n-menu'
 import { mainProcessState as state } from './main-process-state'
 import { markHostShuttingDown } from './quit/host-shutdown-state'
@@ -16,7 +16,7 @@ export async function initializeMainProcessReady(
     )
   }
   try {
-    if (ORCA_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode) {
+    if (LOOM_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode) {
       const { initializeBackendOwnedMainProcessReady } =
         await import('./main-process-ready-backend')
       await initializeBackendOwnedMainProcessReady(options)

@@ -12,12 +12,12 @@ import type { PtyLivenessVerdict } from '../../../../shared/terminal/pty/lifecyc
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
+  formatLoomSessionAddress,
+  isLoomSessionId
+} from '../../../../shared/agent-session/identity/loom-session-address'
 import { peekOpenedAgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store-slot'
 import { readSessionParties } from '../../orchestration/addressing/session-party-reader'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createCanonicalLoomSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-loom-session-id'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { structuredSessionMailReach } from '../../orchestration/mailbox/routing/structured-session-mail-address'
 import {
@@ -86,13 +86,13 @@ export function createReferenceAgentIndex(
     }
     candidates.push({ record, local: structuredWorkerHostScope(record.location) !== null })
   }
-  const rootOf = createCanonicalOrcaSessionResolver(canonicalStore)
+  const rootOf = createCanonicalLoomSessionResolver(canonicalStore)
   const parties =
     db &&
     readSessionParties(
       db,
       candidates.flatMap(({ record, local }) =>
-        local && isOrcaSessionId(record.sessionId) ? [rootOf(record.sessionId)] : []
+        local && isLoomSessionId(record.sessionId) ? [rootOf(record.sessionId)] : []
       )
     )
   for (const { record, local } of candidates) {
@@ -114,8 +114,8 @@ export function createReferenceAgentIndex(
         ...record.providerHandleChain.map(({ handle }) => handle.nativeId)
       ],
       liveness: local ? observeStructuredSession(record.sessionId).status : 'unverifiable',
-      ...(reachable && isOrcaSessionId(record.sessionId)
-        ? { mailbox: formatOrcaSessionAddress(record.sessionId) }
+      ...(reachable && isLoomSessionId(record.sessionId)
+        ? { mailbox: formatLoomSessionAddress(record.sessionId) }
         : {})
     })
   }

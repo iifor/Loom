@@ -78,8 +78,8 @@ function catalogStore(wslDistro: string): RuntimeStore & { reads: Record<string,
 }
 
 it('prunes 30 waits over a 300-project catalog with one catalog read per pass', async () => {
-  const store = catalogStore('orca-qa-kept')
-  const distros = ['orca-qa-kept', ...Array.from({ length: 9 }, (_, i) => `orca-qa-gone${i}`)]
+  const store = catalogStore('loom-qa-kept')
+  const distros = ['loom-qa-kept', ...Array.from({ length: 9 }, (_, i) => `loom-qa-gone${i}`)]
   for (const distro of distros) {
     for (const key of ['fs-read', 'git-status', 'preflight-refused']) {
       await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError(distro), {
@@ -95,27 +95,27 @@ it('prunes 30 waits over a 300-project catalog with one catalog read per pass', 
   // Only the distro a project still lives in kept its waits.
   running.distros = distros
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS * 2)
-  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'orca-qa-kept']])
+  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'loom-qa-kept']])
 })
 
 it('keeps the waits when the catalog cannot be read, and still prunes other sources', async () => {
-  const broken = catalogStore('orca-qa-any')
+  const broken = catalogStore('loom-qa-any')
   broken.getRepos = () => {
     throw new Error('catalog unavailable')
   }
-  const healthy = catalogStore('orca-qa-elsewhere')
-  await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('orca-qa-unknown'), {
+  const healthy = catalogStore('loom-qa-elsewhere')
+  await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('loom-qa-unknown'), {
     key: 'fs-read',
     inUse: wslDistrosInUseBy(broken)
   })
-  await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('orca-qa-dropped'), {
+  await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('loom-qa-dropped'), {
     key: 'git-status',
     inUse: wslDistrosInUseBy(healthy)
   })
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
-  running.distros = ['orca-qa-unknown', 'orca-qa-dropped']
+  running.distros = ['loom-qa-unknown', 'loom-qa-dropped']
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS * 2)
 
-  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'orca-qa-unknown']])
+  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'loom-qa-unknown']])
 })

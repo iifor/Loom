@@ -26,7 +26,7 @@
       "contextSha256": "747ec5af67a0b60890da900a83fa255d3b96e2fa17d9199f8e483ef5051b213c"
     },
     {
-      "file": "src/shared/remote-runtime/pairing/mobile-relay-pairing-offer.ts",
+      "file": "src/shared/remote-runtime/pairing/relay-pairing-offer.ts",
       "inputs": [],
       "emptyEnv": [],
       "sourceClosureSha256": "9be737460d5743aa41ee4ca84ce46b94c0b5d3d83cc54cd52db601aac12eff68",

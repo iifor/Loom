@@ -139,7 +139,7 @@ beforeEach(() => {
   hostApp.version = '9.9.9'
   installHostApp()
   setProcessProp('platform', 'win32')
-  setProcessProp('execPath', join(installDir, 'Orca.exe'))
+  setProcessProp('execPath', join(installDir, 'Loom.exe'))
   setProcessProp('resourcesPath', join(installDir, 'resources'))
 })
 
@@ -254,11 +254,11 @@ describe('materializeRelocatedDaemonHost', () => {
         installDir,
         'resources',
         'node_modules',
-        '@orca',
+        '@loom',
         'windows-registry',
         'build',
         'Release',
-        'orca_windows_registry.node'
+        'loom_windows_registry.node'
       )
     )
 
@@ -421,7 +421,7 @@ describe('daemon-host copy with the production manifest', () => {
     const daemonChunks = [chunkAPath, chunkBPath]
     const sources = {
       appDir: installDir,
-      execPath: join(installDir, 'Orca.exe'),
+      execPath: join(installDir, 'Loom.exe'),
       resourcesPath: join(installDir, 'resources'),
       entrySourcePath,
       entryRelPath: toPosixRelative(installDir, entrySourcePath),
@@ -469,7 +469,7 @@ describe('daemon-host copy with the production manifest', () => {
 
 describe('processHostExportsPresentAsync', () => {
   it('rejects a staged process-host copy missing an export the install declares', async () => {
-    const installed = join(installDir, 'resources', 'node_modules', '@orca', 'process-host')
+    const installed = join(installDir, 'resources', 'node_modules', '@loom', 'process-host')
     const staged = join(tempDir, 'staged-process-host')
     mkdirSync(join(staged, 'dist'), { recursive: true })
     writeFileSync(join(staged, 'package.json'), readFileSync(join(installed, 'package.json')))
@@ -812,7 +812,7 @@ describe('pruneOldDaemonHosts', () => {
     expect(existsSync(join(root, '1.0.0'))).toBe(true)
   })
 
-  it('reclaims nothing for a packaged host with no asar root (orcad on win32)', async () => {
+  it('reclaims nothing for a packaged host with no asar root (loomd on win32)', async () => {
     const root = getDaemonHostRootDir()
     mkdirSync(join(root, '1.0.0'), { recursive: true })
     hostApp.appPath = join(installDir, 'resources', 'app')

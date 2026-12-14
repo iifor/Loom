@@ -1,7 +1,7 @@
 import { getProjectGroupSubtreeIds } from '../../../shared/project/groups/project-groups'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { ProjectGroupHooksCheck } from '../../../shared/rpc-contract/projects/repo-params'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { type BrowserWindow, ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -45,7 +45,7 @@ function loadNestedRepoScanModule(): Promise<NestedRepoScanIpcModule> {
 export function registerProjectGroupHandlers(
   mainWindow: BrowserWindow,
   store: Store,
-  runtime: Pick<OrcaRuntimeService, 'checkProjectGroupHooks' | 'assertNoLiveChildWorker'>
+  runtime: Pick<LoomRuntimeService, 'checkProjectGroupHooks' | 'assertNoLiveChildWorker'>
 ): void {
   ipcMain.handle('projectGroups:checkHooks', (_event, rawArgs: unknown) => {
     const args = parseProjectGroupIpcArgs(

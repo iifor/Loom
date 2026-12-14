@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig, type UserConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { createInheritedOrcaIdentityFirstGuardPlugin } from './config/build-plugins/inherited-orca-identity-banner'
+import { createInheritedLoomIdentityFirstGuardPlugin } from './config/build-plugins/inherited-loom-identity-banner'
 import { createMainCjsEntryShimPlugin } from './config/build-plugins/main-cjs-entry-shim'
 import { createMainChunkBudgetGuardPlugin } from './config/build-plugins/main-chunk-budget-guard'
 import { createMainChunkGrouping } from './config/build-plugins/main-chunk-groups'
@@ -39,35 +39,35 @@ import { reactPluginOptions } from './config/build-plugins/react-compiler'
 import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
 
-// Official CI alone injects ORCA_BUILD_IDENTITY (stable|rc) and ORCA_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
+// Official CI alone injects LOOM_BUILD_IDENTITY (stable|rc) and LOOM_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
 // Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
-const orcaBuildIdentity = process.env.ORCA_BUILD_IDENTITY
-const ORCA_BUILD_IDENTITY_LITERAL =
-  orcaBuildIdentity === 'stable' || orcaBuildIdentity === 'rc'
-    ? JSON.stringify(orcaBuildIdentity)
+const loomBuildIdentity = process.env.LOOM_BUILD_IDENTITY
+const LOOM_BUILD_IDENTITY_LITERAL =
+  loomBuildIdentity === 'stable' || loomBuildIdentity === 'rc'
+    ? JSON.stringify(loomBuildIdentity)
     : 'null'
-const orcaPostHogWriteKey = process.env.ORCA_POSTHOG_WRITE_KEY
-const ORCA_POSTHOG_WRITE_KEY_LITERAL =
-  typeof orcaPostHogWriteKey === 'string' && orcaPostHogWriteKey.length > 0
-    ? JSON.stringify(orcaPostHogWriteKey)
+const loomPostHogWriteKey = process.env.LOOM_POSTHOG_WRITE_KEY
+const LOOM_POSTHOG_WRITE_KEY_LITERAL =
+  typeof loomPostHogWriteKey === 'string' && loomPostHogWriteKey.length > 0
+    ? JSON.stringify(loomPostHogWriteKey)
     : 'null'
-const orcaDiagnosticsTokenUrl = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
-const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof orcaDiagnosticsTokenUrl === 'string' && orcaDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(orcaDiagnosticsTokenUrl)
+const loomDiagnosticsTokenUrl = process.env.LOOM_DIAGNOSTICS_TOKEN_URL
+const LOOM_DIAGNOSTICS_TOKEN_URL_LITERAL =
+  typeof loomDiagnosticsTokenUrl === 'string' && loomDiagnosticsTokenUrl.length > 0
+    ? JSON.stringify(loomDiagnosticsTokenUrl)
     : 'null'
 
 const DARK_BUILD_DEFINES = darkBuildDefinesWithFold()
 const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
 
 // Pin official skill installs to the bundled commit on every channel; main installs, renderer prints the command.
-const ORCA_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
+const LOOM_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
 
 function createStartupDiagnosticsBanner(chunkName: string): string {
   return `
 ;(() => {
   const env = typeof process !== 'undefined' ? process.env : undefined
-  const mode = env?.ORCA_STARTUP_DIAGNOSTICS
+  const mode = env?.LOOM_STARTUP_DIAGNOSTICS
   if (mode !== '1' && mode !== 'trace') {
     return
   }
@@ -90,7 +90,7 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
     openSync = undefined
     writeSync = undefined
   }
-  const diagnosticFile = env?.ORCA_STARTUP_DIAGNOSTICS_FILE
+  const diagnosticFile = env?.LOOM_STARTUP_DIAGNOSTICS_FILE
   if (typeof diagnosticFile === 'string' && diagnosticFile.length > 0 && typeof openSync === 'function') {
     try {
       diagnosticFileDescriptor = openSync(diagnosticFile, 'a', 0o600)
@@ -113,8 +113,8 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
   }
   const chunkName = ${JSON.stringify(chunkName)}
   writeLine('[bootstrap] bundle-enter chunk=' + safeJson(chunkName) + ' pid=' + process.pid + ' ppid=' + process.ppid + ' execPath=' + safeJson(process.execPath) + ' argv=' + safeJson(process.argv) + ' electronRunAsNode=' + safeJson(env?.ELECTRON_RUN_AS_NODE ?? null))
-  if (!globalThis.__ORCA_BOOTSTRAP_EXIT_LOG_INSTALLED__) {
-    globalThis.__ORCA_BOOTSTRAP_EXIT_LOG_INSTALLED__ = true
+  if (!globalThis.__LOOM_BOOTSTRAP_EXIT_LOG_INSTALLED__) {
+    globalThis.__LOOM_BOOTSTRAP_EXIT_LOG_INSTALLED__ = true
     process.once('exit', (code) => {
       writeLine('[bootstrap] process-exit code=' + code)
       if (typeof closeSync === 'function' && typeof diagnosticFileDescriptor === 'number') {
@@ -134,12 +134,12 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
       writeLine('[bootstrap] unhandled-rejection error=' + safeJson(String(message)))
     })
   }
-  if (mode === 'trace' && !globalThis.__ORCA_BOOTSTRAP_REQUIRE_TRACE_INSTALLED__) {
-    globalThis.__ORCA_BOOTSTRAP_REQUIRE_TRACE_INSTALLED__ = true
+  if (mode === 'trace' && !globalThis.__LOOM_BOOTSTRAP_REQUIRE_TRACE_INSTALLED__) {
+    globalThis.__LOOM_BOOTSTRAP_REQUIRE_TRACE_INSTALLED__ = true
     try {
       const Module = require('node:module')
       const originalLoad = Module._load
-      const parsedTraceLimit = Number(env?.ORCA_STARTUP_DIAGNOSTICS_TRACE_LIMIT ?? 20000)
+      const parsedTraceLimit = Number(env?.LOOM_STARTUP_DIAGNOSTICS_TRACE_LIMIT ?? 20000)
       const traceLimit = Number.isFinite(parsedTraceLimit) && parsedTraceLimit > 0 ? parsedTraceLimit : 20000
       let traceLineCount = 0
       let traceLimitReported = false
@@ -176,7 +176,7 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
 }
 
 // Dev-only unminified main bundle exposes function names in V8 profiles; releases and pnpm build never read this flag.
-const MAIN_MINIFY: 'oxc' | false = process.env.ORCA_UNMINIFIED_MAIN === '1' ? false : 'oxc'
+const MAIN_MINIFY: 'oxc' | false = process.env.LOOM_UNMINIFIED_MAIN === '1' ? false : 'oxc'
 const mainChunkGrouping = createMainChunkGrouping()
 
 export const electronViteConfig: UserConfig = {
@@ -189,9 +189,9 @@ export const electronViteConfig: UserConfig = {
       // Hidden maps omit sourceMappingURL because packaging strips them; release CI uploads maps for crash decoding.
       sourcemap: 'hidden',
       // PR fixtures discard maps; official releases must always retain them.
-      ...(process.env.ORCA_CI_MAIN_SOURCEMAPS === '0' &&
-      orcaBuildIdentity !== 'stable' &&
-      orcaBuildIdentity !== 'rc'
+      ...(process.env.LOOM_CI_MAIN_SOURCEMAPS === '0' &&
+      loomBuildIdentity !== 'stable' &&
+      loomBuildIdentity !== 'rc'
         ? { sourcemap: false }
         : {}),
       // Forked daemon-entry.js must be unpacked; its Node resolver cannot reach app.asar, and startup-critical JS must survive partial Windows resource copies.
@@ -217,7 +217,7 @@ export const electronViteConfig: UserConfig = {
           mainChunkGrouping.plugin,
           createMainChunkBudgetGuardPlugin(),
           createPlainNodeEntryGuardPlugin(),
-          createInheritedOrcaIdentityFirstGuardPlugin(),
+          createInheritedLoomIdentityFirstGuardPlugin(),
           createLayoutOwnerBannerGuardPlugin(),
           createMainCjsEntryShimPlugin(),
           createProcessHostDevRebuildPlugin(),
@@ -229,10 +229,10 @@ export const electronViteConfig: UserConfig = {
       }
     },
     define: {
-      ORCA_BUILD_IDENTITY: ORCA_BUILD_IDENTITY_LITERAL,
-      ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
-      ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
-      ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      LOOM_BUILD_IDENTITY: LOOM_BUILD_IDENTITY_LITERAL,
+      LOOM_POSTHOG_WRITE_KEY: LOOM_POSTHOG_WRITE_KEY_LITERAL,
+      LOOM_DIAGNOSTICS_TOKEN_URL: LOOM_DIAGNOSTICS_TOKEN_URL_LITERAL,
+      LOOM_BUILD_COMMIT: LOOM_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -258,7 +258,7 @@ export const electronViteConfig: UserConfig = {
     // Shared node_modules installs must not share dependency optimization state across worktrees.
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
-      ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      LOOM_BUILD_COMMIT: LOOM_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     resolve: {

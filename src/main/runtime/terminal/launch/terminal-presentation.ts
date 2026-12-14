@@ -7,11 +7,11 @@ export function createTerminalRevealWarning(handle: string, error?: unknown): st
       : ''
   const status =
     error === undefined
-      ? 'no Orca window was available to focus it.'
-      : `Orca could not make it discoverable.${reason}`
+      ? 'no Loom window was available to focus it.'
+      : `Loom could not make it discoverable.${reason}`
   return [
     `Terminal ${handle} is running, but ${status}`,
-    `Run \`orca terminal switch --terminal ${handle}\` to ask Orca to show it.`
+    `Run \`loom terminal switch --terminal ${handle}\` to ask Loom to show it.`
   ].join(' ')
 }
 

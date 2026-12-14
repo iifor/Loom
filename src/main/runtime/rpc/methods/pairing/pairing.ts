@@ -1,19 +1,23 @@
+import {
+  DELEGATED_RUNTIME_DEVICE_SYNC_METHOD,
+  DelegatedRuntimeDeviceSyncParamsSchema
+} from '../../../../../shared/remote-runtime/pairing/delegated-runtime-device-contract'
 import { SHARE_SELF } from '../../../../../shared/bots/bot-share-rpc-methods'
 import { defineMethod } from '../../core'
 import {
-  DECLARE_ORCA_ACCOUNT_METHOD,
-  DeclareOrcaAccountParamsSchema
+  DECLARE_LOOM_ACCOUNT_METHOD,
+  DeclareLoomAccountParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 import {
   pairedCreatorInstanceOfTerminal,
   pairedCreatorOfTerminal
 } from '../../server/pairing/paired-terminal-creators'
 import {
-  ORCAD_DECLARE_CLIENT_METHOD,
-  ORCAD_PEER_DESKTOPS_METHOD,
-  OrcadDeclareClientParamsSchema,
-  OrcadPeerDesktopsParamsSchema
-} from '../../../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
+  LOOMD_DECLARE_CLIENT_METHOD,
+  LOOMD_PEER_DESKTOPS_METHOD,
+  LoomdDeclareClientParamsSchema,
+  LoomdPeerDesktopsParamsSchema
+} from '../../../../../shared/remote-runtime/loomd-lifecycle/loomd-peer-desktops-contract'
 import { RegisterDeviceKeyParamsSchema } from '../../../../../shared/remote-runtime/pairing/device-key-registration-contract'
 import { REGISTER_DEVICE_KEY_METHOD } from '../../../../../shared/remote-runtime/pairing/device-key-capability'
 import { EXCHANGE_PAIRING_TICKET_METHOD } from '../../../../../shared/remote-runtime/pairing/ticket-exchange-capability'
@@ -39,7 +43,7 @@ import {
 export const PAIRING_METHODS = [
   defineMethod({
     name: PAIRING_CREATE_OFFER_METHOD,
-    // Only this host's owner CLI gets the context; paired clients and phones never hold pairing-admin.
+    // Only this host's owner CLI gets the context; paired clients never hold pairing-admin.
     permission: 'pairing-admin',
     share: 'not-shared',
     params: PairingCreateOfferParamsSchema,
@@ -128,12 +132,12 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: DECLARE_ORCA_ACCOUNT_METHOD,
+    name: DECLARE_LOOM_ACCOUNT_METHOD,
     permission: 'device-self',
     share: 'not-shared',
-    params: DeclareOrcaAccountParamsSchema,
+    params: DeclareLoomAccountParamsSchema,
     handler: (params, ctx) => {
-      ctx.deviceSelf?.declareOrcaAccount(params.account, params.clientInstanceId)
+      ctx.deviceSelf?.declareLoomAccount(params.account, params.clientInstanceId)
       return {}
     }
   }),
@@ -150,11 +154,23 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: ORCAD_PEER_DESKTOPS_METHOD,
+    name: DELEGATED_RUNTIME_DEVICE_SYNC_METHOD,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: DelegatedRuntimeDeviceSyncParamsSchema,
+    handler: (params, ctx) => {
+      if (!ctx.delegatedRuntimeDevices) {
+        throw new Error('runtime_device_required')
+      }
+      return ctx.delegatedRuntimeDevices.sync(params.clients, params.clientInstanceId)
+    }
+  }),
+  defineMethod({
+    name: LOOMD_PEER_DESKTOPS_METHOD,
     // Paired desktops lack pairing-admin; they learn only other desktops' names, never credentials.
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcadPeerDesktopsParamsSchema,
+    params: LoomdPeerDesktopsParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.peerDesktops) {
         throw new Error('runtime_device_required')
@@ -163,10 +179,10 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: ORCAD_DECLARE_CLIENT_METHOD,
+    name: LOOMD_DECLARE_CLIENT_METHOD,
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcadDeclareClientParamsSchema,
+    params: LoomdDeclareClientParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.peerDesktops) {
         throw new Error('runtime_device_required')

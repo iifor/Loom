@@ -105,7 +105,7 @@ export function countRemoteDispatches(db: OrchestrationDb, runId: string | undef
   return row.count
 }
 
-/** This Orca's own receipt of the start proves its placement's asker asked for the attempt, when
+/** This Loom's own receipt of the start proves its placement's asker asked for the attempt, when
  *  the attempt's record names that asker: only then does its start outcome report where it was
  *  asked. Adoption alone proves no one. */
 export function markRemoteAskerProven(
@@ -116,12 +116,12 @@ export function markRemoteAskerProven(
   db.db
     .prepare(
       `UPDATE remote_dispatches SET asker_proven = 1
-       WHERE dispatch_id = ? AND creator_orca_session_id IS ? AND creator_handle IS ?
+       WHERE dispatch_id = ? AND creator_loom_session_id IS ? AND creator_handle IS ?
          AND creator_turn_source IS ?`
     )
     .run(
       dispatchId,
-      placement.creator_orca_session_id,
+      placement.creator_loom_session_id,
       placement.creator_handle,
       placement.creator_turn_source
     )
@@ -166,7 +166,7 @@ export function recordRemoteDispatchReport(
 }
 
 /**
- * One stop intent from this Orca: owed until the server's ordinary stop proves the worker and its
+ * One stop intent from this Loom: owed until the server's ordinary stop proves the worker and its
  * helpers stopped, even for a worker already finished, whose helpers may still run. A retry of an
  * intent keeps the count it was first given, so the server replays that stop instead of a new one.
  */

@@ -5,7 +5,7 @@ import { initializeJournalDomainDatabase } from './database/journal-domain-datab
 import {
   companions,
   fakeLease,
-  olderOrcaChat,
+  olderLoomChat,
   profile,
   queue
 } from './journal-legacy-retirement.test-fixture'
@@ -39,7 +39,7 @@ it('retires a journal v1.4.219 wrote, with or without its Stop pauses, upgraded 
     // A later build's writable open upgrades the rest of the file, never the pause table.
     (filename: string) => {
       v1_4_219Journal(filename, 'unopened', true)
-      olderOrcaChat(filename, 'continued-later')
+      olderLoomChat(filename, 'continued-later')
     }
   ]
   for (const original of shapes) {
@@ -182,7 +182,7 @@ it('saves progress and deletion of a journal with a historical shape under a lay
   many.readers.legacyProof = async (cursor) => {
     cursors.push(cursor)
     if (cursors.length > stopAfter) {
-      throw new Error('Orca quit')
+      throw new Error('Loom quit')
     }
     return read(cursor)
   }

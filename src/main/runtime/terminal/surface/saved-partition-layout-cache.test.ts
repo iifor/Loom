@@ -7,7 +7,7 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import {
   isLayoutCacheOracleError,
   LAYOUT_CACHE_ORACLE_ENV
@@ -36,7 +36,7 @@ import { WorkspaceLayoutProjection } from './workspace-layout-projection'
 const ownerSwitch = vi.hoisted(() => ({ main: true }))
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  get ORCA_LAYOUT_OWNER_IS_MAIN() {
+  get LOOM_LAYOUT_OWNER_IS_MAIN() {
     return ownerSwitch.main
   }
 }))
@@ -484,7 +484,7 @@ describe('saved-partition-layout-cache equivalence with full loadWorkspaceLayout
     expect(loadedB.layout.workspaces[key(1)]).toBe(loadedA.layout.workspaces[key(1)])
   })
 
-  it('bypasses the cache completely when ORCA_LAYOUT_OWNER_IS_MAIN is false', () => {
+  it('bypasses the cache completely when LOOM_LAYOUT_OWNER_IS_MAIN is false', () => {
     ownerSwitch.main = false
     const { session } = buildFleetWithChats()
     const owner = {}
@@ -527,7 +527,7 @@ describe('saved-partition-layout-cache equivalence with full loadWorkspaceLayout
     expect(afterPrune.layout.workspaces[key(1)]).not.toBe(afterForget.layout.workspaces[key(1)])
   })
 
-  it('verifies the cold-start unwatched shortcut against the runtime context under ORCA_LAYOUT_CACHE_ORACLE=1', async () => {
+  it('verifies the cold-start unwatched shortcut against the runtime context under LOOM_LAYOUT_CACHE_ORACLE=1', async () => {
     vi.resetModules()
     process.env[LAYOUT_CACHE_ORACLE_ENV] = '1'
     const { UnwatchedPartitionCache: OracleUnwatchedCache } =
@@ -596,7 +596,7 @@ describe('saved-partition-layout-cache equivalence with full loadWorkspaceLayout
     expect(afterHeld).not.toBe(afterBump)
   })
 
-  it('runs full-recompute oracle checks when ORCA_LAYOUT_CACHE_ORACLE=1 and throws if cached state drifts', async () => {
+  it('runs full-recompute oracle checks when LOOM_LAYOUT_CACHE_ORACLE=1 and throws if cached state drifts', async () => {
     vi.resetModules()
     process.env[LAYOUT_CACHE_ORACLE_ENV] = '1'
     const { readSavedPartitionLayout: readWithOracle } =

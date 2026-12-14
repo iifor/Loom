@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Compile the shared Desktop multi-dispatch `orca-runtime` Bun AOT binary covering:
-// - `orca` CLI (default mode + `--orca-internal-child cli`)
+// Compile the shared Desktop multi-dispatch `loom-runtime` Bun AOT binary covering:
+// - `loom` CLI (default mode + `--loom-internal-child cli`)
 // - `daemon-entry` & `daemon-relay-entry`
 // - `session-scanner-service-entry`
 // - `computer-sidecar`
@@ -29,7 +29,7 @@ function argValue(flag) {
   return index !== -1 && index + 1 < argv.length ? argv[index + 1] : null
 }
 
-const bunExecutable = process.env.ORCAD_BUN_EXECUTABLE || 'bun'
+const bunExecutable = process.env.LOOMD_BUN_EXECUTABLE || 'bun'
 const outDir = resolve(
   argValue('--out-dir') ?? argValue('--out') ?? join(ROOT, 'out', 'desktop-bun-aot')
 )
@@ -39,10 +39,10 @@ const keepFunctionSource = argv.includes('--keep-function-source')
 const isReleaseAsset = argv.includes('--release-asset')
 const exeSuffix = process.platform === 'win32' ? '.exe' : ''
 const binaryFileName = isReleaseAsset
-  ? `orca-runtime-${process.platform}-${process.arch}${exeSuffix}`
-  : `orca-runtime${exeSuffix}`
+  ? `loom-runtime-${process.platform}-${process.arch}${exeSuffix}`
+  : `loom-runtime${exeSuffix}`
 const runtimeBinPath = join(outDir, binaryFileName)
-const entryPoint = join(ROOT, 'config/scripts/desktop-build/orca-runtime-bun-entry.ts')
+const entryPoint = join(ROOT, 'config/scripts/desktop-build/loom-runtime-bun-entry.ts')
 
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 
@@ -62,9 +62,9 @@ const bunArgs = [
   ...(disableTrim ? [] : ['--trim']),
   ...(keepFunctionSource ? [] : ['--no-compile-function-source']),
   '--define',
-  `__ORCA_CLI_VERSION__=${JSON.stringify(cliVersion)}`,
+  `__LOOM_CLI_VERSION__=${JSON.stringify(cliVersion)}`,
   '--define',
-  '__ORCA_BUN_AOT__=true',
+  '__LOOM_BUN_AOT__=true',
   '--outfile',
   runtimeBinPath,
   ...externalModules.flatMap((mod) => ['--external', mod])
@@ -102,7 +102,7 @@ console.log(
 )
 
 if (shouldSmoke) {
-  const isolatedCwd = mkdtempSync(join(tmpdir(), 'orca-desktop-bun-aot-smoke-'))
+  const isolatedCwd = mkdtempSync(join(tmpdir(), 'loom-desktop-bun-aot-smoke-'))
   try {
     const runProbe = (label, args, extraEnv = {}) => {
       const start = performance.now()
@@ -121,14 +121,14 @@ if (shouldSmoke) {
       return { res, ms }
     }
 
-    const directVer = runProbe('orca-runtime --version', ['--version'])
+    const directVer = runProbe('loom-runtime --version', ['--version'])
     if (directVer.res.stdout.trim() !== cliVersion) {
       throw new Error(
-        `orca-runtime --version mismatch: expected ${cliVersion}, got ${directVer.res.stdout.trim()}`
+        `loom-runtime --version mismatch: expected ${cliVersion}, got ${directVer.res.stdout.trim()}`
       )
     }
-    const cliVer = runProbe('orca-runtime --orca-internal-child cli --version', [
-      '--orca-internal-child',
+    const cliVer = runProbe('loom-runtime --loom-internal-child cli --version', [
+      '--loom-internal-child',
       'cli',
       '--version'
     ])
@@ -138,20 +138,20 @@ if (shouldSmoke) {
       )
     }
     const daemonCheck = runProbe(
-      'orca-runtime --orca-internal-child daemon-entry (load-check)',
-      ['--orca-internal-child', 'daemon-entry'],
-      { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      'loom-runtime --loom-internal-child daemon-entry (load-check)',
+      ['--loom-internal-child', 'daemon-entry'],
+      { LOOM_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const relayCheck = runProbe(
-      'orca-runtime --orca-internal-child daemon-relay-entry (load-check)',
-      ['--orca-internal-child', 'daemon-relay-entry'],
-      { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      'loom-runtime --loom-internal-child daemon-relay-entry (load-check)',
+      ['--loom-internal-child', 'daemon-relay-entry'],
+      { LOOM_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const backendStart = performance.now()
     const backendUserData = join(isolatedCwd, 'backend-user-data')
     mkdirSync(backendUserData, { recursive: true })
     await new Promise((resolveBackend, rejectBackend) => {
-      const child = spawn(runtimeBinPath, ['--orca-internal-child', 'backend-entry'], {
+      const child = spawn(runtimeBinPath, ['--loom-internal-child', 'backend-entry'], {
         cwd: isolatedCwd,
         stdio: ['ignore', 'ignore', 'pipe', 'ipc']
       })
@@ -172,7 +172,7 @@ if (shouldSmoke) {
           return
         }
         // Answer minimal usage control RPCs so usage-role bootstrap completes cleanly.
-        if (raw.__orcaBackendIpc === 'port-msg' && raw.data?.type === 'request') {
+        if (raw.__loomBackendIpc === 'port-msg' && raw.data?.type === 'request') {
           const req = raw.data
           const result =
             req.method === 'usage.catalog'
@@ -181,18 +181,18 @@ if (shouldSmoke) {
                 ? false
                 : []
           child.send({
-            __orcaBackendIpc: 'port-msg',
+            __loomBackendIpc: 'port-msg',
             portId: raw.portId,
             data: { type: 'response', id: req.id, result }
           })
           return
         }
-        if (raw.__orcaBackendIpc === 'child' && raw.data?.type === 'ready') {
+        if (raw.__loomBackendIpc === 'child' && raw.data?.type === 'ready') {
           settled = true
           clearTimeout(timer)
           child.kill('SIGTERM')
           child.once('exit', () => resolveBackend())
-        } else if (raw.__orcaBackendIpc === 'child' && raw.data?.type === 'failed') {
+        } else if (raw.__loomBackendIpc === 'child' && raw.data?.type === 'failed') {
           settled = true
           clearTimeout(timer)
           child.kill('SIGKILL')
@@ -207,7 +207,7 @@ if (shouldSmoke) {
         }
       })
       child.send({
-        __orcaBackendIpc: 'parent',
+        __loomBackendIpc: 'parent',
         portIds: [1],
         data: {
           type: 'bootstrap',

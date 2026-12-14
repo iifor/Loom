@@ -76,8 +76,8 @@ const DETAIL_COPY: Record<WslHostStatusDetailCode, (values: Values) => string | 
     ),
   guestUnanswered: () =>
     translate('sidebar.wslHosts.statusDetails.guestUnanswered', DETAIL.guestUnanswered),
-  orcadUnanswered: () =>
-    translate('sidebar.wslHosts.statusDetails.orcadUnanswered', DETAIL.orcadUnanswered),
+  loomdUnanswered: () =>
+    translate('sidebar.wslHosts.statusDetails.loomdUnanswered', DETAIL.loomdUnanswered),
   restartGaveUp: ({ text, count: readCount }) => {
     const distro = text('distro')
     const count = readCount('count')

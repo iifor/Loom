@@ -16,8 +16,8 @@ import { buildAgentSessionContinuationPrompt } from '../../../../../shared/agent
 import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { NativeChatOrcaStopContext } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
-import type { NativeChatOrcaStopView } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
+import { NativeChatLoomStopContext } from '@/components/native-chat/messages/notices/native-chat-loom-stop-context'
+import type { NativeChatLoomStopView } from '@/components/native-chat/messages/notices/native-chat-loom-stop-context'
 import { resolveNativeChatSessionContext } from '@/components/native-chat/pane/routing/native-chat-session-context'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
@@ -44,7 +44,7 @@ export function NativeChatUsageLimitActionsProvider({
 }: {
   pane: Omit<NativeChatStructuredViewProps, 'mode'>
   directory: NativeChatFileLinkContext | null
-  view: NativeChatOrcaStopView
+  view: NativeChatLoomStopView
   recovery: {
     readCurrent: boolean
     canSwitchAccount: boolean | undefined
@@ -220,7 +220,7 @@ export function NativeChatUsageLimitActionsProvider({
   )
   return (
     <UsageLimitActionsContext.Provider value={actions}>
-      <NativeChatOrcaStopContext.Provider value={stopView}>
+      <NativeChatLoomStopContext.Provider value={stopView}>
         <NativeChatDock
           shown={dock.shown}
           active={pane.isVisible}
@@ -236,7 +236,7 @@ export function NativeChatUsageLimitActionsProvider({
             {children}
           </NativeChatUsageLimitDock>
         </NativeChatDock>
-      </NativeChatOrcaStopContext.Provider>
+      </NativeChatLoomStopContext.Provider>
       {request ? (
         <AgentSessionContinuationDialog
           open

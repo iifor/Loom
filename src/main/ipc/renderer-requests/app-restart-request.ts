@@ -3,8 +3,8 @@ import { isDashboardPopoutRenderer } from '../../window/dashboard-popout-window'
 import { isWorkspaceSpaceWindowRenderer } from '../../window/workspace-space-window'
 import { getTrustedUIRendererWebContents, isTrustedUIRenderer } from '../ui'
 
-/** Orca's own app windows; webviews, guests and other windows never qualify. */
-export function isOrcaAppWindowRenderer(sender: WebContents): boolean {
+/** Loom's own app windows; webviews, guests and other windows never qualify. */
+export function isLoomAppWindowRenderer(sender: WebContents): boolean {
   return (
     isTrustedUIRenderer(sender) ||
     isWorkspaceSpaceWindowRenderer(sender) ||
@@ -20,7 +20,7 @@ export function routeAppRestartRequest(sender: WebContents): 'restart' | 'handed
   if (isTrustedUIRenderer(sender)) {
     return 'restart'
   }
-  if (!isOrcaAppWindowRenderer(sender)) {
+  if (!isLoomAppWindowRenderer(sender)) {
     throw new Error('Unauthorized app restart request')
   }
   const mainWindowRenderer = getTrustedUIRendererWebContents()

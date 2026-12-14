@@ -19,7 +19,7 @@ import {
 } from '@/runtime/teammate-view/teammate-view-owner'
 import { useTeammateViewLifetime } from '@/runtime/teammate-view/teammate-view-lifetime'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/loom-profiles/constants'
 import { SESSION_TABS_PERSON_LIST_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import type { Bot } from '../../../../shared/bot-types'
 import { useBotPeoplePick } from './BotPersonPickItems'

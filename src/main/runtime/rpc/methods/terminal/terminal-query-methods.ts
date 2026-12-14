@@ -4,14 +4,14 @@ import {
 } from '../../../session-tabs/person/person-workspace-target'
 import { defineMethod } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { remoteFileContentBudget } from '../files/files-remote-content-budget'
 import { remoteRpcResultExceedsContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-server'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionAddress
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+  formatLoomSessionAddress,
+  type LoomSessionAddress
+} from '../../../../../shared/agent-session/identity/loom-session-address'
 import {
   TerminalAgentId,
   TerminalHandle,
@@ -35,7 +35,7 @@ export const TERMINAL_QUERY_METHODS = [
     handler: async (params, { runtime, callerScope }) => {
       // Switch point: main places the swept workspace's live terminals itself, so this listing
       // names their panes and the window's sweep only reads it.
-      if (ORCA_LAYOUT_OWNER_IS_MAIN && params.placeUnshownLiveTerminals && params.worktree) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN && params.placeUnshownLiveTerminals && params.worktree) {
         await runtime.placeUnshownLiveTerminalsOf(params.worktree)
       }
       const includePreview = params.includePreview !== false
@@ -92,7 +92,7 @@ export const TERMINAL_QUERY_METHODS = [
     handler: async (
       params,
       { runtime, callerScope }
-    ): Promise<{ orcaSessionId: OrcaSessionAddress | null }> => {
+    ): Promise<{ loomSessionId: LoomSessionAddress | null }> => {
       // The caller's own list in the workspace: a teammate's sleeping pane is saved in theirs.
       const { list } = resolveTabListTarget(runtime.bots.list(), params.worktreeId, callerScope)
       // Re-read on each look: the pane may wake or sleep while the worker answers.
@@ -103,7 +103,7 @@ export const TERMINAL_QUERY_METHODS = [
             params.paneKey
           ]
       )
-      return { orcaSessionId: id ? formatOrcaSessionAddress(id) : null }
+      return { loomSessionId: id ? formatLoomSessionAddress(id) : null }
     }
   }),
   defineMethod({

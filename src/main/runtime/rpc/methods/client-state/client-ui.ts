@@ -9,8 +9,8 @@ import {
   omitPairingLocalUiFields,
   type PairedUiState
 } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
-import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
+import type { PersistedUIState } from '../../../../../shared/loom-profiles/persisted-ui-state-types'
+import { isWorkspaceHostScope } from '../../../../../shared/loomd-migration/loomd-migration-client-state-value-validation'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
@@ -121,7 +121,7 @@ export const CLIENT_UI_METHODS = [
     params: SettingsUpdate,
     handler: async (params, context) => {
       const { runtime, callerScope, clientKind, caller, plugin } = context
-      // A person at a paired desktop app: never the orca CLI (this host's or a pairing's), a phone or a browser.
+      // A person at a paired desktop app: never the loom CLI (this host's or a pairing's), a phone or a browser.
       if (
         PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.some((key) => params[key] !== undefined) &&
         !(
@@ -131,7 +131,7 @@ export const CLIENT_UI_METHODS = [
           isPersonCaller(context)
         )
       ) {
-        throw new InvalidArgumentError('Change this setting from the Orca desktop app.')
+        throw new InvalidArgumentError('Change this setting from the Loom desktop app.')
       }
       if (
         (params.automaticAccountSwitching !== undefined ||
@@ -139,11 +139,11 @@ export const CLIENT_UI_METHODS = [
           params.pausedAccounts !== undefined) &&
         (clientKind === 'mobile' || plugin || isAgentRpcCaller(caller))
       ) {
-        throw new Error('Change automatic account switching from Orca Settings on desktop.')
+        throw new Error('Change automatic account switching from Loom Settings on desktop.')
       }
-      // The URL names the server that receives ORCA_GITEA_TOKEN, so only a person may repoint it.
+      // The URL names the server that receives LOOM_GITEA_TOKEN, so only a person may repoint it.
       if (params.giteaApiBaseUrl !== undefined && (plugin || isAgentRpcCaller(caller))) {
-        throw new InvalidArgumentError('Change the Gitea server URL from Orca Settings.')
+        throw new InvalidArgumentError('Change the Gitea server URL from Loom Settings.')
       }
       if (params.botsEnabled !== undefined) {
         assertTeamAllowsBots()

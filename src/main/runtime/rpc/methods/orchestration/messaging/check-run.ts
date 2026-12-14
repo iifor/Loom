@@ -1,7 +1,7 @@
 import type { MessageRow, MessageType } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { MailboxDeliveryBatch } from '../../../../orchestration/db/messages/role-mailbox-delivery'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import type { RpcContext } from '../../../core'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { formatMessageBanner } from '../../../../orchestration/mailbox/formatting/message-formatting'
@@ -25,7 +25,7 @@ import { checkRunPendingMail, type RecoveredRunChecker } from './check-run-pendi
 import type { CheckMailReconciliation } from './check-mail-reconciliation'
 import { withTakenRunCheckNext } from '../receipt-next'
 import { FEDERATION_RELAY_WAIT_REARM_MS } from '../../../../orchestration/federation/relay/federation-relay-scheduler'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorLoomSessionId } from '../../../../orchestration/db/runs/run-coordinator-loom-session'
 import { resolveRunMailboxAudienceReader } from './check-mail-audience'
 import { ORCHESTRATION_MESSAGE_WAIT_DEFAULT_TIMEOUT_MS } from '../../../../../../shared/orchestration/mailbox/orchestration-message-wait-timeout'
 
@@ -34,7 +34,7 @@ type CheckParamsInput = z.infer<typeof CheckParams>
 export async function checkRunMailbox(
   args: {
     params: CheckParamsInput
-    runtime: OrcaRuntimeService
+    runtime: LoomRuntimeService
     db: OrchestrationDb
     handle: string
     paneKey: string | undefined
@@ -168,7 +168,7 @@ export async function checkRunMailbox(
     db,
     runId: run.id,
     consumerGeneration: generation,
-    sessionId: args.reader?.sessionId ?? currentRunCoordinatorOrcaSessionId(run) ?? undefined
+    sessionId: args.reader?.sessionId ?? currentRunCoordinatorLoomSessionId(run) ?? undefined
   })
   const readPeek = () =>
     audienceReader

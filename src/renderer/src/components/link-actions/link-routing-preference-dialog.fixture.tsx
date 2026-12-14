@@ -6,7 +6,7 @@ import { useLinkRoutingPreferenceDialog } from './link-routing-preference-dialog
 function AskOnMount({ openLinksInAppDefault }: { openLinksInAppDefault: boolean }): null {
   const requestPreference = useLinkRoutingPreferenceDialog()
   useEffect(() => {
-    void requestPreference({ url: 'https://github.com/stablyai/orca', openLinksInAppDefault })
+    void requestPreference({ url: 'https://github.com/iifor/Loom', openLinksInAppDefault })
   }, [openLinksInAppDefault, requestPreference])
   return null
 }
@@ -24,6 +24,6 @@ function dialogFixture(openLinksInAppDefault: boolean) {
   })
 }
 
-export const openInOrca = dialogFixture(false)
+export const openInLoom = dialogFixture(false)
 
-export const keepInOrca = dialogFixture(true)
+export const keepInLoom = dialogFixture(true)

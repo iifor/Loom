@@ -25,7 +25,7 @@ afterEach(async () => {
 })
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), 'orca-local-provider-copy-')))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'loom-local-provider-copy-')))
   directories.push(directory)
   return directory
 }

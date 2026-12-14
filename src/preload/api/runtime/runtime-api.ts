@@ -3,7 +3,7 @@ import type {
   RendererStatusPublication,
   RendererStatusAck
 } from '../../../shared/agent-status/renderer-status-publication'
-import type { ManagedOrcadPreloadApi } from './managed-orcad-api'
+import type { ManagedLoomdPreloadApi } from './managed-loomd-api'
 import type { RuntimePortForwardsPreloadApi } from './runtime-port-forwards-api'
 import type { WslHostsPreloadApi } from '../wsl/wsl-hosts-api'
 import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -28,7 +28,7 @@ import type {
   BrowserClientHostViewerChangedEvent
 } from '../../../shared/browser/client-hosting/browser-client-host-placement'
 import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
-import type { WslOrcadAccountNotAppliedEvent } from '../../../shared/remote-runtime/wsl-hosts/wsl-orcad-account-notice'
+import type { WslLoomdAccountNotAppliedEvent } from '../../../shared/remote-runtime/wsl-hosts/wsl-loomd-account-notice'
 
 export type RuntimeEnvironmentSubscriptionHandle = {
   unsubscribe: () => void
@@ -153,7 +153,7 @@ export type RuntimeApi = {
     ) => () => void
     // Absent in the web client, which has no desktop account shim.
     onWslAccountNotApplied?: (
-      callback: (event: WslOrcadAccountNotAppliedEvent) => void
+      callback: (event: WslLoomdAccountNotAppliedEvent) => void
     ) => () => void
     prepareBrowserClientHostPlacement: (
       args: BrowserClientHostPlacementPreparationRequest
@@ -174,9 +174,9 @@ export type RuntimeApi = {
       responseTimeoutMs?: number
       expectedEnvironmentPairingRevision?: number
       expectedEnvironmentRuntimeId?: string
-      /** A poll: no use of an idle WSL host, and never wakes one Orca stopped idle. */
+      /** A poll: no use of an idle WSL host, and never wakes one Loom stopped idle. */
       background?: boolean
-      /** The user asked for it: it may wake a WSL host Orca stopped idle. */
+      /** The user asked for it: it may wake a WSL host Loom stopped idle. */
       wake?: boolean
       /** An orchestration write's retry key: the host keeps its receipt and replays it. */
       orchestrationRequestId?: string
@@ -202,7 +202,7 @@ export type RuntimeApi = {
       }
     ) => Promise<RuntimeEnvironmentSubscriptionHandle>
     // Only desktop clients deploy servers over SSH.
-    managedOrcad?: ManagedOrcadPreloadApi
+    managedLoomd?: ManagedLoomdPreloadApi
     // Only desktop clients listen on their own loopback for a server's ports.
     portForwards?: RuntimePortForwardsPreloadApi
     // Only Windows desktops (or e2e fakes) host WSL distros.

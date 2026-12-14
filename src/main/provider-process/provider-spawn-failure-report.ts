@@ -1,4 +1,4 @@
-export const PROVIDER_SPAWN_FAILURE_MARKER = '[orca-provider-supervisor] spawn failed: '
+export const PROVIDER_SPAWN_FAILURE_MARKER = '[loom-provider-supervisor] spawn failed: '
 
 type SpawnFailureReport = { thrown: boolean; code: string; message: string }
 

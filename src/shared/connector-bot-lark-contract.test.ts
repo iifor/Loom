@@ -109,8 +109,8 @@ describe('Feishu / Lark contracts and bot schema', () => {
       { id: 'U123', name: 'Pat', source: 'slack', workspaceId: 'T1' }
     ])
 
-    const stamped = stampBotLinkOwners(existing, updated, () => 'orca_user_1')
-    expect(botLarkApps(stamped)[0]?.ownerUserId).toBe('orca_user_1')
+    const stamped = stampBotLinkOwners(existing, updated, () => 'loom_user_1')
+    expect(botLarkApps(stamped)[0]?.ownerUserId).toBe('loom_user_1')
   })
 
   it('formats Lark conversation place text as a thread', () => {

@@ -1,4 +1,4 @@
-import { RELAY_DEFAULT_REGION } from '@orca-cloud/relay-contract/relay-regions'
+import { RELAY_DEFAULT_REGION } from '@loom-cloud/relay-contract/relay-regions'
 import type { RelayDatabase, SqlRow } from '../database/database.js'
 import { REGIONAL_REHOME_ABORT_REPORT_WINDOW_MS } from './regional-rehome/regional-rehome-abort-reason.js'
 
@@ -141,7 +141,7 @@ export function formatAssignmentInventorySnapshot(
 ): string[] {
   const lines = snapshot.cells.map(
     (cell) =>
-      `[orca-relay] cell inventory cellId=${cell.cellId}` +
+      `[loom-relay] cell inventory cellId=${cell.cellId}` +
       ` region=${cell.region}` +
       ` admission=${cell.admissionState} enabled=${cell.enabled}` +
       ` capacity=${cell.capacityRequests} reserved=${cell.reservedRequests}` +
@@ -149,14 +149,14 @@ export function formatAssignmentInventorySnapshot(
       ` heartbeatAgeMs=${cell.heartbeatAgeMs ?? 'none'}`
   )
   lines.push(
-    `[orca-relay] lease inventory leases=${snapshot.activityLeases.total}` +
+    `[loom-relay] lease inventory leases=${snapshot.activityLeases.total}` +
       ` expiredLeases=${snapshot.activityLeases.expired}` +
       ` leaseRequestUnits=${snapshot.activityLeases.requestUnits}` +
       ` outstandingReservations=${snapshot.connectionReservations.outstanding}` +
       ` lateArrivalDebt=${snapshot.connectionReservations.lateArrivalDebt}`
   )
   lines.push(
-    `[orca-relay] regional rehome inventory active=${snapshot.regionalRehomes.active}` +
+    `[loom-relay] regional rehome inventory active=${snapshot.regionalRehomes.active}` +
       ` awaitingReceipt=${snapshot.regionalRehomes.awaitingReceipt}` +
       ` targetRegistered=${snapshot.regionalRehomes.targetRegistered}` +
       ` completedLast24Hours=${snapshot.regionalRehomes.completedLast24Hours}` +

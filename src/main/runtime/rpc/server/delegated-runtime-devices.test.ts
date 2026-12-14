@@ -6,30 +6,30 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { callerScopeOf } from './pairing/device-principal'
-import { droppedDelegatedPhones } from './pairing/delegated-mobile-devices'
+import { droppedDelegatedClients } from './pairing/delegated-runtime-clients'
 import { EPHEMERAL_DEVICE_IDLE_MS } from './pairing/ephemeral-device-rows'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoomRuntimeRpcServer } from './runtime-rpc'
 
-const wslOrcad = vi.hoisted(() => ({ is: true }))
-vi.mock('./pairing/wsl-orcad-runtime-children', () => ({
-  hostsRuntimeChildren: () => wslOrcad.is
+const wslLoomd = vi.hoisted(() => ({ is: true }))
+vi.mock('./pairing/wsl-loomd-runtime-children', () => ({
+  hostsRuntimeChildren: () => wslLoomd.is
 }))
 beforeEach(() => {
-  wslOrcad.is = true
+  wslLoomd.is = true
 })
 
 const client = {
-  phoneKey: 'laptop-on-windows',
+  clientKey: 'laptop-on-windows',
   name: 'Laptop via Windows',
   scope: 'runtime' as const
 }
-const phone = { phoneKey: 'phone-on-windows', name: 'Pixel via Windows' }
+const browser = { ...client, browser: true as const }
 
 function wslHost() {
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoomRuntimeRpcServer({
+    runtime: new LoomRuntimeService(),
     methods: [],
     userDataPath: mkdtempSync(join(tmpdir(), 'delegated-runtime-devices-'))
   })
@@ -37,22 +37,21 @@ function wslHost() {
   const registry = server['deviceRegistry']!
   const windows = registry.addDevice('Windows desktop', 'runtime')
   registry.updateLastSeen(windows.deviceId)
-  const sync = (parentDeviceId: string, phones: (typeof client | typeof phone)[]) =>
-    server['syncDelegatedMobileDevices'](parentDeviceId, phones)
+  const sync = (parentDeviceId: string, phones: (typeof client | typeof browser)[]) =>
+    server['syncDelegatedRuntimeDevices'](parentDeviceId, phones)
   return { server, registry, windows, sync }
 }
 
 describe('a relayed desktop/web client on the WSL host', () => {
   it('is a runtime child of the desktop pairing, with none of its grants', () => {
     const { registry, windows, sync } = wslHost()
-    const { devices } = sync(windows.deviceId, [phone, client])
-    const child = registry.getDevice(devices[1]!.deviceId)!
+    const { devices } = sync(windows.deviceId, [client])
+    const child = registry.getDevice(devices[0]!.deviceId)!
     expect(child).toMatchObject({
       scope: 'runtime',
       parentDeviceId: windows.deviceId
     })
-    expect(registry.getDevice(devices[0]!.deviceId)?.scope).toBe('mobile')
-    expect(registry.validateToken(devices[1]!.token)?.deviceId).toBe(child.deviceId)
+    expect(registry.validateToken(devices[0]!.token)?.deviceId).toBe(child.deviceId)
     // No pairing-admin or desktop-control reaches it.
     expect(callerScopeOf(child)).toEqual({
       kind: 'runtime-paired',
@@ -63,16 +62,16 @@ describe('a relayed desktop/web client on the WSL host', () => {
   it('is never minted by a phone, nor by a runtime child', () => {
     const { server, registry, windows, sync } = wslHost()
     const ownPhone = registry.addDevice('Phone', 'mobile')
-    expect(registry.upsertDelegatedMobileDevices(ownPhone, [client])).toEqual([])
+    expect(registry.upsertDelegatedRuntimeDevices(ownPhone, [client])).toEqual([])
     expect(() => sync(ownPhone.deviceId, [client])).toThrow('delegated_device_parent_unavailable')
 
     const [child] = sync(windows.deviceId, [client]).devices
     const childRow = registry.getDevice(child!.deviceId)!
-    expect(registry.upsertDelegatedMobileDevices(childRow, [client, phone])).toEqual([])
+    expect(registry.upsertDelegatedRuntimeDevices(childRow, [client])).toEqual([])
     expect(() => sync(childRow.deviceId, [client])).toThrow('delegated_device_parent_unavailable')
     // Its socket gets no sync context at all.
     expect(
-      server['pairedDeviceContext'](childRow, undefined, undefined).delegatedMobileDevices
+      server['pairedDeviceContext'](childRow, undefined, undefined).delegatedRuntimeDevices
     ).toBeUndefined()
     expect(registry.listDevices().filter((d) => d.parentDeviceId === childRow.deviceId)).toEqual([])
   })
@@ -92,30 +91,28 @@ describe('a relayed desktop/web client on the WSL host', () => {
     const { registry, windows, sync } = wslHost()
     const [child] = sync(windows.deviceId, [client]).devices
     // Revoked on the Windows desktop: its next sync omits the client.
-    sync(windows.deviceId, [phone])
+    sync(windows.deviceId, [])
     expect(registry.getDevice(child!.deviceId)).toBeNull()
 
-    // The same key asked as a phone is a new mobile row; the runtime one is dropped, not narrowed.
+    // Switching to a browser session must not reuse the desktop credential.
     const [again] = sync(windows.deviceId, [client]).devices
-    const [asPhone] = sync(windows.deviceId, [
-      { phoneKey: client.phoneKey, name: client.name }
-    ]).devices
-    expect(asPhone!.deviceId).not.toBe(again!.deviceId)
+    const [tab] = sync(windows.deviceId, [browser]).devices
+    expect(tab!.deviceId).not.toBe(again!.deviceId)
     expect(registry.getDevice(again!.deviceId)).toBeNull()
-    expect(registry.getDevice(asPhone!.deviceId)?.scope).toBe('mobile')
+    expect(registry.getDevice(tab!.deviceId)?.delegatedBrowser).toBe(true)
     expect(
-      droppedDelegatedPhones(registry.listDevices(), windows.deviceId, [client], undefined).map(
+      droppedDelegatedClients(registry.listDevices(), windows.deviceId, [client], undefined).map(
         (d) => d.deviceId
       )
-    ).toEqual([asPhone!.deviceId])
+    ).toEqual([tab!.deviceId])
   })
 
-  it('is minted only by an orcad deployed in WSL; any other host drops it', () => {
+  it('is minted only by a loomd deployed in WSL; any other host drops it', () => {
     const { registry, windows, sync } = wslHost()
     const [child] = sync(windows.deviceId, [client]).devices
-    wslOrcad.is = false
-    const { devices } = sync(windows.deviceId, [phone, client])
-    expect(devices.map((device) => device.phoneKey)).toEqual([phone.phoneKey])
+    wslLoomd.is = false
+    const { devices } = sync(windows.deviceId, [client])
+    expect(devices.map((device) => device.clientKey)).toEqual([])
     expect(registry.getDevice(child!.deviceId)).toBeNull()
   })
 
@@ -128,18 +125,18 @@ describe('a relayed desktop/web client on the WSL host', () => {
       { ephemeral: true }
     )
     expect(() => sync(tab.deviceId, [client])).toThrow('delegated_device_parent_unavailable')
-    expect(registry.upsertDelegatedMobileDevices(tab, [client, phone])).toEqual([])
-    expect(server['pairedDeviceContext'](tab, undefined, undefined).delegatedMobileDevices).toBe(
+    expect(registry.upsertDelegatedRuntimeDevices(tab, [client])).toEqual([])
+    expect(server['pairedDeviceContext'](tab, undefined, undefined).delegatedRuntimeDevices).toBe(
       undefined
     )
     // The desktop's own row over a socket whose upgrade carried an Origin is a browser too.
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the gate reads only the socket's transport.
     const browserSocket = { transport: { transport: 'direct', hasUpgradeOrigin: true } } as never
     expect(
-      server['pairedDeviceContext'](windows, browserSocket, undefined).delegatedMobileDevices
+      server['pairedDeviceContext'](windows, browserSocket, undefined).delegatedRuntimeDevices
     ).toBeUndefined()
     expect(
-      server['pairedDeviceContext'](windows, undefined, undefined).delegatedMobileDevices
+      server['pairedDeviceContext'](windows, undefined, undefined).delegatedRuntimeDevices
     ).toBeDefined()
     // Nothing hangs off the session-only key, so pruning it leaves no child behind.
     expect(registry.listDevices().filter((d) => d.parentDeviceId === tab.deviceId)).toEqual([])

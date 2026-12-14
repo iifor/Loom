@@ -7,8 +7,8 @@ import type { resolveHostStructuredAgentCreateSupport } from './structured-agent
 import { structuredAgentRuntimeMetadata } from '../installation/structured-agent-runtime-metadata'
 
 /** Whether a new chat of `agent` can start at `location`, in the folder `workspacePath` names.
- *  `requireInstalledChatProgram` is for launches with no chat tab to offer Orca's install;
- *  `requireChatToolIdentity`, for a chat that must run Orca commands as itself. */
+ *  `requireInstalledChatProgram` is for launches with no chat tab to offer Loom's install;
+ *  `requireChatToolIdentity`, for a chat that must run Loom commands as itself. */
 export async function structuredAgentCreateSupportAt(
   input: Parameters<typeof resolveHostStructuredAgentCreateSupport>[0] & {
     location: AgentSessionExecutionLocation
@@ -21,7 +21,7 @@ export async function structuredAgentCreateSupportAt(
 ): Promise<
   StructuredAgentCreateSupportReply & {
     installation?: AgentCliInstallationProblem
-    /** Why the chat's tools would not run Orca commands as the chat; host-side only. */
+    /** Why the chat's tools would not run Loom commands as the chat; host-side only. */
     chatToolIdentityGap?: string
   }
 > {

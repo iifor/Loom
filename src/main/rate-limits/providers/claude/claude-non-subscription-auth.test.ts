@@ -48,7 +48,7 @@ async function detects(
   files: Files,
   env: { shell?: Record<string, string>; process?: Record<string, string> } = {}
 ): Promise<boolean> {
-  const home = mkdtempSync(join(tmpdir(), 'orca-claude-billing-'))
+  const home = mkdtempSync(join(tmpdir(), 'loom-claude-billing-'))
   homes.push(home)
   const configDir = join(home, '.claude')
   mkdirSync(configDir)

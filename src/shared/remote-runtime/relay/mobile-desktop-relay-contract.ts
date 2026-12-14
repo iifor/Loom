@@ -1,10 +1,9 @@
 import {
-  DELEGATED_MOBILE_DEVICE_SYNC_ORIGIN_RUNTIME_CAPABILITY,
-  DELEGATED_MOBILE_DEVICES_RUNTIME_CAPABILITY,
+  DELEGATED_RUNTIME_DEVICE_SYNC_ORIGIN_RUNTIME_CAPABILITY,
+  DELEGATED_CLIENTS_RUNTIME_CAPABILITY,
   DELEGATED_RUNTIME_DEVICES_RUNTIME_CAPABILITY
-} from '../pairing/delegated-mobile-device-contract'
-import { DELEGATED_PHONE_SERVER_OFFER_RUNTIME_CAPABILITY } from '../pairing/delegated-phone-server-offer-contract'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../sidebar-list/feed/sidebar-inputs-switch'
+} from '../pairing/delegated-runtime-device-contract'
+import { LOOM_SIDEBAR_INPUTS_IS_MAIN } from '../../sidebar-list/feed/sidebar-inputs-switch'
 
 // Send executionHost only after capability negotiation: older desktops ignore it and would execute locally.
 export const MOBILE_DESKTOP_RELAY_RUNTIME_CAPABILITY = 'mobile.desktop-relay.v1' as const
@@ -36,17 +35,16 @@ export const RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY = 'runtime.client-relay.v1'
 
 /** A desktop relays a phone to a server that mints delegated phone devices; each side advertises. */
 export const MOBILE_RELAY_RUNTIME_CAPABILITIES = [
-  DELEGATED_MOBILE_DEVICES_RUNTIME_CAPABILITY,
-  DELEGATED_MOBILE_DEVICE_SYNC_ORIGIN_RUNTIME_CAPABILITY,
+  DELEGATED_CLIENTS_RUNTIME_CAPABILITY,
+  DELEGATED_RUNTIME_DEVICE_SYNC_ORIGIN_RUNTIME_CAPABILITY,
   DELEGATED_RUNTIME_DEVICES_RUNTIME_CAPABILITY,
-  DELEGATED_PHONE_SERVER_OFFER_RUNTIME_CAPABILITY,
   MOBILE_DESKTOP_RELAY_RUNTIME_CAPABILITY,
   MOBILE_RELAY_HOST_WORKTREE_DELTAS_RUNTIME_CAPABILITY,
   MOBILE_RELAY_HOSTS_CHANGED_EVENT_RUNTIME_CAPABILITY,
   MOBILE_RELAY_HOST_ROWS_CHANGED_EVENT_RUNTIME_CAPABILITY,
   MOBILE_RELAY_HOST_ROWS_TOO_LARGE_RUNTIME_CAPABILITY,
   // Why: the main-owned paired-server rows producer still reads full lists, so those builds don't claim it.
-  ...(ORCA_SIDEBAR_INPUTS_IS_MAIN
+  ...(LOOM_SIDEBAR_INPUTS_IS_MAIN
     ? []
     : ([MOBILE_RELAY_HOST_ROWS_SERVER_DELTA_RUNTIME_CAPABILITY] as const))
 ] as const

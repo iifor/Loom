@@ -34,7 +34,7 @@ const KIM_SHARE = {
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-bot-turn-notes-'))
+  directory = mkdtempSync(join(tmpdir(), 'loom-bot-turn-notes-'))
   writeFileSync(join(directory, 'SOUL.md'), '# Bot\n')
   writeFileSync(join(directory, 'MEMORY.md'), '# Memory\n')
   db = new OrchestrationDb(join(directory, 'orchestration.db'))

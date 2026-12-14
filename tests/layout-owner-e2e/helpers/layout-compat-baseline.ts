@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Page, TestInfo } from '@stablyai/playwright-test'
-import { expect } from './orca-app'
+import { expect } from './loom-app'
 import type { RuntimeClient } from '../../../src/cli/runtime/client'
 import { decodePairingOffer } from '../../../src/shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../src/shared/remote-runtime/pairing/paired-runtime-connection'
@@ -25,7 +25,7 @@ const BASELINE_FILE = path.join(
   'layout-compat-baselines.json'
 )
 /** Also writes each observation here, one file per scenario and platform, to record a baseline. */
-export const LAYOUT_COMPAT_REPORT_DIR_ENV = 'ORCA_LAYOUT_COMPAT_REPORT_DIR'
+export const LAYOUT_COMPAT_REPORT_DIR_ENV = 'LOOM_LAYOUT_COMPAT_REPORT_DIR'
 
 type BaselineFile = { scenarios: Record<string, Partial<Record<NodeJS.Platform, unknown>>> }
 

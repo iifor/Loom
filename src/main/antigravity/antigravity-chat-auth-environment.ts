@@ -7,7 +7,7 @@ import { agentPlatformEnvironment } from './antigravity-agent-platform-project'
 import { readAntigravityChatApiKey } from './antigravity-chat-api-key-store'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 
-/** Credentials Orca supplies for the chat's account type, over what the launch environment has. */
+/** Credentials Loom supplies for the chat's account type, over what the launch environment has. */
 export async function antigravityChatAuthEnvironment(
   auth: AntigravityChatAuthConfig,
   env: Readonly<Record<string, string>>
@@ -20,8 +20,8 @@ export async function antigravityChatAuthEnvironment(
   return auth.method === 'agent-platform' ? agentPlatformEnvironment(auth, env) : {}
 }
 
-/** The account type Orca's Chat saves, for a launch that reads it: Orca's server, and agy on the
- *  home Orca owns for key chats; undefined for any other launch. Throws while a save
+/** The account type Loom's Chat saves, for a launch that reads it: Loom's server, and agy on the
+ *  home Loom owns for key chats; undefined for any other launch. Throws while a save
  *  is still landing or the saved value is malformed. */
 export function launchAntigravityChatAuth(
   spec: Pick<AcpLaunchSpec, 'agent' | 'authMethod' | 'readsAntigravityChatAuth'>,

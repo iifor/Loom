@@ -2,7 +2,7 @@ import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import { DISPATCH_CONTEXT_COLUMNS } from '../row-column-lists'
 
 // A starting Dispatch names its terminal only in its start options until its authority attaches.
@@ -21,7 +21,7 @@ const STARTING_ON_TERMINAL_SQL = `SELECT ${DISPATCH_CONTEXT_COLUMNS.map((column)
     AND (${START_TERMINAL_SQL}) = ?
   ORDER BY d.rowid LIMIT 1`
 
-type ClaimRuntime = Pick<OrcaRuntimeService, 'getTerminalPaneKey' | 'getRuntimeId'>
+type ClaimRuntime = Pick<LoomRuntimeService, 'getTerminalPaneKey' | 'getRuntimeId'>
 
 type TerminalClaim = {
   dispatchId: string
@@ -143,7 +143,7 @@ function terminalBusyError(
   const followUp = claim.followUpOf ? `, the follow-up of Dispatch ${claim.followUpOf}` : ''
   return new OrchestrationError(
     'terminal_busy',
-    `${busy}${followUp} (task ${claim.taskId}${title ? ` "${title}"` : ''}) is still open on it. To answer it or give it more work, use your Orca CLI's \`orchestration send --to dispatch:${claim.dispatchId} --subject "<topic>" --body "<message>"\`; to replace it, run \`orchestration worker-stop --dispatch ${claim.dispatchId}\` and then start again. No effects were applied.`,
+    `${busy}${followUp} (task ${claim.taskId}${title ? ` "${title}"` : ''}) is still open on it. To answer it or give it more work, use your Loom CLI's \`orchestration send --to dispatch:${claim.dispatchId} --subject "<topic>" --body "<message>"\`; to replace it, run \`orchestration worker-stop --dispatch ${claim.dispatchId}\` and then start again. No effects were applied.`,
     data
   )
 }

@@ -1,18 +1,18 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
-import { autoUpdateManagedOrcadEnvironment } from '../../managed-server/lifecycle/orcad-managed-auto-update'
-import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
+import { autoUpdateManagedLoomdEnvironment } from '../../managed-server/lifecycle/loomd-managed-auto-update'
+import { requireManagedLoomdTargetStore } from '../../managed-server/lifecycle/loomd-managed-runtime-context'
 import {
-  orcadUpdateFailedThisLaunch,
-  recordOrcadUpdateFailedThisLaunch
-} from '../../managed-server/lifecycle/orcad-managed-update-failure-memory'
+  loomdUpdateFailedThisLaunch,
+  recordLoomdUpdateFailedThisLaunch
+} from '../../managed-server/lifecycle/loomd-managed-update-failure-memory'
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
-  const registry = requireManagedOrcadTargetStore()
+  const registry = requireManagedLoomdTargetStore()
   const appVersion = getAppEnvironment().getVersion()
   return {
     autoUpdate: async (environmentId, options) =>
-      await autoUpdateManagedOrcadEnvironment(userDataPath, {
+      await autoUpdateManagedLoomdEnvironment(userDataPath, {
         environmentId,
         appVersion,
         ...options
@@ -23,11 +23,11 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
       return failure?.appVersion === appVersion ? failure.reason : null
     },
     // Only attempted failures suppress retry; keep launch-only state out of peer-published SshTarget.
-    failedThisLaunch: (target) => orcadUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
+    failedThisLaunch: (target) => loomdUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
     recordUpdateFailure: (target, reason) => {
-      recordOrcadUpdateFailedThisLaunch(
+      recordLoomdUpdateFailedThisLaunch(
         { kind: 'ssh', id: target.id },
-        { code: 'orcad_update_failed', reason }
+        { code: 'loomd_update_failed', reason }
       )
       registry.updateTarget(target.id, { managedServerUpdateFailure: { reason, appVersion } })
     },

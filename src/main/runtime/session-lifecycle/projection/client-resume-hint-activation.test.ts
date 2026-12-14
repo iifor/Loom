@@ -7,12 +7,12 @@ import {
   REPO,
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../../terminal/layout/orca-runtime-layout-owner-start-fixture'
+} from '../../terminal/layout/loom-runtime-layout-owner-start-fixture'
 import { committingSpawn } from '../../terminal/layout/bind-first-pane.test-fixture'
 
 const layoutOwner = vi.hoisted(() => ({ isMain: false }))
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  get ORCA_LAYOUT_OWNER_IS_MAIN() {
+  get LOOM_LAYOUT_OWNER_IS_MAIN() {
     return layoutOwner.isMain
   }
 }))

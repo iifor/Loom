@@ -72,7 +72,7 @@ import {
   withoutTeammateViewSlices
 } from './workspace-session-view-routing'
 import type { WindowViewRecord } from '../../../../../shared/workspace-layout/persistence/window-view-record'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { settleWindowLayoutCopies, withMainOwnedView } from './main-owned-session-saves'
 
 export type { SessionApi, HostPersistenceState }
@@ -143,7 +143,7 @@ export function buildHostSessionRouting(
   state: HostPersistenceState,
   debounced = false
 ): HostSessionRouting {
-  return ORCA_LAYOUT_OWNER_IS_MAIN || debounced
+  return LOOM_LAYOUT_OWNER_IS_MAIN || debounced
     ? memoizedHostSessionRouting(state, buildHostSessionRoutingFresh)
     : buildHostSessionRoutingFresh(state)
 }
@@ -267,7 +267,7 @@ export function patchWorkspaceSessionByHost(
   )
   const routed = routedSessionHostIds(state, slices)
   acknowledged?.retainHosts(routed)
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     settleWindowLayoutCopies(patch, slices, routed)
   }
   const { relayPlan, settleAcknowledgement } = planAcknowledgedHostPatch(
@@ -333,6 +333,6 @@ export function buildWorkspaceSessionHostSnapshots(
   ]
   return {
     desktopRelays,
-    snapshots: ORCA_LAYOUT_OWNER_IS_MAIN ? snapshots.map(withMainOwnedView) : snapshots
+    snapshots: LOOM_LAYOUT_OWNER_IS_MAIN ? snapshots.map(withMainOwnedView) : snapshots
   }
 }

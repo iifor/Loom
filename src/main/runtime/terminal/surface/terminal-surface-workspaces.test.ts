@@ -25,7 +25,7 @@ import {
 import type { WorkspaceLayoutReads } from './workspace-layout-stream'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 const WRITES: LayoutCommand[] = [

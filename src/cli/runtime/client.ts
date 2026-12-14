@@ -12,7 +12,7 @@ import {
   orchestrationMigrationData
 } from '../../shared/orchestration/orchestration-rpc-contract'
 import type { PairedRuntimeConnection } from '../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { openLocalOrca } from './app-launch/open-local-orca'
+import { openLocalLoom } from './app-launch/open-local-loom'
 import { getDefaultUserDataPath } from './profile/metadata'
 import { getCliStatus, getOfflineRuntimeAdmission } from './status/status'
 import type { OfflineRuntimeAdmission } from './status/status'
@@ -73,8 +73,8 @@ export class RuntimeClient {
   constructor(
     userDataPath = getDefaultUserDataPath(),
     private readonly requestTimeoutMs = 60_000,
-    remotePairingCode = process.env.ORCA_PAIRING_CODE ?? process.env.ORCA_REMOTE_PAIRING ?? null,
-    environmentSelector = process.env.ORCA_ENVIRONMENT ?? null,
+    remotePairingCode = process.env.LOOM_PAIRING_CODE ?? process.env.LOOM_REMOTE_PAIRING ?? null,
+    environmentSelector = process.env.LOOM_ENVIRONMENT ?? null,
     private readonly cliExecutable = resolveOrchestrationCliExecutable(),
     originalArgs?: readonly string[]
   ) {
@@ -297,19 +297,19 @@ export class RuntimeClient {
     if (!capabilities.includes(ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY)) {
       throw new RuntimeClientError(
         'orchestration_migration_required',
-        'The connected Orca runtime does not support the current orchestration contract. No effects were applied.',
+        'The connected Loom runtime does not support the current orchestration contract. No effects were applied.',
         orchestrationMigrationData('runtime_capability_missing')
       )
     }
     return { capabilities, runtimeId: response._meta?.runtimeId }
   }
 
-  async openOrca(timeoutMs = 15_000): Promise<RuntimeRpcSuccess<CliStatusResult>> {
+  async openLoom(timeoutMs = 15_000): Promise<RuntimeRpcSuccess<CliStatusResult>> {
     if (this.remoteSelected) {
       return this.getCliStatus()
     }
     reenterPackagedElectron()
-    return openLocalOrca(
+    return openLocalLoom(
       () => this.getCliStatus(),
       (options) => this.call<{ requested: boolean }>('desktop.openWindowInBackground', {}, options),
       timeoutMs

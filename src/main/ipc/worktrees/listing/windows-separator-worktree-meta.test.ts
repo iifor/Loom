@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import {
   closeTestStores,
   createStore,
@@ -30,7 +30,7 @@ const listed = [row('C:/Users/dev/repo', true), row('C:/Users/dev/task')]
 
 describe('worktree metadata saved under a backslash drive path', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-separator-meta-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loom-separator-meta-'))
   })
   afterEach(async () => {
     await closeTestStores()

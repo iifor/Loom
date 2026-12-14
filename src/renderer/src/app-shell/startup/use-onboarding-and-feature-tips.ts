@@ -11,7 +11,7 @@ import {
   trackChatUiFeatureTipExposure,
   trackChatUiFeatureTipShown,
   trackCmdJPaletteFeatureTipShown,
-  trackOrcaCliFeatureTipShown
+  trackLoomCliFeatureTipShown
 } from '../../components/feature-tips/feature-tip-telemetry'
 import { useAppStore } from '../../store/index'
 import { isWebClientLocation } from '../platform/web-client-location'
@@ -158,8 +158,8 @@ export function useOnboardingAndFeatureTips() {
     }
 
     promptedThisSessionRef.current = true
-    if (featureTipsDecision.tipId === 'orca-cli') {
-      trackOrcaCliFeatureTipShown('app_open')
+    if (featureTipsDecision.tipId === 'loom-cli') {
+      trackLoomCliFeatureTipShown('app_open')
     } else if (featureTipsDecision.tipId === 'cmd-j-palette') {
       trackCmdJPaletteFeatureTipShown('app_open')
     } else if (featureTipsDecision.tipId === 'chat-ui-here' && chatUiLaunchTipVariant) {

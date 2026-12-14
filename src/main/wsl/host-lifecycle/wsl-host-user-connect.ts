@@ -13,9 +13,9 @@ import { connectAsPairedWslAccount, findPairedWslAccount } from './wsl-host-acco
 import {
   WslHostAccountChangedError,
   WslHostPairedAccountMissingError
-} from '../orcad/wsl-orcad-account-facts'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
-import type { WslOrcadConnectIntent } from '../orcad/wsl-orcad-connection-status'
+} from '../loomd/wsl-loomd-account-facts'
+import { LoomdManagedIdentityError } from '../../managed-server/lifecycle/loomd-managed-tunnel-identity'
+import type { WslLoomdConnectIntent } from '../loomd/wsl-loomd-connection-status'
 import { connectReplacedWslDistro, replacedWslDistroGuid } from './wsl-host-replaced-distro-connect'
 
 export type WslHostUserConnectPort = {
@@ -48,7 +48,7 @@ export async function connectWslHostForUser(
     const replacedGuid = acceptReplacedDistro
       ? await replacedWslDistroGuid(port.deps, record)
       : null
-    const connect = (signal?: AbortSignal, more: WslOrcadConnectIntent = {}) =>
+    const connect = (signal?: AbortSignal, more: WslLoomdConnectIntent = {}) =>
       port.connector.connect(distro, {
         ...(intent ? { intent } : {}),
         ...(pastLiveTerminals ? { pastLiveTerminals } : {}),
@@ -62,7 +62,7 @@ export async function connectWslHostForUser(
     await connect().catch(async (error: unknown) => {
       // #49180: an unpinned host's paired server may run under another Linux user of the distro.
       const mismatch =
-        error instanceof WslHostAccountChangedError || error instanceof OrcadManagedIdentityError
+        error instanceof WslHostAccountChangedError || error instanceof LoomdManagedIdentityError
       if (!mismatch || record.linuxUser) {
         throw error
       }
@@ -101,11 +101,11 @@ async function stopServerForRestart(
   if (!stop.stopped) {
     throw new Error(stop.reason)
   }
-  // Another Orca still uses it: this desktop only let go, and the same server would come back.
+  // Another Loom still uses it: this desktop only let go, and the same server would come back.
   if (stop.keptForOtherDesktops?.length) {
     throw new Error(
-      `Another Orca uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
-        'running. Close Orca there, then restart it as a WSL host again.'
+      `Another Loom uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
+        'running. Close Loom there, then restart it as a WSL host again.'
     )
   }
 }

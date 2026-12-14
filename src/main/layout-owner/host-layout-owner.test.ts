@@ -24,7 +24,7 @@ function runBanner(input: {
       return path
     }
     if (id === 'electron') {
-      return { app: { isPackaged: true, getPath: () => '/user-data', getName: () => 'Orca' } }
+      return { app: { isPackaged: true, getPath: () => '/user-data', getName: () => 'Loom' } }
     }
     if (id === 'node:fs') {
       return {
@@ -50,17 +50,17 @@ function runBanner(input: {
 }
 
 describe('host layout owner', () => {
-  it('resolves in the Electron banner exactly as orcad and the desktop resolver do', () => {
+  it('resolves in the Electron banner exactly as loomd and the desktop resolver do', () => {
     const envs: Env[] = [
       {},
-      { ORCA_LAYOUT_OWNER: 'main' },
-      { ORCA_LAYOUT_OWNER: 'window' },
-      { ORCA_LAYOUT_OWNER: 'bogus' },
-      { ORCA_SERVER_LAYOUT_OWNER: 'main' },
-      { ORCA_LAYOUT_OWNER: '', ORCA_SERVER_LAYOUT_OWNER: '' },
-      { ORCA_LAYOUT_OWNER: 'main', ORCA_SERVER_LAYOUT_OWNER: 'window' },
+      { LOOM_LAYOUT_OWNER: 'main' },
+      { LOOM_LAYOUT_OWNER: 'window' },
+      { LOOM_LAYOUT_OWNER: 'bogus' },
+      { LOOM_SERVER_LAYOUT_OWNER: 'main' },
+      { LOOM_LAYOUT_OWNER: '', LOOM_SERVER_LAYOUT_OWNER: '' },
+      { LOOM_LAYOUT_OWNER: 'main', LOOM_SERVER_LAYOUT_OWNER: 'window' },
       // A parent's resolved value is never this host's.
-      { ORCA_LAYOUT_OWNER_RESOLVED: 'main' }
+      { LOOM_LAYOUT_OWNER_RESOLVED: 'main' }
     ]
     for (const [buildEnabled, server] of [false, true].flatMap((b) => [
       [b, false],
@@ -81,15 +81,15 @@ describe('host layout owner', () => {
           // Electron's own flag, and the CLI form preflight normalizes later (serve-mode-argv.ts).
           const argvs = server
             ? [
-                ['orca', '--serve'],
-                ['Orca', 'serve', '--json']
+                ['loom', '--serve'],
+                ['Loom', 'serve', '--json']
               ]
-            : [['orca']]
+            : [['loom']]
           for (const argv of argvs) {
             const settled = runBanner({ argv, env, flag, buildEnabled })
             if (buildEnabled) {
               expect(
-                settled.ORCA_LAYOUT_OWNER_RESOLVED,
+                settled.LOOM_LAYOUT_OWNER_RESOLVED,
                 JSON.stringify({ argv, flag, env, buildEnabled })
               ).toBe(expected)
             } else {
@@ -98,13 +98,13 @@ describe('host layout owner', () => {
             }
           }
           if (server) {
-            const orcadEnv = { ...env }
-            settleServerLayoutOwnerEnv(orcadEnv, buildEnabled)
+            const loomdEnv = { ...env }
+            settleServerLayoutOwnerEnv(loomdEnv, buildEnabled)
             if (buildEnabled) {
-              expect(orcadEnv.ORCA_LAYOUT_OWNER_RESOLVED).toBe(expected)
-              expect(orcadEnv.ORCA_LAYOUT_OWNER).toBeUndefined()
+              expect(loomdEnv.LOOM_LAYOUT_OWNER_RESOLVED).toBe(expected)
+              expect(loomdEnv.LOOM_LAYOUT_OWNER).toBeUndefined()
             } else {
-              expect(orcadEnv).toEqual(env)
+              expect(loomdEnv).toEqual(env)
             }
           }
         }
@@ -113,17 +113,17 @@ describe('host layout owner', () => {
     // A desktop that turned the new path on never flips the server it starts.
     expect(
       runBanner({
-        argv: ['orca', '--serve'],
-        env: { ORCA_LAYOUT_OWNER: 'main', ORCA_LAYOUT_OWNER_RESOLVED: 'main' },
+        argv: ['loom', '--serve'],
+        env: { LOOM_LAYOUT_OWNER: 'main', LOOM_LAYOUT_OWNER_RESOLVED: 'main' },
         flag: 'main'
-      }).ORCA_LAYOUT_OWNER_RESOLVED
+      }).LOOM_LAYOUT_OWNER_RESOLVED
     ).toBe('window')
   })
 
   it('resolves before index.js loads any chunk in switch-on builds and omits the banner in switch-off builds', () => {
-    const previous = process.env.ORCA_LAYOUT_OWNER
+    const previous = process.env.LOOM_LAYOUT_OWNER
     try {
-      process.env.ORCA_LAYOUT_OWNER = 'main'
+      process.env.LOOM_LAYOUT_OWNER = 'main'
       const switchOnBanner = createMainEntryPostBanner(
         { fileName: 'index.js', moduleIds: [MAIN_BUILD_ENTRY_POINTS.index] },
         () => ''
@@ -135,7 +135,7 @@ describe('host layout owner', () => {
         resolvesLayoutOwnerBeforeModules(`require("./chunks/shared.js")\n${switchOnBanner}`)
       ).toBe(false)
 
-      delete process.env.ORCA_LAYOUT_OWNER
+      delete process.env.LOOM_LAYOUT_OWNER
       const switchOffBanner = createMainEntryPostBanner(
         { fileName: 'index.js', moduleIds: [MAIN_BUILD_ENTRY_POINTS.index] },
         () => ''
@@ -145,25 +145,25 @@ describe('host layout owner', () => {
       ).toBe(false)
     } finally {
       if (previous === undefined) {
-        delete process.env.ORCA_LAYOUT_OWNER
+        delete process.env.LOOM_LAYOUT_OWNER
       } else {
-        process.env.ORCA_LAYOUT_OWNER = previous
+        process.env.LOOM_LAYOUT_OWNER = previous
       }
     }
   })
 
-  it('settles in orcad before anything imports the switch module', () => {
-    // Every import orcad's entry runs up to and including the claim: esbuild evaluates them in order.
-    const orcadMain = path.resolve(__dirname, '../orcad/main.ts')
+  it('settles in loomd before anything imports the switch module', () => {
+    // Every import loomd's entry runs up to and including the claim: esbuild evaluates them in order.
+    const loomdMain = path.resolve(__dirname, '../loomd/main.ts')
     const specifiers = [
-      ...readFileSync(orcadMain, 'utf8').matchAll(/^import\s[^']*?'([^']+)'/gm)
+      ...readFileSync(loomdMain, 'utf8').matchAll(/^import\s[^']*?'([^']+)'/gm)
     ].map((match) => match[1])
     const claimIndex = specifiers.indexOf('../layout-owner/server-layout-owner-claim')
     expect(claimIndex).toBeGreaterThan(-1)
     for (const specifier of specifiers.slice(0, claimIndex + 1)) {
       const { metafile } = buildSync({
         entryPoints: [
-          specifier.startsWith('.') ? path.resolve(path.dirname(orcadMain), specifier) : specifier
+          specifier.startsWith('.') ? path.resolve(path.dirname(loomdMain), specifier) : specifier
         ],
         bundle: true,
         platform: 'node',

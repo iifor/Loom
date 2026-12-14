@@ -134,7 +134,7 @@ export class ReaderRequestAnnotator {
       this.writtenRequest.set(reader, request)
       return
     }
-    const key = `orca-reader-${reader}`
+    const key = `loom-reader-${reader}`
     try {
       if (nextValue !== null) {
         this.sink.addExtraParameter(key, nextValue)

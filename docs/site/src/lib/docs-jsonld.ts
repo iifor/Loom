@@ -20,8 +20,8 @@ const ORGANIZATION = {
     addressCountry: 'US'
   },
   sameAs: [
-    'https://github.com/stablyai/orca',
-    'https://x.com/orca_build',
+    'https://github.com/iifor/Loom',
+    'https://x.com/loom_build',
     'https://discord.gg/fzjDKHxv8Q'
   ]
 } as const
@@ -82,7 +82,7 @@ export function buildDocJsonLd({
       publisher: ORGANIZATION,
       isPartOf: {
         '@type': 'WebSite',
-        name: 'Orca Docs',
+        name: 'Loom Docs',
         url: `${SITE_URL}/docs`
       }
     }
@@ -91,14 +91,14 @@ export function buildDocJsonLd({
   if (isIndexPage) {
     graph.push({
       '@type': 'SoftwareApplication',
-      name: 'Orca',
+      name: 'Loom',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'macOS, Windows, Linux',
       url: SITE_URL,
       downloadUrl: `${SITE_URL}/download`,
-      license: 'https://github.com/stablyai/orca/blob/main/LICENSE',
+      license: 'https://github.com/iifor/Loom/blob/main/LICENSE',
       description:
-        'Orca is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
+        'Loom is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
       offers: {
         '@type': 'Offer',
         price: '0',

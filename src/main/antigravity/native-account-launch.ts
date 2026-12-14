@@ -77,7 +77,7 @@ export async function prepareAntigravityAccountForLaunch(args: {
   if (usesProviderDefaultLogins() || args.connectionId || args.isWsl) {
     return undefined
   }
-  const paneKey = args.env ? envValue(args.env, 'ORCA_PANE_KEY') : undefined
+  const paneKey = args.env ? envValue(args.env, 'LOOM_PANE_KEY') : undefined
   const agent =
     args.launchAgent ??
     (args.command ? recognizeAgentProcessFromCommandLine(args.command)?.agent : null)
@@ -213,7 +213,7 @@ export async function prepareAntigravityAccountForTerminalLaunch(args: {
   if (usesProviderDefaultLogins() || args.connectionId || args.isWsl) {
     return undefined
   }
-  const paneKey = args.env ? envValue(args.env, 'ORCA_PANE_KEY') : undefined
+  const paneKey = args.env ? envValue(args.env, 'LOOM_PANE_KEY') : undefined
   const agent =
     args.launchAgent ??
     (args.command ? recognizeAgentProcessFromCommandLine(args.command)?.agent : null)
@@ -292,7 +292,7 @@ export async function prepareAntigravityAccountForSpawnOptions(args: {
   return antigravityTerminalAccountNotice(prepared)
 }
 
-// The last agy Orca started on a previous account may have written its login back as it ran.
+// The last agy Loom started on a previous account may have written its login back as it ran.
 AGY_HOST_SELECTION.onOldLoginsGone(() => {
   void prepareAntigravityAccountForLaunch({
     launchAgent: 'antigravity',

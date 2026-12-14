@@ -1,5 +1,5 @@
 /**
- * A switch-on desktop paired to a switch-on `orca serve` draws the server's workspace from its
+ * A switch-on desktop paired to a switch-on `loom serve` draws the server's workspace from its
  * layout frames. A browser tab the desktop creates there is written by the server's main before
  * its page starts, under this desktop's page id, so:
  * - the placeholder stays the same tab (same ids, same place) through later frames;
@@ -7,13 +7,13 @@
  * - a page added to that tab joins it on the server instead of drawing a second tab, and closing
  *   that page leaves the tab with its first page (L292).
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   pnpm exec playwright test tests/layout-owner-e2e/frame-drawn-server-browser-create.spec.ts \
  *     --config tests/layout-owner-playwright.config.ts --project electron-headless --workers=1
  */
 import { createServer, type Server } from 'node:http'
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -113,7 +113,7 @@ async function openServerBrowserTab(page: Page, url: string): Promise<void> {
 }
 
 test.describe('frame-drawn server browser create', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('the placeholder is the server tab through later frames; an added page joins it', async ({
     testRepoPath

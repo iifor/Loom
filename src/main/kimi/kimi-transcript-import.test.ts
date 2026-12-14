@@ -22,7 +22,7 @@ const SESSIONS = [
 let home = ''
 
 beforeEach(async () => {
-  home = join(await realpath(await mkdtemp(join(tmpdir(), 'orca-kimi-import-'))), '.kimi-code')
+  home = join(await realpath(await mkdtemp(join(tmpdir(), 'loom-kimi-import-'))), '.kimi-code')
   for (const { id, folder } of SESSIONS) {
     const agent = join(home, 'sessions', folder, id, 'agents', 'main')
     await mkdir(agent, { recursive: true })

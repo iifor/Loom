@@ -6,7 +6,7 @@ import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import { windowsSandboxCliEscalationRule } from '../../shared/cli/windows-sandbox-cli-escalation'
 import { BOT_ACTIVE_WORK, type BotIdleItem } from './bot-active-work'
-import { BOT_ORCA_CLI } from './bot-preamble'
+import { BOT_LOOM_CLI } from './bot-preamble'
 import type { lookHistory } from './bot-look-around-state'
 
 const DEFAULT_FOCUS =
@@ -55,7 +55,7 @@ export function lookAroundPrompt(input: {
   focus: string
   history: ReturnType<typeof lookHistory>
 }): string {
-  const cli = BOT_ORCA_CLI
+  const cli = BOT_LOOM_CLI
   return [
     `${LOOK_AROUND_PROMPT_OPENING} and suggest up to ${SUGGESTION_LIMITS.perRun} next steps for their Suggestions list.`,
     '',

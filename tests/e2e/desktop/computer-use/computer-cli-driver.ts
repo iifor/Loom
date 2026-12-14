@@ -6,45 +6,45 @@ import { promisify } from 'node:util'
 import { createElectronHomeIsolation } from '../electron-fixtures/electron-home-isolation'
 
 const execFileAsync = promisify(execFile)
-const RUNTIME_METADATA_FILE = 'orca-runtime.json'
-let orcaDevUserDataPath: string | null = null
-let orcaServeProcess: ChildProcess | null = null
-let orcaServeStdout = ''
-let orcaServeStderr = ''
+const RUNTIME_METADATA_FILE = 'loom-runtime.json'
+let loomDevUserDataPath: string | null = null
+let loomServeProcess: ChildProcess | null = null
+let loomServeStdout = ''
+let loomServeStderr = ''
 
 export type CliResult = {
   stdout: string
   stderr: string
 }
 
-type RunOrcaCliOptions = {
+type RunLoomCliOptions = {
   retryMissingRuntimeMetadata?: boolean
 }
 
-export async function runOrcaCli(
+export async function runLoomCli(
   args: string[],
-  options: RunOrcaCliOptions = {}
+  options: RunLoomCliOptions = {}
 ): Promise<CliResult> {
   try {
-    return await runOrcaCliOnce(args)
+    return await runLoomCliOnce(args)
   } catch (error) {
     if (
       options.retryMissingRuntimeMetadata !== false &&
       isMissingRuntimeMetadataError(args, error)
     ) {
       // Windows can lose the dev runtime while launching the fixture app; reopen once before the desktop action.
-      await ensureOrcaRuntimeLaunched()
-      return await runOrcaCliOnce(args)
+      await ensureLoomRuntimeLaunched()
+      return await runLoomCliOnce(args)
     }
     throw error
   }
 }
 
-async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
-  const devCli = join(process.cwd(), 'config/scripts/development/launch/orca-dev.mjs')
-  const command = process.env.ORCA_COMPUTER_CLI ?? process.execPath
-  const cliArgs = process.env.ORCA_COMPUTER_CLI ? args : [devCli, ...args]
-  const env = process.env.ORCA_COMPUTER_CLI
+async function runLoomCliOnce(args: string[]): Promise<CliResult> {
+  const devCli = join(process.cwd(), 'config/scripts/development/launch/loom-dev.mjs')
+  const command = process.env.LOOM_COMPUTER_CLI ?? process.execPath
+  const cliArgs = process.env.LOOM_COMPUTER_CLI ? args : [devCli, ...args]
+  const env = process.env.LOOM_COMPUTER_CLI
     ? { ...process.env }
     : await createComputerE2ERuntimeEnv()
   try {
@@ -62,21 +62,21 @@ async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
   }
 }
 
-export async function ensureOrcaRuntimeLaunched(): Promise<void> {
-  if (!process.env.ORCA_COMPUTER_CLI && process.platform === 'win32') {
-    await ensureOrcaRuntimeServed()
+export async function ensureLoomRuntimeLaunched(): Promise<void> {
+  if (!process.env.LOOM_COMPUTER_CLI && process.platform === 'win32') {
+    await ensureLoomRuntimeServed()
     return
   }
-  await runOrcaCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
-  await waitForOrcaRuntimeReady()
+  await runLoomCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
+  await waitForLoomRuntimeReady()
 }
 
-export async function stopOrcaRuntime(): Promise<void> {
-  const processToStop = orcaServeProcess
+export async function stopLoomRuntime(): Promise<void> {
+  const processToStop = loomServeProcess
   if (!processToStop?.pid) {
     return
   }
-  orcaServeProcess = null
+  loomServeProcess = null
   if (process.platform === 'win32') {
     try {
       await execFileAsync('taskkill.exe', ['/PID', String(processToStop.pid), '/T', '/F'])
@@ -92,16 +92,16 @@ export function parseJsonOutput<T>(stdout: string): T {
   return JSON.parse(stdout) as T
 }
 
-async function getComputerE2eOrcaDevUserDataPath(): Promise<string> {
-  if (!orcaDevUserDataPath) {
+async function getComputerE2eLoomDevUserDataPath(): Promise<string> {
+  if (!loomDevUserDataPath) {
     // Use a fresh profile so a retained dev runtime cannot execute stale provider code.
-    orcaDevUserDataPath = await mkdtemp(join(tmpdir(), 'orca-computer-runtime-'))
+    loomDevUserDataPath = await mkdtemp(join(tmpdir(), 'loom-computer-runtime-'))
   }
-  return orcaDevUserDataPath
+  return loomDevUserDataPath
 }
 
-async function waitForOrcaRuntimeReady(): Promise<void> {
-  const userDataPath = await getComputerE2eOrcaDevUserDataPath()
+async function waitForLoomRuntimeReady(): Promise<void> {
+  const userDataPath = await getComputerE2eLoomDevUserDataPath()
   const metadataPath = join(userDataPath, RUNTIME_METADATA_FILE)
   const deadline = Date.now() + 15000
   let lastError: unknown = null
@@ -111,7 +111,7 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
       await access(metadataPath)
       const status = parseJsonOutput<{
         result: { runtime: { reachable: boolean } }
-      }>((await runOrcaCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
+      }>((await runLoomCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
       if (status.result.runtime.reachable) {
         return
       }
@@ -123,47 +123,47 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
 
   const detail = [
     lastError instanceof Error ? `Last error: ${lastError.message}` : null,
-    orcaServeStdout.trim() ? `serve stdout: ${orcaServeStdout.trim()}` : null,
-    orcaServeStderr.trim() ? `serve stderr: ${orcaServeStderr.trim()}` : null
+    loomServeStdout.trim() ? `serve stdout: ${loomServeStdout.trim()}` : null,
+    loomServeStderr.trim() ? `serve stderr: ${loomServeStderr.trim()}` : null
   ]
     .filter(Boolean)
     .join(' ')
-  throw new Error(`Orca runtime metadata was not ready at ${metadataPath}.${detail}`)
+  throw new Error(`Loom runtime metadata was not ready at ${metadataPath}.${detail}`)
 }
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function ensureOrcaRuntimeServed(): Promise<void> {
-  if (!orcaServeProcess || orcaServeProcess.exitCode !== null) {
-    const devCli = join(process.cwd(), 'config/scripts/development/launch/orca-dev.mjs')
+async function ensureLoomRuntimeServed(): Promise<void> {
+  if (!loomServeProcess || loomServeProcess.exitCode !== null) {
+    const devCli = join(process.cwd(), 'config/scripts/development/launch/loom-dev.mjs')
     const env = await createComputerE2ERuntimeEnv()
-    orcaServeStdout = ''
-    orcaServeStderr = ''
-    orcaServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
+    loomServeStdout = ''
+    loomServeStderr = ''
+    loomServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
       env,
       windowsHide: true
     })
-    orcaServeProcess.stdout?.on('data', (chunk) => {
-      orcaServeStdout += String(chunk)
+    loomServeProcess.stdout?.on('data', (chunk) => {
+      loomServeStdout += String(chunk)
     })
-    orcaServeProcess.stderr?.on('data', (chunk) => {
-      orcaServeStderr += String(chunk)
+    loomServeProcess.stderr?.on('data', (chunk) => {
+      loomServeStderr += String(chunk)
     })
-    orcaServeProcess.once('exit', () => {
-      orcaServeProcess = null
+    loomServeProcess.once('exit', () => {
+      loomServeProcess = null
     })
     process.once('exit', () => {
-      orcaServeProcess?.kill()
+      loomServeProcess?.kill()
     })
   }
-  await waitForOrcaRuntimeReady()
+  await waitForLoomRuntimeReady()
 }
 
 async function createComputerE2ERuntimeEnv(): Promise<NodeJS.ProcessEnv> {
   const userDataDir =
-    process.env.ORCA_DEV_USER_DATA_PATH ?? (await getComputerE2eOrcaDevUserDataPath())
+    process.env.LOOM_DEV_USER_DATA_PATH ?? (await getComputerE2eLoomDevUserDataPath())
   // Strip ELECTRON_RUN_AS_NODE or the Electron child runs as plain Node.
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...inheritedEnv } = process.env
   void _electronRunAsNode
@@ -176,7 +176,7 @@ async function createComputerE2ERuntimeEnv(): Promise<NodeJS.ProcessEnv> {
   return {
     ...isolation.env,
     // Keep CLI and Electron on the same runtime metadata while fixture HOME/Codex isolation remains in force.
-    ORCA_DEV_USER_DATA_PATH: userDataDir
+    LOOM_DEV_USER_DATA_PATH: userDataDir
   }
 }
 
@@ -190,6 +190,6 @@ function isMissingRuntimeMetadataError(args: string[], error: unknown): boolean 
   const message = String((error as { message?: unknown }).message)
   return (
     message.includes('"code": "runtime_unavailable"') &&
-    message.includes('Could not read Orca runtime metadata')
+    message.includes('Could not read Loom runtime metadata')
   )
 }

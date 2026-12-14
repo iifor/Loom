@@ -8,7 +8,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import { wslHostWindowsDriveRefusalMessage } from '../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { PROJECT_HANDLERS } from './project'
 
-const CWD = join(tmpdir(), 'orca-project-cli-cwd')
+const CWD = join(tmpdir(), 'loom-project-cli-cwd')
 const REFUSAL = 'requires --path to be an absolute path on the remote server'
 const SETUP_METHODS = {
   'project setup-existing-folder': 'projectHostSetup.setupExistingFolder',
@@ -30,7 +30,7 @@ function createClient({
   setupHostId = 'local',
   environment
 }: { setupHostId?: string; environment?: string } = {}): RuntimeClient {
-  const client = new RuntimeClient('/mock/orca', undefined, null, environment ?? null)
+  const client = new RuntimeClient('/mock/loom', undefined, null, environment ?? null)
   vi.spyOn(client, 'call').mockImplementation(async (method) => ({
     id: 'req-1',
     ok: true,

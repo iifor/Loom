@@ -51,7 +51,7 @@ const SETTINGS_NAV_TARGETS = [
   'shared-links',
   'automations',
   'bots',
-  'orca-account',
+  'loom-account',
   'linear',
   'setup-guide',
   'servers',
@@ -63,7 +63,7 @@ const SETTINGS_NAV_TARGETS = [
 
 const SETTINGS_NAV_INTENTS = [
   'add-quick-command',
-  'add-remote-orca-server',
+  'add-remote-loom-server',
   'add-ssh-host',
   'enter-mcp-key',
   'native-accounts',

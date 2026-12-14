@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Carry forward the most recent published Windows ARM64 release triple
-// (orca-windows-setup-arm64.exe, .blockmap, latest-arm64.yml) when Windows ARM64 is off.
+// (loom-windows-setup-arm64.exe, .blockmap, latest-arm64.yml) when Windows ARM64 is off.
 // Uses only Node built-ins so jobs without pnpm install can execute it directly.
 
 import { createHash } from 'node:crypto'
@@ -437,7 +437,7 @@ async function main() {
     if (!token) {
       throw new Error('GH_TOKEN or GITHUB_TOKEN must be set')
     }
-    const repo = process.env.GITHUB_REPOSITORY || 'stablyai/orca'
+    const repo = process.env.GITHUB_REPOSITORY || 'stablyai/loom'
     const result = await downloadCarryForwardWindowsArm64Assets({
       repo,
       targetTag,
@@ -489,7 +489,7 @@ async function main() {
     if (!token) {
       throw new Error('GH_TOKEN or GITHUB_TOKEN must be set')
     }
-    const repo = process.env.GITHUB_REPOSITORY || 'stablyai/orca'
+    const repo = process.env.GITHUB_REPOSITORY || 'stablyai/loom'
     const result = await verifyDraftWindowsArm64Triple({ repo, targetTag, token })
     if (!result.valid) {
       console.error(`Existing draft ${targetTag} Windows ARM64 triple is invalid: ${result.reason}`)

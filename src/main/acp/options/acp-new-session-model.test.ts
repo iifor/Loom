@@ -165,14 +165,14 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
   })
 
   it('reads the host settings.json for personal and Enterprise Google sign-in, not API-key or Agent Platform', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'orca-agy-configured-model-'))
+    const home = mkdtempSync(join(tmpdir(), 'loom-agy-configured-model-'))
     try {
       mkdirSync(join(home, '.gemini', 'antigravity-cli'), { recursive: true })
       writeFileSync(
         join(home, '.gemini', 'antigravity-cli', 'settings.json'),
         '{"model":"Gemini 4 Carbon (High)"}'
       )
-      const orcaHome = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
+      const loomHome = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
         variable: 'GEMINI_HOME',
         path: join(home, 'antigravity-agy-chat')
       })!
@@ -186,7 +186,7 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
       })
       const enterprise = await startNewAgyChat({
         host: {
-          spec: orcaHome,
+          spec: loomHome,
           home,
           antigravityChatAuth: {
             method: 'oauth-business',
@@ -196,11 +196,11 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
         }
       })
       const keyed = await startNewAgyChat({
-        host: { spec: orcaHome, home, antigravityChatAuth: { method: 'gemini-api-key' } }
+        host: { spec: loomHome, home, antigravityChatAuth: { method: 'gemini-api-key' } }
       })
       const agentPlatform = await startNewAgyChat({
         host: {
-          spec: orcaHome,
+          spec: loomHome,
           home,
           antigravityChatAuth: {
             method: 'agent-platform',

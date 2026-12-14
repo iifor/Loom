@@ -4,7 +4,7 @@ import {
   ALL_EXECUTION_HOSTS_SCOPE,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { widenSavedExecutionHostIds } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
+import { widenSavedExecutionHostIds } from '../../../../../../shared/execution-host/managed-loomd-execution-host'
 import { useSidebarHostScopeOptions } from '../controls/use-sidebar-host-scope-options'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()

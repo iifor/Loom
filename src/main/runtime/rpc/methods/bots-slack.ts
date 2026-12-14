@@ -1,7 +1,7 @@
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 import { viewedAnswer } from '../../../bots/team-share/bot-share-connector-views'
 import { SHARE_BY_BOT } from '../../../../shared/bots/bot-share-rpc-methods'
-// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own Orca
+// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own Loom
 // account, for whichever of its clients asks (its own window, a paired desktop or the web client).
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -30,7 +30,7 @@ import {
 import { connectorSessionMatches } from '../../../connector-cloud/connector-transport'
 import { UNREADABLE_ANSWER } from '../../../connector-cloud/connector-cloud-request'
 import { CONNECT_ACCOUNT_CHANGED } from '../../../../shared/connectors/connector-cloud-contract'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import { defineMethod, type RpcContext } from '../core'
 
 function nextSlackApps(bot: Pick<Bot, 'slack' | 'slackApps'>, set: BotSlackApp): BotSlackApp[] {
@@ -40,7 +40,7 @@ function nextSlackApps(bot: Pick<Bot, 'slack' | 'slackApps'>, set: BotSlackApp):
     : [...apps, set]
 }
 
-/** Runs `run` with this host's cloud client, as the host's own Orca account. */
+/** Runs `run` with this host's cloud client, as the host's own Loom account. */
 export function withHostCloudClient<T>(
   context: RpcContext,
   run: (client: BotsCloudClient) => Promise<BotSlackResult<T>>
@@ -59,7 +59,7 @@ type SlackRecordChange =
     }
 
 async function recordSlack(
-  runtime: Pick<OrcaRuntimeService, 'bots'>,
+  runtime: Pick<LoomRuntimeService, 'bots'>,
   botId: string,
   change: SlackRecordChange
 ): Promise<BotSlackResult<undefined>> {
@@ -197,7 +197,7 @@ export const BOT_SLACK_METHODS = [
     handler: ({ botId, teamId, expectedAccountId }, context) =>
       setUpSlackApp(context, botId, teamId, expectedAccountId)
   }),
-  // Another signed-in Orca account (a paired desktop's own) creates the app with its grant; the code
+  // Another signed-in Loom account (a paired desktop's own) creates the app with its grant; the code
   // is spent only by that desktop's own cloud session, never through any runtime's RPC.
   defineMethod({
     name: 'bots.slack.handOff',

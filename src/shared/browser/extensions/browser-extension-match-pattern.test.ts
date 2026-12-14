@@ -14,7 +14,7 @@ describe('matchesExtensionMatchPattern path ending in /*', () => {
     const pattern = 'https://github.com/stablyai/*'
     expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai')).toBe(true)
     expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai/')).toBe(true)
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai/orca')).toBe(true)
+    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai/loom')).toBe(true)
   })
 
   it('keeps rejecting paths that only share the start of a segment', () => {

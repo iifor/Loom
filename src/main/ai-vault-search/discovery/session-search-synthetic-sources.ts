@@ -1,6 +1,6 @@
 import type { AiVaultScanIssue } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { splitOpenCodeSqliteCandidate } from '../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
-import { splitOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { splitLoomJournalSessionPath } from '../../../shared/ai-vault/session-display/loom-journal-session-path'
 import type {
   SessionFileCandidate,
   SessionFileDiscovery
@@ -15,11 +15,11 @@ export type SessionSearchSyntheticSource = {
 }
 
 export function splitSyntheticSessionSource(path: string): SessionSearchSyntheticSource | null {
-  const orcaJournal = splitOrcaJournalSessionPath(path)
-  if (orcaJournal) {
+  const loomJournal = splitLoomJournalSessionPath(path)
+  if (loomJournal) {
     return {
-      container: orcaJournal.dbPath,
-      id: orcaJournal.orcaSessionId,
+      container: loomJournal.dbPath,
+      id: loomJournal.loomSessionId,
       allowsEmptyEnumeration: true
     }
   }
@@ -42,17 +42,17 @@ export function sessionSearchEnumeratedContainers(
   discoveries: readonly SessionFileDiscovery[] = []
 ): Map<string, Set<string>> {
   const containers = new Map<string, Set<string>>()
-  // A partial or skipped Devin/Orca-journal listing cannot prove deletion, even when it returned some rows.
-  for (const { agent, orcaJournal, sqliteContainer, files } of discoveries) {
+  // A partial or skipped Devin/Loom-journal listing cannot prove deletion, even when it returned some rows.
+  for (const { agent, loomJournal, sqliteContainer, files } of discoveries) {
     if (!sqliteContainer?.fullyEnumerated) {
       continue
     }
-    if (orcaJournal) {
+    if (loomJournal) {
       const ids = containers.get(sqliteContainer.path) ?? new Set<string>()
       for (const file of files) {
-        const journal = splitOrcaJournalSessionPath(file.path)
+        const journal = splitLoomJournalSessionPath(file.path)
         if (journal?.dbPath === sqliteContainer.path) {
-          ids.add(journal.orcaSessionId)
+          ids.add(journal.loomSessionId)
         }
       }
       containers.set(sqliteContainer.path, ids)
@@ -73,7 +73,7 @@ export function sessionSearchEnumeratedContainers(
   for (const candidate of candidates) {
     if (
       (candidate.agent === 'devin' && splitOpenCodeSqliteCandidate(candidate.file.path, 'devin')) ||
-      splitOrcaJournalSessionPath(candidate.file.path)
+      splitLoomJournalSessionPath(candidate.file.path)
     ) {
       continue
     }

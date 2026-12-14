@@ -6,7 +6,7 @@ import { getNewWorkspaceDialogEligibleRepos } from '../../../../../shared/new-wo
 import { resolveComposerSeedRepoId } from '@/lib/workspace/creation/new-workspace-composer-repo'
 import { buildExecutionHostRegistry } from '../../../../../shared/execution-host/execution-host-registry'
 import { normalizeDefaultWorktreeHostId } from '../../../../../shared/execution-host/default-worktree-host'
-import { indexExecutionHostsById } from '../../../../../shared/execution-host/managed-orcad-execution-host'
+import { indexExecutionHostsById } from '../../../../../shared/execution-host/managed-loomd-execution-host'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'

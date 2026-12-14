@@ -12,7 +12,7 @@ import type {
   KnownRuntimeEnvironment,
   PublicKnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import { RuntimeClientError } from '../connection/types'
 
 export type EnvironmentAddResult = {

@@ -11,7 +11,7 @@ import {
 import { asLarkNumber, asLarkRecord, asLarkString, type LarkRawRecord } from './lark-http-transport'
 
 const REGISTRATION_PATH = '/oauth/v1/app/registration'
-const SDK_SOURCE = 'node-sdk/orca'
+const SDK_SOURCE = 'node-sdk/loom'
 const DEFAULT_POLL_INTERVAL_SEC = 5
 const DEFAULT_EXPIRES_IN_SEC = 600
 const DEFAULT_TIMEOUT_MS = 15_000

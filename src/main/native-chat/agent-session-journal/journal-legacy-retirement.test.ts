@@ -6,9 +6,9 @@ import { initializeJournalDomainDatabase } from './database/journal-domain-datab
 import {
   cleanup,
   companions,
-  continueInOlderOrca,
+  continueInOlderLoom,
   fakeLease,
-  olderOrcaChat,
+  olderLoomChat,
   profile,
   queue
 } from './journal-legacy-retirement.test-fixture'
@@ -58,7 +58,7 @@ it('retires the converted original and clears leftover WAL and SHM on a later la
     db.prepare('SELECT COUNT(*) AS n FROM journal_items WHERE session_id=?').get('unopened')!.n
   ).toBeGreaterThan(0)
   const before = tabsAndRecords(db)
-  // The next launch's older-Orca pass sees no original: no rescan, no tab or record change.
+  // The next launch's older-Loom pass sees no original: no rescan, no tab or record change.
   await initializeJournalDomainDatabase(root)
   expect(tabsAndRecords(db)).toEqual(before)
   writeFileSync(`${filename}-wal`, '')
@@ -105,7 +105,7 @@ it('keeps the original whenever the store cannot prove it holds all of it', asyn
     )
   ).toMatchObject({ phase: 'refused', reason: 'source-orphan' })
 
-  // History an older Orca added to a converted chat without a record (as every chat in a journal
+  // History an older Loom added to a converted chat without a record (as every chat in a journal
   // from before records is): no pass absorbs it.
   const unrecorded = await profile()
   await unrecorded.convert('unopened')
@@ -120,14 +120,14 @@ it('keeps the original whenever the store cannot prove it holds all of it', asyn
   expect(String(unrecorded.errors.at(-1))).toContain('history this store lacks')
 })
 
-it('after a downgrade to an older Orca, the re-upgrade takes its new chat and then retires that journal too', async () => {
+it('after a downgrade to an older Loom, the re-upgrade takes its new chat and then retires that journal too', async () => {
   const { root, filename, db, launch } = await profile()
   await launch().run()
   expect(existsSync(filename)).toBe(false)
   const before = tabsAndRecords(db).records.length
 
-  // The older Orca finds no journal, starts a new one and saves one chat in it.
-  olderOrcaChat(filename, 'made-after-downgrade')
+  // The older Loom finds no journal, starts a new one and saves one chat in it.
+  olderLoomChat(filename, 'made-after-downgrade')
   await initializeJournalDomainDatabase(root)
   expect(tabsAndRecords(db).records.length).toBe(before + 1)
 
@@ -199,30 +199,30 @@ it('reopens the source to conversions when the lock helper fails', async () => {
 })
 
 it('keeps the original version of what both sides changed, then retires, with no file times', async () => {
-  // An older Orca renamed a chat after the copy, with no new turn, and then the profile was
+  // An older Loom renamed a chat after the copy, with no new turn, and then the profile was
   // restored with the journal written first: no file time can say which side is newer.
   const renamed = await profile()
   const before = statSync(renamed.filename)
-  rename(renamed.filename, 'unopened', 'Renamed in the older Orca')
+  rename(renamed.filename, 'unopened', 'Renamed in the older Loom')
   utimesSync(renamed.filename, before.atime, before.mtime)
   await initializeJournalDomainDatabase(renamed.root)
   await renamed.launch().run()
   expect(renamed.errors).toEqual([])
   expect(companions(renamed.filename)).toEqual([])
-  expect(original(renamed.db, 'unopened').record).toContain('Renamed in the older Orca')
+  expect(original(renamed.db, 'unopened').record).toContain('Renamed in the older Loom')
 
-  // Text an older Orca queued after the copy, on a converted chat this store doesn't hold.
+  // Text an older Loom queued after the copy, on a converted chat this store doesn't hold.
   const queued = await profile()
   await queued.convert('unopened')
-  queue(queued.filename, 'unopened', 'queued in the older Orca')
+  queue(queued.filename, 'unopened', 'queued in the older Loom')
   await initializeJournalDomainDatabase(queued.root)
   await queued.launch().run()
   expect(companions(queued.filename)).toEqual([])
   expect(JSON.stringify(original(queued.db, 'unopened').queued)).toContain(
-    'queued in the older Orca'
+    'queued in the older Loom'
   )
 
-  // Text an older Orca queued in a chat deleted here moves no revision; it is kept all the same.
+  // Text an older Loom queued in a chat deleted here moves no revision; it is kept all the same.
   const deletedQueued = await profile()
   await deletedQueued.convert('unopened')
   await initializeJournalDomainDatabase(deletedQueued.root)
@@ -240,7 +240,7 @@ it('keeps the original version of what both sides changed, then retires, with no
     'Renamed after the chat was deleted here'
   )
 
-  // An older Orca rewrites lease bookkeeping in every record each launch; until the original goes,
+  // An older Loom rewrites lease bookkeeping in every record each launch; until the original goes,
   // that keeps no further copy of a chat deleted here.
   const churn = await profile()
   churn.db.exec("DELETE FROM agent_session_records WHERE session_id='unopened'")
@@ -256,7 +256,7 @@ it('keeps the original version of what both sides changed, then retires, with no
   expect(after.value).not.toBe(kept.value)
   expect(after.identity).toBe(kept.identity)
 
-  // Text an older Orca queued in a converted chat it no longer records is kept the same way.
+  // Text an older Loom queued in a converted chat it no longer records is kept the same way.
   const unrecordedQueued = await profile()
   await unrecordedQueued.convert('unopened')
   const legacy = new Database(unrecordedQueued.filename)
@@ -271,13 +271,13 @@ it('keeps the original version of what both sides changed, then retires, with no
   )
 
   // A later retirement of a restored original keeps its own version beside the first one.
-  olderOrcaChat(queued.filename, 'unopened')
+  olderLoomChat(queued.filename, 'unopened')
   queue(queued.filename, 'unopened', 'queued in a restored original')
   await initializeJournalDomainDatabase(queued.root)
   await queued.launch('1.0.2').run()
   expect(companions(queued.filename)).toEqual([])
   expect(JSON.stringify(originals(queued.db, 'unopened').map((kept) => kept.queued))).toMatch(
-    /queued in the older Orca.*queued in a restored original|queued in a restored original.*queued in the older Orca/
+    /queued in the older Loom.*queued in a restored original|queued in a restored original.*queued in the older Loom/
   )
 
   // Where both sides already agree, nothing extra is kept.
@@ -381,18 +381,18 @@ it('weighs drafts and queued text from content, keeping only what only the origi
   await unopened.launch().run()
   expect(companions(unopened.filename)).toEqual([])
 
-  // A draft (record, no history) an older Orca renamed after the copy is kept the same way.
+  // A draft (record, no history) an older Loom renamed after the copy is kept the same way.
   const draft = await profile({
     seed: (legacy) =>
       legacy
         .prepare('INSERT INTO agent_session_records VALUES(?,?)')
         .run('draft', JSON.stringify({ sessionId: 'draft', lease: { sessionId: 'draft' } }))
   })
-  rename(draft.filename, 'draft', 'Draft renamed in the older Orca')
+  rename(draft.filename, 'draft', 'Draft renamed in the older Loom')
   await initializeJournalDomainDatabase(draft.root)
   await draft.launch().run()
   expect(companions(draft.filename)).toEqual([])
-  expect(original(draft.db, 'draft').record).toContain('Draft renamed in the older Orca')
+  expect(original(draft.db, 'draft').record).toContain('Draft renamed in the older Loom')
 })
 
 it('finds queue cards by key, never by reading every card a chat has', async () => {
@@ -424,11 +424,11 @@ it('finds queue cards by key, never by reading every card a chat has', async () 
 })
 
 it('converts the copies the reconcile keeps, and keeps the original while a chat is unsettled', async () => {
-  // An older Orca continued a converted chat: the reconcile keeps its version as a copy whose
+  // An older Loom continued a converted chat: the reconcile keeps its version as a copy whose
   // history still lives only in the original, so the copy converts before the original goes.
   const continued = await profile()
   await continued.convert('unopened')
-  continueInOlderOrca(continued.filename, 'unopened')
+  continueInOlderLoom(continued.filename, 'unopened')
   await initializeJournalDomainDatabase(continued.root)
   const copy = String(
     continued.db
@@ -474,7 +474,7 @@ it('converts the copies the reconcile keeps, and keeps the original while a chat
   // A copy whose conversion failed is left for an open to retry; the proof only refuses.
   const failedCopy = await profile()
   await failedCopy.convert('unopened')
-  continueInOlderOrca(failedCopy.filename, 'unopened')
+  continueInOlderLoom(failedCopy.filename, 'unopened')
   await initializeJournalDomainDatabase(failedCopy.root)
   const failedCopyId = String(
     failedCopy.db
@@ -492,10 +492,10 @@ it('converts the copies the reconcile keeps, and keeps the original while a chat
   expect(failedCopy.ensured).not.toContain(failedCopyId)
   expect(String(failedCopy.errors.at(-1))).toContain('could not be converted')
 
-  // A copy whose chat an older Orca then deleted from the original has nothing left to take.
+  // A copy whose chat an older Loom then deleted from the original has nothing left to take.
   const goneCopy = await profile()
   await goneCopy.convert('unopened')
-  continueInOlderOrca(goneCopy.filename, 'unopened')
+  continueInOlderLoom(goneCopy.filename, 'unopened')
   await initializeJournalDomainDatabase(goneCopy.root)
   const gone = new Database(goneCopy.filename)
   gone.exec(`DELETE FROM journal_rows WHERE session_id='unopened';
@@ -527,12 +527,12 @@ it('converts the copies the reconcile keeps, and keeps the original while a chat
 
   // A copy whose conversion fails once is converted on the next attempt, with none skipped.
   const twoCopies = await profile()
-  olderOrcaChat(twoCopies.filename, 'second')
+  olderLoomChat(twoCopies.filename, 'second')
   await initializeJournalDomainDatabase(twoCopies.root)
   await twoCopies.convert('unopened')
   await twoCopies.convert('second')
-  continueInOlderOrca(twoCopies.filename, 'unopened')
-  continueInOlderOrca(twoCopies.filename, 'second')
+  continueInOlderLoom(twoCopies.filename, 'unopened')
+  continueInOlderLoom(twoCopies.filename, 'second')
   await initializeJournalDomainDatabase(twoCopies.root)
   const copies = twoCopies.db
     .prepare(
@@ -560,9 +560,9 @@ it('converts the copies the reconcile keeps, and keeps the original while a chat
   const dueFirst = await profile()
   // More chats than one proof page holds, so the due chat is on a later page.
   for (let chat = 0; chat < 32; chat++) {
-    olderOrcaChat(dueFirst.filename, `a${String(chat).padStart(2, '0')}`)
+    olderLoomChat(dueFirst.filename, `a${String(chat).padStart(2, '0')}`)
   }
-  olderOrcaChat(dueFirst.filename, 'zz-later')
+  olderLoomChat(dueFirst.filename, 'zz-later')
   await initializeJournalDomainDatabase(dueFirst.root)
   dueFirst.db.exec(`INSERT INTO agent_session_store_meta
     VALUES('journal.legacy-compare:zz-later','["epoch",9,null,null]')`)
@@ -572,7 +572,7 @@ it('converts the copies the reconcile keeps, and keeps the original while a chat
   expect(companions(dueFirst.filename)).toContain(dueFirst.filename)
   const stale = await profile()
   stale.db.exec(`INSERT INTO agent_session_store_meta
-    VALUES('journal.legacy-compare:deleted-in-older-orca','["epoch",9,null,null]')`)
+    VALUES('journal.legacy-compare:deleted-in-older-loom','["epoch",9,null,null]')`)
   await stale.launch().run()
   expect(stale.errors).toEqual([])
   expect(companions(stale.filename)).toEqual([])
@@ -595,7 +595,7 @@ it('resumes the proof where an earlier launch stopped, not from the first chat',
   many.readers.legacyProof = async (cursor) => {
     cursors.push(cursor)
     if (cursors.length > stopAfter) {
-      throw new Error('Orca quit')
+      throw new Error('Loom quit')
     }
     return read(cursor)
   }
@@ -607,11 +607,11 @@ it('resumes the proof where an earlier launch stopped, not from the first chat',
   await many.launch().run()
   expect(cursors[0]).toMatchObject({ table: 0, check: true })
   expect(cursors[0]!.after).not.toBeNull()
-  expect(many.errors.at(-1)).toMatchObject({ message: 'Orca quit' })
+  expect(many.errors.at(-1)).toMatchObject({ message: 'Loom quit' })
   expect(companions(many.filename)).toEqual([])
 })
 
-it('resumes after a deletion that did not go through, and checks what an older Orca pass added since', async () => {
+it('resumes after a deletion that did not go through, and checks what an older Loom pass added since', async () => {
   // The proof finished and saved 'retiring', but the delete failed: the next launch starts at the
   // copies, not the first chat.
   const retried = await profile()
@@ -678,9 +678,9 @@ it('converts nothing for the proof or its copies below the disk floor, and both 
   const room = async () => ({ freeBytes: 60 * GB, totalBytes: 100 * GB, remainingBytes: 20 * GB })
   async function copied(storage: typeof low) {
     const continued = await profile({ storage })
-    // An open converts below the floor; the older Orca's later turns then need a copy.
+    // An open converts below the floor; the older Loom's later turns then need a copy.
     await continued.convert('unopened')
-    continueInOlderOrca(continued.filename, 'unopened')
+    continueInOlderLoom(continued.filename, 'unopened')
     await initializeJournalDomainDatabase(continued.root)
     const copy = String(
       continued.db

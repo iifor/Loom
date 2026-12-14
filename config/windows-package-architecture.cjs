@@ -1,4 +1,4 @@
-const WINDOWS_ARM64_BUILD_ENV = 'ORCA_WINDOWS_ARM64_BUILD'
+const WINDOWS_ARM64_BUILD_ENV = 'LOOM_WINDOWS_ARM64_BUILD'
 
 function isWindowsArm64Build(env = process.env) {
   return env[WINDOWS_ARM64_BUILD_ENV] === '1'
@@ -18,7 +18,7 @@ function validateWindowsPackageArchitecture(platform, architecture, env = proces
 }
 
 function getWindowsInstallerArtifactName(env = process.env) {
-  return isWindowsArm64Build(env) ? 'orca-windows-setup-arm64.${ext}' : 'orca-windows-setup.${ext}'
+  return isWindowsArm64Build(env) ? 'loom-windows-setup-arm64.${ext}' : 'loom-windows-setup.${ext}'
 }
 
 // Why: electron-updater reads latest.yml on every Windows arch; arm64 installs need their own manifest.

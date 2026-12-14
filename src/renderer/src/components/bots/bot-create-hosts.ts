@@ -1,4 +1,4 @@
-// The computers New bot can make a bot on, why the others can't yet, and whose Orca account each runs under.
+// The computers New bot can make a bot on, why the others can't yet, and whose Loom account each runs under.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -38,7 +38,7 @@ export type BotCreateHost = {
   platform?: NodeJS.Platform | null
   /** The host keeps paths the Windows way; absent for this app's own, which knows its own. */
   windows?: boolean
-  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes Orca's
+  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes Loom's
    *  idle stop): unreachable now, but picking it wakes it, so it can be picked. */
   sleeping?: boolean
   /** A sleeping host this dialog is waking: picked, but no bot can be made until it answers. */
@@ -71,8 +71,8 @@ export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
       hostId,
       label: labels.get(hostId) ?? environment.name,
       environmentId: environment.id,
-      ...(environment.orcadDeployment?.kind === 'wsl'
-        ? { wslDistro: environment.orcadDeployment.distro }
+      ...(environment.loomdDeployment?.kind === 'wsl'
+        ? { wslDistro: environment.loomdDeployment.distro }
         : {})
     }
     const entry = input.runtimeStatusByEnvironmentId?.get(environment.id)
@@ -126,13 +126,13 @@ export function botCreateHostBlockedHint(
   }
   if (host.blocked === 'no-bots') {
     return updatable
-      ? t('bots.new.hostUpdate', 'Update Orca on {{host}}', { host: host.label })
-      : t('bots.new.hostNoBots', 'Orca on {{host}} can’t run bots yet', { host: host.label })
+      ? t('bots.new.hostUpdate', 'Update Loom on {{host}}', { host: host.label })
+      : t('bots.new.hostNoBots', 'Loom on {{host}} can’t run bots yet', { host: host.label })
   }
   if (host.blocked === 'needs-server') {
     return t(
       'bots.new.hostNeedsServerHint',
-      'Set up an Orca server on {{host}} in Settings → Remote Orca Servers to run bots.',
+      'Set up a Loom server on {{host}} in Settings → Remote Loom Servers to run bots.',
       {
         host: host.label
       }
@@ -145,7 +145,7 @@ export type BotCreateHostChoice = {
   hosts: readonly BotCreateHost[]
   host: BotCreateHost
   setHostId: (hostId: ExecutionHostId) => void
-  /** The server's own Orca account, shown when it differs from this app's: the bot runs as it. */
+  /** The server's own Loom account, shown when it differs from this app's: the bot runs as it. */
   otherAccount: string | null
   /** `otherAccount` for each listed host whose account was read. */
   otherAccountOf: (hostId: ExecutionHostId) => string | null
@@ -191,8 +191,8 @@ export function useBotCreateHost(
   const wslHostStatuses = useAppStore((s) => s.wslHostStatuses)
   const settings = useAppStore((s) => s.settings?.hostSettingOverrides)
   const ownEmail = useAppStore((s) =>
-    s.orcaProfileAuthStatus?.state === 'connected'
-      ? s.orcaProfileAuthStatus.cloud?.email
+    s.loomProfileAuthStatus?.state === 'connected'
+      ? s.loomProfileAuthStatus.cloud?.email
       : undefined
   )
   const onlyKey = only?.join('\n')

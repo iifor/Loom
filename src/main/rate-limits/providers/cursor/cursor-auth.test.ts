@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { readCursorDesktopProfile } from '../../../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
 import * as macKeychain from '../../../macos-keychain/generic-password'
 import {
@@ -22,7 +22,7 @@ function fakeWindowsDpapi(plaintext: Buffer): void {
   setWindowsSecurityForTests(fake)
 }
 
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn() }))
+vi.mock('@loom/process-host', () => ({ runProcess: vi.fn() }))
 vi.mock('../../../foreign-sqlite-readers/foreign-sqlite-reader-spawn', () => ({
   readCursorDesktopProfile: vi.fn(async () => ({ status: 'missing' }))
 }))

@@ -11,13 +11,12 @@ import {
 import { planIdleEphemeralPrune } from './ephemeral-device-rows'
 import { DeviceRegistrySightings } from './device-registry-sightings'
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
-import type { DelegatedPhone } from '../../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
+import type { DelegatedClient } from '../../../../../shared/remote-runtime/pairing/delegated-runtime-device-contract'
 import {
-  planDelegatedMobileDevices,
-  type DelegatedMobileDeviceEntry
-} from './delegated-mobile-devices'
+  planDelegatedRuntimeDevices,
+  type DelegatedRuntimeDeviceEntry
+} from './delegated-runtime-clients'
 import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import { validGrants } from './device-registry-row-validation'
 import {
@@ -25,15 +24,14 @@ import {
   withoutExpiredUnboundOffers,
   withoutStaleUnreusableUnboundOffers
 } from './pairing-offer-expiry'
-import { sameOrcaAccount } from './paired-device-typist'
+import { sameLoomAccount } from './paired-device-typist'
 import {
-  mobilePairingConnectionModeOf,
   findPrincipalDevice,
   findTokenDevice,
   type AuthenticatedPrincipalBinding,
   lookupDeviceKeyRow,
   type DeviceEntry,
-  type DeviceOrcaAccount,
+  type DeviceLoomAccount,
   type DeviceKeyLookup,
   type PendingOfferOptions,
   type TokenDeviceEntry,
@@ -44,7 +42,7 @@ import type { MobilePushRegistration } from '../../../../../shared/notifications
 export class DeviceRegistry extends DeviceRegistrySightings {
   addDevice(
     name: string,
-    scope: DeviceScope = 'mobile',
+    scope: DeviceScope,
     pairingReach: RuntimePairingReach = 'network',
     grants: readonly RuntimeDeviceGrant[] = [],
     options: PendingOfferOptions = {}
@@ -68,15 +66,15 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     return { ...(this.getDevice(entry.deviceId) ?? entry), token: entry.token }
   }
 
-  /** Coalesce re-advertisement onto one unused token so repeated QR requests cannot orphan credentials. */
+  /** Coalesce re-advertisement onto one unused token so repeated requests cannot orphan credentials. */
   getOrCreatePendingDevice(
     name: string,
-    scope: DeviceScope = 'mobile',
+    scope: 'runtime',
     pairingReach: RuntimePairingReach = 'network',
     grants: readonly RuntimeDeviceGrant[] = [],
     options: PendingOfferOptions = {}
   ): TokenDeviceEntry {
-    // Never show a QR for an offer an admin removed on disk.
+    // Never reuse an offer an admin removed on disk.
     this.adoptExternalEdits({ fresh: true })
     // Relay-bound rows leave through the caller's discard, which queues the cloud revoke first.
     const live = withoutExpiredUnboundOffers(this.devices, this.seenDeviceIds)
@@ -120,7 +118,7 @@ export class DeviceRegistry extends DeviceRegistrySightings {
   /** Explicit QR regeneration revokes leaked unused offers; ordinary re-advertisement reuses them. */
   rotatePendingDevice(
     name: string,
-    scope: DeviceScope = 'mobile',
+    scope: 'runtime',
     pairingReach: RuntimePairingReach = 'network',
     grants: readonly RuntimeDeviceGrant[] = [],
     options: PendingOfferOptions = {}
@@ -132,18 +130,18 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     return this.createAndPersistDevice(retained, name, scope, pairingReach, grants, options)
   }
 
-  /** Create-or-return one mobile child per phoneKey under `parent`, in `phones` order. */
-  upsertDelegatedMobileDevices(
+  /** Create-or-return one runtime child per clientKey under `parent`, in `clients` order. */
+  upsertDelegatedRuntimeDevices(
     parent: DeviceEntry,
-    phones: readonly DelegatedPhone[],
+    clients: readonly DelegatedClient[],
     origin?: string
-  ): DelegatedMobileDeviceEntry[] {
+  ): DelegatedRuntimeDeviceEntry[] {
     // Plan over the file as it is: an unchanged child removed on disk would skip the save's merge.
     this.adoptExternalEdits({ fresh: true })
-    const plan = planDelegatedMobileDevices(
+    const plan = planDelegatedRuntimeDevices(
       this.devices,
       parent,
-      phones,
+      clients,
       origin,
       Date.now(),
       this.sessionTokens
@@ -179,7 +177,7 @@ export class DeviceRegistry extends DeviceRegistrySightings {
 
   /** The offer re-advertisement under `offerTtlMs` would reuse (only when its token is still in memory). */
   getPendingDevice(
-    scope: DeviceScope = 'mobile',
+    scope: 'runtime',
     offerTtlMs?: number,
     grants: readonly RuntimeDeviceGrant[] = [],
     createdByDeviceId?: string
@@ -207,34 +205,23 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
   }
 
-  /** A paired desktop's claimed Orca account; null forgets it (signed out). */
-  setOrcaAccount(deviceId: string, account: DeviceOrcaAccount | null): boolean {
+  /** A paired desktop's claimed Loom account; null forgets it (signed out). */
+  setLoomAccount(deviceId: string, account: DeviceLoomAccount | null): boolean {
     const current = this.getDevice(deviceId)
     if (current?.scope !== 'runtime') {
       return false
     }
-    if (sameOrcaAccount(current.orcaAccount, account)) {
+    if (sameLoomAccount(current.loomAccount, account)) {
       return true
     }
     return this.replaceRow(deviceId, (device) => {
-      const { orcaAccount: _dropped, ...rest } = device
-      return account ? { ...rest, orcaAccount: account } : rest
+      const { loomAccount: _dropped, ...rest } = device
+      return account ? { ...rest, loomAccount: account } : rest
     })
   }
 
   setOriginClientInstance(deviceId: string, originClientInstanceId: string): boolean {
     return this.replaceRow(deviceId, (device) => ({ ...device, originClientInstanceId }))
-  }
-
-  setMobilePairingConnectionMode(deviceId: string, mode: MobilePairingConnectionMode): boolean {
-    return (
-      this.getDevice(deviceId)?.scope === 'mobile' &&
-      this.replaceRow(deviceId, (device) => ({ ...device, mobilePairingConnectionMode: mode }))
-    )
-  }
-
-  getMobilePairingConnectionMode(deviceId: string): MobilePairingConnectionMode | null {
-    return mobilePairingConnectionModeOf(this.getDevice(deviceId))
   }
 
   listDevices(options: { fresh?: boolean } = {}): readonly DeviceEntry[] {

@@ -4,7 +4,7 @@ import { isBackgroundTaskBlock } from '../../../shared/native-chat/native-chat-t
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import {
   ANTIGRAVITY_ACP_DIALECT,
-  ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+  ANTIGRAVITY_AGY_LOOM_HOME_DIALECT
 } from '../acp-dialects/antigravity-dialect'
 import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import {
@@ -288,7 +288,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
     expect(h.lane.openTurnId).toContain('prompt%3Am2')
     expect(h.settlements).toContainEqual({
       clientMessageId: 'm2',
-      providerIdentity: { provider: 'orca', clientMessageId: 'm2' }
+      providerIdentity: { provider: 'loom', clientMessageId: 'm2' }
     })
 
     // Background tool completes during turn 2 and settles its background task.
@@ -418,7 +418,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
     expect(h.settlements).toContainEqual(
       expect.objectContaining({
         clientMessageId: 'm3',
-        providerIdentity: { provider: 'orca', clientMessageId: 'm3' }
+        providerIdentity: { provider: 'loom', clientMessageId: 'm3' }
       })
     )
   })
@@ -594,7 +594,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
       expect(h.settlements).toContainEqual(
         expect.objectContaining({
           clientMessageId: 'm2',
-          providerIdentity: { provider: 'orca', clientMessageId: 'm2' }
+          providerIdentity: { provider: 'loom', clientMessageId: 'm2' }
         })
       )
       expect(h.turns.running).toBe(false)
@@ -714,7 +714,7 @@ describe('AcpStructuredTurns concurrent prompt steering', () => {
   it('routes a pre-open concurrent steer sign-in error to the managed account', async () => {
     const h = await createHarness({
       promptSteers: true,
-      dialect: ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+      dialect: ANTIGRAVITY_AGY_LOOM_HOME_DIALECT
     })
     h.send('m1', 'first')
     h.send('m2', 'auth steer')

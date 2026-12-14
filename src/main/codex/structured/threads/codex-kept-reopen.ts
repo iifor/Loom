@@ -220,7 +220,7 @@ function legacyMcpElicitationIdentity(
     return null
   }
   const identity = parseAgentJournalItemKey(key)
-  if (identity?.provider !== 'orca' || !identity.clientMessageId.startsWith(CODEX_PROMPT_PREFIX)) {
+  if (identity?.provider !== 'loom' || !identity.clientMessageId.startsWith(CODEX_PROMPT_PREFIX)) {
     return null
   }
   const markerAt = identity.clientMessageId.indexOf(

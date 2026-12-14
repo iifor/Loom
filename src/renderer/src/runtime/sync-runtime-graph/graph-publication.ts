@@ -29,13 +29,13 @@ import {
   getMountedTerminalTabRegisteredAt,
   mountedTerminalTabEntries
 } from '../hosted-terminals/mounted-surfaces/mounted-terminal-tab-registry'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOOM_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import {
   readLiveRuntimePaneTitle,
   readLiveRuntimePaneTitles,
   readLiveTerminalTabTitle
 } from '@/store/keyed-subscriptions/live-tab-title-store'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { changedWindowWorkspaceViews, commitWindowViewReport } from './window-workspace-views'
 import {
   appliedOrchestrationRevision,
@@ -58,7 +58,7 @@ export async function syncRuntimeGraph(): Promise<void> {
     ambiguousTerminalTabIds
   )
   // Switch point: main writes the rows of what it owns; this window reports what it shows.
-  const windowViews = ORCA_LAYOUT_OWNER_IS_MAIN
+  const windowViews = LOOM_LAYOUT_OWNER_IS_MAIN
     ? changedWindowWorkspaceViews(
         state,
         mobileSessionPublicationInputs(state, systemPrefersDark),
@@ -69,7 +69,7 @@ export async function syncRuntimeGraph(): Promise<void> {
   const fontSize = state.settings?.terminalFontSize ?? 14
   const gridSizes = getCachedTerminalGroupGridSizes(fontSize, state.settings)
   // Switch point: main answers mobileRelay.projectSections from its own catalog.
-  const projectSectionCatalog = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  const projectSectionCatalog = LOOM_SIDEBAR_INPUTS_IS_MAIN
     ? null
     : getProjectSectionCatalogFromState(state)
   const senderWhole = state.agentSenderPublicationsByHost?.local?.['*']
@@ -113,7 +113,7 @@ export async function syncRuntimeGraph(): Promise<void> {
     }
     const manager = registeredTab.getManager()
     // Switch point: main lists this workspace's panes; the window says only which it shows.
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && mainListsWorkspaceTerminals(state, registeredTab.worktreeId)) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN && mainListsWorkspaceTerminals(state, registeredTab.worktreeId)) {
       addMountedPanes(graph, registeredTab.tabId, manager?.getPanes() ?? [], state)
       continue
     }

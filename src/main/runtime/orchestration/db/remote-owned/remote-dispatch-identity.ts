@@ -31,10 +31,10 @@ export function ensureRemoteDispatchRecord(
   db.db
     .prepare(
       `WITH creator AS (
-         SELECT creator_orca_session_id AS session, creator_pane_key AS pane, 1 AS rank
+         SELECT creator_loom_session_id AS session, creator_pane_key AS pane, 1 AS rank
          FROM remote_placements WHERE task_id = ?5 AND conversation_id = ?2
          UNION ALL
-         SELECT creator_orca_session_id, creator_pane_key, 2
+         SELECT creator_loom_session_id, creator_pane_key, 2
          FROM remote_dispatches WHERE dispatch_id = ?8 AND conversation_id = ?2
        ),
        chosen AS (
@@ -47,7 +47,7 @@ export function ensureRemoteDispatchRecord(
        )
        INSERT INTO remote_dispatches (
          dispatch_id, conversation_id, run_id, environment_id, task_id, agent,
-         creator_orca_session_id, creator_pane_key, creator_handle, creator_turn_source, worktree_id
+         creator_loom_session_id, creator_pane_key, creator_handle, creator_turn_source, worktree_id
        )
        SELECT ?1, ?2, ?3, ?4, ?5, ?6, (SELECT session FROM chosen), (SELECT pane FROM chosen),
          (SELECT handle FROM asker), (SELECT turn FROM asker), ?7
@@ -55,12 +55,12 @@ export function ensureRemoteDispatchRecord(
        ON CONFLICT(dispatch_id) DO UPDATE SET
          agent = COALESCE(remote_dispatches.agent, excluded.agent),
          worktree_id = COALESCE(remote_dispatches.worktree_id, excluded.worktree_id),
-         creator_orca_session_id = CASE
-           WHEN remote_dispatches.creator_orca_session_id IS NULL
+         creator_loom_session_id = CASE
+           WHEN remote_dispatches.creator_loom_session_id IS NULL
              AND remote_dispatches.creator_pane_key IS NULL
-           THEN excluded.creator_orca_session_id ELSE remote_dispatches.creator_orca_session_id END,
+           THEN excluded.creator_loom_session_id ELSE remote_dispatches.creator_loom_session_id END,
          creator_pane_key = CASE
-           WHEN remote_dispatches.creator_orca_session_id IS NULL
+           WHEN remote_dispatches.creator_loom_session_id IS NULL
              AND remote_dispatches.creator_pane_key IS NULL
            THEN excluded.creator_pane_key ELSE remote_dispatches.creator_pane_key END,
          creator_handle = CASE WHEN ${NO_ASKER}

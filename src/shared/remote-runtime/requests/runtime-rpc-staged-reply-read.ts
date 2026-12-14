@@ -133,6 +133,6 @@ function validatePartOffsets(
 function invalidStagedReply(): RemoteRuntimeClientError {
   return new RemoteRuntimeClientError(
     'invalid_runtime_response',
-    'Remote Orca runtime returned an invalid staged reply.'
+    'Remote Loom runtime returned an invalid staged reply.'
   )
 }

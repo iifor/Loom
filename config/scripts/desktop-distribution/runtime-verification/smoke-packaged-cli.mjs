@@ -13,7 +13,7 @@ function readAppDirArg(argv) {
     return explicit.slice('--app-dir='.length)
   }
   if (process.platform === 'darwin') {
-    return 'dist/mac-arm64/Orca.app'
+    return 'dist/mac-arm64/Loom.app'
   }
   if (process.platform === 'win32') {
     return 'dist/win-unpacked'
@@ -23,16 +23,16 @@ function readAppDirArg(argv) {
 
 function getPackagedCliPath(appDir) {
   if (process.platform === 'darwin' || appDir.endsWith('.app')) {
-    return join(appDir, 'Contents', 'Resources', 'bin', 'orca')
+    return join(appDir, 'Contents', 'Resources', 'bin', 'loom')
   }
   if (process.platform === 'win32') {
-    return join(appDir, 'resources', 'bin', 'orca.exe')
+    return join(appDir, 'resources', 'bin', 'loom.exe')
   }
-  return join(appDir, 'resources', 'bin', 'orca-ide')
+  return join(appDir, 'resources', 'bin', 'loom-ide')
 }
 
 const appDir = resolve(readAppDirArg(process.argv.slice(2)))
-const tempRoot = await mkdtemp(join(tmpdir(), 'orca-packaged-cli-smoke-'))
+const tempRoot = await mkdtemp(join(tmpdir(), 'loom-packaged-cli-smoke-'))
 const copiedAppDir = join(tempRoot, basename(appDir))
 
 let smokeFailure = null
@@ -40,7 +40,7 @@ try {
   await cp(appDir, copiedAppDir, { recursive: true, verbatimSymlinks: true })
   const cliPath = getPackagedCliPath(copiedAppDir)
   const env = { ...process.env, NODE_PATH: '' }
-  delete env.ORCA_CLI_CWD
+  delete env.LOOM_CLI_CWD
   const run = (args) =>
     execFileAsync(cliPath, args, {
       env,
@@ -52,25 +52,25 @@ try {
   const [
     ,
     listResult,
-    orcaCliResult,
-    orcaComputerUseResult,
+    loomCliResult,
+    loomComputerUseResult,
     computerUseResult,
     installResult,
     updateResult
   ] = await Promise.all([
     run(['--help']),
     run(['skills', 'list', '--json']),
-    run(['skills', 'get', 'orca-cli']),
-    run(['skills', 'get', 'orca-computer-use']),
+    run(['skills', 'get', 'loom-cli']),
+    run(['skills', 'get', 'loom-computer-use']),
     run(['skills', 'get', 'computer-use']),
-    run(['skills', 'install', '--skill', 'orca-cli', '--agent', 'codex', '--dry-run', '--json']),
-    run(['skills', 'update', '--skill', 'orca-cli', '--dry-run', '--json'])
+    run(['skills', 'install', '--skill', 'loom-cli', '--agent', 'codex', '--dry-run', '--json']),
+    run(['skills', 'update', '--skill', 'loom-cli', '--dry-run', '--json'])
   ])
   const list = JSON.parse(listResult.stdout)
-  assert(list.topics.some((topic) => topic.name === 'orca-cli'))
-  assert.match(orcaCliResult.stdout, /name: orca-cli/)
-  assert.match(orcaComputerUseResult.stdout, /name: orca-computer-use/)
-  assert.match(computerUseResult.stdout, /name: orca-computer-use/)
+  assert(list.topics.some((topic) => topic.name === 'loom-cli'))
+  assert.match(loomCliResult.stdout, /name: loom-cli/)
+  assert.match(loomComputerUseResult.stdout, /name: loom-computer-use/)
+  assert.match(computerUseResult.stdout, /name: loom-computer-use/)
   const install = JSON.parse(installResult.stdout)
   const update = JSON.parse(updateResult.stdout)
   assert.equal(install.executed, false)
@@ -80,7 +80,7 @@ try {
   smokeFailure = error
 }
 
-// Retry Windows cleanup locks from just-exited Orca.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
+// Retry Windows cleanup locks from just-exited Loom.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
 const cleanupFailure = await rm(tempRoot, {
   recursive: true,
   force: true,

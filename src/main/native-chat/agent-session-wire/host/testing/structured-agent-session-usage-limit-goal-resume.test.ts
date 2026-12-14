@@ -55,7 +55,7 @@ async function dueChatWithGoal(status: AgentJournalThreadGoalStatus) {
   const { journal } = await host.conversation(SESSION)
   const fence = store.getRecord(SESSION)!.lease.runtimeFence
   await journal.appendItem(
-    { provider: 'orca', clientMessageId: 'goal' },
+    { provider: 'loom', clientMessageId: 'goal' },
     {
       kind: 'status',
       text: 'Goal stopped',
@@ -112,7 +112,7 @@ async function dueChatWithGoal(status: AgentJournalThreadGoalStatus) {
     startContinueTurn: () => {
       continueRuns = true
       return journal.appendItem(
-        { provider: 'orca', clientMessageId: 'continue-started' },
+        { provider: 'loom', clientMessageId: 'continue-started' },
         { kind: 'status', text: 'Continuing' },
         { fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )

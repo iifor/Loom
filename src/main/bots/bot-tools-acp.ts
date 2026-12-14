@@ -10,9 +10,9 @@ export function acpBotMcpServers(tools: SessionMcpTools): McpServer[] {
   return tools.servers.map(acpMcpServer)
 }
 
-/** A launch's servers: Orca's (none when its tools are off) beside the agent's own, Orca's winning
- *  a shared name. `toolsKey` keys only Orca's; none when the agent's own couldn't be read (`ownRead`
- *  false: their names decide which of Orca's it gets), so no launch compares an unknown set. */
+/** A launch's servers: Loom's (none when its tools are off) beside the agent's own, Loom's winning
+ *  a shared name. `toolsKey` keys only Loom's; none when the agent's own couldn't be read (`ownRead`
+ *  false: their names decide which of Loom's it gets), so no launch compares an unknown set. */
 export async function acpLaunchServers(
   tools: SessionMcpTools,
   own: readonly McpServer[],
@@ -25,32 +25,32 @@ export async function acpLaunchServers(
      *  command is resolved from. */
     absoluteCommandsIn?: { env: Readonly<Record<string, string>>; cwd: string }
   }
-): Promise<{ mcpServers: McpServer[]; orcaMcpServerNames: string[]; toolsKey?: string }> {
-  const rawOrca = toolsOff ? [] : acpBotMcpServers(tools)
-  const orca = launchContext
+): Promise<{ mcpServers: McpServer[]; loomMcpServerNames: string[]; toolsKey?: string }> {
+  const rawLoom = toolsOff ? [] : acpBotMcpServers(tools)
+  const loom = launchContext
     ? await wrapAntigravityAcpMcpServers(
         launchContext.agent,
-        rawOrca,
+        rawLoom,
         launchContext.dataDirectory,
         {
           botId: tools.botId
         }
       )
-    : rawOrca
-  const orcaNames = new Set(rawOrca.map((bot) => bot.name))
-  const ownKept = own.filter((one) => !orcaNames.has(one.name))
+    : rawLoom
+  const loomNames = new Set(rawLoom.map((bot) => bot.name))
+  const ownKept = own.filter((one) => !loomNames.has(one.name))
   const absolute = launchContext?.absoluteCommandsIn
-  const deliveredOrca = absolute
-    ? await withAbsoluteMcpCommands(orca, absolute.env, absolute.cwd)
-    : orca
+  const deliveredLoom = absolute
+    ? await withAbsoluteMcpCommands(loom, absolute.env, absolute.cwd)
+    : loom
   const deliveredOwn = absolute
     ? await withAbsoluteMcpCommands(ownKept, absolute.env, absolute.cwd)
     : ownKept
-  const mcpServers = [...deliveredOrca, ...deliveredOwn]
+  const mcpServers = [...deliveredLoom, ...deliveredOwn]
   // The names as stored, so a PATH change alone never reads as different tools.
   return {
     mcpServers,
-    orcaMcpServerNames: deliveredOrca.map((server) => server.name),
-    ...(ownRead ? { toolsKey: await mcpServerSetKey(orca) } : {})
+    loomMcpServerNames: deliveredLoom.map((server) => server.name),
+    ...(ownRead ? { toolsKey: await mcpServerSetKey(loom) } : {})
   }
 }

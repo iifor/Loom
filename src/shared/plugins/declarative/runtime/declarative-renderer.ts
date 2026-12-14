@@ -1,14 +1,14 @@
 import { describePluginErrorForLog } from './declarative-error-location'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
-import { hostAtom, read, subscribeAtom, trackAtomReads, type OrcaAtom } from './declarative-atoms'
-import type { OrcaComponent } from './declarative-elements'
+import { hostAtom, read, subscribeAtom, trackAtomReads, type LoomAtom } from './declarative-atoms'
+import type { LoomComponent } from './declarative-elements'
 import type {
-  OrcaDeclarativeRuntime,
-  OrcaDisposable,
-  OrcaRuntimeOptions,
-  OrcaTheme
+  LoomDeclarativeRuntime,
+  LoomDisposable,
+  LoomRuntimeOptions,
+  LoomTheme
 } from './declarative-runtime-types'
-import { evaluateOrcaTree, type OrcaCallback } from './declarative-evaluate'
+import { evaluateLoomTree, type LoomCallback } from './declarative-evaluate'
 import { createMemoryRetention } from './declarative-memory-retention'
 import { actSnapshotSubscriptions } from './declarative-act-snapshot'
 import {
@@ -24,38 +24,38 @@ import { readHostMessage } from './declarative-host-messages'
 import { createPanelContext } from './declarative-panel-context'
 import { createHydratedPersistence } from './declarative-hydration-persistence'
 
-export type { OrcaWireNode } from './declarative-evaluate'
+export type { LoomWireNode } from './declarative-evaluate'
 export type {
-  OrcaBridge,
-  OrcaColorScheme,
-  OrcaDeclarativeRuntime,
-  OrcaDisposable,
-  OrcaPanelContext,
-  OrcaPanelModule,
-  OrcaRuntimeOptions,
-  OrcaTheme
+  LoomBridge,
+  LoomColorScheme,
+  LoomDeclarativeRuntime,
+  LoomDisposable,
+  LoomPanelContext,
+  LoomPanelModule,
+  LoomRuntimeOptions,
+  LoomTheme
 } from './declarative-runtime-types'
 
-export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaDeclarativeRuntime {
+export function createLoomDeclarativeRuntime(options: LoomRuntimeOptions): LoomDeclarativeRuntime {
   const { post } = options
   const bridge = options.bridge ?? null
   const schedule = options.schedule ?? defaultSchedule
   const now = options.now ?? (() => Date.now())
   const document = newDocumentId(now())
-  const theme = hostAtom<OrcaTheme>({ colorScheme: options.colorScheme ?? 'dark' })
+  const theme = hostAtom<LoomTheme>({ colorScheme: options.colorScheme ?? 'dark' })
   const retention = createMemoryRetention((entries) =>
     post(PLUGIN_DECLARATIVE_MESSAGES.retain, { document, entries })
   )
   const panel = createPanelContext(retention.start)
   const { context } = panel
-  let component: OrcaComponent | null = null
+  let component: LoomComponent | null = null
   let revision = 0
   let lastRenderAt = Number.NEGATIVE_INFINITY
   /** Callback tables by revision: the one on screen (accepted) plus every newer one. */
-  let renders = new Map<number, Map<string, OrcaCallback>>()
+  let renders = new Map<number, Map<string, LoomCallback>>()
   let accepted: number | null = null
   const editsSeen = new Map<string, number>()
-  let subscriptions = new Map<OrcaAtom<unknown>, () => void>()
+  let subscriptions = new Map<LoomAtom<unknown>, () => void>()
   let scheduled = false
   let setupCleanup: (() => void) | null = null
   let disposed = false
@@ -73,8 +73,8 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     }, wait)
   }
 
-  function resubscribe(reads: Set<OrcaAtom<unknown>>): void {
-    const next = new Map<OrcaAtom<unknown>, () => void>()
+  function resubscribe(reads: Set<LoomAtom<unknown>>): void {
+    const next = new Map<LoomAtom<unknown>, () => void>()
     for (const target of reads) {
       next.set(target, subscriptions.get(target) ?? subscribeAtom(target, () => invalidate()))
     }
@@ -87,7 +87,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   }
 
   function report(error: unknown): void {
-    // Main routes guest console errors to `orca plugin logs`; this text is located like the banner.
+    // Main routes guest console errors to `loom plugin logs`; this text is located like the banner.
     console.error(describePluginErrorForLog(error))
     const stack = error instanceof Error && error.stack ? error.stack.slice(0, 8192) : undefined
     post(PLUGIN_DECLARATIVE_MESSAGES.error, {
@@ -98,7 +98,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     })
   }
 
-  function retain(at: number, callbacks: Map<string, OrcaCallback>): void {
+  function retain(at: number, callbacks: Map<string, LoomCallback>): void {
     renders.set(at, callbacks)
     for (const kept of renders.keys()) {
       if (renders.size <= MAX_RETAINED_RENDERS) {
@@ -116,11 +116,11 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
       return
     }
     lastRenderAt = now()
-    const reads = new Set<OrcaAtom<unknown>>()
+    const reads = new Set<LoomAtom<unknown>>()
     const mounted = component
     let evaluation
     try {
-      evaluation = trackAtomReads(reads, () => evaluateOrcaTree(mounted, editsSeen))
+      evaluation = trackAtomReads(reads, () => evaluateLoomTree(mounted, editsSeen))
     } catch (error) {
       // Nothing is committed. Keep old subscriptions too, so a fix to either state re-renders.
       resubscribe(new Set([...subscriptions.keys(), ...reads]))
@@ -195,7 +195,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   })
   const flushPersist = persistence.flush
 
-  const bridgeSubscriptions: OrcaDisposable[] = bridge?.on
+  const bridgeSubscriptions: LoomDisposable[] = bridge?.on
     ? [
         bridge.on(PLUGIN_DECLARATIVE_MESSAGES.event, dispatchEvent),
         bridge.on(PLUGIN_DECLARATIVE_MESSAGES.ack, acknowledge),
@@ -230,7 +230,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     subscriptions = new Map()
   }
 
-  const runtime: OrcaDeclarativeRuntime = {
+  const runtime: LoomDeclarativeRuntime = {
     document,
     async boot(module) {
       await panel.hydrated

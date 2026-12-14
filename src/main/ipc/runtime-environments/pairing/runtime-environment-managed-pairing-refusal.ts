@@ -1,26 +1,26 @@
 import {
   getPreferredPairedRuntimeConnection,
-  getOrcadSshDeployment
+  getLoomdSshDeployment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { runtimeEnvironmentConnectionPairingKey } from '../connections/runtime-environment-capability-evidence'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { managedLoomdRefusalNeedingUserCode } from '../../../managed-server/lifecycle/loomd-managed-tunnel-identity'
 import {
-  managedOrcadPairingFailureStands,
-  recoverRefusedManagedOrcadPairing
-} from '../../../managed-server/lifecycle/orcad-managed-tunnel'
+  managedLoomdPairingFailureStands,
+  recoverRefusedManagedLoomdPairing
+} from '../../../managed-server/lifecycle/loomd-managed-tunnel'
 import { withRuntimeEnvironmentStatusOwner } from '../connections/runtime-environment-request-connections'
 
 /** Null leaves user-managed pairing recovery to the caller. */
 export async function recoverRefusedManagedPairing(
   userDataPath: string,
   environmentId: string,
-  recover: typeof recoverRefusedManagedOrcadPairing = recoverRefusedManagedOrcadPairing
+  recover: typeof recoverRefusedManagedLoomdPairing = recoverRefusedManagedLoomdPairing
 ): Promise<'built' | 'repaired' | null> {
   try {
-    if (!getOrcadSshDeployment(await resolveEnvironment(userDataPath, environmentId))) {
+    if (!getLoomdSshDeployment(await resolveEnvironment(userDataPath, environmentId))) {
       return null
     }
   } catch {
@@ -33,8 +33,8 @@ export async function recoverRefusedManagedPairing(
 export async function handleManagedSharedControlRefusal(
   userDataPath: string,
   environmentId: string,
-  recover: typeof recoverRefusedManagedOrcadPairing = recoverRefusedManagedOrcadPairing,
-  failureStands: typeof managedOrcadPairingFailureStands = managedOrcadPairingFailureStands
+  recover: typeof recoverRefusedManagedLoomdPairing = recoverRefusedManagedLoomdPairing,
+  failureStands: typeof managedLoomdPairingFailureStands = managedLoomdPairingFailureStands
 ): Promise<'retry' | 'stop' | null> {
   const expected = await resolveEnvironment(userDataPath, environmentId).catch(() => null)
   if (expected && isRuntimeRelayEndpoint(getPreferredPairedRuntimeConnection(expected).endpoint)) {
@@ -53,7 +53,7 @@ export async function handleManagedSharedControlRefusal(
     return outcome === null ? null : outcome === 'repaired' ? 'stop' : 'retry'
   } catch (error: unknown) {
     // A concurrent pairing has a successor owner this failure never judged.
-    const code = managedOrcadRefusalNeedingUserCode(error)
+    const code = managedLoomdRefusalNeedingUserCode(error)
     if (code && error instanceof Error && (await failureStands(userDataPath, environmentId))) {
       // Authentication refusal blocks retries until an explicit user connect.
       await reportAuthenticationRejected(userDataPath, environmentId, expected, error.message, code)
@@ -61,7 +61,7 @@ export async function handleManagedSharedControlRefusal(
     }
     // Lost contact or a foreign answer is not a verdict on the pairing.
     console.warn(
-      '[runtime-environments] Could not re-pair the managed Orca server:',
+      '[runtime-environments] Could not re-pair the managed Loom server:',
       errorMessage(error)
     )
     return 'retry'

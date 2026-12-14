@@ -52,12 +52,12 @@ function settle(): void {
 
 beforeEach(async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  root = await realpath(await mkdtemp(join(tmpdir(), 'orca-diverged-probe-memo-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'loom-diverged-probe-memo-')))
   work = join(root, 'work')
   git(root, ['init', '-q', '--bare', 'remote.git'])
   git(root, ['init', '-q', 'work'])
-  git(work, ['config', 'user.name', 'Orca Test'])
-  git(work, ['config', 'user.email', 'orca@example.invalid'])
+  git(work, ['config', 'user.name', 'Loom Test'])
+  git(work, ['config', 'user.email', 'loom@example.invalid'])
   git(work, ['remote', 'add', 'origin', join(root, 'remote.git')])
   await commitFile('base.txt', 'base')
   git(work, ['branch', '-M', 'main'])

@@ -3,7 +3,7 @@ import {
   encodePairingOffer,
   parsePairingCode
 } from '../../../../../shared/remote-runtime/pairing/pairing'
-import type { MobileRelayPairingProvider } from '../runtime-rpc-pairing-types'
+import type { RelayPairingProvider } from '../runtime-rpc-pairing-types'
 import { withTestRelayInvite } from './runtime-relay-test-invite'
 
 // Offers carry invites that expire within 10 minutes of now: pin now.
@@ -40,11 +40,11 @@ const binding = {
   ownerIdentityKey: 'owner'
 }
 
-function host(createPairingRelay: MobileRelayPairingProvider['createPairingRelay'], bound = true) {
-  const provider: Pick<MobileRelayPairingProvider, 'createPairingRelay'> = { createPairingRelay }
+function host(createPairingRelay: RelayPairingProvider['createPairingRelay'], bound = true) {
+  const provider: Pick<RelayPairingProvider, 'createPairingRelay'> = { createPairingRelay }
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the invite reads only createPairingRelay
-    provider: () => Promise.resolve(provider as MobileRelayPairingProvider),
+    provider: () => Promise.resolve(provider as RelayPairingProvider),
     bind: vi.fn(() => Promise.resolve(bound)),
     retain: vi.fn()
   }
@@ -57,7 +57,7 @@ it('leaves the offer as is unless the test pairing is on', async () => {
 })
 
 it('adds a bound Relay invite, and says so when minting or binding it fails', async () => {
-  vi.stubEnv('ORCA_TEST_RUNTIME_RELAY_PAIRING', '1')
+  vi.stubEnv('LOOM_TEST_RUNTIME_RELAY_PAIRING', '1')
   vi.useFakeTimers({ now: NOW })
   const added = await withTestRelayInvite(
     offer,

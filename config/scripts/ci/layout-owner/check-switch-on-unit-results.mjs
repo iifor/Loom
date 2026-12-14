@@ -40,13 +40,13 @@ const byFile = new Map(
 )
 const gatedFiles = execFileSync(
   'git',
-  ['grep', '-lE', 'runIf\\(ORCA_LAYOUT_OWNER_IS_MAIN\\)', '--', '*.test.ts', '*.test.tsx'],
+  ['grep', '-lE', 'runIf\\(LOOM_LAYOUT_OWNER_IS_MAIN\\)', '--', '*.test.ts', '*.test.tsx'],
   { encoding: 'utf8' }
 )
   .split('\n')
   .filter(Boolean)
 if (gatedFiles.length === 0) {
-  problems.push('no test is gated on ORCA_LAYOUT_OWNER_IS_MAIN, so nothing proves the switch took')
+  problems.push('no test is gated on LOOM_LAYOUT_OWNER_IS_MAIN, so nothing proves the switch took')
 }
 for (const name of gatedFiles) {
   const tests = byFile.get(name)?.assertionResults ?? []

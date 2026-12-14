@@ -1,6 +1,6 @@
 // An automation run's result as a note in its bot's Chat: the person sees it, the bot reads it later.
 
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -9,7 +9,7 @@ import {
   makeAutomationResultNote,
   type AutomationResultNote
 } from '../../shared/bots/bot-automation-result-note'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
+import { writeStructuredAgentSessionLoomNote } from '../native-chat/agent-session-wire/structured-agent-session-loom-note'
 import { requireStructuredHost, type runtimeBotChats } from './bot-chat-session'
 import type { Bot } from '../../shared/bot-types'
 import type { BotRunResult } from './bot-run-results'
@@ -22,7 +22,7 @@ import {
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
 
 export type BotRunNoteDependencies = {
-  /** An Orca note in that person's Home Chat: the agent reads it only with their next message. */
+  /** A Loom note in that person's Home Chat: the agent reads it only with their next message. */
   noteToChat(bot: Bot, home: BotHomeOf, note: AutomationResultNote): Promise<unknown>
   /** Whose Home an automation's results use. */
   homeOf(bot: Bot, target: AutomationBotTarget | undefined): BotHomeOf
@@ -78,11 +78,11 @@ function botRunResultNote(
 }
 
 export function runtimeNoteToChat(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   chats: ReturnType<typeof runtimeBotChats>
 ): BotRunNoteDependencies['noteToChat'] {
   return async (bot, home, note) =>
-    writeStructuredAgentSessionOrcaNote(
+    writeStructuredAgentSessionLoomNote(
       await requireStructuredHost(runtime),
       await chats.ensure(bot.id, home),
       automationResultNoteClientMessageId(note.runId),
@@ -91,7 +91,7 @@ export function runtimeNoteToChat(
 }
 
 export function runtimeReplyInThread(
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
 ): (
   conversation: ConversationKey,
   replyId: string,

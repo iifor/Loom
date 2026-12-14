@@ -1,7 +1,7 @@
 // Reproject dirty Store partitions (only the workspaces a write reported, when it did) and publish each workspace only from its owning partition.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { loadWorkspaceLayoutWithoutReport } from '../../../../shared/workspace-layout/persistence/workspace-layout-load'
 import type { LoadedWorkspaceLayoutRead } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -102,7 +102,7 @@ export class WorkspaceLayoutProjection {
     const pending = this.stale.get(hostId)
     const written = workspaces && this.withHolders(hostId, workspaces, refs)
     // Window-owned builds always reload whole partitions.
-    if (!written || !ORCA_LAYOUT_OWNER_IS_MAIN || pending === 'whole') {
+    if (!written || !LOOM_LAYOUT_OWNER_IS_MAIN || pending === 'whole') {
       this.stale.set(hostId, 'whole')
     } else {
       this.stale.set(hostId, new Set([...(pending ?? []), ...written]))
@@ -168,7 +168,7 @@ export class WorkspaceLayoutProjection {
     this.pendingRouteKeys = new Map()
     const listingToken = this.deps.routeListingToken?.()
     const canIncremental =
-      ORCA_LAYOUT_OWNER_IS_MAIN &&
+      LOOM_LAYOUT_OWNER_IS_MAIN &&
       canTrustRouteCache &&
       !this.routesDirty &&
       listingToken === this.routedListingToken &&
@@ -320,7 +320,7 @@ export class WorkspaceLayoutProjection {
     try {
       return this.deps.homeHostId(key)
     } catch (error) {
-      if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
         throw error
       }
       unroutable.add(key)

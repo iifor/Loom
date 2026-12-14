@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   MOBILE_BRIDGE_MAX_FRAME_BYTES,
@@ -11,19 +8,11 @@ import type {
   AgentSenderAssociation,
   AgentSenderPublication
 } from '../../../../../shared/orchestration/mailbox/agent-sender-associations'
-import { parsePairingCode } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { sendRemoteRuntimeRequestOnSocket } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
-import {
-  RUNTIME_RPC_REPLY_STAGED_CODE,
-  RUNTIME_RPC_REPLY_TOO_LARGE_CODE,
-  RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY
-} from '../../../../../shared/remote-runtime/rpc/runtime-rpc-staged-reply'
+import { RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-staged-reply'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { OrcaRuntimeService } from '../../../orca-runtime'
-import { defineMethod, type RpcContext } from '../../core'
-import { OrcaRuntimeRpcServer } from '../../server/runtime-rpc'
+import { LoomRuntimeService } from '../../../loom-runtime'
+import type { RpcContext } from '../../core'
 import { SESSION_TAB_METHODS } from './session-tabs'
 import { subscribeSessionTabsInventory } from './session-tabs-inventory'
 import {
@@ -31,7 +20,7 @@ import {
   stripAgentSenderAssociations
 } from './session-tabs-mobile-sender-budget'
 
-const WORKTREE = 'repo::/Users/alice/dev/orca/worktree-fleet'
+const WORKTREE = 'repo::/Users/alice/dev/loom/worktree-fleet'
 const BRIDGE_ID = 'a'.repeat(22)
 
 type StreamEventRecord = {
@@ -64,7 +53,7 @@ function buildSenderPublication(
   for (let i = 0; i < rowCount; i += 1) {
     const id = String(i).padStart(6, '0')
     associations.push({
-      identity: `orca_session_id:session-${id}-4111-8111-111111111111`,
+      identity: `loom_session_id:session-${id}-4111-8111-111111111111`,
       paneKey: `structured-agent-session-session-${id}-4111-8111-111111111111:leaf-${id}`,
       worktreeId,
       sessionId: `session-${id}-4111-8111-111111111111`
@@ -154,7 +143,7 @@ function getActivateMethod() {
   return method
 }
 
-class BudgetTestRuntime extends OrcaRuntimeService {
+class BudgetTestRuntime extends LoomRuntimeService {
   private currentSnapshots: RuntimeMobileSessionTabsResult[]
   private listener: ((snapshot: RuntimeMobileSessionTabsResult, seq: number) => void) | undefined
   private sequence = 1
@@ -543,136 +532,6 @@ describe('mobile session.tabs agentSenderAssociations frame budget', () => {
     const update = events.find((event) => event.type === 'updated')
     expect(update?.agentSenderAssociations).toEqual(sendersB)
     expect(update?.agentSenderAssociationsOmitted).toBeUndefined()
-  })
-
-  it('keeps relayed mobile >4 MiB list/listAll/activate single-frame and never stages replies on the execution server', async () => {
-    const stagedSenders = buildSenderPublication(22_000, 7)
-    expect(Buffer.byteLength(JSON.stringify(stagedSenders), 'utf8')).toBeGreaterThan(
-      remoteRpcContentBudget('req-relayed')
-    )
-    const runtime = new BudgetTestRuntime([buildTabsSnapshot(1, stagedSenders)])
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relayed-staged-'))
-    const oversizedMethod = defineMethod({
-      name: 'worktree.list',
-      permission: 'workspace',
-      share: 'not-shared',
-      params: null,
-      handler: async () => ({ blob: 'x'.repeat(4.5 * 1024 * 1024) })
-    })
-    class RelayedTestServer extends OrcaRuntimeRpcServer {
-      syncDelegated(parentDeviceId: string, phones: readonly { phoneKey: string; name: string }[]) {
-        return this.syncDelegatedMobileDevices(parentDeviceId, phones)
-      }
-    }
-    const server = new RelayedTestServer({
-      runtime,
-      userDataPath,
-      enableWebSocket: true,
-      wsPort: 0,
-      methods: [...SESSION_TAB_METHODS, oversizedMethod]
-    })
-    try {
-      await server.start()
-      const desktopOffer = server.createPairingOffer({
-        address: '127.0.0.1',
-        scope: 'runtime',
-        name: 'Paired Desktop'
-      })
-      if (!desktopOffer.available) {
-        throw new Error('Desktop pairing unavailable')
-      }
-      const synced = server.syncDelegated(desktopOffer.deviceId, [
-        { phoneKey: 'phone-key-1', name: 'Relayed Phone' }
-      ])
-      const delegated = synced.devices[0]
-      if (!delegated) {
-        throw new Error('Delegated phone not created')
-      }
-      const parsedOffer = parsePairingCode(desktopOffer.pairingUrl)
-      if (!parsedOffer) {
-        throw new Error('Invalid pairing offer')
-      }
-      const relayedConnection = {
-        ...pairedRuntimeConnectionFromOffer(parsedOffer),
-        credential: { kind: 'token' as const, deviceToken: delegated.token },
-        pairedDeviceId: delegated.deviceId
-      }
-
-      // Even if an older paired desktop still advertises rpc.staged-reply.v1 on the relayed socket,
-      // the execution server must stay single-frame and never stage replies.
-      const listResponse = await sendRemoteRuntimeRequestOnSocket<RuntimeMobileSessionTabsResult>(
-        relayedConnection,
-        'session.tabs.list',
-        { worktree: WORKTREE },
-        10_000,
-        undefined,
-        undefined,
-        undefined,
-        [RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY]
-      )
-      expect(listResponse.ok).toBe(true)
-      if (listResponse.ok) {
-        expect(listResponse.result.agentSenderAssociations).toBeUndefined()
-        expect(listResponse.result.agentSenderAssociationsOmitted).toEqual(stagedSenders.revision)
-      }
-
-      const listAllResponse = await sendRemoteRuntimeRequestOnSocket<{
-        snapshots: RuntimeMobileSessionTabsResult[]
-      }>(
-        relayedConnection,
-        'session.tabs.listAll',
-        undefined,
-        10_000,
-        undefined,
-        undefined,
-        undefined,
-        [RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY]
-      )
-      expect(listAllResponse.ok).toBe(true)
-      if (listAllResponse.ok) {
-        expect(listAllResponse.result.snapshots[0]?.agentSenderAssociations).toBeUndefined()
-        expect(listAllResponse.result.snapshots[0]?.agentSenderAssociationsOmitted).toEqual(
-          stagedSenders.revision
-        )
-      }
-
-      const activateResponse =
-        await sendRemoteRuntimeRequestOnSocket<RuntimeMobileSessionTabsResult>(
-          relayedConnection,
-          'session.tabs.activate',
-          { worktree: WORKTREE, tabId: 'tab-1' },
-          10_000,
-          undefined,
-          undefined,
-          undefined,
-          [RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY]
-        )
-      expect(activateResponse.ok).toBe(true)
-      if (activateResponse.ok) {
-        expect(activateResponse.result.agentSenderAssociations).toBeUndefined()
-        expect(activateResponse.result.agentSenderAssociationsOmitted).toBeUndefined()
-      }
-
-      // Non-tabs >4 MiB replies on a relayed mobile socket must return reply_too_large, never reply_staged.
-      const oversizedResponse = await sendRemoteRuntimeRequestOnSocket(
-        relayedConnection,
-        'worktree.list',
-        undefined,
-        10_000,
-        undefined,
-        undefined,
-        undefined,
-        [RUNTIME_RPC_STAGED_REPLY_CLIENT_CAPABILITY]
-      )
-      expect(oversizedResponse.ok).toBe(false)
-      if (!oversizedResponse.ok) {
-        expect(oversizedResponse.error.code).toBe(RUNTIME_RPC_REPLY_TOO_LARGE_CODE)
-        expect(oversizedResponse.error.code).not.toBe(RUNTIME_RPC_REPLY_STAGED_CODE)
-      }
-    } finally {
-      await server.stop().catch(() => {})
-      rmSync(userDataPath, { recursive: true, force: true })
-    }
   })
 
   it('preserves omission markers in budgetSenderSnapshots near the cap and retries markers on subsequent subscribe frames', async () => {

@@ -1,8 +1,8 @@
 // Crash before debounced saves or terminal starts can persist default-tab marks; relaunch must not apply the defaults again.
 
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { expect, test } from './helpers/loom-app'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { waitForSessionReady } from './helpers/store'
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 

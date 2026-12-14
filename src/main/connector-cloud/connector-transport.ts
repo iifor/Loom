@@ -2,7 +2,7 @@ import type { z } from 'zod'
 import { CONNECT_ACCOUNT_CHANGED } from '../../shared/connectors/connector-cloud-contract'
 import { RemoteRuntimeClientError } from '../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeRequestGuard } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { getActiveOrcaSessionAccount } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveLoomSessionAccount } from '../loom-profiles/cloud-auth/active-team-capabilities'
 import {
   requestConnector,
   UNREADABLE_ANSWER,
@@ -21,7 +21,7 @@ export type ConnectorToken = {
   wakeToken?: { token: string; expiresAt: number } | undefined
 }
 
-/** Asks Orca's auth service for a short-lived connector token as this machine's signed-in account. */
+/** Asks Loom's auth service for a short-lived connector token as this machine's signed-in account. */
 /** A wake token; `none` when the auth service issues none, `failed` when no mint succeeded just now. */
 export type ConnectorWakeTokenResult = { token: string } | 'none' | 'failed'
 
@@ -53,7 +53,7 @@ export function connectorSessionMatches(
   connectorAccount: string | null | undefined
 ): boolean {
   return (
-    connectorAccount === expectedAccountId && getActiveOrcaSessionAccount() === expectedAccountId
+    connectorAccount === expectedAccountId && getActiveLoomSessionAccount() === expectedAccountId
   )
 }
 
@@ -66,7 +66,7 @@ export function guardPairedSlackSetupDispatch(
     if (!connectorSessionMatches(expectedAccountId, readDesktopConnectorAccount())) {
       throw new RemoteRuntimeClientError(
         CONNECT_ACCOUNT_CHANGED,
-        'The desktop Orca account changed before Slack setup was sent.'
+        'The desktop Loom account changed before Slack setup was sent.'
       )
     }
   }

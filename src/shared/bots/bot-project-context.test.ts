@@ -76,7 +76,7 @@ describe('Bot optional Project binding', () => {
       hostId: 'local',
       folder: 'helper',
       folderWorkspaceId: 'fw_1',
-      avatar: 'orca',
+      avatar: 'loom',
       avatarColor: '#146c54',
       paused: false,
       notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

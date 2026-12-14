@@ -19,12 +19,7 @@ export function useWebClientTerminalResize({
   paneTransportsRef: React.RefObject<Map<number, PtyTransport>>
 }): void {
   useEffect(() => {
-    if (
-      !(globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__ ||
-      !terminalManager ||
-      !isVisible ||
-      !isActive
-    ) {
+    if (!globalThis.__LOOM_WEB_CLIENT__ || !terminalManager || !isVisible || !isActive) {
       return
     }
     const cleanupCallbacks: (() => void)[] = []

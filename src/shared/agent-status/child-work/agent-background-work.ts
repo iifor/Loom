@@ -1,7 +1,7 @@
 import {
-  runsOrcaOrchestrationWait,
-  runsOrcaOrchestrationWorkerStart
-} from '../../cli/orca-cli-invocations'
+  runsLoomOrchestrationWait,
+  runsLoomOrchestrationWorkerStart
+} from '../../cli/loom-cli-invocations'
 import type { AgentChildWorkRecord } from './agent-status-child-work'
 import { isLiveChildWork } from './agent-status-child-work-liveness'
 
@@ -31,15 +31,15 @@ export function summarizeLiveBackgroundWork(
     }
     if (
       r.kind !== 'agent' &&
-      (runsOrcaOrchestrationWorkerStart(r.operation?.input) ||
-        runsOrcaOrchestrationWorkerStart(r.description))
+      (runsLoomOrchestrationWorkerStart(r.operation?.input) ||
+        runsLoomOrchestrationWorkerStart(r.description))
     ) {
       continue
     }
     blocking = true
     if (
       r.kind === 'agent' ||
-      (!runsOrcaOrchestrationWait(r.operation?.input) && !runsOrcaOrchestrationWait(r.description))
+      (!runsLoomOrchestrationWait(r.operation?.input) && !runsLoomOrchestrationWait(r.description))
     ) {
       count += 1
     }

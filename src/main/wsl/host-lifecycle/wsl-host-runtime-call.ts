@@ -14,14 +14,14 @@ import {
   takeWslHostSwitchOffStateRead,
   wslHostFirstConnectRefused
 } from './wsl-host-switch-off-gate'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslLoomdConnection } from '../loomd/wsl-loomd-connection-types'
 import {
   isWslHostIdleStopped,
   pendingWslHostWake,
   wakeWslHostAfterIdleStop
 } from './wsl-host-idle-stop'
 import { recheckStoppedWslDistros, wasRunningReadCached } from './wsl-stopped-distro-recheck'
-import { RUNTIME_IDLE_STOPPED_MESSAGE } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { RUNTIME_IDLE_STOPPED_MESSAGE } from '../../../shared/remote-runtime/loomd-lifecycle/loomd-idle-stop-signal'
 
 export type WslHostRuntimeCallPort = {
   record: WslHostDeploymentRecord | null
@@ -36,7 +36,7 @@ export type WslHostRuntimeCallPort = {
   retireConnectionChange: (distro: string) => void
   /** Shown as liveness shows a stop, so the host's panes offer Start. */
   publishStopped: (record: WslHostDeploymentRecord) => void
-  publishReady: (record: WslHostDeploymentRecord, connection: WslOrcadConnection) => void
+  publishReady: (record: WslHostDeploymentRecord, connection: WslLoomdConnection) => void
   /** The same call again, once the distro is confirmed running. */
   retry: () => Promise<void>
   /** The user asked for this call (a gesture, a focus, Start): only it wakes an idle-stopped host. */
@@ -121,7 +121,7 @@ async function refuseFirstConnect(
     : wslHostRuntimeCallGuard(wslHostConnectByHandMessage(distro), 'unavailable')
 }
 
-/** Orca stopped this host idle (#46567): only a user's call wakes it, booting the distro if needed. */
+/** Loom stopped this host idle (#46567): only a user's call wakes it, booting the distro if needed. */
 async function wakeIdleStoppedHost(
   record: WslHostDeploymentRecord,
   port: WslHostRuntimeCallPort

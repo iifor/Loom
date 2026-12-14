@@ -1,13 +1,13 @@
 // Why: the single security boundary for the bundled CLI — auth-token enforcement, metadata publication, transport orchestration.
-import { RuntimeRpcMobilePairing } from './runtime-rpc-mobile-pairing'
+import { RuntimeRpcOwnerPairing } from './runtime-rpc-owner-pairing'
 import { publishHostDescriptor } from '../../hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
+import type { LoomRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
 import { peerViewEnded } from '../../../bots/team-share/teammate-peer-view-request'
 import { onTeamSharingSwitched } from '../../../bots/team-share/team-sharing-switch'
 import {
-  ORCAD_IDLE_STOP_CLOSE_CODE,
-  ORCAD_IDLE_STOP_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+  LOOMD_IDLE_STOP_CLOSE_CODE,
+  LOOMD_IDLE_STOP_CLOSE_REASON
+} from '../../../../shared/remote-runtime/loomd-lifecycle/loomd-idle-stop-signal'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -15,10 +15,10 @@ export type RuntimeRpcClientActivity = {
   lastRequestAt: number
 }
 
-export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
+export class LoomRuntimeRpcServer extends RuntimeRpcOwnerPairing {
   private readonly stopFollowingSharing: () => void
 
-  constructor(options: OrcaRuntimeRpcServerOptions) {
+  constructor(options: LoomRuntimeRpcServerOptions) {
     super(options)
     // Its share device store owns teammates' devices; the share list and connector reach them here.
     this.runtime.botShareDevices = this
@@ -80,8 +80,8 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
     this.idleStopFenced = true
     const clean = this.clientRequestsInFlight === 0
     this.mobileSocketWiring?.closeAllConnections(
-      clean ? ORCAD_IDLE_STOP_CLOSE_CODE : 1012,
-      clean ? ORCAD_IDLE_STOP_CLOSE_REASON : 'orcad stopping'
+      clean ? LOOMD_IDLE_STOP_CLOSE_CODE : 1012,
+      clean ? LOOMD_IDLE_STOP_CLOSE_REASON : 'loomd stopping'
     )
   }
 

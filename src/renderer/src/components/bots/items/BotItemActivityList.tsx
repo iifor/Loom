@@ -172,7 +172,7 @@ export function BotItemActivityList({
       entry.kind === 'comment'
         ? COMMENT_HEIGHT
         : (entry.kind === 'worker' && entry.phase === 'started') ||
-            (entry.kind === 'event' && entry.event.actor.kind === 'orca')
+            (entry.kind === 'event' && entry.event.actor.kind === 'loom')
           ? LINE_HEIGHT
           : EVENT_HEIGHT,
     // The ask the item opens on and the one being answered hold what the owner picked.
@@ -263,9 +263,9 @@ export function BotItemActivityList({
           <BotItemWaitCard
             bot={bot}
             item={item}
-            // Orca's own move has no face: the card keeps its Waiting glyph.
+            // Loom's own move has no face: the card keeps its Waiting glyph.
             event={
-              waitEntry?.kind === 'event' && waitEntry.event.actor.kind !== 'orca'
+              waitEntry?.kind === 'event' && waitEntry.event.actor.kind !== 'loom'
                 ? waitEntry.event
                 : undefined
             }

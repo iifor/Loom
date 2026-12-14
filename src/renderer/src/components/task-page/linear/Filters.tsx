@@ -63,7 +63,7 @@ export function TaskPageLinearFilters({
     setNewLinearIssueProjectId
   } = model
   const inputRef = useRef<HTMLInputElement>(null)
-  const issueMode = linearMode === 'issues' || linearMode === 'in-orca'
+  const issueMode = linearMode === 'issues' || linearMode === 'in-loom'
   const busy = issueMode
     ? linearLoading
     : linearMode === 'projects'
@@ -79,10 +79,10 @@ export function TaskPageLinearFilters({
         value: mode.id,
         label: mode.label,
         tooltip:
-          mode.id === 'in-orca'
+          mode.id === 'in-loom'
             ? t(
                 'auto.components.TaskPage.linearModeHasWorktreeTooltip',
-                'Linear tickets linked to an Orca workspace'
+                'Linear tickets linked to a Loom workspace'
               )
             : undefined
       }))}
@@ -163,23 +163,23 @@ export function TaskPageLinearFilters({
               setAppliedLinearSearch(trimmed)
               setTaskResumeState({
                 linearQuery: trimmed,
-                linearMode: linearMode === 'in-orca' ? 'in-orca' : 'issues'
+                linearMode: linearMode === 'in-loom' ? 'in-loom' : 'issues'
               })
-              if (linearMode !== 'in-orca') {
+              if (linearMode !== 'in-loom') {
                 setLinearRefreshNonce((n) => n + 1)
               }
             }
           }}
           placeholder={
-            linearMode === 'in-orca'
+            linearMode === 'in-loom'
               ? t(
                   'auto.components.TaskPage.linearHasWorktreeSearchPlaceholder',
-                  'Filter issues linked to an Orca workspace...'
+                  'Filter issues linked to a Loom workspace...'
                 )
               : t('auto.components.TaskPage.eec0c5c079', 'Search...')
           }
           aria-label={
-            linearMode === 'in-orca'
+            linearMode === 'in-loom'
               ? undefined
               : t(
                   'auto.components.new.workspace.SmartWorkspaceNameField.searchLinear',
@@ -201,9 +201,9 @@ export function TaskPageLinearFilters({
               setAppliedLinearSearch('')
               setTaskResumeState({
                 linearQuery: '',
-                linearMode: linearMode === 'in-orca' ? 'in-orca' : 'issues'
+                linearMode: linearMode === 'in-loom' ? 'in-loom' : 'issues'
               })
-              if (linearMode !== 'in-orca') {
+              if (linearMode !== 'in-loom') {
                 setLinearRefreshNonce((n) => n + 1)
               }
             }}

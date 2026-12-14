@@ -35,7 +35,7 @@ type UtilityParentPort = {
   ): unknown
   postMessage(message: UtilityWorkerHostEvent): void
 }
-// Electron sets process.parentPort; Bun AOT (`orca-runtime`) talks over child_process IPC.
+// Electron sets process.parentPort; Bun AOT (`loom-runtime`) talks over child_process IPC.
 const isIpcParent = !process.parentPort
 const parent: UtilityParentPort | undefined =
   process.parentPort ??
@@ -72,7 +72,7 @@ function resolveBundledAotWorkerUrl(filename: string): URL | null {
   }
 }
 
-const LOADED = 'orca-hosted-worker-loaded'
+const LOADED = 'loom-hosted-worker-loaded'
 const control = parent
 const workers = new Map<number, Worker>()
 const ports = new Map<number, WorkerPort>()

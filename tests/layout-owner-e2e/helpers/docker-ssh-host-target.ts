@@ -12,8 +12,8 @@ import {
   type LayoutOwner
 } from '../../../src/shared/workspace-layout/layout-owner-startup'
 
-export const DOCKER_SSH_HOST_REMOTE_REPO_PATH = '/tmp/orca-docker-relay-perf-repo'
-const REMOTE_ORACLE_LOG_PATH = '/tmp/orca-layout-cache-oracle.jsonl'
+export const DOCKER_SSH_HOST_REMOTE_REPO_PATH = '/tmp/loom-docker-relay-perf-repo'
+const REMOTE_ORACLE_LOG_PATH = '/tmp/loom-layout-cache-oracle.jsonl'
 
 export type DockerSshHostTarget = {
   containerName: string
@@ -113,10 +113,10 @@ function seedRemoteRepo(target: DockerSshHostTarget, repoPath: string): void {
       `cd ${quotePosixShell(repoPath)}`,
       'git init',
       'git config user.email e2e@test.local',
-      'git config user.name "Orca Docker SSH E2E"',
-      `printf '%s\\n' ${quotePosixShell(sentinel)} > .orca-e2e-destination-id`,
+      'git config user.name "Loom Docker SSH E2E"',
+      `printf '%s\\n' ${quotePosixShell(sentinel)} > .loom-e2e-destination-id`,
       `printf '%s\\n' ${quotePosixShell(`remote relay ${sentinel}`)} > README.md`,
-      'git add README.md .orca-e2e-destination-id',
+      'git add README.md .loom-e2e-destination-id',
       'git commit -m initial'
     ].join(' && ')
   )
@@ -182,13 +182,13 @@ export function writeDockerSshHostTargetFile(
 
 /** The host's server setting, or null when unset; this lands in a shell line, so only known values pass. */
 function readServerLayoutOwner(): LayoutOwner | null {
-  const raw = process.env.ORCA_SERVER_LAYOUT_OWNER
+  const raw = process.env.LOOM_SERVER_LAYOUT_OWNER
   if (raw === undefined || raw.trim() === '') {
     return null
   }
   const owner = parseLayoutOwner(raw)
   if (!owner) {
-    throw new Error(`ORCA_SERVER_LAYOUT_OWNER must be main or window, got ${JSON.stringify(raw)}`)
+    throw new Error(`LOOM_SERVER_LAYOUT_OWNER must be main or window, got ${JSON.stringify(raw)}`)
   }
   return owner
 }
@@ -198,18 +198,18 @@ export function startDockerSshHostTarget(
   /** A Docker volume mounted as `/root`, so several containers share one home as on NFS. */
   options: { sharedHomeVolume?: string } = {}
 ): DockerSshHostTarget {
-  const host = process.env.ORCA_E2E_SSH_TARGET_HOST?.trim() || '127.0.0.1'
+  const host = process.env.LOOM_E2E_SSH_TARGET_HOST?.trim() || '127.0.0.1'
   if (host === 'localhost' || host === '::1' || host.startsWith('127.')) {
-    if (process.env.ORCA_E2E_SSH_TARGET_HOST) {
-      throw new Error(`ORCA_E2E_SSH_TARGET_HOST must be non-loopback: ${host}`)
+    if (process.env.LOOM_E2E_SSH_TARGET_HOST) {
+      throw new Error(`LOOM_E2E_SSH_TARGET_HOST must be non-loopback: ${host}`)
     }
   }
   const bindHost = host === '127.0.0.1' ? host : '0.0.0.0'
-  const tempDir = mkdtempSync(path.join(os.tmpdir(), 'orca-ssh-docker-'))
+  const tempDir = mkdtempSync(path.join(os.tmpdir(), 'loom-ssh-docker-'))
   const identityFile = path.join(tempDir, 'id_ed25519')
   run('ssh-keygen', ['-t', 'ed25519', '-N', '', '-f', identityFile, '-q'])
   const publicKey = readFileSync(`${identityFile}.pub`, 'utf8').trim()
-  const containerName = `orca-ssh-e2e-${testInfo.workerIndex}-${Date.now()}-${randomUUID().slice(0, 8)}`
+  const containerName = `loom-ssh-e2e-${testInfo.workerIndex}-${Date.now()}-${randomUUID().slice(0, 8)}`
   let target: DockerSshHostTarget | null = null
   const serverLayoutOwner = readServerLayoutOwner()
 
@@ -244,16 +244,16 @@ export function startDockerSshHostTarget(
           `printf "%s\\n" "$AUTHORIZED_KEY" ${options.sharedHomeVolume ? '>>' : '>'} /root/.ssh/authorized_keys`,
           'chmod 600 /root/.ssh/authorized_keys',
           'git config --global user.email e2e@test.local',
-          'git config --global user.name "Orca Docker SSH E2E"',
-          // The orcad this host launches inherits its SSH session's env, so the server setting rides on sshd.
+          'git config --global user.name "Loom Docker SSH E2E"',
+          // The loomd this host launches inherits its SSH session's env, so the server setting rides on sshd.
           ...(serverLayoutOwner
             ? [
-                `printf "%s\\n" "SetEnv ORCA_SERVER_LAYOUT_OWNER=${serverLayoutOwner}" >> /etc/ssh/sshd_config`
+                `printf "%s\\n" "SetEnv LOOM_SERVER_LAYOUT_OWNER=${serverLayoutOwner}" >> /etc/ssh/sshd_config`
               ]
             : []),
-          ...(process.env.ORCA_LAYOUT_CACHE_ORACLE === '1'
+          ...(process.env.LOOM_LAYOUT_CACHE_ORACLE === '1'
             ? [
-                `printf "%s\\n" "SetEnv ORCA_LAYOUT_CACHE_ORACLE=1 ORCA_LAYOUT_CACHE_ORACLE_LOG=${REMOTE_ORACLE_LOG_PATH}" >> /etc/ssh/sshd_config`
+                `printf "%s\\n" "SetEnv LOOM_LAYOUT_CACHE_ORACLE=1 LOOM_LAYOUT_CACHE_ORACLE_LOG=${REMOTE_ORACLE_LOG_PATH}" >> /etc/ssh/sshd_config`
               ]
             : []),
           'exec /usr/sbin/sshd -D -e'
@@ -289,7 +289,7 @@ export function startDockerSshHostTarget(
 }
 
 function collectRemoteOracleErrors(containerName: string): string {
-  if (process.env.ORCA_LAYOUT_CACHE_ORACLE !== '1') {
+  if (process.env.LOOM_LAYOUT_CACHE_ORACLE !== '1') {
     return ''
   }
   const result = spawnSync('docker', ['exec', containerName, 'cat', REMOTE_ORACLE_LOG_PATH], {
@@ -297,9 +297,9 @@ function collectRemoteOracleErrors(containerName: string): string {
     timeout: 5_000
   })
   const content = result.status === 0 ? (result.stdout ?? '').trim() : ''
-  if (content && process.env.ORCA_LAYOUT_CACHE_ORACLE_LOG) {
+  if (content && process.env.LOOM_LAYOUT_CACHE_ORACLE_LOG) {
     try {
-      appendFileSync(process.env.ORCA_LAYOUT_CACHE_ORACLE_LOG, `${content}\n`)
+      appendFileSync(process.env.LOOM_LAYOUT_CACHE_ORACLE_LOG, `${content}\n`)
     } catch {
       // Never mask remote oracle mismatches if the host log path cannot be written.
     }

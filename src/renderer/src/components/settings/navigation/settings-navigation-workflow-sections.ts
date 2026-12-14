@@ -44,7 +44,7 @@ export function buildWorkflowSettingsSections(
       title: t('sessionHistory.settings.title', 'Agent Session Search'),
       description: t(
         'sessionHistory.settings.description',
-        'Search everything your agents have said and done, on this computer and on any paired Orca server.'
+        'Search everything your agents have said and done, on this computer and on any paired Loom server.'
       ),
       icon: History,
       searchEntries: [

@@ -169,7 +169,7 @@ export function renderDaemonUnreachableBanner(
 }
 
 const OWNER_SWATCH_CLS = {
-  orca: 'bg-blue-500 dark:bg-blue-400',
+  loom: 'bg-blue-500 dark:bg-blue-400',
   browsers: 'bg-violet-500 dark:bg-violet-400',
   agents: 'bg-teal-500 dark:bg-teal-400',
   yourProcesses: 'bg-foreground/45',
@@ -177,7 +177,7 @@ const OWNER_SWATCH_CLS = {
 } as const
 
 function visibleOwners(split: ResourceOwnerSplit): readonly ResourceOwnerKey[] {
-  const owners: ResourceOwnerKey[] = ['orca']
+  const owners: ResourceOwnerKey[] = ['loom']
   if (split.browsers) {
     owners.push('browsers')
   }
@@ -202,31 +202,31 @@ function safeBytes(value: number | undefined): number {
 }
 
 function getResourceMemoryBar(split: ResourceOwnerSplit, hostTotalMemory?: number) {
-  const orca = safeBytes(split.orca.memory)
+  const loom = safeBytes(split.loom.memory)
   const browsers = safeBytes(split.browsers?.memory)
   const agents = safeBytes(split.agents.memory)
   const yourProcesses = safeBytes(split.yourProcesses.memory)
   const teammates = safeBytes(split.teammates?.memory)
-  const trackedBytes = orca + browsers + agents + yourProcesses + teammates
+  const trackedBytes = loom + browsers + agents + yourProcesses + teammates
   const hostBytes = safeBytes(hostTotalMemory)
   // Shared pages can make the tracked sum exceed physical RAM.
   const scale = Math.max(hostBytes, trackedBytes) || 1
-  const orcaPct = (orca / scale) * 100
-  const browsersPct = Math.min(100 - orcaPct, (browsers / scale) * 100)
-  const agentsPct = Math.min(100 - (orcaPct + browsersPct), (agents / scale) * 100)
+  const loomPct = (loom / scale) * 100
+  const browsersPct = Math.min(100 - loomPct, (browsers / scale) * 100)
+  const agentsPct = Math.min(100 - (loomPct + browsersPct), (agents / scale) * 100)
   const otherPct = Math.min(
-    100 - (orcaPct + browsersPct + agentsPct),
+    100 - (loomPct + browsersPct + agentsPct),
     (yourProcesses / scale) * 100
   )
   const teammatesPct = Math.min(
-    100 - (orcaPct + browsersPct + agentsPct + otherPct),
+    100 - (loomPct + browsersPct + agentsPct + otherPct),
     (teammates / scale) * 100
   )
   return {
     trackedBytes,
     hostBytes,
     widths: {
-      orca: orcaPct,
+      loom: loomPct,
       browsers: browsersPct,
       agents: agentsPct,
       yourProcesses: otherPct,
@@ -256,7 +256,7 @@ export function renderResourceUsageSummary(
   const hostTotalLabel = hostBytes > 0 ? formatMemoryCompact(hostBytes, 'capacity') : null
   const privateLabel = t(
     'resourceManager.owner.privateBytes',
-    'Committed by Orca, browser, agents and terminals'
+    'Committed by Loom, browser, agents and terminals'
   )
   return (
     <div className="shrink-0 border-b border-border px-3 py-2.5 text-xs tabular-nums">

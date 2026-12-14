@@ -8,7 +8,7 @@ import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-
 import type { GpuFallbackMarker, GpuFallbackEnvironment } from './gpu-recovery/gpu-fallback-marker'
 import type { getDevInstanceIdentity } from './profile-startup/dev-instance-identity'
 import type { createServeDesktopActivationGate } from './serve-launch/serve-desktop-activation'
-import type { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
+import type { ensureActiveLoomProfile } from '../loom-profiles/profile-index-store'
 import type { createWindowsShellPathHydration } from './shell-environment/windows-shell-path-hydration'
 import type { ServeOptions } from './serve-launch/serve-options'
 import type { HangDetectionMarker } from '../hang-watchdog/hang-detection-marker'
@@ -29,7 +29,7 @@ import type { ProfileStateRuntimeAdmission } from '../persistence/profile-state/
 export type ProfileStateStartupMetadata = {
   backend: 'sqlite'
   classification: ProfileStateStorageClassification
-  runtime: 'desktop' | 'orcad'
+  runtime: 'desktop' | 'loomd'
   migrated: boolean
 }
 
@@ -41,8 +41,11 @@ function createInitialProfileStateAdmission(): ProfileStateRuntimeAdmission | un
   return undefined
 }
 
-function createInitialBackendServices(): { backend: BackendSupervisor | null } {
-  return { backend: null }
+function createInitialBackendServices(): {
+  backend: BackendSupervisor | null
+  activeLoomProfile: ReturnType<typeof ensureActiveLoomProfile> | null
+} {
+  return { backend: null, activeLoomProfile: null }
 }
 
 /** Mutable composition-root state shared by startup, window, serve, and quit phases. */
@@ -109,7 +112,6 @@ export const mainProcessState = {
   devAgentHookEndpointNamespace: undefined as string | undefined,
   startupDiagnosticsEnabled: false,
   desktopActivationGate: null as ReturnType<typeof createServeDesktopActivationGate> | null,
-  activeOrcaProfile: null as ReturnType<typeof ensureActiveOrcaProfile> | null,
   windowsShellPathHydration: null as ReturnType<typeof createWindowsShellPathHydration> | null,
   shellPathReady: Promise.resolve(),
   hangDetection: null as HangDetectionMarker | null,

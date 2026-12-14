@@ -12,7 +12,7 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.notifications.search.0534c76311',
-      'Master switch for Orca desktop notifications.'
+      'Master switch for Loom desktop notifications.'
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -134,7 +134,7 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.notifications.search.7247b97a31',
-      'Avoid notifying when Orca is focused on the active worktree.'
+      'Avoid notifying when Loom is focused on the active worktree.'
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -162,7 +162,7 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.notifications.search.c718793e95',
-      'Choose the built-in, system, or local audio file Orca plays for desktop notifications.'
+      'Choose the built-in, system, or local audio file Loom plays for desktop notifications.'
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -239,12 +239,12 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
   },
   {
     title: translate(
-      'settings.notifications.perfNotices.orcaChatHistory.label',
+      'settings.notifications.perfNotices.loomChatHistory.label',
       'Large chat history'
     ),
     description: translate(
-      'settings.notifications.perfNotices.orcaChatHistory.description',
-      'Suggest deleting Orca chats with their workspace when chat history grows large.'
+      'settings.notifications.perfNotices.loomChatHistory.description',
+      'Suggest deleting Loom chats with their workspace when chat history grows large.'
     ),
     keywords: [
       ...translateSearchKeyword('settings.notifications.perfNotices.search.chat', 'chat'),

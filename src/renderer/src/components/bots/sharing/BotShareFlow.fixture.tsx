@@ -3,8 +3,8 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotShareCandidateSummary } from '../../../../../shared/bots/bot-package'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { ORCA_CONNECTED } from '../orca-sign-in.test-fixture'
-import { signedOutStore } from '../orca-cloud-sign-in-host-fixture'
+import { LOOM_CONNECTED } from '../loom-sign-in.test-fixture'
+import { signedOutStore } from '../loom-cloud-sign-in-host-fixture'
 import { BotShareFlow } from './BotShareFlow'
 import type { BotShareLink } from './use-bot-share-link'
 
@@ -48,9 +48,9 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
     bot: {
       schemaVersion: 1,
       name: 'Bot builder',
-      purpose: 'Builds and maintains Orca bots for the team.',
+      purpose: 'Builds and maintains Loom bots for the team.',
       agentHint: 'claude',
-      skills: [{ name: 'orca' }, { name: 'website' }],
+      skills: [{ name: 'loom' }, { name: 'website' }],
       tools: [],
       connectors: [],
       schedules: [],
@@ -65,9 +65,9 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
       soulLines: 19,
       skills: [
         {
-          name: 'orca',
-          description: 'Drive Orca worktrees, terminals and the browser',
-          homePath: 'skills/orca'
+          name: 'loom',
+          description: 'Drive Loom worktrees, terminals and the browser',
+          homePath: 'skills/loom'
         },
         {
           name: 'website',
@@ -163,7 +163,7 @@ async function click(name: string): Promise<void> {
 }
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 300))
 
-const base = { width: 760, store: { orcaProfileAuthStatus: ORCA_CONNECTED } }
+const base = { width: 760, store: { loomProfileAuthStatus: LOOM_CONNECTED } }
 const flow = (bot: Bot, link?: BotShareLink | null) => () => (
   <BotShareFlow bot={bot} link={link} onClose={() => {}} />
 )
@@ -259,13 +259,13 @@ export const linkMoved = defineFixture({
     await settle()
   }
 })
-/** (d) Orca Cloud unreachable. */
+/** (d) Loom Cloud unreachable. */
 export const offline = defineFixture({
   ...base,
   setup: () => stub({ status: async () => refused('fetch failed') }),
   render: flow(builder)
 })
-/** Signed out of Orca. */
+/** Signed out of Loom. */
 export const signedOut = defineFixture({
   ...base,
   store: signedOutStore(),
@@ -329,7 +329,7 @@ export const emptyParts = defineFixture({
         const base = candidate()
         return ok({
           candidate: candidate({
-            notIncluded: ['allowed-tools in orca', 'scripts/run.sh in orca'],
+            notIncluded: ['allowed-tools in loom', 'scripts/run.sh in loom'],
             available: { ...base.available, skills: [], schedules: [] },
             automationIds: { schedules: [], eventSuggestions: [] }
           })
@@ -367,7 +367,7 @@ export const skillsPage = defineFixture({
       prepare: async () =>
         ok({
           candidate: candidate(),
-          last: { selection: { skills: ['orca', 'website'] }, setupNote: '' }
+          last: { selection: { skills: ['loom', 'website'] }, setupNote: '' }
         })
     }),
   render: flow(builder, null),
@@ -382,7 +382,7 @@ export const skillsLeftOut = defineFixture({
         ok({
           candidate: candidate({
             leftOut: [
-              { kind: 'skill', name: 'orca', why: 'duplicate', from: 'team-skills' },
+              { kind: 'skill', name: 'loom', why: 'duplicate', from: 'team-skills' },
               { kind: 'skill', name: 'deploy', why: 'link' },
               { kind: 'skill', name: 'datasets', why: 'size' }
             ]

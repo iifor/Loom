@@ -1,18 +1,14 @@
 import {
   isExpiredPairingOffer,
   isPendingTokenRow,
-  mobilePairingConnectionModeOf,
   sameGrants,
   type DeviceEntry
 } from './device-entry'
-import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { DeviceScope } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 
 // Desktop UI offers only; headless serve passes no TTL so its offers never expire.
-export const MOBILE_PAIRING_OFFER_TTL_MS = 10 * 60_000
 export const RUNTIME_PAIRING_OFFER_TTL_MS = 60 * 60_000
-// A phone mid-scan keeps the old offer while re-advertisement mints a fresh one.
 export const PAIRING_OFFER_REUSE_MARGIN_MS = 60_000
 
 /** Unscanned offers, excluding rows that authenticated this session but failed to persist it. */
@@ -86,17 +82,4 @@ export function withoutStaleUnreusableUnboundOffers(
     )
   )
   return stale.size === 0 ? devices : devices.filter((d) => !stale.has(d))
-}
-
-/** True when any pending mobile offer uses a different mode or is a pre-restart Relay offer that cannot be re-shown. */
-export function hasPendingMobileOfferRequiringRotation(
-  offers: readonly DeviceEntry[],
-  connectionMode: MobilePairingConnectionMode,
-  hasReusablePending: boolean
-): boolean {
-  return offers.some(
-    (offer) =>
-      mobilePairingConnectionModeOf(offer) !== connectionMode ||
-      (!hasReusablePending && offer.relayBinding !== undefined)
-  )
 }

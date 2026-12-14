@@ -1,4 +1,4 @@
-// Connect for a tool Orca signs in to: Orca's own page on 127.0.0.1 waits for the browser, one
+// Connect for a tool Loom signs in to: Loom's own page on 127.0.0.1 waits for the browser, one
 // attempt per bot and tool at a time, and says "Signed in" only once the tokens are stored.
 import { resolve } from 'node:path'
 import type {
@@ -8,11 +8,11 @@ import type {
 } from '../../../shared/bot-tool-sign-in'
 import { commitBotToolOAuth, readBotToolOAuth } from '../bot-tool-credentials'
 import { onBotToolCredentialEnded } from '../bot-tool-credential-ended'
-import { serveLoopbackCallback } from '../../orca-profiles/cloud-auth/loopback-callback'
+import { serveLoopbackCallback } from '../../loom-profiles/cloud-auth/loopback-callback'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
-} from '../../orca-profiles/cloud-auth/profile-cloud-callback-page'
+  loomCallbackOutcome,
+  loomCallbackReceivedPage
+} from '../../loom-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   ATTEMPT_TTL_MS,
   BotToolSignInError,
@@ -78,7 +78,7 @@ export const failureOf = (error: unknown): BotToolSignInFailure => {
 
 const FAILED_LINES: Partial<Record<BotToolSignInFailure, string>> = {
   denied: 'Access wasn’t allowed. You can close this tab.',
-  expired: 'This sign-in expired. Start again in Orca.'
+  expired: 'This sign-in expired. Start again in Loom.'
 }
 
 /**
@@ -108,15 +108,15 @@ export async function completeFlowSignIn(
 /** The page's second part, after the exchange: "Signed in" only once the tokens are stored. */
 function outcomePage(failure: BotToolSignInFailure | null): string {
   return failure
-    ? orcaCallbackOutcome({
+    ? loomCallbackOutcome({
         ok: false,
         heading: 'Couldn’t sign in',
-        line: FAILED_LINES[failure] ?? 'Return to Orca and try again.'
+        line: FAILED_LINES[failure] ?? 'Return to Loom and try again.'
       })
-    : orcaCallbackOutcome({
+    : loomCallbackOutcome({
         ok: true,
         heading: 'Signed in',
-        line: 'You can close this tab and return to Orca.'
+        line: 'You can close this tab and return to Loom.'
       })
 }
 
@@ -198,7 +198,7 @@ export const endedBy = (signal: AbortSignal): BotToolSignInFailure =>
 /**
  * Serves `flow`'s return on this host's 127.0.0.1 and begins its attempt for that address; answers
  * once the page is ready to open. The listener holds its page until `finish` settles, closes at the
- * deadline or when the flow ends, and never reserves its port as Orca's, so a page Orca's browser
+ * deadline or when the flow ends, and never reserves its port as Loom's, so a page Loom's browser
  * routes to this host from another device reaches it. Throws `BotToolSignInError`.
  */
 export async function serveFlowSignIn(
@@ -223,9 +223,9 @@ export async function serveFlowSignIn(
     read: (url) =>
       attempt?.owns(url.searchParams)
         ? { kind: 'accept', value: url.searchParams }
-        : { kind: 'stray', message: 'Nothing to finish here. Return to Orca.' },
+        : { kind: 'stray', message: 'Nothing to finish here. Return to Loom.' },
     successPage: {
-      received: orcaCallbackReceivedPage(),
+      received: loomCallbackReceivedPage(),
       finish: async (query) => outcomePage(await finish(attempt!, query))
     },
     onListening: async (port) => {
@@ -277,7 +277,7 @@ export async function connectBotToolSignIn(
   return { attemptId: attempt.id, authorizationOrigin: new URL(attempt.authorizationUrl).origin }
 }
 
-/** How the tool's latest Connect stands; idle when none ran since Orca started. */
+/** How the tool's latest Connect stands; idle when none ran since Loom started. */
 export function botToolSignInProgress(key: BotToolOAuthKey): BotToolSignInProgress {
   return flows.get(flowKey(key))?.progress ?? { state: 'idle' }
 }

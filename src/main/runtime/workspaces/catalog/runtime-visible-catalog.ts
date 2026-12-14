@@ -23,7 +23,7 @@ import {
   visibleProjectGroups,
   visibleProjectHostSetups,
   visibleRepos
-} from '../../../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
+} from '../../../persistence/migrating-loomd-catalog/source/catalog/loomd-source-visibility'
 import { botsRootFolder, isBotsProjectGroup } from '../../../bots/bot-home'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
@@ -38,7 +38,7 @@ type CatalogSource = Pick<
   | 'getProjectHostSetups'
 >
 
-// Headless orcad has no SSH targets, so nothing of its own is ever a retained source.
+// Headless loomd has no SSH targets, so nothing of its own is ever a retained source.
 function catalogStore(store: CatalogSource) {
   return {
     getRepos: () => store.getRepos(),

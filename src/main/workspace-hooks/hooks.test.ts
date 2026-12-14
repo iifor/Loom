@@ -19,7 +19,7 @@ vi.mock('../windows/windows-native-registry', () => ({
 import { runHook } from './hooks'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { makeHookTestRepo } from './hooks-test-fixtures'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import { parseLoomYaml } from '../../shared/workspace-setup/loom-yaml'
 
 const realPlatform = process.platform
 
@@ -46,14 +46,14 @@ function captureWindowsRunner(exitCode: number): { path?: string; text: string }
   return runner
 }
 
-function runArchiveHook(orcaYamlArchive: string, localArchive: string) {
+function runArchiveHook(loomYamlArchive: string, localArchive: string) {
   const repo = makeHookTestRepo({
     commandSourcePolicy: 'run-both',
     scripts: { setup: '', archive: localArchive }
   })
   const hooks = getEffectiveHooksFromConfig(
     repo,
-    parseOrcaYaml(`scripts:\n  archive: |\n${orcaYamlArchive.replace(/^/gm, '    ')}\n`)
+    parseLoomYaml(`scripts:\n  archive: |\n${loomYamlArchive.replace(/^/gm, '    ')}\n`)
   )
   return runHook('archive', '/test/worktree', repo, undefined, undefined, {
     hooks: hooks ?? undefined
@@ -105,7 +105,7 @@ function runHookWithOutput(
     return child
   })
   const repo = makeHookTestRepo({ scripts: { setup: '', archive: '' } })
-  const hooks = parseOrcaYaml('scripts:\n  archive: cd\n')
+  const hooks = parseLoomYaml('scripts:\n  archive: cd\n')
   return runHook('archive', '/test/worktree', repo, undefined, undefined, {
     hooks: hooks ?? undefined
   })

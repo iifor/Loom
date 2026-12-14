@@ -29,7 +29,7 @@
   box-shadow: 0 0 0 0.5px rgb(255 255 255 / 70%);
 }
 
-/* Static treatment of the orca-site ocean background. */
+/* Static treatment of the loom-site ocean background. */
 [data-agent-surface-preview] {
   position: relative;
   height: 180px;

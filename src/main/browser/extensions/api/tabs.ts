@@ -24,8 +24,8 @@ import {
 import { openBrowserExtensionTab } from '../tabs-and-windows/browser-extension-tab-open'
 import {
   matchesDiscardedTabNativeQuery,
-  matchesOrcaTabQuery,
-  type OrcaTabQuery
+  matchesLoomTabQuery,
+  type LoomTabQuery
 } from '../tabs-and-windows/browser-extension-tab-query'
 import {
   activateBrowserExtensionDiscardedTab,
@@ -130,7 +130,7 @@ function mergeCallerTab(
 
 function queryTabs(
   caller: BrowserExtensionCaller,
-  query: OrcaTabQuery,
+  query: LoomTabQuery,
   nativeTabs: Record<string, unknown>[]
 ): chrome.tabs.Tab[] {
   const context = {
@@ -153,7 +153,7 @@ function queryTabs(
         : []
     })
     .concat(discarded)
-    .filter((tab) => matchesOrcaTabQuery(tab, query, context))
+    .filter((tab) => matchesLoomTabQuery(tab, query, context))
     .sort((a, b) => a.windowId - b.windowId || a.index - b.index)
 }
 
@@ -192,7 +192,7 @@ export function registerTabsNamespace(): void {
         z.tuple([queryInfoSchema.optional(), z.array(nativeTabSchema)]),
         (caller, queryInfo, nativeTabs) => queryTabs(caller, queryInfo ?? {}, nativeTabs)
       ),
-      // Why a null native result: Electron's get fails for a discarded tab, which only Orca knows.
+      // Why a null native result: Electron's get fails for a discarded tab, which only Loom knows.
       get: defineBrowserExtensionMethod(
         z.tuple([tabIdSchema, nativeTabSchema.nullable()]),
         (caller, tabId, nativeTab) => {
@@ -239,7 +239,7 @@ export function registerTabsNamespace(): void {
           }
         }
       ),
-      // Why main-side: Electron's native update navigates without Orca's URL rules.
+      // Why main-side: Electron's native update navigates without Loom's URL rules.
       update: defineBrowserExtensionMethod(
         z.union([
           z.tuple([updatePropertiesSchema]),

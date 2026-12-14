@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithGetWorktreeTerminalProvisioningHost } from '../startup/workspace-terminal-provisioning'
+import { LoomRuntimeWithGetWorktreeTerminalProvisioningHost } from '../startup/workspace-terminal-provisioning'
 import type { RuntimeGroupFolderCreateInput } from './runtime-group-folder-setup'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -10,7 +10,7 @@ import { resolveStartupAgentLaunchRuntime } from '../../terminal/launch/agent-la
 import { projectGroupHookOwner } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { TerminalCreateOptions } from '../../terminal/launch/terminal-create-options'
 
-export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGetWorktreeTerminalProvisioningHost {
+export abstract class LoomRuntimeWithGroupFolderSetup extends LoomRuntimeWithGetWorktreeTerminalProvisioningHost {
   protected finishGroupFolderCreation = async (
     input: RuntimeGroupFolderCreateInput,
     group: ProjectGroup,

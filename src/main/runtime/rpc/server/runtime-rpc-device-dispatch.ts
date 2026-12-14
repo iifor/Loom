@@ -53,9 +53,7 @@ type PairedDeviceContext = Pick<
   | 'deviceSelf'
   | 'mobileRelayHosts'
   | 'peerDesktops'
-  | 'delegatedMobileDevices'
-  | 'delegatedPhoneServerOffers'
-  | 'pairedDesktopMobileOffers'
+  | 'delegatedRuntimeDevices'
   | 'pairingDirectEndpoints'
 >
 
@@ -64,19 +62,6 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
   private readonly readPairingDirectEndpoints = createPairingDirectEndpointsReader(
     () => this.transports.find((transport) => transport.kind === 'websocket')?.endpoint ?? null
   )
-
-  protected delegatedPhoneServerOffers(
-    _device: DeviceEntry
-  ): RpcDispatchStreamingOptions['delegatedPhoneServerOffers'] {
-    return undefined
-  }
-
-  protected pairedDesktopMobileOffers(
-    _device: DeviceEntry,
-    _authenticatedSocket: AuthenticatedMobileSocket | undefined
-  ): RpcDispatchStreamingOptions['pairedDesktopMobileOffers'] {
-    return undefined
-  }
 
   /** What only a full pairing gets: its own credential and account, its phones, its peers. */
   protected pairedDeviceContext(
@@ -126,14 +111,12 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
                 )
             }
           : undefined,
-      delegatedMobileDevices: delegatedDevicesContext(device, authenticatedSocket, (phones, id) =>
-        this.syncDelegatedMobileDevices(device.deviceId, phones, {
+      delegatedRuntimeDevices: delegatedDevicesContext(device, authenticatedSocket, (phones, id) =>
+        this.syncDelegatedRuntimeDevices(device.deviceId, phones, {
           connectionId: ws ? this.mobileSocketWiring?.getConnectionId(ws) : undefined,
           clientInstanceId: id
         })
-      ),
-      delegatedPhoneServerOffers: this.delegatedPhoneServerOffers(device),
-      pairedDesktopMobileOffers: this.pairedDesktopMobileOffers(device, authenticatedSocket)
+      )
     }
   }
 
@@ -235,7 +218,7 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
         // A stream on a channel reads by what its own socket would have declared.
         clientCapabilities: channel?.capabilities.current ?? caps,
         capabilitySource: channel?.capabilities ?? authenticatedSocket?.capabilitySource,
-        pairing: socketPairingRpcContext(this.mobileRelayPairingProvider, authenticatedSocket),
+        pairing: socketPairingRpcContext(this.relayPairingProvider, authenticatedSocket),
         ...paired,
         signal,
         sendBinary: channel?.sendBinary ?? sendBinary,

@@ -1,4 +1,4 @@
-// Perf contract: 1.4.283-hourly telemetry showed orca-profile-state-writer doing 378 writes in 22m
+// Perf contract: 1.4.283-hourly telemetry showed loom-profile-state-writer doing 378 writes in 22m
 // with 75-179 MB worker heap spikes on a 94 MB profile-state.db (46,178 split parts, 29,993 in
 // workspaceSession) because (1) automationRuns delta forced split domains to fall back from 'patch'
 // to 'whole', (2) whole writes allocated a second 12.8 MB string to check round-trip assembly,
@@ -87,7 +87,7 @@ function makeTabsFrame(
 describe('profile-state-writer incremental performance contract', () => {
   it('patches workspaceSession instead of falling back to whole when automationRuns delta is dirty', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    const appDir = makeTempDir('orca-perf-auto-patch-')
+    const appDir = makeTempDir('loom-perf-auto-patch-')
     installFakeAppEnvironment({ getPath: () => appDir })
     const { store, authority, readState } = await fixture()
 
@@ -125,7 +125,7 @@ describe('profile-state-writer incremental performance contract', () => {
   })
 
   it('hashes and updates O(1) parts on a 1-key patch in a 2,000-part split domain with exact hash parity', () => {
-    const dir = makeTempDir('orca-perf-2000-parts-')
+    const dir = makeTempDir('loom-perf-2000-parts-')
     const { db } = openProfileStateDatabase(join(dir, 'profile-state.db'), 'perf-2000')
     try {
       const partCount = 2_000
@@ -216,7 +216,7 @@ describe('profile-state-writer incremental performance contract', () => {
 
   it('skips content-equal remote layout frames, coalesces bursts, and preserves the final frame on flush', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
-    const appDir = makeTempDir('orca-perf-remote-layout-')
+    const appDir = makeTempDir('loom-perf-remote-layout-')
     installFakeAppEnvironment({ getPath: () => appDir })
     const { store, authority, readState } = await fixture()
 
@@ -309,7 +309,7 @@ describe('profile-state-writer incremental performance contract', () => {
 
   it('patches remoteLayoutSnapshots as keyed depth-3 entries instead of rewriting the whole domain', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
-    const appDir = makeTempDir('orca-perf-remote-layout-patch-')
+    const appDir = makeTempDir('loom-perf-remote-layout-patch-')
     installFakeAppEnvironment({ getPath: () => appDir })
     const { store, authority, readState } = await fixture()
 
@@ -362,7 +362,7 @@ describe('profile-state-writer incremental performance contract', () => {
   })
 
   it('keeps sustained depth-2 nested appends O(1) without global ordinal renumbering on legacy 1024-gap databases', () => {
-    const dir = makeTempDir('orca-perf-nested-appends-')
+    const dir = makeTempDir('loom-perf-nested-appends-')
     const { db } = openProfileStateDatabase(join(dir, 'profile-state.db'), 'perf-nested-2000')
     try {
       const session: {
@@ -471,7 +471,7 @@ describe('profile-state-writer incremental performance contract', () => {
 
   it('keeps persistPtyBinding on fast_lane when unrelated domains are dirty, and flushes only when its own session domain is dirty', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
-    const appDir = makeTempDir('orca-perf-pty-binding-fast-lane-')
+    const appDir = makeTempDir('loom-perf-pty-binding-fast-lane-')
     installFakeAppEnvironment({ getPath: () => appDir })
     const { store, authority, readState } = await fixture()
 

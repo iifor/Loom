@@ -19,11 +19,11 @@ async function createTempDir(prefix: string): Promise<string> {
 
 function initGitRepo(repoPath: string): void {
   execFileSync('git', ['init', '-b', 'main'], { cwd: repoPath, stdio: 'ignore' })
-  execFileSync('git', ['config', 'user.email', 'test@orca.local'], {
+  execFileSync('git', ['config', 'user.email', 'test@loom.local'], {
     cwd: repoPath,
     stdio: 'ignore'
   })
-  execFileSync('git', ['config', 'user.name', 'Orca Test'], { cwd: repoPath, stdio: 'ignore' })
+  execFileSync('git', ['config', 'user.name', 'Loom Test'], { cwd: repoPath, stdio: 'ignore' })
   execFileSync('git', ['commit', '--allow-empty', '-m', 'init'], { cwd: repoPath, stdio: 'ignore' })
 }
 
@@ -38,8 +38,8 @@ afterEach(async () => {
 
 describe('plain-folder multi-repo TaskFolder lifecycle', () => {
   it('materializes aligned worktrees + loose root symlinks and tears down safely without harming parent files', async () => {
-    const parentRoot = await createTempDir('orca-plain-parent-')
-    const taskRoot = path.join(await createTempDir('orca-plain-task-'), 'feat-billing')
+    const parentRoot = await createTempDir('loom-plain-parent-')
+    const taskRoot = path.join(await createTempDir('loom-plain-task-'), 'feat-billing')
     const apiPath = path.join(parentRoot, 'api')
     const webPath = path.join(parentRoot, 'web')
     await fs.mkdir(apiPath, { recursive: true })
@@ -128,9 +128,9 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
   })
 
   it('preserves a companion branch pushed to its own upstream when not merged into base', async () => {
-    const parentRoot = await createTempDir('orca-plain-parent-upstream-')
-    const originPath = path.join(await createTempDir('orca-plain-origin-'), 'api.git')
-    const taskRoot = path.join(await createTempDir('orca-plain-task-upstream-'), 'feat-unmerged')
+    const parentRoot = await createTempDir('loom-plain-parent-upstream-')
+    const originPath = path.join(await createTempDir('loom-plain-origin-'), 'api.git')
+    const taskRoot = path.join(await createTempDir('loom-plain-task-upstream-'), 'feat-unmerged')
     const apiPath = path.join(parentRoot, 'api')
     await fs.mkdir(apiPath, { recursive: true })
     initGitRepo(apiPath)

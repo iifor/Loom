@@ -1,7 +1,7 @@
 // Older server compatibility (no layout.emptyGroups.v1) and downgrade renderer hydration.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../../shared/loom-profiles/constants'
 import type { PublishedWorkspaceLayout } from '../../../../../shared/workspace-layout/published-layout/workspace-layout-published'
 import { buildHydratedTabState } from '@/store/slices/tabs/tabs-hydration'
 import { NO_HELD_TABS } from '@/store/workspace-layout/frames/workspace-layout-frame-held-tabs'
@@ -11,7 +11,7 @@ import { provideServerLayoutApplyRoutes } from './server-layout-apply-routes'
 import { serverLayoutApplyFor } from './server-layout-apply'
 
 vi.mock('../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 const ENV_ID = 'env-old-server'

@@ -3,7 +3,7 @@ import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
-import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
+import { NativeChatLoomStopContext } from './messages/notices/native-chat-loom-stop-context'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
 import { useNativeChatSessionSwapState } from './pane/ownership/use-native-chat-session-swap-state'
@@ -286,7 +286,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       chat={submits.rows}
                       forks={forks}
                     >
-                      <NativeChatOrcaStopContext.Provider value={continuation.view}>
+                      <NativeChatLoomStopContext.Provider value={continuation.view}>
                         <NativeChatHostSetupContext.Provider value={setup}>
                           <NativeChatWorkerApprovalTimeline
                             party={nativeChatWorkerApprovalParty(activeProps)}
@@ -323,7 +323,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                             )}
                           </NativeChatWorkerApprovalTimeline>
                         </NativeChatHostSetupContext.Provider>
-                      </NativeChatOrcaStopContext.Provider>
+                      </NativeChatLoomStopContext.Provider>
                     </NativeChatRowActionsProvider>
                   )}
                 </NativeChatContextClearFade>

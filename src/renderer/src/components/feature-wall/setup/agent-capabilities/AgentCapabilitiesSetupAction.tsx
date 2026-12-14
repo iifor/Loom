@@ -14,8 +14,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useLoomTeamFeatureBlocked } from '@/lib/loom-team-policy'
+import { LOOM_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/loom-profiles/loom-cloud-team-policy'
 import { AgentCapabilityStatusNote, AgentCapabilityStatusPill } from './AgentCapabilityStatusBadges'
 import {
   bundledSkillInstallNeedsAttention,
@@ -65,8 +65,8 @@ function AgentCapabilitiesSetupForRuntime(
   }
 ): React.JSX.Element {
   const { onBrowserUseSkillInstalledChange, onOrchestrationSkillInstalledChange } = props
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
-  const browserUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const computerUseBlocked = useLoomTeamFeatureBlocked(LOOM_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const browserUseBlocked = useLoomTeamFeatureBlocked(LOOM_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const { readiness, installStatus } = useAgentCapabilitySetupStatus(
     computerUseBlocked,
     browserUseBlocked
@@ -158,7 +158,7 @@ function AgentCapabilitiesSetupForRuntime(
           }
         )
       }
-      // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+      // COMPAT(wsl-bridge): removed when WSL runs as an loomd host.
       if (legacyWsl) {
         const command = buildAgentFeatureSkillInstallCommand(result.skillNames)
         await window.api.ui.writeClipboardText(
@@ -207,7 +207,7 @@ function AgentCapabilitiesSetupForRuntime(
 
   return (
     <div className="space-y-5">
-      {/* COMPAT(wsl-bridge): removed when WSL runs as an orcad host. */}
+      {/* COMPAT(wsl-bridge): removed when WSL runs as an loomd host. */}
       {wslSetup ? (
         <FeatureSetupInlineTerminal
           command={wslSetup.command}
@@ -305,8 +305,8 @@ function AgentCapabilitySetupControls(props: {
               {props.setupBusyLabel ??
                 (buttonAction?.kind === 'replace'
                   ? t(
-                      'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-                      'Replace with Orca’s'
+                      'auto.components.settings.AgentSkillSetupPanel.replaceWithLoomCopy',
+                      'Replace with Loom’s'
                     )
                   : buttonAction?.kind === 'run' && buttonAction.changes
                     ? bundledSkillSetupActionLabel(buttonAction.changes, t)

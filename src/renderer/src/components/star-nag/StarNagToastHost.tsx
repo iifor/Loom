@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { createSharedChunkLoad, type ChunkRequest } from '@/app-shell/startup/shared-chunk-load'
 import type { StarNagToast } from './StarNagToast'
 
-const ORCA_REPO_URL = 'https://github.com/stablyai/orca'
+const LOOM_REPO_URL = 'https://github.com/iifor/Loom'
 
 // Why load before issuing: the toaster sizes a toast from its first render, and a Suspense fallback
 // measures 0px, which drops the hovered card below its anchor and makes it flicker.
@@ -55,7 +55,7 @@ export function StarNagToastHost(): null {
               <StarNagToast
                 id={toastId}
                 mode={payload.mode === 'web' ? 'web' : 'gh'}
-                openRepoUrl={() => window.api.shell.openUrl(ORCA_REPO_URL)}
+                openRepoUrl={() => window.api.shell.openUrl(LOOM_REPO_URL)}
                 markResolved={markResolved}
                 setDismissSuppressed={setDismissSuppressed}
               />

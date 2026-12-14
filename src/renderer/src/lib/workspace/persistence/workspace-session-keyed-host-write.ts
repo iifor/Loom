@@ -9,7 +9,7 @@ import type {
   WorkspaceSessionFieldEntries
 } from './workspace-session-acknowledged-entries'
 import { sendHostEntries } from './workspace-session-host-entries-write'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   buildHostSessionRouting,
   type HostPersistenceState,
@@ -45,7 +45,7 @@ export function patchWorkspaceSessionEntriesByHost(
   acknowledged: AcknowledgedWorkspaceSessionEntries
 ): Promise<SessionWriteOutcome | void> | null {
   const { patchEntries } = api
-  if (ORCA_LAYOUT_OWNER_IS_MAIN || !patchEntries) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN || !patchEntries) {
     return null
   }
   const routing = buildHostSessionRouting(state, true)

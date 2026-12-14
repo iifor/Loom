@@ -11,7 +11,7 @@ import {
 import { startsInChatLineage } from '../../../rpc/methods/orchestration/worker/start/worker-chat-lineage'
 import { ORCHESTRATION_CONTRACT_PREFLIGHT_TIMEOUT_MS } from '../../../../../shared/orchestration/orchestration-timing-budgets'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import type { RpcContext } from '../../../rpc/core'
 import { prepareWorkerStart } from '../../../rpc/methods/orchestration/worker/worker-start-method'
 import type { WorkerStartInput } from '../../../rpc/methods/orchestration/worker/start/worker-start-input'
@@ -59,14 +59,14 @@ type StartContext = Pick<
 
 /** Whether the server runs the workers placed on it as its own; an older one keeps today's remote attachments. */
 export async function serverOwnsPlacedWorkers(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   server: OrchestrationWorkerServer
 ): Promise<boolean> {
   return serverSupports(runtime, server, ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY)
 }
 
 async function serverSupports(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   server: OrchestrationWorkerServer,
   capability: string
 ): Promise<boolean> {
@@ -91,8 +91,8 @@ async function serverSupports(
 /** The lineage a start carries to the server: only when its caller is in one and the server takes it.
  *  An older server would ignore it and keep its own settings, as before. */
 export async function forwardedChatLineage(
-  runtime: OrcaRuntimeService,
-  db: ReturnType<OrcaRuntimeService['getOrchestrationDb']>,
+  runtime: LoomRuntimeService,
+  db: ReturnType<LoomRuntimeService['getOrchestrationDb']>,
   params: StartParams,
   caller: StartContext['orchestrationCaller'],
   server: OrchestrationWorkerServer
@@ -103,7 +103,7 @@ export async function forwardedChatLineage(
     : {}
 }
 
-/** The caller's options a server's start takes; this Orca's own fields, and a lineage claim the
+/** The caller's options a server's start takes; this Loom's own fields, and a lineage claim the
  *  caller made itself, stay here. */
 export function serverStartOptions(params: WorkerStartInput) {
   const {
@@ -137,12 +137,12 @@ const StartedOnServer = lazyZodSchema(() =>
 )
 
 /**
- * worker-start --on a server that owns its workers: the Task stays in this Orca's graph, and the
+ * worker-start --on a server that owns its workers: the Task stays in this Loom's graph, and the
  * server starts an ordinary worker for it as the Run's coordinator. Synchronous, launch then
  * record: the Task is reserved for the server first, and becomes its attempt once it answers.
  */
 export async function startRemoteOwnedWorker(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   startParams: StartParams,
   ctx: StartContext,
   callerRequestId: string | undefined
@@ -208,7 +208,7 @@ export async function startRemoteOwnedWorker(
     db,
     params.worktree,
     {
-      orcaSessionId: coordinator?.orcaSessionId ?? null,
+      loomSessionId: coordinator?.loomSessionId ?? null,
       creatorDispatchId: helperCreator?.id ?? null
     },
     (sessionId) => botOfSession(runtime.bots, sessionId) !== null
@@ -273,7 +273,7 @@ export async function startRemoteOwnedWorker(
       // A reset already removed the reservation; a re-made pairing keeps it, so a later start of the Task there is refused here.
       throw new OrchestrationError(
         'run_not_found',
-        `Run ${run.id} was reset, or its pairing with ${server.name} re-made, while this start was waiting, so this Orca records nothing for the worker it started there (Dispatch ${started.data.dispatchId}).`,
+        `Run ${run.id} was reset, or its pairing with ${server.name} re-made, while this start was waiting, so this Loom records nothing for the worker it started there (Dispatch ${started.data.dispatchId}).`,
         { server: server.name }
       )
     }
@@ -294,7 +294,7 @@ export async function startRemoteOwnedWorker(
     answer && typeof answer === 'object'
       ? {
           ...answer,
-          // This Orca's Run and Task; the server's own Run for them is named apart.
+          // This Loom's Run and Task; the server's own Run for them is named apart.
           taskId,
           runId: run.id,
           runCreated: bindRun().created,
@@ -308,7 +308,7 @@ export async function startRemoteOwnedWorker(
 
 /** What a start's failure says about its reservation: adopt the Dispatch it names, keep it for the server's queue to answer, or free it. */
 function settleUnansweredStart(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   conversationId: string,
   taskId: string,
   key: string,

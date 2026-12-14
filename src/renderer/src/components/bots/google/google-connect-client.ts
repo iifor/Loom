@@ -26,7 +26,7 @@ import { googleReachAreas, type GoogleReachArea } from '../../../../../shared/bo
 
 export type GoogleHostView =
   | { status: 'loading' }
-  /** A paired server on an Orca without Google. */
+  /** A paired server on a Loom without Google. */
   | { status: 'update-server' }
   | { status: 'failed'; error: string }
   | { status: 'ready'; google: GoogleStatusView }

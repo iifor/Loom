@@ -7,7 +7,7 @@ import {
 import { computeAgentSessionPayloadFingerprint } from '../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import { botHomes } from '../../shared/bots/bot-home-of'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { requireStructuredHost } from './bot-structured-host'
 
@@ -16,7 +16,7 @@ const permissionSyncQueues = new Map<string, Promise<void>>()
 /** A Home chat keeps the mode it started with; the owner's pick on the bot's page replaces it, as
  *  picking it in that chat would. Serialized per bot and re-read inside, so the latest pick wins. */
 export function syncBotHomePermission(
-  runtime: Pick<OrcaRuntimeService, 'bots' | 'ensureStructuredAgentSessionHost' | 'requireStore'>,
+  runtime: Pick<LoomRuntimeService, 'bots' | 'ensureStructuredAgentSessionHost' | 'requireStore'>,
   botId: string
 ): Promise<void> {
   return runKeyedSerializedOperation(permissionSyncQueues, botId, async () => {

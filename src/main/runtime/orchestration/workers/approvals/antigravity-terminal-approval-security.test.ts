@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { setPluginHookRunner } from '../../../../plugins/hooks/plugin-hook-dispatch'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { LoomRuntimeService } from '../../../loom-runtime'
 import { parseAntigravityPermissionPrompt } from '../../../terminal/wait/antigravity-permission-prompt'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import { stringifyRedactedPayload } from '../../terminal-authority/views/worker-terminal-redaction'
@@ -58,7 +58,7 @@ async function setupRuntimeApprovalWorker(options: {
   promptOutput: string
   onWrite?: (data: string) => void
 }) {
-  const runtime = new OrcaRuntimeService(null)
+  const runtime = new LoomRuntimeService(null)
   const database = new OrchestrationDb(':memory:')
   db = database
   runtime.setOrchestrationDb(database)

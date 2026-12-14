@@ -12,10 +12,10 @@ import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecyc
 
 export type NativeChatComposerDraftImage = {
   id: string
-  /** Empty for an image Orca could not keep. */
+  /** Empty for an image Loom could not keep. */
   path: string
   connectionId?: string
-  /** Set on an image Orca could not keep: the file name the user must attach again. */
+  /** Set on an image Loom could not keep: the file name the user must attach again. */
   unavailableName?: string
 }
 
@@ -196,7 +196,7 @@ export function parseStoredNativeChatComposerDraft(
           /^[0-9a-f-]{36}$/.test(id) &&
           typeof path === 'string' &&
           path !== '' &&
-          text.includes(`[Pasted text](orca-paste:${id})`)
+          text.includes(`[Pasted text](loom-paste:${id})`)
             ? [[id, path]]
             : []
         )
@@ -218,7 +218,7 @@ export function parseStoredNativeChatComposerDraft(
   }
 }
 
-const LEGACY_LOCAL_STORAGE_PREFIX = 'orca:nativeChatComposerDraft:v1:'
+const LEGACY_LOCAL_STORAGE_PREFIX = 'loom:nativeChatComposerDraft:v1:'
 
 /** Remove unreleased legacy localStorage drafts. */
 export function removeLegacyLocalStorageNativeChatComposerDrafts(): void {

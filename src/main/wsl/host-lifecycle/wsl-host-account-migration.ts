@@ -1,6 +1,6 @@
 /** An unpinned host whose server isn't its default user's (#49180): find the one account holding the paired key, and pin it once a connect verifies it. */
 import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairing'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import { resolveEnvironmentPairingOffer } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { refreshWslHostPairing } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import {
@@ -8,16 +8,16 @@ import {
   type WslHostDeploymentRecord
 } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from '../orcad/wsl-orcad-host-transport'
-import { pinWslHostLinuxUser, withWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
-import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
-import { ORCAD_PUBLIC_KEY_SED } from './wsl-host-ssh-orcad-conflict'
+import { createWslLoomdHostTransport } from '../loomd/wsl-loomd-host-transport'
+import { pinWslHostLinuxUser, withWslHostLinuxUser } from '../loomd/wsl-loomd-host-user'
+import { WslHostAccountChangedError } from '../loomd/wsl-loomd-account-facts'
+import { LOOMD_PUBLIC_KEY_SED } from './wsl-host-ssh-loomd-conflict'
 import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 
 /** The scan over `passwd` lines (`getent passwd`; a test seam swaps the source). */
 function accountKeysScript(passwd: string): string {
-  return `${passwd} | while IFS=: read -r _orca_n _ _ _ _ _orca_h _; do _orca_f="$_orca_h/.orca/${E2EE_KEYPAIR_FILENAME}"; [ -n "$_orca_h" ] && [ ! -L "$_orca_h/.orca" ] && [ -f "$_orca_f" ] && [ ! -L "$_orca_f" ] || continue; _orca_k=$(head -c 4096 "$_orca_f" | ${ORCAD_PUBLIC_KEY_SED} | head -n 1); [ -n "$_orca_k" ] && printf '%s %s\\n' "$_orca_n" "$_orca_k"; done`
+  return `${passwd} | while IFS=: read -r _loom_n _ _ _ _ _loom_h _; do _loom_f="$_loom_h/.loom/${E2EE_KEYPAIR_FILENAME}"; [ -n "$_loom_h" ] && [ ! -L "$_loom_h/.loom" ] && [ -f "$_loom_f" ] && [ ! -L "$_loom_f" ] || continue; _loom_k=$(head -c 4096 "$_loom_f" | ${LOOMD_PUBLIC_KEY_SED} | head -n 1); [ -n "$_loom_k" ] && printf '%s %s\\n' "$_loom_n" "$_loom_k"; done`
 }
 
 // Guest side ends itself too: an abandoned wsl.exe must not leave a root scan running.
@@ -44,7 +44,7 @@ export function accountHoldingKey(output: string, publicKeyB64: string): string 
 
 export type WslPairedAccount = { linuxUser: string; offer: PairingOffer }
 
-/** Reads only: the account whose orcad holds the saved pairing's key, or null. */
+/** Reads only: the account whose loomd holds the saved pairing's key, or null. */
 export async function findPairedWslAccount(
   userDataPath: string,
   record: WslHostDeploymentRecord,
@@ -58,7 +58,7 @@ export async function findPairedWslAccount(
   }
   const { environmentId } = record
   const signal = AbortSignal.timeout(PROBE_TIMEOUT_MS)
-  const transport = createWslOrcadHostTransport({
+  const transport = createWslLoomdHostTransport({
     target: { kind: 'wsl', id: environmentId, distro, label: distro },
     user: 'root',
     commandLoops: false,

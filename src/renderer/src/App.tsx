@@ -49,8 +49,8 @@ import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSsh
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
-import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
-import { ManagedSignInGate } from './components/orca-profiles/ManagedSignInGate'
+import { isManagedAuthBlocked } from '../../shared/loom-profiles/loom-managed-auth-gate'
+import { ManagedSignInGate } from './components/loom-profiles/ManagedSignInGate'
 import { useAppStore } from './store'
 
 // Only the macOS desktop app has a Dock badge.
@@ -74,8 +74,8 @@ function App(): React.JSX.Element {
   )
   const managedAuthBlocked = useAppStore(
     (s) =>
-      isManagedAuthBlocked(s.orcaProfileAuthStatus) ||
-      (window.api.orcaProfiles?.initialManagedDevice === true && s.orcaProfileAuthStatus === null)
+      isManagedAuthBlocked(s.loomProfileAuthStatus) ||
+      (window.api.loomProfiles?.initialManagedDevice === true && s.loomProfileAuthStatus === null)
   )
   const windowControlsWidth = tilingWindowMode ? '46px' : WINDOW_CONTROLS_WIDTH
   const compactWorkspaceChrome = tilingWindowMode && layout.workspaceChromeActive

@@ -11,7 +11,7 @@ import { legacyJournalRetirementSchema } from '../../../shared/telemetry/schemas
 import { observeRemoteLegacyJournalRetirement } from '../../ipc/runtime-environments/subscriptions/remote-legacy-journal-retirement'
 import { decodeRuntimeEnvironmentSubscriptionEvents } from '../../ipc/runtime-environments/subscriptions/runtime-environment-subscription-events'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { CLIENT_EVENT_METHODS } from '../../runtime/rpc/methods/client-events/client-events'
 import { consumeBurstToken } from '../../telemetry/burst-cap'
@@ -28,8 +28,8 @@ import {
 } from './journal-legacy-retirement-relay'
 
 const capture = vi.hoisted(() => {
-  vi.stubGlobal('ORCA_BUILD_IDENTITY', 'stable')
-  vi.stubGlobal('ORCA_POSTHOG_WRITE_KEY', 'test-only')
+  vi.stubGlobal('LOOM_BUILD_IDENTITY', 'stable')
+  vi.stubGlobal('LOOM_POSTHOG_WRITE_KEY', 'test-only')
   return vi.fn<(event: { event: string; properties: Record<string, unknown> }) => void>()
 })
 
@@ -49,7 +49,7 @@ vi.mock('posthog-node', () => ({
 }))
 
 function initTestTelemetry(optedIn: boolean) {
-  for (const variable of ['CI', 'GITHUB_ACTIONS', 'ORCA_TELEMETRY_DISABLED', 'DO_NOT_TRACK']) {
+  for (const variable of ['CI', 'GITHUB_ACTIONS', 'LOOM_TELEMETRY_DISABLED', 'DO_NOT_TRACK']) {
     vi.stubEnv(variable, '')
   }
   setAppEnvironment({
@@ -89,7 +89,7 @@ it('relays a headless outcome through paired client events only with consent, on
   }
   const dispatcher = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the client-events dispatcher uses only the runtime identity, settings and subscription callbacks here.
-    runtime: runtime as unknown as OrcaRuntimeService,
+    runtime: runtime as unknown as LoomRuntimeService,
     methods: CLIENT_EVENT_METHODS
   })
   const stops: (() => void)[] = []
@@ -305,7 +305,7 @@ it.each([true, false])(
     try {
       const dispatcher = new RpcDispatcher({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the claim uses only the runtime identity.
-        runtime: { getRuntimeId: () => 'host' } as unknown as OrcaRuntimeService,
+        runtime: { getRuntimeId: () => 'host' } as unknown as LoomRuntimeService,
         methods: CLIENT_EVENT_METHODS
       })
       const reporter = new LegacyJournalRetirementReporter(
@@ -483,7 +483,7 @@ it('does not offer legacy-journal retirement to a bot-share teammate desktop', a
   }
   const dispatcher = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: client-events subscribe only reads runtime identity, settings, workspace set, bots list, and cleanup hooks here.
-    runtime: runtime as unknown as OrcaRuntimeService,
+    runtime: runtime as unknown as LoomRuntimeService,
     methods: CLIENT_EVENT_METHODS
   })
   const stopRelay = installLegacyJournalRetirementRelay()

@@ -1,11 +1,11 @@
 import type { RuntimeRemoteFetchController } from '../../repositories/runtime-remote-fetch-controller'
 import type { TerminalSplitOptions } from '../../terminal/launch/terminal-split-surface'
 import type { RuntimeTerminalSplit } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { OrcaRuntimeWithActivateManagedWorktree } from './workspace-activation'
+import { LoomRuntimeWithActivateManagedWorktree } from './workspace-activation'
 import type { WorktreeTerminalProvisioningHost } from './runtime-worktree-terminal-provisioning'
 import type { WorktreeStartupReadinessHost } from './runtime-worktree-startup-readiness'
 import type { Worktree } from '../../../../shared/worktree/types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { LayoutApplyReply } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import type { WindowLayoutCommand } from '../../terminal/layout/runtime-layout-apply'
 import {
@@ -13,7 +13,7 @@ import {
   type RuntimeNavigationTarget
 } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
 
-export abstract class OrcaRuntimeWithGetWorktreeTerminalProvisioningHost extends OrcaRuntimeWithActivateManagedWorktree {
+export abstract class LoomRuntimeWithGetWorktreeTerminalProvisioningHost extends LoomRuntimeWithActivateManagedWorktree {
   abstract applyLayoutCommand(command: WindowLayoutCommand): Promise<LayoutApplyReply>
 
   abstract splitTerminal(
@@ -45,7 +45,7 @@ export abstract class OrcaRuntimeWithGetWorktreeTerminalProvisioningHost extends
     createdWorktree?: Worktree
   ): WorktreeTerminalProvisioningHost {
     // Switch point: main writes a default tab's look itself, window or none.
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       return this.getLayoutOwnerTerminalProvisioningHost(createdWorktree)
     }
     return {

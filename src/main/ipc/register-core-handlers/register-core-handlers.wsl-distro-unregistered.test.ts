@@ -70,7 +70,7 @@ vi.mock('../ui', () => ({
   registerUIHandlers: vi.fn(),
   setTrustedUIRendererWebContentsId: vi.fn()
 }))
-vi.mock('../profiles/orca-profiles', () => ({ registerOrcaProfileHandlers: vi.fn() }))
+vi.mock('../profiles/loom-profiles', () => ({ registerLoomProfileHandlers: vi.fn() }))
 vi.mock('../accounts/lazy-codex-accounts-handlers', () => ({
   registerLazyCodexAccountHandlers: vi.fn()
 }))
@@ -110,7 +110,7 @@ it('registers the channel a window uses to report an unregistered WSL distro', a
   }
   const lifecycle = {
     rendererCheckpoint: {},
-    orcaAccount: {},
+    loomAccount: {},
     deferHostInitialization: true
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every registrar these reach is a stub; none reads them.

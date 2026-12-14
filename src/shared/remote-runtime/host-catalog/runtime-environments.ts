@@ -1,6 +1,6 @@
 import '../pairing/pairing'
 import { pairedTeammateViewAuth } from '../pairing/paired-teammate-views'
-import { PAIRING_OFFER_VERSION, type PairingOffer } from '../pairing/mobile-relay-pairing-offer'
+import { PAIRING_OFFER_VERSION, type PairingOffer } from '../pairing/relay-pairing-offer'
 import {
   pairedRuntimeConnectionFromOffer,
   type PairedRuntimeConnection
@@ -11,9 +11,9 @@ import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
-  type OrcadDeploymentLink,
-  type OrcadSshDeploymentLink,
-  type OrcadWslDeploymentLink,
+  type LoomdDeploymentLink,
+  type LoomdSshDeploymentLink,
+  type LoomdWslDeploymentLink,
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink
@@ -24,8 +24,8 @@ export {
   PublicRuntimeAccessEndpointSchema,
   RuntimeEnvironmentSourceSchema,
   RuntimeSshTunnelLinkSchema,
-  OrcadSshDeploymentLinkSchema,
-  OrcadDeploymentLinkSchema,
+  LoomdSshDeploymentLinkSchema,
+  LoomdDeploymentLinkSchema,
   RuntimeSshAccessLinkSchema,
   RuntimeSshAccessOperationSchema,
   PersistedRuntimeEnvironmentSchema,
@@ -35,19 +35,19 @@ export {
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink,
-  type OrcadSshDeploymentLink,
-  type OrcadDeploymentLink,
+  type LoomdSshDeploymentLink,
+  type LoomdDeploymentLink,
   type RuntimeSshAccessOperation,
   type PersistedRuntimeEnvironment,
   type KnownRuntimeEnvironment,
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
-export function getOrcadSshDeployment(environment: {
-  orcadDeployment?: OrcadDeploymentLink | null
-}): OrcadSshDeploymentLink | undefined {
-  const deployment = environment.orcadDeployment
+/** The managed deployment Loom owns over SSH; undefined for none or a WSL one. */
+export function getLoomdSshDeployment(environment: {
+  loomdDeployment?: LoomdDeploymentLink | null
+}): LoomdSshDeploymentLink | undefined {
+  const deployment = environment.loomdDeployment
   return deployment && deployment.kind !== 'wsl' ? deployment : undefined
 }
 
@@ -124,20 +124,20 @@ export function isUserManagedRuntimeEnvironment(
   return !isEphemeralVmRuntimeEnvironment(environment)
 }
 
-/** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
+/** Only the user re-pairs these, with an access link; Loom pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loomdDeployment'>
 ): boolean {
-  return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
+  return !environment.loomdDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
-/** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
+/** Who pairs a server that refused this desktop: the user with a link, Loom over SSH, or Loom on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loomdDeployment'>
 ): RuntimePairingRepairRoute {
-  if (getOrcadSshDeployment(environment)) {
+  if (getLoomdSshDeployment(environment)) {
     return 'ssh'
   }
   return isRepairableWithAccessLink(environment) ? 'access-link' : 'connect'
@@ -145,9 +145,9 @@ export function runtimePairingRepairRoute(
 
 /** A WSL distro added as a host; keyed by its deployment record's kind, never by its name. */
 export function isWslHostRuntimeEnvironment<
-  T extends { orcadDeployment?: OrcadDeploymentLink | null }
->(environment: T): environment is T & { orcadDeployment: OrcadWslDeploymentLink } {
-  return environment.orcadDeployment?.kind === 'wsl'
+  T extends { loomdDeployment?: LoomdDeploymentLink | null }
+>(environment: T): environment is T & { loomdDeployment: LoomdWslDeploymentLink } {
+  return environment.loomdDeployment?.kind === 'wsl'
 }
 
 /**
@@ -155,7 +155,7 @@ export function isWslHostRuntimeEnvironment<
  * neither a recipe VM nor a WSL host, which each have their own place.
  */
 export function isListedRemoteServer(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loomdDeployment'>
 ): boolean {
   return isUserManagedRuntimeEnvironment(environment) && !isWslHostRuntimeEnvironment(environment)
 }
@@ -205,9 +205,9 @@ export function getPreferredPairingOffer(environment: PreferredEndpointSource): 
   }
 }
 
-/** The SSH tunnel a server is reached through; only orcadDeployment also grants lifecycle ownership. */
+/** The SSH tunnel a server is reached through; only loomdDeployment also grants lifecycle ownership. */
 export function getRuntimeSshAccess(
-  environment: Pick<KnownRuntimeEnvironment, 'orcadDeployment' | 'sshAccess'>
+  environment: Pick<KnownRuntimeEnvironment, 'loomdDeployment' | 'sshAccess'>
 ): RuntimeSshTunnelLink | undefined {
-  return getOrcadSshDeployment(environment) ?? environment.sshAccess
+  return getLoomdSshDeployment(environment) ?? environment.sshAccess
 }

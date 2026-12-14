@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { removeStaleDurableWriteTempFiles } from '../../../../filesystem/durable-file-write'
-import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
+import { DEVICE_REGISTRY_FILENAME } from './pairing-files'
 import { withoutEphemeralRows } from './ephemeral-device-rows'
 import { DeviceRegistryWriter } from './device-registry-disk-merge'
 import { isPairedMobileDevice, type DeviceEntry, type TokenDeviceEntry } from './device-entry'

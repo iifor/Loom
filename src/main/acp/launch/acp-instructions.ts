@@ -114,7 +114,7 @@ export function antigravityTakesSystemPrompt(initialized: InitializeResponse): b
 export const deliverAntigravityInstructions: AcpInstructionsDelivery = {
   ...keptWithSession(async ({ text, cwd }) => {
     // agy also reads the folder's GEMINI.md, where a bot that ran on Gemini CLI before moving to
-    // Antigravity left Orca's copy of these instructions.
+    // Antigravity left Loom's copy of these instructions.
     await removeFolderContextFile(cwd, 'GEMINI.md', 'Gemini').catch(() => undefined)
     return {
       sessionMeta: { antigravity: { systemPrompt: { append: text } } },
@@ -174,7 +174,7 @@ export const deliverAppendSystemPromptInstructions = givenEachStart(async ({ fil
 
 // Kiro keeps steering sent on `session/new` with the session, so a reopen keeps the preamble it began with.
 export const deliverKiroInstructions = keptWithSession(async ({ text }) => ({
-  sessionMeta: { kiro: { steering: [{ name: 'orca', inclusion: 'always', content: text }] } }
+  sessionMeta: { kiro: { steering: [{ name: 'loom', inclusion: 'always', content: text }] } }
 }))
 
 // Rebuilds its system prompt at every start from the file each launch passes via `--append-system-prompt-file`.
@@ -230,7 +230,7 @@ export const deliverQwenCodeInstructions = givenEachStart(async ({ text, cwd }) 
 // Cline rebuilds its system prompt from the folder's rules at every start, reopens included
 // (checked live on 3.0.75); `.cline/rules` sits beside the user's own `.clinerules`.
 export const deliverClineInstructions = givenEachStart(async ({ text, cwd }) => {
-  await writeFolderContextFile(cwd, join('.cline', 'rules', 'orca.md'), 'Cline', text)
+  await writeFolderContextFile(cwd, join('.cline', 'rules', 'loom.md'), 'Cline', text)
   return {}
 })
 
@@ -253,7 +253,7 @@ export const deliverCodeBuddyInstructions = givenEachStart(async ({ text, cwd })
 // Only an instructions file applies at once: an AGENTS.md there counts as nested and loads on demand.
 export const deliverCopilotInstructions = givenEachStart(async ({ text, folder, env }) => {
   const dir = await folder(
-    join('.github', 'instructions', 'orca.instructions.md'),
+    join('.github', 'instructions', 'loom.instructions.md'),
     `---\napplyTo: "**"\n---\n${text}\n`
   )
   // The list is comma-separated, so a folder with a comma in its path would silently go unread.
@@ -270,10 +270,10 @@ export const deliverDshInstructions = givenEachStart(async ({ text, emptyFolder 
   const dir = await emptyFolder()
   const release = () => rm(dir, { recursive: true, force: true }).catch(() => undefined)
   try {
-    const pluginPath = join(dir, 'orca-instructions.mjs')
-    const patchPath = join(dir, 'orca-instructions.patch.json')
-    const plugin = `export const inject = ['systemPrompt']\nexport function apply(ctx) {\n  ctx.systemPrompt.section({ name: 'orca-instructions', order: 900, text: ${JSON.stringify(text)}, interpolate: false })\n}\n`
-    const patch = JSON.stringify([{ insert: [{ id: 'orca-instructions', name: pluginPath }] }])
+    const pluginPath = join(dir, 'loom-instructions.mjs')
+    const patchPath = join(dir, 'loom-instructions.patch.json')
+    const plugin = `export const inject = ['systemPrompt']\nexport function apply(ctx) {\n  ctx.systemPrompt.section({ name: 'loom-instructions', order: 900, text: ${JSON.stringify(text)}, interpolate: false })\n}\n`
+    const patch = JSON.stringify([{ insert: [{ id: 'loom-instructions', name: pluginPath }] }])
     await writeFile(pluginPath, plugin, { mode: 0o600 })
     await writeFile(patchPath, patch, { mode: 0o600 })
     return { args: ['--patch', patchPath], release }

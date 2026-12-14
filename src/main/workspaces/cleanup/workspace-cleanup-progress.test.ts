@@ -9,7 +9,7 @@ import { getDefaultWorkspaceCleanupRules } from '../../../shared/workspace-clean
 import type { Worktree } from '../../../shared/worktree/types'
 import { createWorkspaceCleanupRepoRefs } from '../../ipc/workspace-cleanup/workspace-cleanup-merge-evidence'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { WorkspaceCleanupProgress } from './workspace-cleanup-progress'
 import { deferStartupRun } from './workspace-cleanup-run-schedule'
 import { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
@@ -27,8 +27,8 @@ let progressFile: string
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: T0 })
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-progress-')))
-  progressFile = join(root, 'orca-workspace-cleanup-progress.json')
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'loom-cleanup-progress-')))
+  progressFile = join(root, 'loom-workspace-cleanup-progress.json')
 })
 
 afterEach(() => {
@@ -222,7 +222,7 @@ it('never removes a dirty workspace that a saved answer calls clean', async () =
         listTerminals: async () => ({ terminals: [], truncated: false }),
         getLocalProvider: () => ({ listProcesses: async () => [] }),
         notifyWorkspaceCleanupRunFinished: () => {}
-      } as unknown as OrcaRuntimeService,
+      } as unknown as LoomRuntimeService,
       store: partialRuntimeStore({
         getRepos: () => [repo],
         getSettings: () => ({

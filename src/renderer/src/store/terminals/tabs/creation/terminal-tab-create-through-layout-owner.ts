@@ -19,7 +19,7 @@ import { findPendingWorktreeCreationId } from '@/lib/workspace/creation/pending-
 import { hasStructuredAgentLaunchInWorktree } from '@/lib/agent-session/launch/structured-agent-session-launch-status'
 import { isEmptyWorkspaceDefaultSurfacePending } from '@/lib/workspace/activation/initial-surface/empty-workspace-default-surface-claims'
 import { hasRecordIndependentRenderableTab } from '../../../slices/tabs/tabs-reconciliation'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { recordTerminalTabCloseThroughLayoutOwner } from '../../retirement/terminal-tab-close-layout-owner'
 import {
@@ -39,7 +39,7 @@ import {
 
 /** Use main’s creation facts while retaining fields it omitted, such as window-resolved WSL shell when launch named none. */
 export function withMainTerminalFacts(tab: TerminalTab): TerminalTab {
-  const main = ORCA_LAYOUT_OWNER_IS_MAIN ? layoutFrameTerminalTab(tab.worktreeId, tab.id) : null
+  const main = LOOM_LAYOUT_OWNER_IS_MAIN ? layoutFrameTerminalTab(tab.worktreeId, tab.id) : null
   if (!main) {
     return tab
   }
@@ -111,7 +111,7 @@ export function recordCreatedTerminalTabInLayoutOwner(
   start?: { tab: TerminalTab; store: Parameters<typeof createWindowTabInMain>[0] }
 ): void {
   // Why: a tab main already holds is its own.
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN || layoutFrameTerminalTab(command.workspace, command.tabId)) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN || layoutFrameTerminalTab(command.workspace, command.tabId)) {
     return
   }
   const { workspace, ...rest } = command
@@ -164,7 +164,7 @@ export function createSplitTerminalTabInLayoutOwner(
     drawHere: () => void
   }
 ): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN || layoutFrameTerminalTab(command.workspace, command.tabId)) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN || layoutFrameTerminalTab(command.workspace, command.tabId)) {
     return false
   }
   const { workspace, ...rest } = command
@@ -234,7 +234,7 @@ export function createInitialTerminalThroughLayoutOwner(
   create: () => void
 ): boolean {
   if (
-    !ORCA_LAYOUT_OWNER_IS_MAIN ||
+    !LOOM_LAYOUT_OWNER_IS_MAIN ||
     runtimeEnvironmentIdUnlessTwin(getState(), worktreeId) !== null
   ) {
     return false

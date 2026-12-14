@@ -62,7 +62,7 @@ function dshInstallDirectories(input: {
   return [join(homePath, '.local', 'bin'), '/usr/local/bin']
 }
 
-/** Redirects a listing session's persistence to Orca's temp folder so user history stays untouched. */
+/** Redirects a listing session's persistence to Loom's temp folder so user history stays untouched. */
 async function dshListingSessionFolderArgs(folder: string, args: string[]): Promise<string[]> {
   const sessionsRoot = join(folder, 'sessions')
   await mkdir(sessionsRoot, { recursive: true, mode: 0o700 })
@@ -77,7 +77,7 @@ async function dshListingSessionFolderArgs(folder: string, args: string[]): Prom
 
 const DSH_PERMISSION_MODE_ENV = 'DSH_PERMISSION_MODE'
 
-// DSH reads this for its sandbox and approval policy; Chat permissions come from Orca.
+// DSH reads this for its sandbox and approval policy; Chat permissions come from Loom.
 export function scrubDshAcpEnvironment(
   env: Record<string, string>,
   inherited: NodeJS.ProcessEnv,

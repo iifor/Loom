@@ -1,5 +1,5 @@
 // In main-owned layouts, phone row closes use main's pane/tab close with or without a window.
-import { OrcaRuntimeWithRefuseUnattributedMobileSessionTabClose } from './refuse-unattributed-mobile-session-tab-close'
+import { LoomRuntimeWithRefuseUnattributedMobileSessionTabClose } from './refuse-unattributed-mobile-session-tab-close'
 import type { RuntimeMobileSessionTerminalTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type { RuntimeSessionTabCloseReason } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { startedMainTerminalSurfaces } from '../../terminal/surface/main-terminal-surfaces'
@@ -8,11 +8,11 @@ import {
   type MainLayoutClose
 } from '../../session-tabs/layout/main-layout-close-command'
 import type { ExplicitCloseStop } from '../../session-tabs/terminal-retirement/explicit-terminal-close-pty-stops'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { retireHeadlessMobileSessionEditorTab } from '../../session-tabs/restoration/headless-editor-tabs'
 import { retireTerminalSurfacesFromSnapshot } from '../../terminal/surface/mobile-session-terminal-retirement'
 
-export abstract class OrcaRuntimeWithCloseMobileRowInMainLayout extends OrcaRuntimeWithRefuseUnattributedMobileSessionTabClose {
+export abstract class LoomRuntimeWithCloseMobileRowInMainLayout extends LoomRuntimeWithRefuseUnattributedMobileSessionTabClose {
   protected abstract stopExplicitlyClosedTabPtys(
     ptyIds: readonly string[],
     addressedPtyId: string
@@ -80,7 +80,7 @@ export abstract class OrcaRuntimeWithCloseMobileRowInMainLayout extends OrcaRunt
     force: boolean | undefined
   ): Promise<true | null> {
     if (
-      !ORCA_LAYOUT_OWNER_IS_MAIN ||
+      !LOOM_LAYOUT_OWNER_IS_MAIN ||
       !startedMainTerminalSurfaces(this)?.ownsWorkspace(worktreeId)
     ) {
       return null

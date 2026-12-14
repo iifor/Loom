@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -31,7 +31,7 @@ export const confirm = defineFixture({
   interact: async (frame) => {
     frame
       .querySelector<HTMLElement>(
-        '[role="switch"][aria-label="Delete Orca chats when a workspace is deleted"]'
+        '[role="switch"][aria-label="Delete Loom chats when a workspace is deleted"]'
       )
       ?.click()
   }
@@ -50,7 +50,7 @@ function mockHistorySizes(): void {
             result: { bytes: 53_500_000_000, rollouts: 41_905, complete: true }
           }
         }
-        if (method === 'workspaceCleanup.orcaChatHistoryDiskUsage') {
+        if (method === 'workspaceCleanup.loomChatHistoryDiskUsage') {
           return {
             id: 'fixture',
             ok: true,
@@ -83,7 +83,7 @@ export const codexHistorySizeTooltip = defineFixture({
   }
 })
 
-export const orcaChatHistorySizeTooltip = defineFixture({
+export const loomChatHistorySizeTooltip = defineFixture({
   width: 640,
   store: { settings },
   setup: mockHistorySizes,

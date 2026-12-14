@@ -17,9 +17,9 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import type { BotShareDevice } from './pairing/bot-share-device-store'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoomRuntimeRpcServer } from './runtime-rpc'
 import type * as ChatSession from '../../../bots/bot-chat-session'
 import type * as ChatTreeHost from '../../../bots/bot-chat-tree-host'
 import { withTeamSharingOn } from '../../../bots/team-share/team-sharing-switch.test-fixture'
@@ -31,7 +31,7 @@ const started = vi.hoisted(() => ({ count: 0 }))
 vi.mock('../../../bots/bot-chat-session', async (importOriginal) => ({
   ...(await importOriginal<typeof ChatSession>()),
   startBotSession: vi.fn(
-    async (runtime: OrcaRuntimeService, _bot: Bot, input: { actsFor: { actsFor: [] } }) => {
+    async (runtime: LoomRuntimeService, _bot: Bot, input: { actsFor: { actsFor: [] } }) => {
       const id = chatId(++started.count)
       runtime.getOrchestrationDb().recordBotConversationActsFor(id, input.actsFor)
       return id
@@ -50,7 +50,7 @@ const OWN_CHAT = chatId(100)
 const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
 const person = (userId: string) => ({
   kind: 'person' as const,
-  source: 'orca' as const,
+  source: 'loom' as const,
   userId,
   workspaceId: null,
   role: 'member' as const
@@ -64,7 +64,7 @@ const share = (accountId: string, name: string) => ({
   addedAt: 1
 })
 
-class HeldMessageServer extends OrcaRuntimeRpcServer {
+class HeldMessageServer extends LoomRuntimeRpcServer {
   /** A live call from the device, as its socket would make it. */
   callAs(device: BotShareDevice, method: string, params: unknown): Promise<unknown> {
     return this.callAsBotShareDevice(device, method, params)
@@ -79,8 +79,8 @@ const devices: Record<string, { keys: nacl.SignKeyPair; row: BotShareDevice }> =
 
 beforeEach(async () => {
   started.count = 0
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-held-dispatch-'))
-  const runtime = new OrcaRuntimeService()
+  userDataPath = mkdtempSync(join(tmpdir(), 'loom-held-dispatch-'))
+  const runtime = new LoomRuntimeService()
   db = new OrchestrationDb(join(userDataPath, 'orchestration.db'))
   vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
@@ -164,7 +164,7 @@ async function deliverHeld(
     kind: 'share_send',
     deliveryId: `d-${clientMessageId}`,
     expiresAt: 10,
-    conversation: { source: 'orca', externalId: shareId },
+    conversation: { source: 'loom', externalId: shareId },
     shareId,
     botId: 'bot-1',
     accountId,

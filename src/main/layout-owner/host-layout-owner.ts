@@ -9,7 +9,7 @@ import {
   type LayoutOwner
 } from '../../shared/workspace-layout/layout-owner-startup'
 
-// orcad imports this before anything else: never import the switch module here, or it evaluates first.
+// loomd imports this before anything else: never import the switch module here, or it evaluates first.
 
 type Env = Record<string, string | undefined>
 
@@ -18,7 +18,7 @@ export function resolveHostLayoutOwner(input: {
   server: boolean
   env: Env
   readFlag: () => string | undefined
-  /** Tests stand in for a build made with or without ORCA_LAYOUT_OWNER=main. */
+  /** Tests stand in for a build made with or without LOOM_LAYOUT_OWNER=main. */
   buildEnabled?: boolean
 }): { owner: LayoutOwner; warning: string | null } {
   const name = input.server ? SERVER_LAYOUT_OWNER_ENV : LAYOUT_OWNER_ENV
@@ -44,7 +44,7 @@ export function resolveHostLayoutOwner(input: {
       }
 }
 
-/** orcad's own value: only the server setting, never one inherited from the desktop that started it. */
+/** loomd's own value: only the server setting, never one inherited from the desktop that started it. */
 export function settleServerLayoutOwnerEnv(
   env: Env = process.env,
   buildEnabled = LAYOUT_OWNER_BUILD_ENABLED

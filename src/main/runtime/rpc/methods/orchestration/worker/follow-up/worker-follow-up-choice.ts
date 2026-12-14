@@ -1,11 +1,11 @@
 /** Which placement a follow-up takes: in place while the worker's agent still runs, reopened in its saved
- *  conversation once closed, or a fresh agent of the same kind. Effect-free except closing a pane Orca owns
+ *  conversation once closed, or a fresh agent of the same kind. Effect-free except closing a pane Loom owns
  *  whose agent is proven gone, so the replacement never sits beside it. */
 
 import { isResumableTuiAgent } from '../../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { agentProviderSessionsEqual } from '../../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import { isStructuredWorkerHandle } from '../../../../../../../shared/orchestration/workers/structured-worker-handle'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import {
   assertWorkerFollowUpUnclaimed,
@@ -56,7 +56,7 @@ export type WorkerFollowUpPlacement = {
 }
 
 export async function chooseWorkerFollowUpPlacement(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   latest: DispatchContextRow,
   found: WorkerTerminalResourceRow | undefined,
@@ -88,7 +88,7 @@ export async function chooseWorkerFollowUpPlacement(
   assertWorkerFollowUpUnclaimed(db, latest.id)
   if (resource && chat) {
     refuseUnsettledWorkerTerminalRelease(resource)
-    // Orca never reopens a chat it only borrowed.
+    // Loom never reopens a chat it only borrowed.
     if (observeChatAssignee(chat, db).status === 'exited') {
       throw notRestartable(latest.id)
     }
@@ -151,7 +151,7 @@ export async function chooseWorkerFollowUpPlacement(
 
 /** The handle a follow-up takes in place, or null once its agent is proven gone; never a guess. */
 async function openWorkerTerminal(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   resource: WorkerTerminalResourceRow,
   release: LeftoverShellRelease
@@ -184,9 +184,9 @@ async function openWorkerTerminal(
   return null
 }
 
-/** The agent exited and left Orca's shell behind: close it the way worker-release does before replacing it. */
+/** The agent exited and left Loom's shell behind: close it the way worker-release does before replacing it. */
 async function releaseLeftoverShell(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   dispatchId: string,
   release: LeftoverShellRelease
@@ -236,7 +236,7 @@ function chatTabOpen(db: OrchestrationDb, resource: WorkerTerminalResourceRow): 
 
 /** The user resumed the conversation in a tab of their own: the follow-up goes there and the tab stays theirs. */
 export async function userTabHoldingSession(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   session: WorkerResumeSession
 ): Promise<string | undefined> {
   for (const row of runtime.getAgentRowsForProviderSession(
@@ -259,7 +259,7 @@ export async function userTabHoldingSession(
 function unverifiable(dispatchId: string, reason: string): OrchestrationError {
   return new OrchestrationError(
     'worker_unverifiable',
-    `Orca cannot tell whether Dispatch ${dispatchId}'s worker still runs (${reason}), so it starts no second one. Send again once worker-show reads it, or start a new worker if it stays unreadable. No effects were applied.`,
+    `Loom cannot tell whether Dispatch ${dispatchId}'s worker still runs (${reason}), so it starts no second one. Send again once worker-show reads it, or start a new worker if it stays unreadable. No effects were applied.`,
     { effectsApplied: false }
   )
 }
@@ -267,7 +267,7 @@ function unverifiable(dispatchId: string, reason: string): OrchestrationError {
 function notRestartable(dispatchId: string): OrchestrationError {
   return new OrchestrationError(
     'worker_not_restartable',
-    `Dispatch ${dispatchId} has no worker Orca started that it can continue; start a new worker with worker-start. No effects were applied.`,
+    `Dispatch ${dispatchId} has no worker Loom started that it can continue; start a new worker with worker-start. No effects were applied.`,
     { effectsApplied: false }
   )
 }

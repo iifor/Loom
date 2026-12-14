@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe('Grok session file resolution tiers', () => {
   it('finds Grok 2.0 agent-host transcripts unless a 1.x grokSessionsDir is pinned', async () => {
-    const grokHome = mkdtempSync(join(tmpdir(), 'orca-grok-tiers-'))
+    const grokHome = mkdtempSync(join(tmpdir(), 'loom-grok-tiers-'))
     tempDirs.push(grokHome)
     const sessionsDir = join(grokHome, 'sessions')
     mkdirSync(sessionsDir, { recursive: true })
@@ -29,7 +29,7 @@ describe('Grok session file resolution tiers', () => {
       grokHome,
       'agent-host',
       'projects',
-      'Users-yohan-orca-workspaces-orca-ci-run',
+      'Users-yohan-loom-workspaces-loom-ci-run',
       'agent-transcripts',
       sessionId
     )

@@ -29,7 +29,7 @@ export const PR_CHECK_JOBS = [
   'typecheck',
   'xterm_patch_sync',
   'test',
-  'orcad_browser',
+  'loomd_browser',
   'cross-version-wire',
   'managed_hook_node18',
   'package',
@@ -56,11 +56,11 @@ const GLOBAL_FORCE_PREFIXES = [
 
 const GLOBAL_FORCE_FILES = new Set(['package.json', 'pnpm-lock.yaml'])
 
-const ORCAD_BROWSER_PREFIXES = [
-  'src/main/orcad/browser-providers/chromium/external-chromium-',
-  'src/main/orcad/browser-providers/orcad-browser-provider',
-  'src/main/orcad/browser-providers/orcad-agent-browser-binary',
-  'src/main/orcad/browser-providers/electron/electron-serve-browser-process'
+const LOOMD_BROWSER_PREFIXES = [
+  'src/main/loomd/browser-providers/chromium/external-chromium-',
+  'src/main/loomd/browser-providers/loomd-browser-provider',
+  'src/main/loomd/browser-providers/loomd-agent-browser-binary',
+  'src/main/loomd/browser-providers/electron/electron-serve-browser-process'
 ]
 
 // Dependency visibility also matters; package.json/lockfile already force all jobs.
@@ -221,7 +221,7 @@ const NATIVE_CACHE_FILES = new Set([
   'src/shared/archives/zip-extractor-command.ts',
   'config/scripts/artifact-storage/reflink-copy/space-sharing-copy.mjs',
   'config/scripts/native-build/node-addons/native-dependency-lock-digest.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-prebuild-node-gyp.mjs',
+  'config/scripts/loomd-distribution/prebuilds/loomd-prebuild-node-gyp.mjs',
   'config/scripts/native-build/windows/msbuild-file-tracking.mjs'
 ])
 
@@ -371,8 +371,8 @@ function jobDetector(job) {
   switch (job) {
     case 'xterm_patch_sync':
       return (files) => files.some((file) => matchesPrefix(file, XTERM_PREFIXES))
-    case 'orcad_browser':
-      return (files) => files.some((file) => matchesPrefix(file, ORCAD_BROWSER_PREFIXES))
+    case 'loomd_browser':
+      return (files) => files.some((file) => matchesPrefix(file, LOOMD_BROWSER_PREFIXES))
     case 'cross-version-wire':
       return (files) => files.some((file) => matchesPrefix(file, CROSS_VERSION_WIRE_PREFIXES))
     case 'managed_hook_node18':

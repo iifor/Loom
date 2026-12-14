@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { parseLoomSessionAddress } from '../../../../../../shared/agent-session/identity/loom-session-address'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { projectStructuredAgentSessionMessages } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
@@ -52,8 +52,8 @@ it('keeps one passive sender row per accepted question or handoff across replay 
   const { db, runtime } = harness.setup(false)
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue()
   const dispatcher = new RpcDispatcher({ runtime, methods: ORCHESTRATION_METHODS })
-  const from = `orca_session_id:${HOST_TEST_SESSION}`
-  const to = `orca_session_id:${recipient}`
+  const from = `loom_session_id:${HOST_TEST_SESSION}`
+  const to = `loom_session_id:${recipient}`
   const send = (requestId: string, params: Record<string, unknown>) =>
     dispatcher.dispatch({
       id: requestId,
@@ -96,7 +96,7 @@ it('keeps one passive sender row per accepted question or handoff across replay 
     objective: 'Parser review',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: parseOrcaSessionAddress(to)
+    coordinatorLoomSessionId: parseLoomSessionAddress(to)
   })
   const task = db.createTask({ runId: run.id, spec: 'Finish the parser' })
   createRootDispatch(db, task.id, from)
@@ -115,13 +115,13 @@ it('keeps one passive sender row per accepted question or handoff across replay 
     ok: true,
     result: { message: { to_handle: `run:${run.id}` } }
   })
-  expect(handoffReceipt).not.toHaveProperty('result.__orcaReplayNudge')
+  expect(handoffReceipt).not.toHaveProperty('result.__loomReplayNudge')
   const receiptKey = {
     callerFingerprint: db.getLocalMutationCallerFingerprint()!,
     requestId: 'parser_handoff'
   }
   const retryable = db.getMutationReceipt(receiptKey.callerFingerprint, receiptKey.requestId)
-  expect(JSON.parse(retryable?.receipt ?? '{}').__orcaReplayNudge).toEqual({
+  expect(JSON.parse(retryable?.receipt ?? '{}').__loomReplayNudge).toEqual({
     kind: 'messages',
     targets: [{ to: `run:${run.id}`, type: 'handoff' }]
   })
@@ -153,14 +153,14 @@ it('keeps one passive sender row per accepted question or handoff across replay 
       ok: true,
       result: { mutation: { requestId, replayed: true } }
     })
-    expect(replayed).not.toHaveProperty('result.__orcaReplayNudge')
+    expect(replayed).not.toHaveProperty('result.__loomReplayNudge')
   }
   expect(db.getInbox(10)).toHaveLength(3)
   const handoffSaved = db.getMutationReceipt(
     db.getLocalMutationCallerFingerprint()!,
     'parser_handoff'
   )
-  expect(JSON.parse(handoffSaved?.receipt ?? 'null')).not.toHaveProperty('__orcaReplayNudge')
+  expect(JSON.parse(handoffSaved?.receipt ?? 'null')).not.toHaveProperty('__loomReplayNudge')
   expect(readSentSessionRequestPublication(db, receiptKey)).toBeUndefined()
 
   const after = await readTestHostJournal(chat.host, HOST_TEST_SESSION)
@@ -192,7 +192,7 @@ it('keeps one passive sender row per accepted question or handoff across replay 
     objective: 'Review the parser again',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: parseOrcaSessionAddress(from)
+    coordinatorLoomSessionId: parseLoomSessionAddress(from)
   })
   const reviewTask = db.createTask({ runId: reviewRun.id, spec: 'Review' })
   const reviewDispatch = createRootDispatch(db, reviewTask.id, to)

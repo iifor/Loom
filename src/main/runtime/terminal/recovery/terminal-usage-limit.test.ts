@@ -12,7 +12,7 @@ import type {
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { readWorkerPresence } from '../../orchestration/db/worker-presence/worker-presence-store'
 import { TerminalWorkerTurnStops } from '../../orchestration/workers/turn-stops/terminal-worker-turn-stops'
-import { unrefTimer } from '../../construction/orca-runtime-terminal-worker-restart-resume'
+import { unrefTimer } from '../../construction/loom-runtime-terminal-worker-restart-resume'
 import { AutomaticPaneMover } from '../../session-lifecycle/projection/automatic-pane-move'
 import {
   createAntigravityAutomaticTerminalAdapter,
@@ -20,7 +20,7 @@ import {
   type AutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/automatic-terminal-adapters'
 import { createCodexAutomaticTerminalAdapter } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
-import { OrcaRuntimeWithTerminalCreateDeduplication } from '../launch/terminal-create-deduplication'
+import { LoomRuntimeWithTerminalCreateDeduplication } from '../launch/terminal-create-deduplication'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import { TerminalUsageLimit } from './terminal-usage-limit'
 
@@ -179,7 +179,7 @@ function makeClaudeHarness(options?: {
           onSettled: followup.resolve
         }
         Reflect.apply(
-          OrcaRuntimeWithTerminalCreateDeduplication.prototype['deliverTerminalStartupFollowup'],
+          LoomRuntimeWithTerminalCreateDeduplication.prototype['deliverTerminalStartupFollowup'],
           { deliverStartupFollowup: options?.followup?.deliver ?? (async () => true) },
           [{ handle: nextPtyId }, { startupFollowup }, options?.followup?.adopted ?? false]
         )

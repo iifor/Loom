@@ -11,10 +11,6 @@ import { normalizeTerminalCustomThemes } from '../../../shared/terminal-themes/t
 import { normalizeDesktopTerminalScrollbackRows } from '../../../shared/terminal/replay/terminal-scrollback-policy'
 import { normalizeTerminalLineHeight } from '../../../shared/terminal/appearance/terminal-line-height-settings'
 import {
-  normalizeMobilePairingCustomAddress,
-  normalizeMobilePairingCustomAddresses
-} from '../../../shared/remote-runtime/pairing/mobile-pairing-custom-address'
-import {
   computerAwakeSettingsForMode,
   normalizeComputerAwakeMode
 } from '../../../shared/app-lifecycle/computer-awake-mode'
@@ -113,16 +109,6 @@ export async function handleSettingsSet(
   }
   if ('defaultWorktreeHostId' in args) {
     sanitizedArgs.defaultWorktreeHostId = normalizeDefaultWorktreeHostId(args.defaultWorktreeHostId)
-  }
-  if ('mobilePairingCustomAddress' in args) {
-    sanitizedArgs.mobilePairingCustomAddress = normalizeMobilePairingCustomAddress(
-      args.mobilePairingCustomAddress
-    )
-  }
-  if ('mobilePairingCustomAddresses' in args) {
-    sanitizedArgs.mobilePairingCustomAddresses = normalizeMobilePairingCustomAddresses(
-      args.mobilePairingCustomAddresses
-    )
   }
   if (args.theme) {
     nativeTheme.themeSource = args.theme

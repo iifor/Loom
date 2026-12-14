@@ -64,7 +64,7 @@ export function updateIpynbCellSources(
 }
 
 // Why: like VS Code's serializer, a cell in the notebook's own language carries no
-// vscode.languageId, so Orca never persists its Monaco ids (e.g. `shell`) to the file.
+// vscode.languageId, so Loom never persists its Monaco ids (e.g. `shell`) to the file.
 function clearVscodeLanguageId(cell: Record<string, unknown>): void {
   if (!isRecord(cell.metadata)) {
     cell.metadata = {}

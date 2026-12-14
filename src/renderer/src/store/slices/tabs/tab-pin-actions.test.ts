@@ -1,7 +1,7 @@
 import type * as RuntimeRpcCallModule from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { makeWorktree } from '../worktrees/worktree.test-fixture'
 import { drawTabsFromMain, type TabsDrawnFromMain } from './tabs-drawn-from-main.test-fixture'
 import { layoutApplyTestTransport } from '@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture'
@@ -79,7 +79,7 @@ const pinned = (tabId: string) =>
   (store.getState().unifiedTabsByWorktree[WT] ?? []).find((tab) => tab.id === tabId)?.isPinned ===
   true
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'a pin main answers as today is asked once, then made here',
   async () => {
     const { tabId, sentBefore } = await twinWithEditorTab()
@@ -92,7 +92,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'a caller main already answered pins here at once, without asking again',
   async () => {
     const { tabId, sentBefore } = await twinWithEditorTab()
@@ -104,7 +104,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   "the tab menu's as-today fallback pins with one request to main",
   async () => {
     const { tabId, sentBefore } = await twinWithEditorTab()

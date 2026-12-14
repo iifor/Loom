@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/loom-profiles/constants'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { useWslBridgeDistroRegistry } from '@/components/wsl-move/wsl-bridge-distro-registry'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
@@ -113,7 +113,7 @@ describe('a leftover bridge project', () => {
   it('offers Remove, which opens the usual remove confirmation', async () => {
     const { openModal } = renderRepo({ offline: true, wsl1: false })
     await openMenu()
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Orca…' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Loom…' }))
     expect(openModal).toHaveBeenCalledWith(
       'confirm-remove-folder',
       expect.objectContaining({ repoId: 'repo-1' })
@@ -128,7 +128,7 @@ describe('a leftover bridge project', () => {
     ).toBeTruthy()
     expect(screen.getByText(/Convert it with wsl --set-version Ubuntu 2/)).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Move to Ubuntu host…' })).toBeNull()
-    expect(screen.getByRole('menuitem', { name: 'Remove from Orca…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Remove from Loom…' })).toBeTruthy()
   })
 
   it('with the WSL hosts switch off, stays offline and offers Turn on before Move', async () => {

@@ -2,7 +2,7 @@ import type { AutomationUsageClient } from '../../shared/backend/backend-service
 import { readAutomationRunReceipt } from './launch/automation-run-receipt'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { AutomationService } from './automation-service'
 import { createRuntimeRunTerminalRetention } from './terminal-retention/runtime-run-terminal-retention'
 import {
@@ -36,7 +36,7 @@ type TerminalLaunchDeps = {
 
 export function createRuntimeAutomationService(input: {
   store: Store
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   claudeUsage?: AutomationUsageClient
   codexUsage?: AutomationUsageClient
   /** Only server processes execute remote_host_service schedules. */
@@ -200,7 +200,7 @@ export function createRuntimeAutomationService(input: {
               }
               return {
                 status: 'dispatch_failed',
-                error: `${agent} could not confirm this run after Orca restarted. Open its workspace before running again.`
+                error: `${agent} could not confirm this run after Loom restarted. Open its workspace before running again.`
               }
             }
             const target =

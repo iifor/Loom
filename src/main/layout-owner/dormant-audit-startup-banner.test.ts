@@ -9,15 +9,15 @@ import {
   LAYOUT_OWNER_FLAG_FILE_NAME,
   LAYOUT_OWNER_RESOLVED_ENV
 } from '../../shared/workspace-layout/layout-owner-startup'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import { warnIfLayoutOwnerFlagMoved } from './desktop-layout-owner-flag'
 import { settleServerLayoutOwnerEnv } from './host-layout-owner'
 
-describe.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
+describe.runIf(!LOOM_LAYOUT_OWNER_IS_MAIN)(
   'switch-off parity: startup banner, flag read, and env mutation',
   () => {
     it('shipped desktop entry banner does not touch electron, read layout-owner-mode, or mutate process.env before preflight', () => {
-      expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+      expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
       const banner = createMainEntryPostBanner(
         { fileName: 'index.js', moduleIds: [MAIN_BUILD_ENTRY_POINTS.index] },
         () => ''
@@ -42,7 +42,7 @@ describe.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
                 getUserDataCalls += 1
                 return '/fake-user-data'
               },
-              getName: () => 'Orca'
+              getName: () => 'Loom'
             }
           }
         }
@@ -59,7 +59,7 @@ describe.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
 
       const fakeProcess = {
         env,
-        argv: ['/Applications/Orca.app/Contents/MacOS/Orca'],
+        argv: ['/Applications/Loom.app/Contents/MacOS/Loom'],
         platform: 'darwin',
         pid: 12345,
         on: () => {},
@@ -81,16 +81,16 @@ describe.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
       expect(env[LAYOUT_OWNER_RESOLVED_ENV]).toBeUndefined()
     })
 
-    it('shipped orcad settleServerLayoutOwnerEnv does not mutate process.env when buildEnabled is false', () => {
-      expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
-      const env: Record<string, string | undefined> = { ORCA_LAYOUT_OWNER: 'window' }
+    it('shipped loomd settleServerLayoutOwnerEnv does not mutate process.env when buildEnabled is false', () => {
+      expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
+      const env: Record<string, string | undefined> = { LOOM_LAYOUT_OWNER: 'window' }
       settleServerLayoutOwnerEnv(env, false)
       expect(env[LAYOUT_OWNER_RESOLVED_ENV]).toBeUndefined()
-      expect(env.ORCA_LAYOUT_OWNER).toBe('window')
+      expect(env.LOOM_LAYOUT_OWNER).toBe('window')
     })
 
     it('shipped warnIfLayoutOwnerFlagMoved does not read layout-owner-mode on a switch-off build', async () => {
-      expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+      expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
       const fsp = await import('node:fs/promises')
       const dir = mkdtempSync(path.join(tmpdir(), 'dormant-audit-flag-'))
       const scope: Record<string, unknown> = globalThis

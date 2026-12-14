@@ -40,7 +40,7 @@ import {
 import { applyCommandToSession } from './terminal-pane-admission'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 const leafId = (n: number) => `00000000-0000-4000-8000-00000000000${n}`
@@ -55,7 +55,7 @@ afterEach(async () => {
 })
 
 function tempProfileDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-empty-groups-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-empty-groups-'))
   tempDirs.push(dir)
   return dir
 }

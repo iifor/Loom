@@ -19,14 +19,14 @@ function readPreviewFlag(): boolean {
     if (new URLSearchParams(window.location.search).get('showSignoutCard') === '1') {
       return true
     }
-    return window.localStorage.getItem('orca-debug-show-signout-card') === '1'
+    return window.localStorage.getItem('loom-debug-show-signout-card') === '1'
   } catch {
     return false
   }
 }
 
 export function UnexpectedSignoutCard(): React.JSX.Element | null {
-  const authStatus = useAppStore((s) => s.orcaProfileAuthStatus)
+  const authStatus = useAppStore((s) => s.loomProfileAuthStatus)
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
   const persistedDismissedVersion = useAppStore((s) => s.dismissedUnexpectedSignoutVersion)
   const dismissedVersions = useAppStore((s) => s.unexpectedSignoutDismissedVersions)
@@ -45,7 +45,7 @@ export function UnexpectedSignoutCard(): React.JSX.Element | null {
       attempts += 1
       void useAppStore
         .getState()
-        .fetchOrcaProfileAuthStatus()
+        .fetchLoomProfileAuthStatus()
         .then((status) => {
           if (cancelled) {
             return

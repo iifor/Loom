@@ -98,7 +98,7 @@ export function patchWorktreeObservationHeads(
   }
   const updates = new Map<string, { identity: WorktreeHeadIdentity; required: boolean }>()
   for (const identity of changed) {
-    // Hidden `.orca-preparing/<pid>-<uuid>` checkouts are filtered out of visible catalog rows,
+    // Hidden `.loom-preparing/<pid>-<uuid>` checkouts are filtered out of visible catalog rows,
     // so HEAD moves inside them patch only if listed rather than failing as a structural mismatch.
     updates.set(canonicalWorktreePath(identity.worktreePath), {
       identity,

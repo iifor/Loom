@@ -38,12 +38,12 @@ const fromThread = (asker: unknown, extra: Record<string, unknown> = {}) => ({
   leaveEligible: true,
   ...extra
 })
-const typedInOrca = { kind: 'message', role: 'user', text: 'leave this thread' }
+const typedInLoom = { kind: 'message', role: 'user', text: 'leave this thread' }
 
 type Sent = Pick<AgentJournalSubmission, 'origin' | 'source' | 'queuedMessageId'>
-// The owner's send from Orca, and Orca's own continue after a restart or a usage limit.
+// The owner's send from Loom, and Loom's own continue after a restart or a usage limit.
 const PERSON: Sent = { origin: 'client', source: { kind: 'user' } }
-const ORCA: Sent = { origin: 'host' }
+const LOOM: Sent = { origin: 'host' }
 
 /** A turn running now, opened by `opener` (sent as `sent`), after an earlier finished turn a person
  *  asked in. */
@@ -65,25 +65,25 @@ function running(opener: unknown, steered: unknown[] = [], sent?: Sent) {
   return { items, submissions }
 }
 
-// Hardcoded: who may make a bot leave its thread, from Orca's own record of the running turn.
+// Hardcoded: who may make a bot leave its thread, from Loom's own record of the running turn.
 const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadRefusal>][] = [
   ['a member asking in this thread', running(fromThread(person())), null],
   ['the owner asking in this thread', running(fromThread(person('owner'))), null],
-  ['the owner typing in Orca', running(typedInOrca, [], PERSON), null],
+  ['the owner typing in Loom', running(typedInLoom, [], PERSON), null],
   // Handed over from the queue: its card, not the send, says who queued it, so it fails safe.
   [
     'a queued message handed over',
-    running(typedInOrca, [], { origin: 'host', queuedMessageId: 'q1' }),
+    running(typedInLoom, [], { origin: 'host', queuedMessageId: 'q1' }),
     'leave_refused_mixed'
   ],
   [
     'a queued message handed over as a client send',
-    running(typedInOrca, [], { origin: 'client', queuedMessageId: 'q1' }),
+    running(typedInLoom, [], { origin: 'client', queuedMessageId: 'q1' }),
     'leave_refused_mixed'
   ],
-  // Orca's continue opens the next turn: it never inherits the cut turn's request, or its refusal.
-  ['Orca continuing a cut-short turn', running(typedInOrca, [], ORCA), 'leave_refused_mixed'],
-  ['a message Orca has no send for', running(typedInOrca), 'leave_refused_mixed'],
+  // Loom's continue opens the next turn: it never inherits the cut turn's request, or its refusal.
+  ['Loom continuing a cut-short turn', running(typedInLoom, [], LOOM), 'leave_refused_mixed'],
+  ['a message Loom has no send for', running(typedInLoom), 'leave_refused_mixed'],
   ['two people in this thread', running(fromThread(person()), [fromThread(person('owner'))]), null],
   [
     'another Slack app',
@@ -91,11 +91,11 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     'leave_refused_mixed'
   ],
   [
-    'an Orca bot writing for someone',
+    'a Loom bot writing for someone',
     running(fromThread(person('member', { via: { userId: 'U0TWO' } }))),
     'leave_refused_mixed'
   ],
-  ['someone Orca can’t name', running(fromThread(person('unknown'))), 'leave_refused_mixed'],
+  ['someone Loom can’t name', running(fromThread(person('unknown'))), 'leave_refused_mixed'],
   [
     'a message from another thread',
     running(
@@ -117,18 +117,18 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
   // A worker's report woke the chat: the person's request before it never counts.
   [
     'a worker’s report after a person’s turn',
-    running({ ...typedInOrca, from: { sessionId: 'worker-1' } }, [], PERSON),
+    running({ ...typedInLoom, from: { sessionId: 'worker-1' } }, [], PERSON),
     'leave_refused_mixed'
   ],
-  // Another agent's send through Orca's CLI reads as a user send; its stamp says it was an agent.
+  // Another agent's send through Loom's CLI reads as a user send; its stamp says it was an agent.
   [
-    'an agent’s send through Orca',
-    running({ ...typedInOrca, typedBy: { by: 'agent' } }, [], PERSON),
+    'an agent’s send through Loom',
+    running({ ...typedInLoom, typedBy: { by: 'agent' } }, [], PERSON),
     'leave_refused_mixed'
   ],
   [
     'an automation’s run',
-    running({ ...typedInOrca, automationRun: { runId: 'r1' } }, [], PERSON),
+    running({ ...typedInLoom, automationRun: { runId: 'r1' } }, [], PERSON),
     'leave_refused_mixed'
   ],
   [

@@ -19,8 +19,8 @@ const WEB_SCHEME_PATTERN = /^(?:https?|mailto):/i
 const SCHEME_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:/
 // Why: `README.md:5` and `Dockerfile:2` are file locations, though the scheme pattern matches them.
 const BARE_FILE_LOCATION_PATTERN = /^[^\s:/\\?#]+\.[\p{L}\p{N}_+-]+:\d+(?::\d+)?$/u
-export const NATIVE_CHAT_FILE_HREF_PREFIX = '#orca-native-chat-file='
-const NATIVE_CHAT_LITERAL_FILE_HREF_PREFIX = '#orca-native-chat-file-path='
+export const NATIVE_CHAT_FILE_HREF_PREFIX = '#loom-native-chat-file='
+const NATIVE_CHAT_LITERAL_FILE_HREF_PREFIX = '#loom-native-chat-file-path='
 const MAX_NATIVE_CHAT_FILE_HREF_DECODES = 4
 
 /** Location text keeps reply parsing; known tool paths retain every filename character. */

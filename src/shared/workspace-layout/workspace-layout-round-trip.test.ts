@@ -71,11 +71,11 @@ describe('workspace layout Loader and Serializer', () => {
 
   it('keeps the untitled flags out of the model, since no layout command clears them', () => {
     const stored = localDesktopSession()
-    const [file] = stored.openFilesByWorktree?.['repo-1::/Users/dev/orca'] ?? []
+    const [file] = stored.openFilesByWorktree?.['repo-1::/Users/dev/loom'] ?? []
     Object.assign(file!, { isUntitled: true, deleteUntouchedOnClose: false })
     const { loaded, saved } = roundTrip(LOCAL_EXECUTION_HOST_ID, stored)
     expect(JSON.stringify(loaded.layout)).not.toContain('Untitled')
-    expect(saved.openFilesByWorktree?.['repo-1::/Users/dev/orca']?.[0]).not.toHaveProperty(
+    expect(saved.openFilesByWorktree?.['repo-1::/Users/dev/loom']?.[0]).not.toHaveProperty(
       'isUntitled'
     )
     expect(checkLayoutRoundTrip(LOCAL_EXECUTION_HOST_ID, stored).findings).toEqual([])
@@ -95,7 +95,7 @@ describe('workspace layout Loader and Serializer', () => {
     ]) {
       expect(layoutJson).not.toContain(`"${perView}"`)
     }
-    const workspace = loaded.layout.workspaces['repo-1::/Users/dev/orca']!
+    const workspace = loaded.layout.workspaces['repo-1::/Users/dev/loom']!
     expect(workspace.tabs.map((tab) => [tab.id, tab.kind])).toEqual([
       ['tab-shell', 'terminal'],
       ['tab-agent', 'terminal'],
@@ -115,13 +115,13 @@ describe('workspace layout Loader and Serializer', () => {
       ['tab-shell', 'tab-agent', 'editor:src/app.ts'],
       ['browser-1', 'agent-session-1', 'tab-unbound']
     ])
-    expect(loaded.desktopView.groups['repo-1::/Users/dev/orca']!['group-a']).toEqual({
+    expect(loaded.desktopView.groups['repo-1::/Users/dev/loom']!['group-a']).toEqual({
       activeTabId: 'tab-agent',
       recentTabIds: ['tab-shell', 'tab-agent']
     })
     // Keyed as editorFileKey keys it: a layout-owner build keys by owned file id.
-    expect(loaded.desktopView.editorDrafts['repo-1::/Users/dev/orca']).toEqual({
-      [editorFileKey({ filePath: '/Users/dev/orca/src/app.ts' })]: {
+    expect(loaded.desktopView.editorDrafts['repo-1::/Users/dev/loom']).toEqual({
+      [editorFileKey({ filePath: '/Users/dev/loom/src/app.ts' })]: {
         dirtyDraftContent: 'export {}\n',
         lastKnownDiskSignature: 'sig-1'
       }

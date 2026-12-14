@@ -10,7 +10,7 @@ import {
   type AgentSessionAccountHome
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { isTranscriptFile } from '../native-chat/transcript-discovery/transcript-file-presence'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../loom-profiles/profile-storage-paths'
 import { agyUsesApiKey, isAntigravityHostAccountHome } from './antigravity-host-acp'
 import {
   antigravitySessionSlotDir,
@@ -29,7 +29,7 @@ function isAgyHome(path: string): boolean {
 }
 
 const directories = directoryTranscriptImport({
-  // Orca's managed Antigravity server keeps a separate home that never holds these conversations.
+  // Loom's managed Antigravity server keeps a separate home that never holds these conversations.
   conversationStore: ({ accountHomePath }) =>
     isAgyHome(accountHomePath) ? join(accountHomePath, AGY_CONVERSATION_FOLDER) : null,
   // Only the host's own agy can open them, so an adopted chat pins agy's home and runs `agy acp`;

@@ -9,13 +9,13 @@ import { closeSync, mkdirSync, openSync, readSync, rmSync, writeFileSync } from 
 import { join } from 'node:path'
 
 import {
-  type OrcadMigrationBlobDescriptor,
-  ORCAD_MIGRATION_BLOB_KIND_CONTRACTS
-} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
+  type LoomdMigrationBlobDescriptor,
+  LOOMD_MIGRATION_BLOB_KIND_CONTRACTS
+} from '../../../../shared/loomd-migration/loomd-migration-blob-transfer'
 import {
-  ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION,
-  type OrcadMigrationTerminalHistoryDocument
-} from '../../../../shared/orcad-migration/orcad-migration-terminal-history'
+  LOOMD_MIGRATION_TERMINAL_HISTORY_VERSION,
+  type LoomdMigrationTerminalHistoryDocument
+} from '../../../../shared/loomd-migration/loomd-migration-terminal-history'
 import {
   isTerminalLeafId,
   makePaneKey,
@@ -27,8 +27,8 @@ import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty
 import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import type { ColdRestoreInfo } from '../../../daemon/history/restoration/terminal-history-cold-restore-info'
 import type { TerminalCheckpointFile } from '../../../daemon/protocol/daemon-checkpoint-file'
-import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/orcad-migration-blob-coordinator'
-import { orcadMigrationTerminalHistoryKey } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer'
+import type { LoomdMigrationBlobSource } from '../../../managed-server/migration/transfers/loomd-migration-blob-coordinator'
+import { loomdMigrationTerminalHistoryKey } from '../../migrating-loomd-catalog/terminal-history/loomd-terminal-history-installer'
 import type { WslMoveDriverDeps } from '../execution/wsl-move-driver-ports'
 import {
   wslMoveHostLinuxCwd,
@@ -48,7 +48,7 @@ export type WslMoveSleptScrollback = {
 }
 
 export const WSL_MOVE_SLEPT_SPOOL_DIR = 'wsl-move-slept-scrollback'
-const MAX_HISTORY_BYTES = ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-history'].maxBytes
+const MAX_HISTORY_BYTES = LOOMD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-history'].maxBytes
 
 export function emptyWslMoveSleptScrollback(): WslMoveSleptScrollback {
   return { buffers: new Map(), problems: [], dispose: () => {} }
@@ -73,7 +73,7 @@ export async function readSleptScrollback(
       console.warn('[wsl-move] Slept terminal history unreadable:', error)
       return {
         ...emptyWslMoveSleptScrollback(),
-        problems: ['saved terminal history Orca could not read']
+        problems: ['saved terminal history Loom could not read']
       }
     })
 }
@@ -122,18 +122,18 @@ export function wslMoveTerminalHistoryBlobs(
     }
   }
 ): {
-  descriptors: OrcadMigrationBlobDescriptor[]
-  source: OrcadMigrationBlobSource
+  descriptors: LoomdMigrationBlobDescriptor[]
+  source: LoomdMigrationBlobSource
 } {
   const byKey = new Map<string, WslMoveSleptBuffer>()
-  const descriptors: OrcadMigrationBlobDescriptor[] = []
+  const descriptors: LoomdMigrationBlobDescriptor[] = []
   const layouts = manifest.payload.dormantState?.workspaceSession?.terminalLayoutsByTabId ?? {}
   for (const [paneKey, entry] of slept.buffers) {
     const pane = parsePaneKey(paneKey)
     if (!pane || !collectLeafIds(layouts[pane.tabId]?.root).includes(pane.leafId)) {
       continue
     }
-    const key = orcadMigrationTerminalHistoryKey(paneKey)
+    const key = loomdMigrationTerminalHistoryKey(paneKey)
     byKey.set(key, entry)
     descriptors.push({
       blobKind: 'terminal-history',
@@ -148,7 +148,7 @@ export function wslMoveTerminalHistoryBlobs(
       readChunk: async (requested, offset, maxBytes) => {
         const entry = byKey.get(requested.key)
         if (!entry || entry.sha256 !== requested.sha256) {
-          throw new Error(`orcad_migration_source_blob_changed:${requested.blobKind}`)
+          throw new Error(`loomd_migration_source_blob_changed:${requested.blobKind}`)
         }
         const length = Math.max(0, Math.min(maxBytes, entry.byteLength - offset))
         const chunk = Buffer.alloc(length)
@@ -204,15 +204,15 @@ export async function readWslMoveSleptScrollbackFromHistory(
       // A checkpoint behind an unreadable log is older than the pane: moving it would lose the rest.
       if (detection.status === 'unreadable' || detection.hasUnreadableRecovery) {
         problems.push(
-          `saved terminal history Orca could not fully read for the tab ${tabName(leaf.tabId)}`
+          `saved terminal history Loom could not fully read for the tab ${tabName(leaf.tabId)}`
         )
         continue
       }
       const shellCwd = pane.shellCwd && /^\/(?!\/)/.test(pane.shellCwd) ? pane.shellCwd : null
       const cwd =
         shellCwd ?? wslMoveHostLinuxCwd(detection.restoreInfo.cwd, pane, distro, mappedDrives)
-      const document: OrcadMigrationTerminalHistoryDocument = {
-        version: ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION,
+      const document: LoomdMigrationTerminalHistoryDocument = {
+        version: LOOMD_MIGRATION_TERMINAL_HISTORY_VERSION,
         paneKey: pane.paneKey,
         cwd,
         cols: detection.restoreInfo.cols,

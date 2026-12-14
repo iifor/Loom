@@ -11,7 +11,7 @@ vi.mock('../../../pty/process-retirement/pty-descendant-termination', () => ({
   killWithDescendantSweep: vi.fn(async () => {})
 }))
 
-const MARKER = '\x1b]777;orca-shell-ready\x07'
+const MARKER = '\x1b]777;loom-shell-ready\x07'
 const COMMAND = 'claude'
 
 describe('Windows startup-command barrier', () => {
@@ -134,15 +134,15 @@ describe('Windows startup-command barrier', () => {
 
 describe('WSL guest readiness request', () => {
   it('asks the guest for the marker only when a startup command waits on it', () => {
-    const withCommand: Record<string, string> = { WSLENV: 'ORCA_PANE_KEY/u' }
+    const withCommand: Record<string, string> = { WSLENV: 'LOOM_PANE_KEY/u' }
     addWslShellReadyFeatureEnv(withCommand, true)
-    expect(withCommand.ORCA_SHELL_FEATURES).toBe('ready')
-    expect(withCommand.WSLENV.split(':')).toContain('ORCA_SHELL_FEATURES/u')
+    expect(withCommand.LOOM_SHELL_FEATURES).toBe('ready')
+    expect(withCommand.WSLENV.split(':')).toContain('LOOM_SHELL_FEATURES/u')
 
     // An inherited selection must not reach a plain guest shell.
-    const plain: Record<string, string> = { WSLENV: '', ORCA_SHELL_FEATURES: 'ready' }
+    const plain: Record<string, string> = { WSLENV: '', LOOM_SHELL_FEATURES: 'ready' }
     addWslShellReadyFeatureEnv(plain, false)
-    expect(plain.ORCA_SHELL_FEATURES).toBeUndefined()
-    expect(plain.WSLENV).not.toContain('ORCA_SHELL_FEATURES')
+    expect(plain.LOOM_SHELL_FEATURES).toBeUndefined()
+    expect(plain.WSLENV).not.toContain('LOOM_SHELL_FEATURES')
   })
 })

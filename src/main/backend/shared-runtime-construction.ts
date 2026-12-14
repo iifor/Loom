@@ -6,7 +6,7 @@ import { getLocalPtyProvider } from '../ipc/pty/provider/registry'
 import { dropUnhostedClientBrowserTabs } from '../runtime/browser/client-pages/client-hosted-browser-tab-records'
 import type { RuntimeConstructionDependencies } from '../runtime/construction/runtime-construction-dependencies'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { LoomRuntimeService } from '../runtime/loom-runtime'
 import { AgentStatusObservedPaneIdentities } from '../runtime/terminal/identity/agent-status-observed-pane-identity'
 import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-client-mediated-transfer'
 import type {
@@ -25,7 +25,7 @@ export type SharedRuntimeConstructionOptions = {
   observedPaneIdentities?: AgentStatusObservedPaneIdentities
   attestAgentHookCompatibilityAuthority?: boolean
   legacyStructuredSessionTabIds?: readonly string[]
-  servedOrcaProfileId?: string
+  servedLoomProfileId?: string
   skillTransactionRecovery?: Promise<unknown>
   applySessionSearchSettings?: RuntimeConstructionDependencies['applySessionSearchSettings']
   workspaceSleepPlatform?: RuntimeConstructionDependencies['workspaceSleepPlatform']
@@ -36,7 +36,7 @@ export type SharedRuntimeConstructionOptions = {
 }
 
 export type SharedRuntimeConstructionResult = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   observedPaneIdentities: AgentStatusObservedPaneIdentities
 }
 
@@ -76,8 +76,8 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
       : {}),
     // Headless hosts cannot promote into desktop windows unless a desktop host port says otherwise.
     getDesktopWindowStatus: desktopHost?.getDesktopWindowStatus ?? (() => 'blocked'),
-    ...(options.servedOrcaProfileId !== undefined
-      ? { servedOrcaProfileId: options.servedOrcaProfileId }
+    ...(options.servedLoomProfileId !== undefined
+      ? { servedLoomProfileId: options.servedLoomProfileId }
       : {}),
     ...(options.attestAgentHookCompatibilityAuthority
       ? {
@@ -106,16 +106,16 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
 }
 
 /** Single plain-Node runtime constructor shared by Electron desktop and headless/backend hosts. */
-export function createSharedOrcaRuntime(
+export function createSharedLoomRuntime(
   options: SharedRuntimeConstructionOptions
 ): SharedRuntimeConstructionResult {
   const { deps, observedPaneIdentities } = buildSharedRuntimeConstructionDeps(options)
-  const runtime = new OrcaRuntimeService(options.store, options.stats, deps)
+  const runtime = new LoomRuntimeService(options.store, options.stats, deps)
   return { runtime, observedPaneIdentities }
 }
 
 export function bindSharedRuntimeAgentHooks(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   agentHookServer: AgentHookServer,
   observedPaneIdentities: AgentStatusObservedPaneIdentities
 ): void {
@@ -125,7 +125,7 @@ export function bindSharedRuntimeAgentHooks(
 
 /** Rehydrates browser state and attaches optional desktop browser and appearance ports. */
 export function attachSharedRuntimeHostPorts(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   options: SharedRuntimeHostAttachmentOptions
 ): void {
   // Rehydrate before clients attach so restarted runtimes can return their owned pages.
@@ -141,7 +141,7 @@ export function attachSharedRuntimeHostPorts(
 }
 
 export function configureSharedBotShareClient(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   options: { userDataPath: string; isPackaged: boolean }
 ): void {
   const { userDataPath, isPackaged } = options

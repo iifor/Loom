@@ -11,7 +11,7 @@ import {
   getSidebarHostVisibilityLabel,
   type SidebarHostOption
 } from '@/components/sidebar/worktree-list/controls/sidebar-host-options'
-import { pickerExecutionHosts } from '../../../../shared/execution-host/managed-orcad-execution-host'
+import { pickerExecutionHosts } from '../../../../shared/execution-host/managed-loomd-execution-host'
 import {
   botSidebarHostOptions,
   shouldShowBotHostFilter,

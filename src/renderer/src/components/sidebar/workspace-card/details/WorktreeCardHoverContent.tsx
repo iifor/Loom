@@ -69,10 +69,10 @@ export function WorktreeCardHoverContent({
   onWorkspaceTitleEditingChange,
   onEditIssue,
   onEditComment,
-  onOpenGitHubIssueInOrca,
+  onOpenGitHubIssueInLoom,
   onOpenIssueInBrowser,
-  onOpenLinearIssueInOrca,
-  onOpenReviewInOrca,
+  onOpenLinearIssueInLoom,
+  onOpenReviewInLoom,
   onUnlinkReview,
   onOpenAutomation,
   onOpenAutomationRun,
@@ -97,9 +97,9 @@ export function WorktreeCardHoverContent({
 
   const taskActions = getWorktreeCardTaskActions(closeHover, {
     onEditIssue,
-    onOpenGitHubIssueInOrca,
+    onOpenGitHubIssueInLoom,
     onOpenIssueInBrowser,
-    onOpenLinearIssueInOrca
+    onOpenLinearIssueInLoom
   })
 
   return (
@@ -143,7 +143,7 @@ export function WorktreeCardHoverContent({
                 onManageLinks={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
                 reviewMenuOpen={reviewMenuOpen}
                 onReviewMenuOpenChange={handleReviewMenuOpenChange}
-                onOpenReviewInOrca={onOpenReviewInOrca}
+                onOpenReviewInLoom={onOpenReviewInLoom}
                 onOpenLink={onOpenLink}
                 onUnlinkReview={onUnlinkReview}
                 closeHover={closeHover}
@@ -177,7 +177,7 @@ export function WorktreeCardHoverContent({
                 item={item}
                 review={live}
                 onOpenChange={handleReviewMenuOpenChange}
-                onOpenInOrca={onOpenReviewInOrca}
+                onOpenInLoom={onOpenReviewInLoom}
                 // An unstored live row can only be hidden by GitHub's suppression; others have no link to drop.
                 onUnlink={
                   onUnlinkReview && (storedItem || live?.provider === 'github')

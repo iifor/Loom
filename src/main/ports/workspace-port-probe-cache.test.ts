@@ -36,8 +36,8 @@ const {
 let workDir: string
 
 beforeEach(() => {
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-port-cache-store-'))
-  workDir = mkdtempSync(join(tmpdir(), 'orca-port-cache-fs-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loom-port-cache-store-'))
+  workDir = mkdtempSync(join(tmpdir(), 'loom-port-cache-fs-'))
 })
 
 afterEach(async () => {

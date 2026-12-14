@@ -2,7 +2,7 @@
 // a command that reads ids the slice does not tie (browser pages, renamed editor files, live terminals) or several workspaces.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { loadWorkspaceLayoutWithoutReport } from '../../../../shared/workspace-layout/persistence/workspace-layout-load'
 import type {
   LoadedWorkspaceLayout,
@@ -117,7 +117,7 @@ export function loadLayoutCommand(
   command: LayoutCommand,
   context: WorkspaceLayoutLoadContext
 ): { loaded: LoadedWorkspaceLayout; sliced: boolean } {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { loaded: loadWorkspaceLayoutWithoutReport(hostId, session, context), sliced: false }
   }
   const forceFull =
@@ -144,7 +144,7 @@ export function slicedRecords(
   loaded: LoadedWorkspaceLayout,
   after: WorkspaceSessionState
 ): WorkspaceSessionState | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   const patched = patchSlicedSession(session, saveWorkspaceLayout(loaded), after)
@@ -157,7 +157,7 @@ export function withSliceViews(
   slice: WorkspaceLayoutModel,
   changed: PartitionHeldLayout
 ): PartitionHeldLayout {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return views
   }
   const next: Record<string, PartitionHeldLayout[string]> = { ...views }

@@ -1,5 +1,5 @@
-import type { ManagedOrcadDeploymentSummary } from '../../../shared/execution-host/managed-orcad-execution-host'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { ManagedLoomdDeploymentSummary } from '../../../shared/execution-host/managed-loomd-execution-host'
+import type { PairingOffer } from '../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import type { RuntimeEnvironmentSource } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeEnvironmentStatus } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -24,7 +24,7 @@ export type MobileDesktopRelayHostListing = {
   id: string
   name: string
   source?: RuntimeEnvironmentSource
-  orcadDeployment?: ManagedOrcadDeploymentSummary | null
+  loomdDeployment?: ManagedLoomdDeploymentSummary | null
   /** This desktop's own WSL host's distro; absent for any other server. */
   wslDistro?: string
   pairingRevision: number

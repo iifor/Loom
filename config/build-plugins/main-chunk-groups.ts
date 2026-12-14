@@ -63,7 +63,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
   const chunkNameByModuleId = new Map<string, string>()
 
   const plugin: Plugin = {
-    name: 'orca-main-chunk-groups',
+    name: 'loom-main-chunk-groups',
     buildEnd() {
       chunkNameByModuleId.clear()
       const getModuleInfo: ModuleInfoLookup = (id) => this.getModuleInfo(id)

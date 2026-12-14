@@ -5,7 +5,7 @@
  * opens here depends on the machine, so this is a plain end-to-end check; the gap itself is pinned by
  * server-layout-frame-ids.test.ts, which fails when the fix is reverted.
  */
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import { launchPairedElectronClient } from './helpers/paired-electron-client'
 import { parseRemoteRuntimePtyId } from '../../src/shared/remote-runtime/remote-runtime-pty-id'
@@ -16,7 +16,7 @@ import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 test('keys typed before a new server terminal binds reach its shell', async ({
   testRepoPath
 }, testInfo) => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
   test.setTimeout(300_000)
   const host = await launchHeadlessPairedRuntimeHost()
   const client = await launchPairedElectronClient(host.offer, testInfo, 'new-terminal-first-keys')

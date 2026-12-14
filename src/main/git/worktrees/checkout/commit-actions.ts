@@ -59,7 +59,7 @@ async function commitActionDiffRefs(
   return [operationHead]
 }
 
-// git commit's status trailer for an empty commit; Orca pins Git output to English.
+// git commit's status trailer for an empty commit; Loom pins Git output to English.
 const NOTHING_TO_COMMIT = /^(?:nothing (?:added )?to commit|no changes added to commit)\b/m
 
 async function finishEmptyCommitAction(

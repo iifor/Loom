@@ -62,7 +62,7 @@ describe.skipIf(process.platform === 'win32')('daemon startup notice', () => {
       rows: 24,
       command: 'claude',
       launchAgent: 'claude',
-      startupNotice: '[orca] root notice'
+      startupNotice: '[loom] root notice'
     })
     await expect
       .poll(async () => {
@@ -72,6 +72,6 @@ describe.skipIf(process.platform === 'win32')('daemon startup notice', () => {
         )
         return read.snapshot?.snapshotAnsi ?? ''
       })
-      .toContain('[orca] root notice')
+      .toContain('[loom] root notice')
   })
 })

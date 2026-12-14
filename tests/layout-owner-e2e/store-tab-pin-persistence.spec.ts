@@ -1,9 +1,9 @@
 // A pin made through the store's pinTab (automatic placements use it, not the tab menu) must reach main: survive its next frame and a relaunch.
 import { existsSync, readFileSync } from 'node:fs'
 import type { Page } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loom-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { waitForActiveTerminalManager } from './helpers/terminal'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
@@ -22,7 +22,7 @@ function pinnedOf(page: Page, worktreeId: string, tabId: string): Promise<boolea
 
 test('a pin made through the store action survives main’s next frame and a relaunch', async (// oxlint-disable-next-line no-empty-pattern -- owns both launches
 {}, testInfo) => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()
   test.skip(!repoPath || !existsSync(repoPath), 'no seeded repo')
   const session = createRestartSession(testInfo)

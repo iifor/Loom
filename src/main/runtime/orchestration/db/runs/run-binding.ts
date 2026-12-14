@@ -3,7 +3,7 @@ import { OrchestrationError } from '../../orchestration-error'
 import { LEGACY_CONTRACT_VERSION } from '../contract-constants'
 import { isEquivalentPaneKey } from '../pane-key-match'
 import type { OrchestrationDb } from '../orchestration-db'
-import type { OrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
+import type { LoomSessionId } from '../../../../../shared/agent-session/identity/loom-session-address'
 import { findCallerWorkerDispatches, workerRunBindingRefusal } from './worker-run-binding'
 import { repointUnreadRunMail } from './run-coordinator-handover'
 import {
@@ -18,8 +18,8 @@ export function bindRun(
     runId: string
     coordinatorHandle: string | null
     coordinatorPaneKey: string | null
-    /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
-    coordinatorOrcaSessionId?: OrcaSessionId | null
+    /** The coordinator's bare Loom session id when it is a structured session; see loom-session-address. */
+    coordinatorLoomSessionId?: LoomSessionId | null
     takeoverLegacy?: boolean
     legacyCoordinatorAuthority?: {
       runId: string
@@ -33,7 +33,7 @@ export function bindRun(
   const coordinator = {
     terminalHandle: params.coordinatorHandle,
     paneKey: params.coordinatorPaneKey,
-    orcaSessionId: params.coordinatorOrcaSessionId ?? null
+    loomSessionId: params.coordinatorLoomSessionId ?? null
   }
   // Why: the mailboxes this call actually changed; a call that changed none notifies no one.
   const changed = new Set<string>()
@@ -50,7 +50,7 @@ export function bindRun(
     const sameBinding = runBoundToCoordinator(run, coordinator)
     const peerRun = this.getPeerRun(params.runId)
     if (peerRun && !sameBinding) {
-      // A paired Orca's Run has that Orca as its only consumer; it never binds anything here.
+      // A paired Loom's Run has that Loom as its only consumer; it never binds anything here.
       throw new OrchestrationError(
         'consumer_fenced',
         `Run ${params.runId} is coordinated from ${peerRun.home_label}, which stays its only coordinator. No effects were applied.`,
@@ -150,7 +150,7 @@ export function bindRun(
         'This adopted Run still has live legacy work. Its attested coordinator may rebind it, or a current coordinator may explicitly use run-use --takeover-legacy.',
         {
           effectsApplied: false,
-          recoveryCommand: `orca orchestration run-use --id ${params.runId} --takeover-legacy`
+          recoveryCommand: `loom orchestration run-use --id ${params.runId} --takeover-legacy`
         }
       )
     }
@@ -188,8 +188,8 @@ export function bindRun(
       this.db
         .prepare(
           `UPDATE runs
-           SET coordinator_handle = ?, coordinator_pane_key = ?, coordinator_orca_session_id = ?,
-               coordinator_orca_session_id_generation = consumer_generation + 1,
+           SET coordinator_handle = ?, coordinator_pane_key = ?, coordinator_loom_session_id = ?,
+               coordinator_loom_session_id_generation = consumer_generation + 1,
                consumer_generation = consumer_generation + 1,
                updated_at = datetime('now')
            WHERE id = ?`
@@ -197,18 +197,18 @@ export function bindRun(
         .run(
           coordinator.terminalHandle,
           coordinator.paneKey,
-          coordinator.orcaSessionId,
+          coordinator.loomSessionId,
           params.runId
         )
       changed.add(runMailbox)
       coordinatorBound =
         coordinator.terminalHandle !== null ||
         coordinator.paneKey !== null ||
-        coordinator.orcaSessionId !== null
+        coordinator.loomSessionId !== null
       this.fenceUnacknowledgedMailboxDeliveries(`run:${params.runId}`)
       const previous = runCoordinatorKey(run)
       if (
-        previous.orcaSessionId !== coordinator.orcaSessionId ||
+        previous.loomSessionId !== coordinator.loomSessionId ||
         previous.terminalHandle !== coordinator.terminalHandle
       ) {
         // A pointer the old coordinator was handed points the new one at nothing.
@@ -218,17 +218,17 @@ export function bindRun(
         this.promoteLegacyCoordinatorMailForTakeover(params.runId, retainedCoordinatorHandle)
         movedLegacyMail = true
       }
-    } else if (runCoordinatorKey(run).orcaSessionId !== coordinator.orcaSessionId) {
+    } else if (runCoordinatorKey(run).loomSessionId !== coordinator.loomSessionId) {
       // Same consumer: backfill the session id omitted by an older writer.
       changed.add(runMailbox)
-      coordinatorBound = coordinator.orcaSessionId !== null
+      coordinatorBound = coordinator.loomSessionId !== null
       this.db
         .prepare(
-          `UPDATE runs SET coordinator_orca_session_id = ?,
-             coordinator_orca_session_id_generation = consumer_generation
+          `UPDATE runs SET coordinator_loom_session_id = ?,
+             coordinator_loom_session_id_generation = consumer_generation
            WHERE id = ?`
         )
-        .run(coordinator.orcaSessionId, params.runId)
+        .run(coordinator.loomSessionId, params.runId)
     }
     this.db.exec('COMMIT')
   } catch (error) {

@@ -2,7 +2,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
+import { LOOM_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loom-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES } from '../../shared/orchestration/orchestration-session-caller-codes'
 import type { OrchestrationPartyLocationResult } from '../../shared/orchestration/orchestration-caller-status'
 import type {
@@ -77,7 +77,7 @@ export async function refuseRemovalFromOwnTerminal(
   target: RemovalTarget,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<void> {
-  // Another environment or another Orca profile never owns this terminal or session.
+  // Another environment or another Loom profile never owns this terminal or session.
   if (
     client.isRemote ||
     (client.userDataPath && isLaunchedByAnotherRuntime(env, client.userDataPath))
@@ -91,7 +91,7 @@ export async function refuseRemovalFromOwnTerminal(
     }
     throw new RuntimeClientError(
       'caller_terminal_in_target_workspace',
-      `orca worktree rm would stop the terminal running it (${terminal.handle}): that terminal belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
+      `loom worktree rm would stop the terminal running it (${terminal.handle}): that terminal belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
       {
         callerTerminal: terminal.handle,
         worktreeId: target.id,
@@ -105,7 +105,7 @@ export async function refuseRemovalFromOwnTerminal(
   }
   throw new RuntimeClientError(
     'caller_session_in_target_workspace',
-    `orca worktree rm would stop the agent session running it (${session.address}): that session belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
+    `loom worktree rm would stop the agent session running it (${session.address}): that session belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
     {
       callerSession: session.address,
       worktreeId: target.id,
@@ -134,14 +134,14 @@ async function resolveCallerTerminal(
   client: CallerTerminalLookupClient,
   env: NodeJS.ProcessEnv
 ): Promise<CallerTerminal | undefined> {
-  const handle = env.ORCA_TERMINAL_HANDLE?.trim()
+  const handle = env.LOOM_TERMINAL_HANDLE?.trim()
   if (handle) {
     const shown = await showCallerTerminal(client, handle)
     if (shown) {
       return shown
     }
   }
-  const paneKey = env.ORCA_PANE_KEY?.trim()
+  const paneKey = env.LOOM_PANE_KEY?.trim()
   if (!paneKey) {
     return undefined
   }
@@ -198,7 +198,7 @@ async function resolveCallerChatSession(
   if (!sessionId) {
     return undefined
   }
-  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}`
+  const address = `${LOOM_SESSION_ADDRESS_PREFIX}${sessionId}`
   try {
     const { location } = (await client.call('orchestration.partyLocation', { address })).result
     if (location?.kind !== 'chat') {

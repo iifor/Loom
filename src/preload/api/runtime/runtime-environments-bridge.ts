@@ -19,16 +19,16 @@ import {
 import { RUNTIME_ENVIRONMENT_DIAGNOSTICS_CHANNEL } from '../../../shared/remote-runtime/host-catalog/runtime-environment-diagnostics'
 import { RUNTIME_ENVIRONMENT_CATALOG_CHANGED_CHANNEL } from '../../../shared/remote-runtime/host-catalog/runtime-environment-catalog-channel'
 import {
-  WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL,
-  type WslOrcadAccountNotAppliedEvent
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-orcad-account-notice'
+  WSL_LOOMD_ACCOUNT_NOT_APPLIED_CHANNEL,
+  type WslLoomdAccountNotAppliedEvent
+} from '../../../shared/remote-runtime/wsl-hosts/wsl-loomd-account-notice'
 import {
   subscribeRuntimeEnvironmentFromPreload,
   cancelRuntimeEnvironmentSubscriptionFromPreload,
   type RuntimeEnvironmentSubscriptionHandle
 } from '../../runtime/runtime-environment-subscriptions'
 import type { PreloadApi } from '../../api-types'
-import { managedOrcadApi } from './managed-orcad-api'
+import { managedLoomdApi } from './managed-loomd-api'
 import { runtimePortForwardsApi } from './runtime-port-forwards-api'
 
 export const runtimeEnvironmentsApi = {
@@ -110,14 +110,14 @@ export const runtimeEnvironmentsApi = {
     return () => ipcRenderer.removeListener(RUNTIME_ENVIRONMENT_DIAGNOSTICS_CHANNEL, listener)
   },
   onWslAccountNotApplied: (
-    callback: (event: WslOrcadAccountNotAppliedEvent) => void
+    callback: (event: WslLoomdAccountNotAppliedEvent) => void
   ): (() => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
-      data: WslOrcadAccountNotAppliedEvent
+      data: WslLoomdAccountNotAppliedEvent
     ): void => callback(data)
-    ipcRenderer.on(WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
-    return () => ipcRenderer.removeListener(WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
+    ipcRenderer.on(WSL_LOOMD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(WSL_LOOMD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
   },
   prepareBrowserClientHostPlacement: (args) =>
     ipcRenderer.invoke('runtimeEnvironments:prepareBrowserClientHostPlacement', args),
@@ -167,6 +167,6 @@ export const runtimeEnvironmentsApi = {
     }
   ): Promise<RuntimeEnvironmentSubscriptionHandle> =>
     subscribeRuntimeEnvironmentFromPreload(ipcRenderer, args, callbacks),
-  managedOrcad: managedOrcadApi,
+  managedLoomd: managedLoomdApi,
   portForwards: runtimePortForwardsApi
 } satisfies PreloadApi['runtimeEnvironments']

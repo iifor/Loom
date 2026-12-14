@@ -1,4 +1,4 @@
-import type { OrcaRuntimeWithRemoveManagedWorktree } from './workspace-removal'
+import type { LoomRuntimeWithRemoveManagedWorktree } from './workspace-removal'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeWorktreeRemovalTarget } from '../catalog/runtime-worktree-selection'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -32,7 +32,7 @@ import { teardownStops } from './owned-session-teardown-policy'
 
 type WorkspaceRegistrationRemovalRuntime = WorktreeTeardownRuntime &
   Pick<
-    OrcaRuntimeWithRemoveManagedWorktree,
+    LoomRuntimeWithRemoveManagedWorktree,
     | 'getLocalProvider'
     | 'onPtyStopped'
     | 'acquireFileWatcherRemoval'
@@ -191,7 +191,7 @@ export async function removeOrphanOrFolderWorktree({
         ? {
             archiveHookSkipped: { reason: 'skipped' as const },
             warning:
-              'orca.yaml archive hook skipped for this folder workspace; pass --run-hooks to run it.'
+              'loom.yaml archive hook skipped for this folder workspace; pass --run-hooks to run it.'
           }
         : {})
     }

@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import type { BrowserPage } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
+import { LOOM_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
 import { normalizeBrowserNavigationUrl } from '../../../../../shared/browser/navigation/browser-url'
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { findPage } from '@/store/slices/browser/pages/browser-page-records'
@@ -50,7 +50,7 @@ function arm(pageId: string, pending: Omit<PendingOpen, 'timer'>): ReturnType<ty
 export function isRemoteBrowserInitialOpenUrl(rawUrl: string | undefined): boolean {
   try {
     const url = rawUrl ? normalizeBrowserNavigationUrl(rawUrl) : null
-    if (!url || url === ORCA_BROWSER_BLANK_URL) {
+    if (!url || url === LOOM_BROWSER_BLANK_URL) {
       return false
     }
     const { protocol } = new URL(url)

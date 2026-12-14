@@ -12,7 +12,7 @@ import type { LocalProjectWorktreeGitOptions } from '../../../workspaces/executi
 import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
 import {
   assertWorktreeDoesNotContainRegisteredWorktree,
-  canCleanupUnregisteredOrcaWorktreeDirectory,
+  canCleanupUnregisteredLoomWorktreeDirectory,
   isDangerousWorktreeRemovalPath,
   ORPHANED_WORKTREE_DIRECTORY_MESSAGE,
   UNREGISTERED_MISSING_WORKTREE_MESSAGE
@@ -57,7 +57,7 @@ export async function removeUnregisteredWorktree(
   let orphanGuard: ProvenOrphanCheckoutGuard | null = null
   if (
     !args.requireMissingCheckout &&
-    canCleanupUnregisteredOrcaWorktreeDirectory({
+    canCleanupUnregisteredLoomWorktreeDirectory({
       meta: removedMeta
     })
   ) {
@@ -151,7 +151,7 @@ export async function removeUnregisteredWorktree(
         return { replacementCheckoutAtPath: true }
       }
     }
-    // Persisted metadata proves an already-missing path was Orca-owned; cleanup needs no force.
+    // Persisted metadata proves an already-missing path was Loom-owned; cleanup needs no force.
     await cleanupStoredWorktreeCompanions(store, args.worktreeId, worktreePath, {
       force: args.force,
       deleteBranch: removedMeta?.preserveBranchOnDelete !== true,

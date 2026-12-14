@@ -1,16 +1,16 @@
 // A local workspace keeps the window's own reopen stack: Cmd/Ctrl+Shift+T brings a closed terminal back where it was, with its name and color.
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 
 type ShownTab = { title: string | null; color: string | null }
 
 test('Cmd/Ctrl+Shift+T reopens a closed local terminal at its place with its name and color', async ({
-  orcaPage
+  loomPage
 }) => {
-  await waitForSessionReady(orcaPage)
-  const worktreeId = await waitForActiveWorktree(orcaPage)
+  await waitForSessionReady(loomPage)
+  const worktreeId = await waitForActiveWorktree(loomPage)
   const shown = (): Promise<ShownTab[]> =>
-    orcaPage.evaluate((id) => {
+    loomPage.evaluate((id) => {
       const state = window.__store!.getState()
       const group = state.groupsByWorktree[id]?.find(
         (entry) => entry.id === state.activeGroupIdByWorktree[id]
@@ -25,7 +25,7 @@ test('Cmd/Ctrl+Shift+T reopens a closed local terminal at its place with its nam
     }, worktreeId)
 
   // Three terminals; the middle one is named and colored, then closed.
-  const closingId = await orcaPage.evaluate((id) => {
+  const closingId = await loomPage.evaluate((id) => {
     const state = window.__store!.getState()
     state.createTab(id)
     const closing = state.createTab(id)
@@ -43,12 +43,12 @@ test('Cmd/Ctrl+Shift+T reopens a closed local terminal at its place with its nam
   const index = before.findIndex((tab) => tab.title === 'local-reopen-probe')
   expect(before[index]).toEqual({ title: 'local-reopen-probe', color: 'red' })
 
-  await orcaPage.evaluate((tabId) => window.__store!.getState().closeTab(tabId), closingId)
+  await loomPage.evaluate((tabId) => window.__store!.getState().closeTab(tabId), closingId)
   await expect
     .poll(async () => (await shown()).some((tab) => tab.title === 'local-reopen-probe'))
     .toBe(false)
 
-  await orcaPage.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+T' : 'Control+Shift+T')
+  await loomPage.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+T' : 'Control+Shift+T')
   await expect
     .poll(shown, { timeout: 30_000, message: 'The closed terminal did not come back where it was' })
     .toEqual(before)

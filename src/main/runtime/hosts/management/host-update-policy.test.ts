@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ManagedUpdatePolicy } from '../../../../shared/orca-profiles/orca-managed-policy'
+import type { ManagedUpdatePolicy } from '../../../../shared/loom-profiles/loom-managed-policy'
 import { downloadRemoteServerUpdate } from '../../../../shared/remote-runtime/host-updates/remote-server-update-stages'
 import {
   resetManagedPolicyStateForTests,
   setManagedPolicyStateForTests
-} from '../../../orca-profiles/managed-policy/managed-policy-state'
+} from '../../../loom-profiles/managed-policy/managed-policy-state'
 import { RUNTIME_PASSTHROUGH_CODES } from '../../rpc/runtime-passthrough-codes'
 import {
   assertHostUpdateAllowed,
@@ -228,7 +228,7 @@ describe('host update policy gate', () => {
   })
 
   it('enforces policy on remote-server-updater check, install, and snapshot while leaving download ungated', async () => {
-    vi.stubEnv('ORCA_APP_VERSION', '1.4.280')
+    vi.stubEnv('LOOM_APP_VERSION', '1.4.280')
     const baseSnapshot = {
       appVersion: '1.4.280',
       runtimeId: 'rt_1',
@@ -292,7 +292,7 @@ describe('host update policy gate', () => {
   })
 
   it('pins targetTag on retry check when host advertises pinnedVersionSupported so valid policy retries succeed', async () => {
-    vi.stubEnv('ORCA_APP_VERSION', '1.4.280')
+    vi.stubEnv('LOOM_APP_VERSION', '1.4.280')
     setActiveUpdates({ updateChannel: 'stable' })
     const availableSnapshot = {
       appVersion: '1.4.280',

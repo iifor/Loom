@@ -26,7 +26,7 @@ import {
   notifyWatchedWorktreeHeadsPatched
 } from '../listing/watched-worktree-catalog-notification'
 import { patchWorktreeCatalogHeads } from '../../../workspaces/catalog/repo-worktree-catalog-owner'
-import { holdsWatchedWorktreeStructure } from '../listing/orca-worktree-mutation-echo'
+import { holdsWatchedWorktreeStructure } from '../listing/loom-worktree-mutation-echo'
 import {
   invalidatedSinceWorktreeChange,
   nextWorktreeChangeSeq
@@ -90,7 +90,7 @@ function changedWorktreePaths(
   return allCachedWorktreePaths(watch.headIdentityRefresh.cache, basename(watch.path) === '.git')
 }
 
-// Orca's own write and its echoes end in one listing; hold just its structure and the head moves that
+// Loom's own write and its echoes end in one listing; hold just its structure and the head moves that
 // listing subsumes, while status and identity flow now. Held notices still take the full path.
 function takeHeldStructure(watch: WorktreeBaseNotificationWatch): string[] {
   const held = [...watch.pendingStructureRepoIds].filter((repoId) =>

@@ -3,7 +3,7 @@
 
 import { browserRow } from './old-client-session-browser-row'
 import { withReportedView } from './old-client-reported-view'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { defaultAgentChatLabel } from '../../agent-session/conversation-naming/agent-session-chat-label'
 import type { PlainShellDisambiguatedLabel } from '../tab-groups/tab-title-resolution'
 import type {
@@ -68,12 +68,12 @@ export function projectSessionTabs(
   /** The rows last published under this view: a group it never picked a tab in keeps the one shown. */
   shown?: Pick<ProjectedSessionTabs, 'tabGroups'>
 ): ProjectedSessionTabs {
-  if (ORCA_LAYOUT_OWNER_IS_MAIN && reported) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN && reported) {
     view = withReportedView(view, key, workspace, reported)
   }
   const activeGroupId = resolveActiveGroupId(workspace, view.activeGroupIdByWorktree?.[key])
   const byId = new Map(workspace.tabs.map((tab) => [tab.id, tab]))
-  const groupViews = ORCA_LAYOUT_OWNER_IS_MAIN
+  const groupViews = LOOM_LAYOUT_OWNER_IS_MAIN
     ? Object.fromEntries(
         workspace.groups.map((group) => [
           group.id,
@@ -93,7 +93,7 @@ export function projectSessionTabs(
     facts,
     generatedTitlesEnabled,
     disambiguatedTerminalTitles,
-    ...(ORCA_LAYOUT_OWNER_IS_MAIN && reported?.editorFiles
+    ...(LOOM_LAYOUT_OWNER_IS_MAIN && reported?.editorFiles
       ? { reportedEditorFiles: reported.editorFiles }
       : {}),
     activeTabId: activeGroupId ? (groupViews[activeGroupId]?.activeTabId ?? null) : null
@@ -173,7 +173,7 @@ function resolveActiveGroupId(
   workspace: WorkspaceLayout,
   saved: string | undefined
 ): string | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     if (saved && workspace.groups.some((group) => group.id === saved)) {
       return saved
     }

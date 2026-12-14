@@ -10,13 +10,13 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
   let cliEntry = ''
 
   beforeAll(() => {
-    root = mkdtempSync(path.join(tmpdir(), 'orca-cli-dev-launcher-'))
+    root = mkdtempSync(path.join(tmpdir(), 'loom-cli-dev-launcher-'))
     const cliDir = path.join(root, 'out', 'cli')
     mkdirSync(cliDir, { recursive: true })
     cliEntry = path.join(cliDir, 'index.js')
     writeFileSync(
       cliEntry,
-      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))'
+      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.LOOM_USER_DATA_PATH, cliCommand: process.env.LOOM_CLI_COMMAND, devInvocation: process.env.LOOM_DEV_CLI_INVOCATION }))'
     )
   })
 
@@ -26,7 +26,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     }
   })
 
-  it('pins distinct absolute ORCA_CLI_COMMAND paths and ORCA_DEV_CLI_INVOCATION=1 in orca-dev and orca, keeping $ literal', async () => {
+  it('pins distinct absolute LOOM_CLI_COMMAND paths and LOOM_DEV_CLI_INVOCATION=1 in loom-dev and loom, keeping $ literal', async () => {
     const marker = path.join(root, 'dev-launcher-injected')
     const userDataPath = path.join(root, `profile $EXPANDED $(touch ${marker}) it's`)
 
@@ -35,10 +35,10 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
       userDataPath,
       execPath: process.execPath,
       cliEntryPath: cliEntry,
-      commandName: 'orca-dev'
+      commandName: 'loom-dev'
     })
-    const expectedDevShim = path.join(userDataPath, 'cli', 'bin', 'orca-dev')
-    const expectedAliasShim = path.join(userDataPath, 'cli', 'bin', 'orca')
+    const expectedDevShim = path.join(userDataPath, 'cli', 'bin', 'loom-dev')
+    const expectedAliasShim = path.join(userDataPath, 'cli', 'bin', 'loom')
     expect(devShimPath).toBe(expectedDevShim)
 
     const devBytes = readFileSync(expectedDevShim, 'utf8')
@@ -52,7 +52,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
         env: {
           PATH: `${path.dirname(process.execPath)}${path.delimiter}/usr/bin${path.delimiter}/bin`,
           EXPANDED: 'SHOULD_NOT_EXPAND',
-          ORCA_CLI_COMMAND: '/Applications/Orca.app/Contents/Resources/bin/orca'
+          LOOM_CLI_COMMAND: '/Applications/Loom.app/Contents/Resources/bin/loom'
         },
         encoding: 'utf8'
       })
@@ -67,18 +67,18 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     }
   })
 
-  it('leaves orcad branches (node, bun-compiled, bun-aot) of buildUnixCliLauncher untouched', () => {
-    const launcherPath = '/tmp/orca-profile/cli/bin/orca'
+  it('leaves loomd branches (node, bun-compiled, bun-aot) of buildUnixCliLauncher untouched', () => {
+    const launcherPath = '/tmp/loom-profile/cli/bin/loom'
     for (const runtime of ['node', 'bun-compiled', 'bun-aot'] as const) {
       const script = buildUnixCliLauncher(
         '/usr/local/bin/node',
-        '/opt/orca/cli/index.js',
-        '/tmp/orca-profile',
+        '/opt/loom/cli/index.js',
+        '/tmp/loom-profile',
         runtime,
         launcherPath
       )
-      expect(script).not.toContain('ORCA_CLI_COMMAND')
-      expect(script).not.toContain('ORCA_DEV_CLI_INVOCATION')
+      expect(script).not.toContain('LOOM_CLI_COMMAND')
+      expect(script).not.toContain('LOOM_DEV_CLI_INVOCATION')
     }
   })
 })

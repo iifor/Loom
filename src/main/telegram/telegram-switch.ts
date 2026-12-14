@@ -1,5 +1,5 @@
 // Feature switch for the Telegram connector. Defaults OFF until explicitly enabled.
-export const TELEGRAM_CONNECTOR_ENV = 'ORCA_TELEGRAM_CONNECTOR'
+export const TELEGRAM_CONNECTOR_ENV = 'LOOM_TELEGRAM_CONNECTOR'
 
 export function isTelegramConnectorEnabled(
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {}

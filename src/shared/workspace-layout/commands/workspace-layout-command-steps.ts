@@ -2,7 +2,7 @@ import {
   canonicalTabGap,
   visibleLayoutGroups
 } from '../client-views/workspace-layout-client-visibility'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { insertTabIdIntoOrder } from '../tab-groups/tab-order'
 import { collectLayoutLeafIdsInOrder } from '../terminal-topology/terminal-pane-tree'
 import type {
@@ -117,7 +117,7 @@ export type TabPlacement = { groupId?: string; afterTabId?: string; index?: numb
 
 /** In owner builds, reuse the sender’s empty group or the window/Loader root ID; otherwise mint an ID. */
 function firstGroupId(key: string, placement: TabPlacement, context: LayoutContext): string {
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     return placement.groupId ?? workspaceRootGroupId(key)
   }
   return context.mintId()

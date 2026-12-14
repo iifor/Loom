@@ -1,25 +1,25 @@
-/** Share orcad's profile lock to prevent concurrent desktop/serve writers; Electron's own instance lock cannot fence plain Node. */
+/** Share loomd's profile lock to prevent concurrent desktop/serve writers; Electron's own instance lock cannot fence plain Node. */
 import {
   ownProfileIndexInThisProcess,
   releaseProfileIndexInThisProcess
-} from '../../orca-profiles/profile-index-store'
-import { acquireOrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock'
-import type { OrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock-hold'
-import { OrcadInstanceLockError } from '../../orcad/instance-lock/orcad-data-root-privacy'
+} from '../../loom-profiles/profile-index-store'
+import { acquireLoomdInstanceLock } from '../../loomd/instance-lock/loomd-instance-lock'
+import type { LoomdInstanceLock } from '../../loomd/instance-lock/loomd-instance-lock-hold'
+import { LoomdInstanceLockError } from '../../loomd/instance-lock/loomd-data-root-privacy'
 import {
   writeStartupDiagnosticLine,
   type StartupDiagnosticSink
 } from '../diagnostics/startup-diagnostics'
 
 export type DesktopProfileLockResult =
-  | { state: 'acquired'; lock: OrcadInstanceLock }
+  | { state: 'acquired'; lock: LoomdInstanceLock }
   | { state: 'held'; message: string }
   /** Unrelated lock failures preserve legacy desktop startup. */
   | { state: 'unavailable' }
 
 export function acquireDesktopProfileInstanceLock(
   userDataPath: string,
-  acquire: typeof acquireOrcadInstanceLock = acquireOrcadInstanceLock,
+  acquire: typeof acquireLoomdInstanceLock = acquireLoomdInstanceLock,
   write?: StartupDiagnosticSink
 ): DesktopProfileLockResult {
   try {
@@ -34,9 +34,9 @@ export function acquireDesktopProfileInstanceLock(
   } catch (error) {
     // A holder this machine cannot judge may still be running: refusing keeps one writer.
     if (
-      error instanceof OrcadInstanceLockError &&
-      (error.code === 'orcad_instance_lock_held' ||
-        error.code === 'orcad_instance_lock_holder_unverifiable')
+      error instanceof LoomdInstanceLockError &&
+      (error.code === 'loomd_instance_lock_held' ||
+        error.code === 'loomd_instance_lock_holder_unverifiable')
     ) {
       writeStartupDiagnosticLine(`[single-instance] ${error.message}`, write)
       return { state: 'held', message: error.message }

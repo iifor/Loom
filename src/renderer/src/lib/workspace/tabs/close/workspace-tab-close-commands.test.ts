@@ -8,7 +8,7 @@ import { createWorkspaceTabCloseCommands } from './workspace-tab-close-commands'
 
 // The Home lock is checked before the close is written; this reads the window store's write.
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 const HOME = 'folder:home'

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { useAppStore } from '@/store/index'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import { clearWorktreeSleepIntent } from '@/lib/workspace/sleep/worktree-sleep-intent'
@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 describe('followWorkspaceSleep reopen during sleep', () => {
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'remounts slept tabs without remounting a tab that has a live PTY',
     async () => {
       const sleptTab = makeTab('tab-slept', 'pty-slept', 0)

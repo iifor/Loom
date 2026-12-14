@@ -1,10 +1,10 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { renameSync } from 'node:fs'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../shared/loom-profiles/constants'
 import { DEFAULT_ACCOUNT_COOLDOWN_MS } from '../../../shared/settings/host-owned-settings'
 import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { antigravityHostAccountHome } from '../../antigravity/antigravity-host-acp'
@@ -52,7 +52,7 @@ let root: string
 beforeEach(async () => {
   // Match the fixture's file-backed login on hosts with a keyring.
   vi.stubEnv('SSH_CONNECTION', '192.0.2.10 54000 192.0.2.20 22')
-  root = await mkdtemp(join(tmpdir(), 'orca-agy-automatic-'))
+  root = await mkdtemp(join(tmpdir(), 'loom-agy-automatic-'))
   setAppEnvironment({
     getPath: () => root,
     getAppPath: () => root,
@@ -74,7 +74,7 @@ it.runIf(exchangeSupported)(
   async () => {
     const path = join(root, 'token')
     const foreign = join(root, 'external')
-    const kept = join(`${path}.orca-swap`, 'token')
+    const kept = join(`${path}.loom-swap`, 'token')
     const backend = createAntigravityFileCredentialBackend(path)
     await writeFile(path, SOURCE, { mode: 0o600 })
     await writeFile(foreign, THIRD, { mode: 0o600 })

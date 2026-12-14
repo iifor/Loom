@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS rows(
   skipped_records TEXT NOT NULL,
   -- Wall-clock ms the transcript was last parsed or found still on disk. Rows
   -- past an age are re-checked, which is what ends a row whose transcript was
-  -- deleted outside Orca.
+  -- deleted outside Loom.
   seen_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rows_seen_at ON rows(seen_at);
@@ -63,7 +63,7 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'cursor_metadata_title_rows_version',
     `instr(rows.session, '"agent":"cursor"') > 0 AND instr(rows.session, '"title":"<') > 0`
   ],
-  ['orca_journal_context_clear_rows_version', "rows.path GLOB '*#orca-journal:*'"],
+  ['loom_journal_context_clear_rows_version', "rows.path GLOB '*#loom-journal:*'"],
   [
     'opencode_cache_tokens_rows_version',
     `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0`

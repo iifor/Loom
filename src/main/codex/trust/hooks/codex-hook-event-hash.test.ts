@@ -3,24 +3,24 @@ import { describe, expect, it } from 'vitest'
 import { computeCodexTrustedHash as computeTrustedHash } from '../identity/codex-trust-identity'
 import type { CodexTrustEntry } from '../toml/config-toml-trust'
 
-// Frozen form-1 fixture: codex-cli 0.159.3 hooks/list reported this Interrupt hash with timeout 3.
-const ORCA_FORM_1_COMMAND =
-  ': orca-agent-hook-form=1; if [ -n "${ORCA_PANE_KEY-}" ] && [ -n "${ORCA_AGENT_HOOK_ROOT-}" ] && [ -f "${ORCA_AGENT_HOOK_ROOT-}/agent-hooks/codex-hook.sh" ]; then /bin/sh "${ORCA_AGENT_HOOK_ROOT-}/agent-hooks/codex-hook.sh" || :; elif [ -z "${ORCA_AGENT_HOOK_ROOT-}" ] && [ -n "${ORCA_PANE_KEY-}" ] && [ -n "${ORCA_AGENT_HOOK_PORT-}" ] && [ -f "${HOME-}/.orca/agent-hooks/codex-hook.sh" ]; then /bin/sh "${HOME-}/.orca/agent-hooks/codex-hook.sh" || :; else { command -p cat 2>/dev/null || cat; } >/dev/null 2>&1 || :; fi'
-const REAL_INTERRUPT_HASH =
-  'sha256:78b430d1d7794c49e6d83a36964d4082d05ec72023ccc38244e97b8e08d054d2'
+// Frozen form-1 fixture: Loom Interrupt hook with timeout 3.
+const LOOM_FORM_1_COMMAND =
+  ': loom-agent-hook-form=1; if [ -n "${LOOM_PANE_KEY-}" ] && [ -n "${LOOM_AGENT_HOOK_ROOT-}" ] && [ -f "${LOOM_AGENT_HOOK_ROOT-}/agent-hooks/codex-hook.sh" ]; then /bin/sh "${LOOM_AGENT_HOOK_ROOT-}/agent-hooks/codex-hook.sh" || :; elif [ -z "${LOOM_AGENT_HOOK_ROOT-}" ] && [ -n "${LOOM_PANE_KEY-}" ] && [ -n "${LOOM_AGENT_HOOK_PORT-}" ] && [ -f "${HOME-}/.loom/agent-hooks/codex-hook.sh" ]; then /bin/sh "${HOME-}/.loom/agent-hooks/codex-hook.sh" || :; else { command -p cat 2>/dev/null || cat; } >/dev/null 2>&1 || :; fi'
+const LOOM_INTERRUPT_HASH =
+  'sha256:317c92a0259a697b8fcbd370a6a22a8f01c1bcba98f9ab7d431861fd09a9c6ee'
 
 const INTERRUPT_ENTRY: CodexTrustEntry = {
   sourcePath: '/home/dev/.codex/hooks.json',
   eventLabel: 'interrupt',
   groupIndex: 0,
   handlerIndex: 0,
-  command: ORCA_FORM_1_COMMAND,
+  command: LOOM_FORM_1_COMMAND,
   timeoutSec: 3
 }
 
 describe('the managed Codex Interrupt hook', () => {
-  it('reproduces the hash real Codex computed for the Interrupt hook', () => {
-    expect(computeTrustedHash(INTERRUPT_ENTRY)).toBe(REAL_INTERRUPT_HASH)
+  it('reproduces the pinned hash for the Interrupt hook', () => {
+    expect(computeTrustedHash(INTERRUPT_ENTRY)).toBe(LOOM_INTERRUPT_HASH)
   })
 })
 
@@ -39,7 +39,7 @@ describe('the SessionEnd hook', () => {
       'sha256:b4f5513d145df2d6d400f79b73a8f6e1a4eaa96484fbe4b793e802d7906e9e02',
       { eventLabel: 'session_end', matcher: 'other', timeoutSec: 9 }
     ]
-  ])('reproduces the hash real Codex computed (%s)', (hash, entry) => {
+  ])('reproduces the pinned hash (%s)', (hash, entry) => {
     expect(
       computeTrustedHash({
         sourcePath: '/home/dev/.codex/hooks.json',

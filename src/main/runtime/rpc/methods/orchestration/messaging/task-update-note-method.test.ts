@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { readWorkerDock } from '../../../../orchestration/dock/worker-dock-read'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { isLoomSessionId } from '../../../../../../shared/agent-session/identity/loom-session-address'
 
 const CREATOR_SESSION = '11111111-1111-4111-8111-111111111111'
-const CREATOR_PARTY = `orca_session_id:${CREATOR_SESSION}`
+const CREATOR_PARTY = `loom_session_id:${CREATOR_SESSION}`
 const WORKER_HANDLE = 'term_worker'
 const WORKER_PANE = 'tab_worker:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const OTHER_WORKER_HANDLE = 'term_other'
@@ -23,12 +23,12 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
     paneKey = WORKER_PANE,
     spec = 'Implement passive task notes'
   ) {
-    if (!isOrcaSessionId(CREATOR_SESSION)) {
+    if (!isLoomSessionId(CREATOR_SESSION)) {
       throw new Error('Expected valid creator session UUID')
     }
     const task = state.db.createTask({ spec })
     const { dispatch } = state.db.createStartingWorkerDispatch({
-      creator: { kind: 'session', orcaSessionId: CREATOR_SESSION },
+      creator: { kind: 'session', loomSessionId: CREATOR_SESSION },
       maxDepth: 10,
       taskId: task.id,
       startOptions: { agent: 'codex' }

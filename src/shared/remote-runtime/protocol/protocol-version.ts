@@ -24,7 +24,7 @@ import {
 } from '../pairing/device-key-capability'
 import { FILES_RUNTIME_CAPABILITIES } from '../../file-access/files-runtime-capabilities'
 import { HOST_RUNTIME_CAPABILITIES } from './host-runtime-capabilities'
-import { ORCAD_RUNTIME_CAPABILITIES } from './orcad-runtime-capabilities'
+import { LOOMD_RUNTIME_CAPABILITIES } from './loomd-runtime-capabilities'
 import { ORCHESTRATION_RUNTIME_CAPABILITIES } from '../../orchestration/orchestration-runtime-capabilities'
 import { PREFLIGHT_RUNTIME_CAPABILITIES } from './preflight-runtime-capabilities'
 import {
@@ -78,7 +78,7 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     ...DEVICE_KEY_RUNTIME_CAPABILITIES,
     E2EE_V2_TOKEN_CAPABILITIES_RUNTIME_CAPABILITY,
     E2EE_V2_AES256GCM_RUNTIME_CAPABILITY,
-    ...ORCAD_RUNTIME_CAPABILITIES,
+    ...LOOMD_RUNTIME_CAPABILITIES,
     ...ORCHESTRATION_RUNTIME_CAPABILITIES,
     ...agentLaunchCapabilities.AGENT_LAUNCH_RUNTIME_CAPABILITIES,
     ...AGENT_SESSION_RUNTIME_CAPABILITIES,

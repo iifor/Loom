@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithSleptLeafHandles } from './slept-leaf-handles'
+import { LoomRuntimeWithSleptLeafHandles } from './slept-leaf-handles'
 import type {
   RuntimeRendererSyncWindowGraph,
   RuntimeSyncWindowGraph,
@@ -8,7 +8,7 @@ import { assertUniqueRuntimeGraphTabIds } from './runtime-graph-tab-ids'
 import { isTerminalLeafId, makePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeLeafRecord } from '../terminal/records/runtime-terminal-state-records'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { startedMainTerminalSurfaces } from '../terminal/surface/main-terminal-surfaces'
 import { keepDetachedPreAllocatedLeaves } from './detached-pre-allocated-leaves'
 import { LeafRecordReuse } from './unchanged-leaf-record'
@@ -18,7 +18,7 @@ import * as windowGraphLeaves from './window-graph-stale-leaves'
 
 type Graph = RuntimeSyncWindowGraph
 
-export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithSleptLeafHandles {
+export abstract class LoomRuntimeWithSyncWindowGraph extends LoomRuntimeWithSleptLeafHandles {
   /** Layout-owner builds: main's panes in place of the window's (session-tabs-inventory.ts). */
   protected abstract withMainSurfaces(windowId: number, graph: Graph): Graph
   declare protected terminalGroupGridSizes?: RuntimeSyncWindowGraph['terminalGroupGridSizes']
@@ -26,7 +26,7 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithSlep
   private windowGraphs = 0
   private readonly leafRecordReuse = new LeafRecordReuse()
 
-  /** A serve or orcad host: no owner window here ever answers a card. */
+  /** A serve or loomd host: no owner window here ever answers a card. */
   servesWithoutWindow = (): boolean => this.servesHeadlessGraph
 
   async syncWindowGraph(
@@ -57,13 +57,13 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithSlep
       this.rendererGeneration = null
     }
     const previousActiveScoped = this.activeScopedTitleAuthority
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       this.activeScopedTitleAuthority = scopedTitleAuthority
     }
     let mobileSessionResyncWorktrees: Set<string>
     try {
-      graph = ORCA_LAYOUT_OWNER_IS_MAIN ? this.withMainSurfaces(windowId, graph) : graph
-      let trackedMainOwned = ORCA_LAYOUT_OWNER_IS_MAIN
+      graph = LOOM_LAYOUT_OWNER_IS_MAIN ? this.withMainSurfaces(windowId, graph) : graph
+      let trackedMainOwned = LOOM_LAYOUT_OWNER_IS_MAIN
         ? (startedMainTerminalSurfaces(this)?.ownedWorkspaces() ?? null)
         : null
 
@@ -184,7 +184,7 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithSlep
           trackedMainOwned = windowGraphLeaves.trackMainOwnershipShift(
             scopedTitleAuthority,
             trackedMainOwned,
-            ORCA_LAYOUT_OWNER_IS_MAIN
+            LOOM_LAYOUT_OWNER_IS_MAIN
               ? (startedMainTerminalSurfaces(this)?.ownedWorkspaces() ?? null)
               : null
           )

@@ -46,12 +46,12 @@ export function showFileLinkUnresolvedToast(pathText: string): void {
   )
 }
 
-/** An explicit "Open in Orca Browser" that showed no page; it never falls back to the editor silently. */
-export function showFileOrcaBrowserOpenFailureToast(filePath: string): void {
+/** An explicit "Open in Loom Browser" that showed no page; it never falls back to the editor silently. */
+export function showFileLoomBrowserOpenFailureToast(filePath: string): void {
   toast.error(
     translate(
-      'components.native-chat.fileLinks.orcaBrowserFailed',
-      "Couldn't open {{value0}} in the Orca Browser",
+      'components.native-chat.fileLinks.loomBrowserFailed',
+      "Couldn't open {{value0}} in the Loom Browser",
       { value0: filePath.split(/[\\/]/).pop() || filePath }
     )
   )

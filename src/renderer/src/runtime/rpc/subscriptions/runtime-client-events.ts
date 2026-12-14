@@ -15,7 +15,7 @@ import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-wi
 import { hostWindowEvent } from '@/lib/host-window-event'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
-const automaticAccountSwitchChanged = hostWindowEvent('orca:automatic-account-switch-changed')
+const automaticAccountSwitchChanged = hostWindowEvent('loom:automatic-account-switch-changed')
 export const onAutomaticAccountSwitchChanged = automaticAccountSwitchChanged.on
 export type RuntimeClientEventSubscription = {
   unsubscribe: () => void

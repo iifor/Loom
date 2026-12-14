@@ -3,7 +3,7 @@ import './xterm-env-polyfill'
 import { Terminal, type ITerminalOptions } from '@xterm/headless'
 import { SerializeAddon } from '@xterm/addon-serialize'
 import { Unicode11Addon } from '@xterm/addon-unicode11'
-import { activateOrcaTerminalUnicodeProvider } from '../../../shared/terminal/appearance/terminal-unicode-provider'
+import { activateLoomTerminalUnicodeProvider } from '../../../shared/terminal/appearance/terminal-unicode-provider'
 import { advancePreScannedPartialEscapeTail } from '../../../shared/terminal/protocol/escape/terminal-partial-escape-tail'
 import { CONPTY_DA1_RESPONSE } from '../../../shared/terminal/protocol/queries/conpty-device-attributes'
 import { resizeLikeOwnPty } from './conpty-reflow-viewport'
@@ -110,7 +110,7 @@ export class HeadlessEmulator {
 
     // Match renderer cell widths to prevent shifted snapshot rows.
     this.terminal.loadAddon(new Unicode11Addon())
-    activateOrcaTerminalUnicodeProvider(this.terminal)
+    activateLoomTerminalUnicodeProvider(this.terminal)
 
     // Unsolicited emulator replies could race the renderer into shell input.
     this.onQueryReply = opts.onQueryReply ?? null

@@ -36,7 +36,7 @@ export type DecodedClaudeTask = {
   description?: string
   toolUseId?: string
   parentTaskId?: string
-  /** Canonical `orca orchestration` wait or worker-start command, when known from its tool call. */
+  /** Canonical `loom orchestration` wait or worker-start command, when known from its tool call. */
   orchestrationCommand?: string
   /** A foreground command still live after the call that waited on it ended: maybe running, maybe
    *  its ending was lost. A later live frame from the provider clears it. */

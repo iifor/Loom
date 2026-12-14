@@ -3,7 +3,7 @@ import type { SessionSearchHostScope } from '../../ai-vault-search/session-searc
 import { fork, spawn, type ChildProcess } from 'node:child_process'
 import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { resolveDesktopBunAotRuntimePath } from '../../../shared/runtime/desktop-bun-aot-runtime'
-import { buildOrcaInternalChildArgs } from '../../../shared/runtime/orcad-internal-child'
+import { buildLoomInternalChildArgs } from '../../../shared/runtime/loomd-internal-child'
 import { existsSync } from 'node:fs'
 import { totalmem } from 'node:os'
 import { dirname } from 'node:path'
@@ -82,7 +82,7 @@ export function spawnAiVaultServiceProcess(
     ? process.execPath
     : resolveDesktopBunAotRuntimePath()
   const child = internalRuntimeExec
-    ? spawn(internalRuntimeExec, buildOrcaInternalChildArgs('session-scanner-service-entry'), {
+    ? spawn(internalRuntimeExec, buildLoomInternalChildArgs('session-scanner-service-entry'), {
         cwd: dirname(internalRuntimeExec),
         stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
         env: { ...buildAiVaultServiceEnv(), ...inheritedWorkerCompileCacheEnv() },

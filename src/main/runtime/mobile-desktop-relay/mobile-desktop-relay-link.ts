@@ -24,7 +24,7 @@ export type OpenedRelayLink = {
 export type RelayedPhone = {
   delegatedScope?: 'runtime'
   /** Its key in the host's delegated-device sync; the device id unless set. */
-  phoneKey?: string
+  clientKey?: string
   connectionId: string
   deviceId: string
   deviceToken: string
@@ -140,8 +140,8 @@ export class RelayLink {
   }
 }
 
-export function relayedPhoneKey(phone: Pick<RelayedPhone, 'deviceId' | 'phoneKey'>): string {
-  return phone.phoneKey ?? phone.deviceId
+export function relayedClientKey(phone: Pick<RelayedPhone, 'deviceId' | 'clientKey'>): string {
+  return phone.clientKey ?? phone.deviceId
 }
 
 export function linkKey(connectionId: string, environmentId: string): string {

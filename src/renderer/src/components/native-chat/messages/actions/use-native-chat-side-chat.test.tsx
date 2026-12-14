@@ -114,7 +114,7 @@ function sendButtonFor(draft: string, sideChatOpening: boolean, sideChatSent = s
     editSession: undefined,
     isWorking: true,
     canStop: true,
-    orcaCommand: true,
+    loomCommand: true,
     sideChatOpening,
     sideChatSent
   })

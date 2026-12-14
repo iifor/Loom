@@ -1,6 +1,6 @@
 import {
   botGroupLatestOperation,
-  botGroupOrcaContinue,
+  botGroupLoomContinue,
   botGroupSendOperation,
   isBotGroupMemberSession,
   type BotGroup,
@@ -49,9 +49,9 @@ export async function groupPeerScope(
   const sent = sending.turnItemId
     ? await turnGroupOperation(groups, sessionId, reads, sending.turnItemId)
     : null
-  // A turn Orca's own continue opened serves the room request its sending turn continues.
+  // A turn Loom's own continue opened serves the room request its sending turn continues.
   const operationId =
-    submission && (botGroupOrcaContinue(submission) ? sent : botGroupSendOperation(submission))
+    submission && (botGroupLoomContinue(submission) ? sent : botGroupSendOperation(submission))
   const message = operationId ? groups.store.operationMessage(operationId) : null
   const turn = message?.turns.find(
     (turn) => turn.operationId === operationId && turn.sessionId === sessionId
@@ -330,7 +330,7 @@ export async function recordGroupWorker(
       .operationMessage(operationId)
       ?.turns.find((turn) => turn.operationId === operationId)?.sessionId
     if (sessionId) {
-      groups.runtime.notifyMessageArrived(`orca_session_id:${sessionId}`, 'message')
+      groups.runtime.notifyMessageArrived(`loom_session_id:${sessionId}`, 'message')
     }
   }
 }

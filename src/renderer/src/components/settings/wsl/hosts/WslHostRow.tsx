@@ -1,13 +1,13 @@
 import { FolderInput, TerminalSquare, Trash2 } from 'lucide-react'
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
-  ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+  LOOMD_HOST_NEWER_DEFERRAL_CODE,
+  LOOMD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
   type WslHostConnectIntent,
   type WslHostPastLiveTerminals,
   type WslHostStatus
 } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { OrcadWslDeploymentLink } from '../../../../../../shared/remote-runtime/host-catalog/wsl-host-deployment-link'
+import type { LoomdWslDeploymentLink } from '../../../../../../shared/remote-runtime/host-catalog/wsl-host-deployment-link'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -21,7 +21,7 @@ import { wslHostStatusDetailMessage } from '../../../sidebar/host-admission/wsl/
 import { Button } from '../../../ui/button'
 import { DropdownMenuItem } from '../../../ui/dropdown-menu'
 import { ConfirmStrip } from '../../runtime-environments/managed-servers/managed-server-row-content'
-import { isOrcadUncountedTerminalsDeferral } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { isLoomdUncountedTerminalsDeferral } from '../../../../../../shared/remote-runtime/loomd-lifecycle/loomd-managed-runtime'
 import { ServerListRow, ServerRowChip, type ServerRowStatus } from '../../host-rows/ServerListRow'
 import { WslMoveOrchestratorStatusLine } from '../../../wsl-move/WslMoveOrchestratorStatusLine'
 import { hasOpenWslMoveNewDistroProjects } from '../../../wsl-move/WslMoveNotFoundLine'
@@ -40,7 +40,7 @@ import {
   wslHostUpdateAnywayRequest
 } from './wsl-host-deferred-update-action'
 import { WslHostDeferredUpdateButton } from './WslHostDeferredUpdateButton'
-import { WslHostOrcaAccountNotice } from './WslHostOrcaAccountNotice'
+import { WslHostLoomAccountNotice } from './WslHostLoomAccountNotice'
 
 export function getWslHostRowStatus(
   status: WslHostStatus | undefined,
@@ -77,7 +77,7 @@ export function getWslHostRowStatus(
 }
 
 export type WslHostRowProps = {
-  environment: PublicKnownRuntimeEnvironment & { orcadDeployment: OrcadWslDeploymentLink }
+  environment: PublicKnownRuntimeEnvironment & { loomdDeployment: LoomdWslDeploymentLink }
   status: WslHostStatus | undefined
   unavailableLabel: string | null
   acceptsNewWork: boolean
@@ -96,7 +96,7 @@ export type WslHostRowProps = {
   onConnectOnLaunchChange: ((enabled: boolean) => void) | null
 }
 
-/** One WSL host in Settings → Orca servers. */
+/** One WSL host in Settings → Loom servers. */
 export function WslHostRow({
   environment,
   status,
@@ -112,18 +112,18 @@ export function WslHostRow({
   onConnectOnLaunchChange
 }: WslHostRowProps): React.JSX.Element {
   const t = useTranslate()
-  const desktopSignedIn = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'connected')
+  const desktopSignedIn = useAppStore((s) => s.loomProfileAuthStatus?.state === 'connected')
   const moveRecords = useWslMoveOrchestratorStatus((s) => s.records)
   const ready = status?.state === 'ready'
   const deferred = unavailableLabel ? null : status?.deferredUpdate
   // Started by an SSH host, not as a WSL host: a restart, not an update, fixes it.
-  const notWslHost = deferred?.code === ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE
+  const notWslHost = deferred?.code === LOOMD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE
   // A server an SSH host started can't take moved projects, so the row offers no move.
   const offersMove = !unavailableLabel && acceptsNewWork && !notWslHost
   const updateAction = wslHostDeferredUpdateAction(deferred)
   const connectDisabled =
     unavailableLabel !== null || connectingId !== null || status?.state === 'connecting'
-  const distro = environment.orcadDeployment.distro
+  const distro = environment.loomdDeployment.distro
   const moveRecord = wslMoveOrchestratorRecordFor(moveRecords, distro)
   // A done record still shows the projects a replaced distro's host could not re-take.
   const moveLine =
@@ -189,7 +189,7 @@ export function WslHostRow({
             />
           )}
           {desktopSignedIn && !unavailableLabel && ready ? (
-            <WslHostOrcaAccountNotice environmentId={environment.id} ready={ready} />
+            <WslHostLoomAccountNotice environmentId={environment.id} ready={ready} />
           ) : null}
           {/* Why: the overflow item alone went unfound (#53572); a running move's line speaks instead. */}
           {extraFooter ?? (offersMove ? <WslMoveHostRowOffer distro={distro} /> : null)}
@@ -231,12 +231,12 @@ export function WslHostRow({
         <>
           {deferred?.forceable &&
           updateAction !== 'update-keeping-terminals' &&
-          (!isOrcadUncountedTerminalsDeferral(deferred.code) ||
+          (!isLoomdUncountedTerminalsDeferral(deferred.code) ||
             deferred.incumbentVersion !== undefined) ? (
             <DropdownMenuItem
               disabled={connectingId !== null}
               onSelect={() =>
-                isOrcadUncountedTerminalsDeferral(deferred.code)
+                isLoomdUncountedTerminalsDeferral(deferred.code)
                   ? setConfirmingForceId(environment.id)
                   : void connect(environment.id, 'force')
               }
@@ -245,7 +245,7 @@ export function WslHostRow({
             </DropdownMenuItem>
           ) : null}
           {deferred &&
-          deferred.code !== ORCAD_HOST_NEWER_DEFERRAL_CODE &&
+          deferred.code !== LOOMD_HOST_NEWER_DEFERRAL_CODE &&
           !(ready && !unavailableLabel) ? (
             <DropdownMenuItem
               disabled={connectDisabled}
@@ -256,7 +256,7 @@ export function WslHostRow({
           ) : null}
           {!offersMove ? null : (
             <DropdownMenuItem
-              onSelect={() => openWslMoveDialogFor(environment.orcadDeployment.distro)}
+              onSelect={() => openWslMoveDialogFor(environment.loomdDeployment.distro)}
             >
               <FolderInput />
               {t('wslMove.entry.hostRow', 'Move projects from this distro…')}

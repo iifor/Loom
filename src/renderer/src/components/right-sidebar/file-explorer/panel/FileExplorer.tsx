@@ -260,7 +260,7 @@ function FileExplorerFiles(): React.JSX.Element {
     connectionId: activeRepo?.connectionId ?? null,
     runtimeDownloadContext: paneState.runtimeDownloadContext,
     deleteShortcutLabel: paneState.deletion.deleteShortcutLabel,
-    canOpenInOrcaBrowser: paneState.canOpenWorkspaceFileBrowserForPath,
+    canOpenInLoomBrowser: paneState.canOpenWorkspaceFileBrowserForPath,
     openNode: paneState.handlers.handleClick,
     pinNode: paneState.handlers.handleDoubleClick,
     startNewInTree: inlineInputState.startNew,
@@ -284,7 +284,7 @@ function FileExplorerFiles(): React.JSX.Element {
     <>
       <div
         ref={rowScrolling.setExplorerShellRef}
-        data-orca-explorer-shell
+        data-loom-explorer-shell
         data-selected-folder-include-glob={
           selectedNode?.isDirectory
             ? folderRelativePathToIncludeGlob(selectedNode.relativePath, worktreePath)

@@ -1,6 +1,6 @@
-// `orca mcp connect <id> --agent <agent>`: the entry Orca keeps in Grok's, Cursor's and Droid's own
-// MCP file. It asks the Orca its entry pins (ORCA_USER_DATA_PATH) which server that is for this
-// session and bridges the agent's stdio to it. It never opens Orca, and never writes to stdout
+// `loom mcp connect <id> --agent <agent>`: the entry Loom keeps in Grok's, Cursor's and Droid's own
+// MCP file. It asks the Loom its entry pins (LOOM_USER_DATA_PATH) which server that is for this
+// session and bridges the agent's stdio to it. It never opens Loom, and never writes to stdout
 // anything but the protocol: a failure is one line on stderr.
 import type { McpServerConnection } from '../../shared/mcp-servers/mcp-servers'
 import {
@@ -14,16 +14,16 @@ import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connectio
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
 import { mcpCallerWorkspace } from './mcp-caller-workspace'
 import { runMcpCommandBridge } from './mcp-command-launch'
-import { readOrcaCliVersion } from '../cli-version'
+import { readLoomCliVersion } from '../cli-version'
 import { bridgeMcpServer } from '../../main/mcp-servers/agent-files/mcp-connect-bridge'
 
 function normalizeConnectError(error: unknown): unknown {
   if (
     error instanceof RuntimeClientError &&
     error.code === 'runtime_unavailable' &&
-    error.message.startsWith('Could not read Orca runtime metadata')
+    error.message.startsWith('Could not read Loom runtime metadata')
   ) {
-    return new RuntimeClientError('runtime_unavailable', "Orca isn't running.")
+    return new RuntimeClientError('runtime_unavailable', "Loom isn't running.")
   }
   return error
 }
@@ -39,8 +39,8 @@ async function readConnection(
   }
 ): Promise<McpServerConnection> {
   if (isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
-    // Another Orca's session (its pane, chat or bot) also loads this Orca's entries from the shared
-    // file; its workspace and caller ids mean nothing here, so it gets that Orca's servers only.
+    // Another Loom's session (its pane, chat or bot) also loads this Loom's entries from the shared
+    // file; its workspace and caller ids mean nothing here, so it gets that Loom's servers only.
     return { on: false }
   }
   const botToken = readInjectedBotToken()
@@ -79,7 +79,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
   try {
     process.exitCode = await bridgeMcpServer(
       () => {
-        // Reconnects after an Orca restart use a fresh local client so ambient remote selectors don't redirect them.
+        // Reconnects after a Loom restart use a fresh local client so ambient remote selectors don't redirect them.
         const current =
           initial || client.isRemote
             ? client
@@ -87,15 +87,15 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
         initial = false
         return readConnection(current, { id, agent, cwd, given })
       },
-      readOrcaCliVersion() ?? '0.0.0',
+      readLoomCliVersion() ?? '0.0.0',
       runMcpCommandBridge,
       cwd,
       { normalizeArrayItems: agent === 'antigravity' }
     )
   } catch (error) {
-    // Orca isn't running (or can't be reached): the agent shows this server as failed to start.
+    // Loom isn't running (or can't be reached): the agent shows this server as failed to start.
     const reason = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`orca mcp connect: ${reason}\n`)
+    process.stderr.write(`loom mcp connect: ${reason}\n`)
     process.exitCode = 1
   }
 }

@@ -1,12 +1,12 @@
 const { app, BrowserWindow, contextBridge, webFrame } = require('electron')
 
 if (process.type === 'renderer') {
-  contextBridge.exposeInMainWorld('__orcaNativeZoom', {
+  contextBridge.exposeInMainWorld('__loomNativeZoom', {
     get: () => webFrame.getZoomLevel(),
     set: (level) => webFrame.setZoomLevel(level)
   })
 } else {
-  if (process.env.ORCA_BACKGROUND_LAUNCH !== '1') {
+  if (process.env.LOOM_BACKGROUND_LAUNCH !== '1') {
     throw new Error('Native proof requires background launch')
   }
   if (process.platform === 'darwin') {

@@ -20,19 +20,19 @@ type StoredOpenAiKey = {
 const OPENAI_SPEECH_TOKEN_FILE = 'openai-speech-token.enc'
 let cachedOpenAiSpeechApiKey: string | null = null
 
-function getOrcaDir(): string {
-  return join(homedir(), '.orca')
+function getLoomDir(): string {
+  return join(homedir(), '.loom')
 }
 
-async function ensureOrcaDir(): Promise<void> {
-  const dir = getOrcaDir()
+async function ensureLoomDir(): Promise<void> {
+  const dir = getLoomDir()
   if (!(await credentialFileExists(dir))) {
     await mkdir(dir, { recursive: true })
   }
 }
 
 export function getOpenAiKeyPath(): string {
-  return join(getOrcaDir(), OPENAI_SPEECH_TOKEN_FILE)
+  return join(getLoomDir(), OPENAI_SPEECH_TOKEN_FILE)
 }
 
 async function readLegacyJsonStoredOpenAiKey(): Promise<StoredOpenAiKey | null> {
@@ -58,7 +58,7 @@ export async function hasOpenAiSpeechApiKey(): Promise<boolean> {
   )
 }
 
-/** Check host decryption: orcad may not open a desktop safeStorage key even when its file exists. */
+/** Check host decryption: loomd may not open a desktop safeStorage key even when its file exists. */
 export async function canReadOpenAiSpeechApiKey(): Promise<boolean> {
   if (!(await hasOpenAiSpeechApiKey())) {
     return false
@@ -88,7 +88,7 @@ export async function saveOpenAiSpeechApiKey(apiKey: string): Promise<void> {
     if (!trimmed) {
       throw new Error('OpenAI API key is required')
     }
-    await ensureOrcaDir()
+    await ensureLoomDir()
     if (getSecretStore().isEncryptionAvailable()) {
       await stageCredentialFile(getOpenAiKeyPath(), getSecretStore().encryptString(trimmed))
       cachedOpenAiSpeechApiKey = trimmed

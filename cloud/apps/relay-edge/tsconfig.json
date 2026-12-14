@@ -15,13 +15,13 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": false,
     "paths": {
-      "@orca-cloud/relay-contract": [
+      "@loom-cloud/relay-contract": [
         "../../packages/relay-contract/src/index.ts"
       ],
-      "@orca-cloud/relay-contract/*": [
+      "@loom-cloud/relay-contract/*": [
         "../../packages/relay-contract/src/*.ts"
       ],
-      "@orca-cloud/postgres-schema": [
+      "@loom-cloud/postgres-schema": [
         "../../packages/postgres-schema/src/index.ts"
       ]
     }

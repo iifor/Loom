@@ -34,10 +34,10 @@ function buildTokenStyle(htmlStyle: Record<string, string> | undefined): string 
   }
   const parts: string[] = []
   if (light) {
-    parts.push(`--orca-hl-light:${light}`)
+    parts.push(`--loom-hl-light:${light}`)
   }
   if (dark) {
-    parts.push(`--orca-hl-dark:${dark}`)
+    parts.push(`--loom-hl-dark:${dark}`)
   }
   if (htmlStyle['font-style']) {
     parts.push(`font-style:${htmlStyle['font-style']}`)
@@ -169,7 +169,7 @@ function visitPreCode(node: Root | Element): void {
               ? {
                   type: 'element',
                   tagName: 'span',
-                  properties: { className: ['orca-hl'], style: span.style },
+                  properties: { className: ['loom-hl'], style: span.style },
                   children: [{ type: 'text', value: span.text }]
                 }
               : { type: 'text', value: span.text }

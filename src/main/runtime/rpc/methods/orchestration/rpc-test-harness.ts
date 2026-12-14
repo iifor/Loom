@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { ORCHESTRATION_FEDERATION_RELAY_METHODS } from '../../../orchestration/legacy-remote/federation-relay'
 import { ORCHESTRATION_METHODS } from './orchestration'
 import { isStreamingMethod, eraseRpcMethods, type RpcContext, type RpcMethod } from '../../core'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
@@ -6,13 +7,13 @@ import '../../../orchestration/db/contract-constants'
 import '../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../orchestration/db/dispatch-row-writer'
 import '../../../orchestration/db/attempt-outcome-projection'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { LoomRuntimeService } from '../../../loom-runtime'
 
 export const COORDINATOR_PANE_KEY = 'tab_coord:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 
 export type OrchestrationRpcState = {
   db: OrchestrationDb
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   ctx: RpcContext
   activeRunId: string | undefined
 }
@@ -21,7 +22,7 @@ export type OrchestrationRpcState = {
 export function createOrchestrationRpcHarness() {
   let db: OrchestrationDb
   let dbOpen = false
-  let runtime: OrcaRuntimeService
+  let runtime: LoomRuntimeService
   let activeRunId: string | undefined
   let databasePath = ':memory:'
 
@@ -29,13 +30,13 @@ export function createOrchestrationRpcHarness() {
 
   function setup(
     withBoundRun = true,
-    store: ConstructorParameters<typeof OrcaRuntimeService>[0] = null,
+    store: ConstructorParameters<typeof LoomRuntimeService>[0] = null,
     path = ':memory:'
   ): OrchestrationRpcState {
     databasePath = path
     db = new OrchestrationDb(path)
     dbOpen = true
-    runtime = new OrcaRuntimeService(store)
+    runtime = new LoomRuntimeService(store)
     runtime.setOrchestrationDb(db)
     vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_coord' ? coordinatorPaneKey : null
@@ -75,7 +76,10 @@ export function createOrchestrationRpcHarness() {
   }
 
   function findMethod(name: string): RpcMethod {
-    const method = eraseRpcMethods(ORCHESTRATION_METHODS).find((m) => m.name === name)
+    const method = eraseRpcMethods([
+      ...ORCHESTRATION_METHODS,
+      ...ORCHESTRATION_FEDERATION_RELAY_METHODS
+    ]).find((m) => m.name === name)
     if (!method || isStreamingMethod(method)) {
       throw new Error(`Method not found: ${name}`)
     }

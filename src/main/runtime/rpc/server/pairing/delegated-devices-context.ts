@@ -1,9 +1,9 @@
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import type { AuthenticatedMobileSocket } from '../../mobile/mobile-socket-wiring'
-import { mayMintDelegatedDevices } from './delegated-mobile-devices'
+import { mayMintDelegatedDevices } from './delegated-runtime-clients'
 import type { DeviceEntry } from './device-entry'
 
-type DelegatedDevicesContext = NonNullable<RpcDispatchStreamingOptions['delegatedMobileDevices']>
+type DelegatedDevicesContext = NonNullable<RpcDispatchStreamingOptions['delegatedRuntimeDevices']>
 
 /** Only a desktop app's own top-level pairing manages children: never a browser tab (an upgrade
  *  Origin), a session-only key or a relayed child, so none can mint itself bearer tokens. */

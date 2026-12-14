@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RpcContext } from '../../../core'
 import { GIT_TASK_FOLDER_METHODS } from './git-task-folder-methods'
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { LoomRuntimeService } from '../../../../loom-runtime'
 import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
 import type { WorktreeMeta } from '../../../../../../shared/worktree/meta-types'
 
@@ -15,10 +15,10 @@ const execFileAsync = promisify(execFile)
 async function initGitRepo(dir: string): Promise<void> {
   await fs.mkdir(dir, { recursive: true })
   await execFileAsync('git', ['init', '-b', 'task'], { cwd: dir })
-  await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], {
+  await execFileAsync('git', ['config', 'user.email', 'test@loom.local'], {
     cwd: dir
   })
-  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], {
+  await execFileAsync('git', ['config', 'user.name', 'Loom Test'], {
     cwd: dir
   })
   await fs.writeFile(path.join(dir, 'a.txt'), 'initial\n', 'utf8')
@@ -44,7 +44,7 @@ describe('Task Folder Source Control RPCs', () => {
   })
 
   async function setup(hostId: string) {
-    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-rpc-')))
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'loom-tf-rpc-')))
     tempDirs.push(root)
     const memberPath = path.join(root, 'api')
     await initGitRepo(memberPath)
@@ -111,7 +111,7 @@ describe('Task Folder Source Control RPCs', () => {
 
   it('pushes a member checkout to its remote', async () => {
     const { runtime, memberPath } = await setup('local')
-    const origin = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-origin-'))
+    const origin = await fs.mkdtemp(path.join(os.tmpdir(), 'loom-tf-origin-'))
     tempDirs.push(origin)
     await execFileAsync('git', ['init', '--bare'], { cwd: origin })
     await execFileAsync('git', ['remote', 'add', 'origin', origin], { cwd: memberPath })
@@ -178,7 +178,7 @@ describe('Task Folder Source Control RPCs', () => {
 
   it("refuses to commit or push a path that is not one of the Task Folder's members", async () => {
     const { runtime } = await setup('local')
-    const outsider = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-outsider-'))
+    const outsider = await fs.mkdtemp(path.join(os.tmpdir(), 'loom-tf-outsider-'))
     tempDirs.push(outsider)
     await initGitRepo(outsider)
     const target = { worktree: 'id:folder::task', memberRootPath: outsider }
@@ -200,8 +200,8 @@ describe('Task Folder Source Control RPCs', () => {
   })
 
   it("resolves a folder project's Task Folder through the host's own workspace lookup", async () => {
-    const anchor = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-anchor-')))
-    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-tf-task-')))
+    const anchor = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'loom-tf-anchor-')))
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'loom-tf-task-')))
     tempDirs.push(anchor, root)
     const memberPath = path.join(root, 'api')
     await initGitRepo(memberPath)
@@ -243,7 +243,7 @@ describe('Task Folder Source Control RPCs', () => {
         ]
       }
     }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LoomRuntimeService(
       partialRuntimeStore({
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),

@@ -18,7 +18,7 @@ afterEach(async () => {
 
 it.skipIf(process.platform === 'win32')('rejects a FIFO without waiting for a writer', async () => {
   invalidateAuthorizedRootsCache()
-  base = await realpath(await mkdtemp(join(tmpdir(), 'orca-runtime-fifo-')))
+  base = await realpath(await mkdtemp(join(tmpdir(), 'loom-runtime-fifo-')))
   const root = join(base, 'project')
   await mkdir(root)
   installFakeAppEnvironment({ getPath: (name) => join(base, name) })

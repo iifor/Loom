@@ -1,6 +1,6 @@
-// Drive orcad/Electron serve with paired clients and CLI; after each step compare live layout rules, client views and expected panes, plus restart/disk round trips.
-// #12723 needs SSH and is not covered. ORCA_LAYOUT_ORACLE_RECORD=1 records without failing; ORCA_LAYOUT_ORACLE_REPEAT=<n> repeats; ORCA_LAYOUT_ORACLE_HEADLESS_HOSTS=orcad,electron chooses hosts (both default).
-// Run ORCA_BACKGROUND_LAUNCH=1 SKIP_BUILD=1 pnpm exec playwright test tests/e2e/workspace-layout-oracle-headless.spec.ts --config tests/playwright.config.ts --project electron-headless --workers=1.
+// Drive loomd/Electron serve with paired clients and CLI; after each step compare live layout rules, client views and expected panes, plus restart/disk round trips.
+// #12723 needs SSH and is not covered. LOOM_LAYOUT_ORACLE_RECORD=1 records without failing; LOOM_LAYOUT_ORACLE_REPEAT=<n> repeats; LOOM_LAYOUT_ORACLE_HEADLESS_HOSTS=loomd,electron chooses hosts (both default).
+// Run LOOM_BACKGROUND_LAUNCH=1 SKIP_BUILD=1 pnpm exec playwright test tests/e2e/workspace-layout-oracle-headless.spec.ts --config tests/playwright.config.ts --project electron-headless --workers=1.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -12,12 +12,12 @@ import type {
   RuntimeTerminalSplit
 } from '../../src/shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeTerminalCreate } from '../../src/shared/terminal/runtime/runtime-terminal-create-contract'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { pickNextActiveTabAfterClose } from '../../src/shared/workspace-session/workspace-session-terminal-tab-close'
 import {
   addRepoWorktree,
   cliClient,
-  orcadNodeExecutable,
+  loomdNodeExecutable,
   pairedClient,
   startHeadlessOracleHost,
   type HeadlessHostKind,
@@ -483,10 +483,10 @@ async function runHeadlessScenario(
     writeReport(testInfo, `${kind}-${scenario.id}`, {
       durationMs: ended - started,
       findings,
-      // orcad, or Electron serve's main process.
+      // loomd, or Electron serve's main process.
       eventLoopDelay: summarizeEventLoopDelay(
         host.userDataDir,
-        kind === 'orcad' ? 'orcad' : 'main',
+        kind === 'loomd' ? 'loomd' : 'main',
         started,
         ended
       )
@@ -513,11 +513,11 @@ function writeReport(
   )
 }
 
-const REPEAT = Math.max(1, Number(process.env.ORCA_LAYOUT_ORACLE_REPEAT ?? 1))
-const RECORD_ONLY = process.env.ORCA_LAYOUT_ORACLE_RECORD === '1'
-const HOSTS = (process.env.ORCA_LAYOUT_ORACLE_HEADLESS_HOSTS ?? 'orcad,electron')
+const REPEAT = Math.max(1, Number(process.env.LOOM_LAYOUT_ORACLE_REPEAT ?? 1))
+const RECORD_ONLY = process.env.LOOM_LAYOUT_ORACLE_RECORD === '1'
+const HOSTS = (process.env.LOOM_LAYOUT_ORACLE_HEADLESS_HOSTS ?? 'loomd,electron')
   .split(',')
-  .filter((kind): kind is HeadlessHostKind => kind === 'orcad' || kind === 'electron')
+  .filter((kind): kind is HeadlessHostKind => kind === 'loomd' || kind === 'electron')
 
 for (const kind of HOSTS) {
   for (const scenario of SCENARIOS) {
@@ -525,8 +525,8 @@ for (const kind of HOSTS) {
       const suffix = REPEAT > 1 ? ` #${attempt}` : ''
       // oxlint-disable-next-line no-empty-pattern -- Each scenario owns its serve host.
       test(`headless layout oracle: ${kind} ${scenario.id}${suffix}`, async ({}, testInfo) => {
-        // The switch-on lane's e2e build has no orcad yet (census: untested, orcad in CI); run locally after pnpm build:orcad.
-        test.skip(kind === 'orcad' && !orcadNodeExecutable(), 'out/orcad is not built')
+        // The switch-on lane's e2e build has no loomd yet (census: untested, loomd in CI); run locally after pnpm build:loomd.
+        test.skip(kind === 'loomd' && !loomdNodeExecutable(), 'out/loomd is not built')
         test.setTimeout(300_000)
         const id = `headless-${kind}-${scenario.id}`
         const findings = await runHeadlessScenario(testInfo, kind, scenario)

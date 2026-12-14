@@ -1,7 +1,7 @@
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultVoiceSettings } from '../../../../shared/loom-profiles/constants'
 import { normalizePRBotAuthorOverrides } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../../shared/source-control/gitea-settings'
 import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
@@ -34,7 +34,7 @@ import { normalizeDefaultTuiAgent } from '../../../../shared/agent-launch/catalo
 import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-host/default-worktree-host'
 import { normalizeMachineName } from '../../../../shared/remote-runtime/host-metadata/machine-name'
 import { normalizeWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loom-profiles/persisted-state-types'
 import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { ONE_SHOT_MIGRATION_MARKERS } from './new-profile-cohort-seeds'
@@ -80,8 +80,6 @@ export function normalizeLoadedGlobalSettings(
     migratedAgentYoloDefaults,
     migratedAgentPermission,
     loadedCompactWorktreeCards,
-    mobilePairingCustomAddress,
-    mobilePairingCustomAddresses,
     normalizedNotifications,
     normalizedSourceControlGroupOrder
   } = profile
@@ -195,8 +193,6 @@ export function normalizeLoadedGlobalSettings(
       hasLegacyMatchTerminalSidebar(matchTerminalSidebarInputs)
     ),
     appIcon: normalizeAppIconId(parsed.settings?.appIcon),
-    mobilePairingCustomAddress,
-    mobilePairingCustomAddresses,
     machineName: normalizeMachineName(parsed.settings?.machineName),
     minimizeToTrayOnClose: parsed.settings?.minimizeToTrayOnClose === true,
     // Default-on values round-trip off-platform; macOS consumers gate the actual effect.

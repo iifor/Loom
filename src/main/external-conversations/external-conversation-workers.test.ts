@@ -475,7 +475,7 @@ describe('desktop conversation workers status counts', () => {
             id: 'toolu_worker_start',
             name: 'Bash',
             input: {
-              command: 'orca orchestration worker-start --spec "audit"',
+              command: 'loom orchestration worker-start --spec "audit"',
               run_in_background: true
             }
           },
@@ -484,7 +484,7 @@ describe('desktop conversation workers status counts', () => {
             id: 'toolu_worker_start_cmd',
             name: 'Bash',
             input: {
-              command: 'orca.cmd orchestration worker-start --spec "audit"',
+              command: 'loom.cmd orchestration worker-start --spec "audit"',
               run_in_background: true
             }
           },
@@ -492,7 +492,7 @@ describe('desktop conversation workers status counts', () => {
             type: 'tool_use',
             id: 'toolu_worker_wait',
             name: 'Bash',
-            input: { command: 'orca orchestration check --wait', run_in_background: true }
+            input: { command: 'loom orchestration check --wait', run_in_background: true }
           },
           {
             type: 'tool_use',

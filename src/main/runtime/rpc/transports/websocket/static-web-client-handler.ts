@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises'
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http'
 import { basename, extname, isAbsolute, posix, relative, resolve } from 'node:path'
 import { readBundledWebClientFiles } from '../../../../../shared/web-client/bundled-web-client-manifest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { LAYOUT_OWNER_META_NAME } from '../../../../../shared/workspace-layout/layout-owner-startup'
 
 const STATIC_WEB_ALLOWED_PATHS = new Set(['/web-index.html'])
@@ -92,7 +92,7 @@ async function handleStaticRequest(
   }
 
   // The browser client draws with its serving host's layout path; it has no other way to learn it before its modules run.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN && pathname === '/web-index.html') {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN && pathname === '/web-index.html') {
     await sendWebIndexForLayoutOwner(absolutePath, request, response)
     return
   }

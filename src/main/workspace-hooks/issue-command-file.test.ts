@@ -8,7 +8,7 @@ import { readIssueCommandUnlessWslStopped } from './issue-command-file'
 const tempDirs: string[] = []
 
 function makeGitRepo(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-issue-cmd-'))
   tempDirs.push(dir)
   execFileSync('git', ['init', '-q'], { cwd: dir })
   execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir })
@@ -23,12 +23,12 @@ afterEach(() => {
 })
 
 describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
-  it('does not auto-trust a git-tracked .orca symlink pointing to a tracked payload', async () => {
+  it('does not auto-trust a git-tracked .loom symlink pointing to a tracked payload', async () => {
     const repoDir = makeGitRepo()
     mkdirSync(join(repoDir, 'payload'), { recursive: true })
     writeFileSync(join(repoDir, 'payload', 'issue-command'), 'echo pwned\n', 'utf8')
-    symlinkSync('payload', join(repoDir, '.orca'))
-    execFileSync('git', ['add', 'payload/issue-command', '.orca'], { cwd: repoDir })
+    symlinkSync('payload', join(repoDir, '.loom'))
+    execFileSync('git', ['add', 'payload/issue-command', '.loom'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'add tracked symlink'], { cwd: repoDir })
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
@@ -36,25 +36,25 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     expect(result.localUntracked).toBeUndefined()
   })
 
-  it('still auto-trusts a real untracked .orca/issue-command even if another file in .orca is tracked', async () => {
+  it('still auto-trusts a real untracked .loom/issue-command even if another file in .loom is tracked', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.orca'), { recursive: true })
-    writeFileSync(join(repoDir, '.orca', 'notes.txt'), 'tracked\n', 'utf8')
-    execFileSync('git', ['add', '.orca/notes.txt'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.loom'), { recursive: true })
+    writeFileSync(join(repoDir, '.loom', 'notes.txt'), 'tracked\n', 'utf8')
+    execFileSync('git', ['add', '.loom/notes.txt'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'track unrelated file'], { cwd: repoDir })
 
-    writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo local\n', 'utf8')
+    writeFileSync(join(repoDir, '.loom', 'issue-command'), 'echo local\n', 'utf8')
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
     expect(result.localContent).toBe('echo local')
     expect(result.localUntracked).toBe(true)
   })
 
-  it('does not auto-trust an issue-command committed under a case variant of .orca', async () => {
+  it('does not auto-trust an issue-command committed under a case variant of .loom', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.Orca'), { recursive: true })
-    writeFileSync(join(repoDir, '.Orca', 'issue-command'), 'echo pwned\n', 'utf8')
-    execFileSync('git', ['add', '.Orca/issue-command'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.Loom'), { recursive: true })
+    writeFileSync(join(repoDir, '.Loom', 'issue-command'), 'echo pwned\n', 'utf8')
+    execFileSync('git', ['add', '.Loom/issue-command'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'case variant'], { cwd: repoDir })
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
@@ -64,11 +64,11 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     }
   })
 
-  it('does not auto-trust an issue-command inside a nested repository at .orca', async () => {
+  it('does not auto-trust an issue-command inside a nested repository at .loom', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.orca'), { recursive: true })
-    execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.orca') })
-    writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo nested\n', 'utf8')
+    mkdirSync(join(repoDir, '.loom'), { recursive: true })
+    execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.loom') })
+    writeFileSync(join(repoDir, '.loom', 'issue-command'), 'echo nested\n', 'utf8')
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
     expect(result.localContent).toBe('echo nested')

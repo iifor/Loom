@@ -1,9 +1,9 @@
 import type { ApplyLayoutResult, PtyLayoutTarget } from '../layout/terminal-layout-state'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { OrcaRuntimeWithGetOrchestrationDispatchAuthority } from './terminal-orchestration-authority'
+import { LoomRuntimeWithGetOrchestrationDispatchAuthority } from './terminal-orchestration-authority'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
-export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRuntimeWithGetOrchestrationDispatchAuthority {
+export abstract class LoomRuntimeWithHasRecentTerminalOutputPath extends LoomRuntimeWithGetOrchestrationDispatchAuthority {
   protected abstract enqueueLayout(
     ptyId: string,
     target: PtyLayoutTarget

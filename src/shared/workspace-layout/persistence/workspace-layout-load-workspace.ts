@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { checkRunDetailsOwnerScope } from '../../source-control/checks/check-run-details-owner-scope'
 import type { Tab } from '../tab-groups/tab-types'
 import { normalizeLegacyChatGroupReferences } from './legacy-chat-tab-group-references'
@@ -65,7 +65,7 @@ function loadPanes(
 ): LayoutTerminalTab {
   const stored = session.terminalLayoutsByTabId?.[tab.entityId] ?? legacyLayout(row, args)
   // Match window restore: one pane per terminal; discard lone-pane titles that repeat the tab name.
-  const layout = ORCA_LAYOUT_OWNER_IS_MAIN
+  const layout = LOOM_LAYOUT_OWNER_IS_MAIN
     ? sanitizeTerminalLayoutPaneTitles(normalizeTerminalLayoutPtyOwnership(stored).snapshot, {
         ...row,
         // The tab-bar label is live; it also fills a missing quick-command label.
@@ -225,7 +225,7 @@ export function loadWorkspace(
     }
     workspace.editorViews = editorViews
   }
-  const heldEmpty = ORCA_LAYOUT_OWNER_IS_MAIN ? args.context.emptyGroupsOf?.(key) : undefined
+  const heldEmpty = LOOM_LAYOUT_OWNER_IS_MAIN ? args.context.emptyGroupsOf?.(key) : undefined
   return placeHeldEmptyGroups(workspace, heldEmpty).workspace
 }
 

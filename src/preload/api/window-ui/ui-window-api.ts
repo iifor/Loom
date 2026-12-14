@@ -41,7 +41,7 @@ export type UiWindowApi = {
     agentSessionAttachment?: AgentSessionAttachmentClipboardTarget
   }) => Promise<string>
   clipboardHasImage: () => Promise<boolean | null>
-  /** Only files inside Orca's paste folder count as kept. */
+  /** Only files inside Loom's paste folder count as kept. */
   restoreNativeChatPastes: (
     paths: string[]
   ) => Promise<{ path: string; kept: boolean; exists: boolean }[]>

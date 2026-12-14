@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import type { PeerMailRelay, PeerServerAnswerStatus } from './peer-mail-relay'
 
@@ -9,7 +9,7 @@ export class LazyPeerMailRelay {
   private generation = 0
 
   constructor(
-    private readonly runtime: OrcaRuntimeService,
+    private readonly runtime: LoomRuntimeService,
     private readonly getTransport: () => OrchestrationEnvironmentTransport | null
   ) {}
 

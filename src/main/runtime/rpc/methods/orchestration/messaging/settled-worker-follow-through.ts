@@ -1,5 +1,5 @@
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import { parseLoomSessionAddress } from '../../../../../../shared/agent-session/identity/loom-session-address'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
   clearFollowUpMail,
@@ -15,7 +15,7 @@ import {
   peerCoordinatorCaller,
   type OrchestrationEntryCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
-import { resolveOrcaSessionParty } from '../../../../orchestration/addressing/orchestration-party'
+import { resolveLoomSessionParty } from '../../../../orchestration/addressing/orchestration-party'
 import { readStructuredAgentSessionRecord } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { createHash } from 'node:crypto'
 import { escalateWorkerFailure } from '../../../../orchestration/workers/reports/worker-failure-escalation'
@@ -34,7 +34,7 @@ import { failedWorkerChatAttachment } from '../../../../orchestration/db/worker-
 
 /** After a report settles (or replays): save the worker's conversation, then continue mail it never read. */
 export function followThroughWorkerReport(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   dispatchId: string | undefined
 ): void {
@@ -48,7 +48,7 @@ export function followThroughWorkerReport(
 /** Mail the worker never read before it reported is not lost: it goes to the worker's newer Dispatch,
  *  or becomes one, as a send after the report would. Its report marked it, so a restart resumes this. */
 export function continueUnreadWorkerMail(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   dispatchId: string
 ): void {
@@ -70,7 +70,7 @@ const CHAT_FOLLOW_UP_TASK = {
 }
 
 async function continueUnreadMail(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   dispatchId: string
 ): Promise<void> {
@@ -95,12 +95,12 @@ async function continueUnreadMail(
         runtime,
         db,
         dispatchId,
-        'Orca restarted while its follow-up was starting'
+        'Loom restarted while its follow-up was starting'
       )
       return
     }
     // Interrupted before it placed an agent, so nothing runs and the start can be retried.
-    db.failWorkerStart(dispatchId, worker.stage, 'Orca restarted before this follow-up started.')
+    db.failWorkerStart(dispatchId, worker.stage, 'Loom restarted before this follow-up started.')
   }
   if (custodyOf(db, dispatchId) === 'reported' && !hasNewUnreadFollowUpMail(db, dispatchId)) {
     // Kept marked, so the coordinator's next send carries it; another short Task would only repeat this one.
@@ -176,7 +176,7 @@ function custodyOf(
 /** Mail held anywhere in a worker's lineage follows its newest follow-up: delivered once that one is ready or
  *  has reported, kept unread on it with one notice when its start failed (so the next send takes it). */
 export function passHeldWorkerMail(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   followUpId: string
 ): void {
@@ -243,7 +243,7 @@ export function passHeldWorkerMail(
 
 /** Nothing is lost silently: the coordinator hears that its mail did not reach the worker, once per batch. */
 function noticeUnreadMailNotContinued(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   dispatchId: string,
   reason: string
@@ -264,7 +264,7 @@ function noticeUnreadMailNotContinued(
       mailbox: () => dispatchReportMailbox(db, dispatch),
       describe: (task) => ({
         subject: 'Mail did not reach the finished worker',
-        body: `Orca could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
+        body: `Loom could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
       }),
       payload: { dispatchId, reason }
     },
@@ -288,7 +288,7 @@ export function settledDispatchId(receipt: unknown): string | undefined {
 
 /** After the open returns, so continuing a worker can use the database it is opening. */
 export function continueRestoredWorkerMailSoon(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   isCurrent: () => boolean
 ): void {
@@ -301,7 +301,7 @@ export function continueRestoredWorkerMailSoon(
 
 /** At startup: continue what a restart interrupted between a report and its follow-up. */
 export function continueAllUnreadWorkerMail(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb
 ): void {
   try {
@@ -315,7 +315,7 @@ export function continueAllUnreadWorkerMail(
   }
 }
 
-/** The sender continues as itself: a session as its session, a paired Orca as the coordinator of its Run. */
+/** The sender continues as itself: a session as its session, a paired Loom as the coordinator of its Run. */
 function senderCaller(
   db: OrchestrationDb,
   message: { from_handle: string; run_id: string }
@@ -325,11 +325,11 @@ function senderCaller(
     return peerCoordinatorCaller(peerRun)
   }
   const from = message.from_handle
-  const sessionId = parseOrcaSessionAddress(from)
+  const sessionId = parseLoomSessionAddress(from)
   const record = sessionId ? readStructuredAgentSessionRecord(sessionId) : null
   return sessionId && record
     ? {
-        ...resolveOrcaSessionParty(sessionId, db),
+        ...resolveLoomSessionParty(sessionId, db),
         sessionId,
         workspaceId: record.location.workspaceId
       }

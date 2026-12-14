@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toSshExecutionHostId,
@@ -8,12 +8,12 @@ import {
 import { WorkspaceLayoutStream } from './workspace-layout-stream'
 import { TerminalSurfaceIndex } from './terminal-surface-index'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import { rowShareRef } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-slice'
 import {
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../layout/orca-runtime-layout-owner-start-fixture'
+} from '../layout/loom-runtime-layout-owner-start-fixture'
 import {
   bindPaneFirst,
   closeTabFirst,
@@ -73,7 +73,7 @@ function makeLeafRecord(tabId: string, leafId: string, ptyId: string | null): Ru
 }
 
 describe('switch-on graph installs and title authority', () => {
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'scopes session title authority and status membership across steady syncs, ownership flips, and renderer-owned changes',
     async () => {
       const { runtime } = setupLayoutOwnerRuntime()
@@ -124,7 +124,7 @@ describe('switch-on graph installs and title authority', () => {
         internal.captureSessionTitleAuthority().get(RENDERER_WT)?.has(`${TAB_R}::${LEAF_R}`)
       ).toBe(true)
 
-      const prevOracle = process.env.ORCA_LAYOUT_CACHE_ORACLE
+      const prevOracle = process.env.LOOM_LAYOUT_CACHE_ORACLE
       // Without the oracle forcing a full recompute for verification, steady syncs must stay scoped.
       const captureSpy = vi.spyOn(internal, 'captureSessionTitleAuthority')
 
@@ -161,7 +161,7 @@ describe('switch-on graph installs and title authority', () => {
       )
 
       // Ownership flip and non-main retirement under the full-recompute oracle.
-      process.env.ORCA_LAYOUT_CACHE_ORACLE = '1'
+      process.env.LOOM_LAYOUT_CACHE_ORACLE = '1'
       try {
         // Close the last main-owned tab so WORKTREE_ID leaves ownedWorkspaces, then add a new one.
         closeTabFirst(runtime, { worktreeId: WORKTREE_ID, tabId: TAB_A })
@@ -204,15 +204,15 @@ describe('switch-on graph installs and title authority', () => {
         expect(runtime.mobileSessionTabsByWorktree.has(WORKTREE_ID)).toBe(true)
       } finally {
         if (prevOracle === undefined) {
-          delete process.env.ORCA_LAYOUT_CACHE_ORACLE
+          delete process.env.LOOM_LAYOUT_CACHE_ORACLE
         } else {
-          process.env.ORCA_LAYOUT_CACHE_ORACLE = prevOracle
+          process.env.LOOM_LAYOUT_CACHE_ORACLE = prevOracle
         }
       }
     }
   )
 
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'drains pending rows in terminalRegistered and skips redundant republish on duplicate registerPty or queued microtask',
     async () => {
       const { runtime } = setupLayoutOwnerRuntime()
@@ -425,7 +425,7 @@ describe('switch-on graph installs and title authority', () => {
     }
   })
 
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'TerminalSurfaceIndex.invalidateRouting preserves cached surfaces when routes are unchanged and invalidates when a workspace route, host list, catalog, or listing token changes',
     () => {
       const stateListeners = new Set<(domains?: readonly string[]) => void>()
@@ -520,7 +520,7 @@ describe('switch-on graph installs and title authority', () => {
     }
   )
 
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'scoped session title authority touches worktrees whose main ownership flips without a snapshot write',
     async () => {
       const { runtime } = setupLayoutOwnerRuntime()

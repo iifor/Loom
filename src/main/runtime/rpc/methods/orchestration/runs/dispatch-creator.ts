@@ -5,14 +5,14 @@ import {
   sessionCallerOf,
   type OrchestrationEntryCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import { orchestrationCallerIdentity } from './run-scope'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
 
 /** The creator a new Dispatch or coordinator Run is made from, with whose work it is
  *  (`dispatchStarterOf`), stamped on the row once: the one place a Run's starter is decided. */
 export function startingDispatchCreator(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   callerHandle: string | undefined,
   callerSession: OrchestrationEntryCaller | undefined,
   callerScope: RpcCallerScope | undefined
@@ -26,7 +26,7 @@ export function startingDispatchCreator(
 
 /** Use runtime-attested pane/incarnation for nesting identity; remote attachment matching requires the exact process and params are untrusted. */
 export function resolveDispatchCreator(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   callerHandle: string | undefined,
   callerSession: OrchestrationEntryCaller | undefined
 ): DispatchCreator {
@@ -49,9 +49,9 @@ export function resolveDispatchCreator(
       ? { turnSource: 'connector' as const }
       : {}
   if (caller.terminalHandle === null) {
-    // A handle-less session: its Orca session id is its whole identity.
-    return caller.orcaSessionId
-      ? { kind: 'session', orcaSessionId: caller.orcaSessionId, ...turnSource }
+    // A handle-less session: its Loom session id is its whole identity.
+    return caller.loomSessionId
+      ? { kind: 'session', loomSessionId: caller.loomSessionId, ...turnSource }
       : { kind: 'system' }
   }
   const authority = runtime.getOrchestrationDispatchAuthority?.(caller.terminalHandle)
@@ -64,7 +64,7 @@ export function resolveDispatchCreator(
       runtime.getTerminalPaneKey(caller.terminalHandle) ??
       undefined,
     processIncarnation: authority?.processIncarnation ?? undefined,
-    ...(caller.orcaSessionId ? { orcaSessionId: caller.orcaSessionId } : {}),
+    ...(caller.loomSessionId ? { loomSessionId: caller.loomSessionId } : {}),
     ...turnSource
   }
 }

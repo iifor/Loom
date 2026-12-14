@@ -18,13 +18,13 @@ import {
 } from '../lifecycle/daemon-provider-state'
 import { DaemonPtyRouter } from './daemon-pty-router'
 import { DrainedLegacyRetirementMonitor } from './daemon-legacy-idle-retirement'
-import { createRelayCensusDaemon } from '../../../orcad/daemon/orcad-relay-census.test-fixture'
-import { retireOrcadDaemonIfIdle } from '../../../orcad/daemon/orcad-daemon-retirement'
+import { createRelayCensusDaemon } from '../../../loomd/daemon/loomd-relay-census.test-fixture'
+import { retireLoomdDaemonIfIdle } from '../../../loomd/daemon/loomd-daemon-retirement'
 import {
-  countOrcadTerminals,
-  describeOrcadLiveWork,
-  OrcadTerminalCensusSchema
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+  countLoomdTerminals,
+  describeLoomdLiveWork,
+  LoomdTerminalCensusSchema
+} from '../../../../shared/remote-runtime/loomd-lifecycle/loomd-terminal-census'
 
 const cleanups: (() => Promise<void>)[] = []
 async function daemon(...options: Parameters<typeof createRelayCensusDaemon>) {
@@ -56,7 +56,7 @@ afterEach(async () => {
 })
 
 describe.skipIf(process.platform === 'win32')('daemon retirement receipts and relay counts', () => {
-  it.each(['Orca quit', 'orcad host stop'] as const)(
+  it.each(['Loom quit', 'loomd host stop'] as const)(
     'retires a Windows-retained legacy generation on %s',
     async (stop) => {
       const current = await (await daemon()).start()
@@ -78,9 +78,9 @@ describe.skipIf(process.platform === 'win32')('daemon retirement receipts and re
       // Await the real checks, including their inventory and retirement RPCs.
       await Promise.all(checks)
       expect(router.getLegacyAdapters()).toEqual([legacy.adapter])
-      await (stop === 'Orca quit'
+      await (stop === 'Loom quit'
         ? router.disconnectOnly()
-        : expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' }))
+        : expect(retireLoomdDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' }))
       await expect(legacy.idled).resolves.toBeUndefined()
       await expect(current.idled).resolves.toBeUndefined()
       platform.mockRestore()
@@ -430,30 +430,30 @@ describe.skipIf(process.platform === 'win32')('daemon retirement receipts and re
   })
 
   it('computes compatible terminal counts and descriptions when liveRelays is absent or present', () => {
-    const legacyCensus = OrcadTerminalCensusSchema.parse({
+    const legacyCensus = LoomdTerminalCensusSchema.parse({
       liveSessions: 3,
       startedSinceActivation: 0,
       daemonProtocolVersion: PROTOCOL_VERSION
     })
-    expect(countOrcadTerminals(legacyCensus)).toBe(3)
-    expect(describeOrcadLiveWork(3)).toBe('3 live terminals')
+    expect(countLoomdTerminals(legacyCensus)).toBe(3)
+    expect(describeLoomdLiveWork(3)).toBe('3 live terminals')
 
-    const relayCensus = OrcadTerminalCensusSchema.parse({
+    const relayCensus = LoomdTerminalCensusSchema.parse({
       liveSessions: 3,
       liveRelays: 2,
       startedSinceActivation: 0,
       daemonProtocolVersion: PROTOCOL_VERSION
     })
-    expect(countOrcadTerminals(relayCensus)).toBe(1)
-    expect(describeOrcadLiveWork(3, 2)).toBe('1 live terminal and 2 kept chats')
-    expect(describeOrcadLiveWork(1, 1)).toBe('1 kept chat')
+    expect(countLoomdTerminals(relayCensus)).toBe(1)
+    expect(describeLoomdLiveWork(3, 2)).toBe('1 live terminal and 2 kept chats')
+    expect(describeLoomdLiveWork(1, 1)).toBe('1 kept chat')
 
-    const unknownCensus = OrcadTerminalCensusSchema.parse({
+    const unknownCensus = LoomdTerminalCensusSchema.parse({
       liveSessions: null,
       liveRelays: null,
       startedSinceActivation: null,
       daemonProtocolVersion: null
     })
-    expect(countOrcadTerminals(unknownCensus)).toBeNull()
+    expect(countLoomdTerminals(unknownCensus)).toBeNull()
   })
 })

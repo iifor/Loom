@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SleepingAgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../../terminal/layout/orca-runtime-layout-owner-start-fixture'
+} from '../../terminal/layout/loom-runtime-layout-owner-start-fixture'
 import { committingSpawn } from '../../terminal/layout/bind-first-pane.test-fixture'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 async function setupSwitchOffRuntime() {
@@ -61,7 +61,7 @@ async function setupSwitchOffRuntime() {
 
 describe('switch-off parity: activateMobileSessionTab', () => {
   it('does not materialize/respawn an already-ready window tab whose persisted store binding lags behind the live PTY', async () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     const { runtime, store, live, spawn } = await setupSwitchOffRuntime()
     const created = await runtime.createTerminal(`id:${WORKTREE_ID}`, {})
     const tabId = created.tabId!
@@ -111,7 +111,7 @@ describe('switch-off parity: activateMobileSessionTab', () => {
   })
 
   it('does not stall ready-tab activation behind an in-flight worktree sleep lock', async () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     const { runtime, stops } = await setupSwitchOffRuntime()
     const first = await runtime.createTerminal(`id:${WORKTREE_ID}`, {})
     const tabId = first.tabId!

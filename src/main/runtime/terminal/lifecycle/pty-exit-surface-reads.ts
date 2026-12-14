@@ -1,13 +1,13 @@
-import { OrcaRuntimeWithOnClientDisconnected } from '../layout/terminal-client-disconnect'
+import { LoomRuntimeWithOnClientDisconnected } from '../layout/terminal-client-disconnect'
 import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 
 import { closedPaneOfExitedPty, type ClosedPaneOfExit } from './closed-pane-of-exited-pty'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import type { RuntimeTerminalResolvePane } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 
-export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClientDisconnected {
+export abstract class RuntimePtyExitSurfaceReads extends LoomRuntimeWithOnClientDisconnected {
   abstract resolveTerminalPane(paneKey: string): RuntimeTerminalResolvePane
 
   /** Another process, or a later incarnation of this one, already runs in the pane; with no
@@ -41,7 +41,7 @@ export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClient
     pty: RuntimePtyWorktreeRecord | undefined,
     exitIncarnationId: PtyIncarnationId | undefined
   ): ClosedPaneOfExit | null {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN || !pty || this.paneOfPty(pty).paneKey) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN || !pty || this.paneOfPty(pty).paneKey) {
       return null
     }
     return closedPaneOfExitedPty(

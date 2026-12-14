@@ -13,10 +13,10 @@ import { installGoogleConnect } from '../../google/google-connect-slot'
 import { setRuntimeBrowserCommandsFactory } from '../browser/installation/runtime-browser-commands-factory'
 import { setRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 import { setDesktopBrowserBridgeHostEnabled } from '../desktop-browser-bridge/desktop-browser-bridge-registry'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { LoomRuntimeService } from '../loom-runtime'
 
 const savedEnv = {
-  ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL: process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL
+  LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL: process.env.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL
 }
 
 const originalPlatform = process.platform
@@ -29,20 +29,20 @@ afterEach(() => {
   setRuntimeDesktopSurface(null)
   installGoogleConnect(null)
   setDesktopBrowserBridgeHostEnabled(false)
-  if (savedEnv.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === undefined) {
-    delete process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL
+  if (savedEnv.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL === undefined) {
+    delete process.env.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL
   } else {
-    process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL =
-      savedEnv.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL
+    process.env.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL =
+      savedEnv.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL
   }
 })
 
-describe('OrcaRuntimeWithGetStatus capability cache', () => {
+describe('LoomRuntimeWithGetStatus capability cache', () => {
   it('reuses cached capabilities when unchanged and matches a fresh runtime across capability toggles', () => {
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoomRuntimeService(null)
 
     const assertMatchesFresh = () => {
-      const fresh = new OrcaRuntimeService(null)
+      const fresh = new LoomRuntimeService(null)
       expect(runtime.getStatus().capabilities).toEqual(fresh.getStatus().capabilities)
     }
 
@@ -53,7 +53,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
     expect(first).toContain(MCP_SERVERS_RUNTIME_CAPABILITY)
     assertMatchesFresh()
 
-    process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL = '1'
+    process.env.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL = '1'
     expect(runtime.getStatus().capabilities).not.toContain(REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY)
     assertMatchesFresh()
 
@@ -90,7 +90,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only capability flags are queried via getStatus().
     const commands = proxy as never
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoomRuntimeService(null)
 
     // A plain desktop can host pages in any of its own profiles, so it still advertises the switch.
     setRuntimeBrowserCommandsFactory(() => commands, { clientHosting: true })
@@ -98,7 +98,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
       BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY
     )
 
-    // orcad lists its engine's profiles but refuses every non-Default one for a desktop-hosted page.
+    // loomd lists its engine's profiles but refuses every non-Default one for a desktop-hosted page.
     setRuntimeBrowserCommandsFactory(() => commands, {
       headless: true,
       clientHostingWithoutEngine: true,
@@ -108,7 +108,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
     expect(status.capabilities).toContain('browser.clientHost.v1')
     expect(status.capabilities).toContain(BROWSER_FLOATING_WORKSPACE_RUNTIME_CAPABILITY)
     expect(status.capabilities).not.toContain(BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY)
-    expect(new OrcaRuntimeService(null).getStatus().capabilities).toEqual(status.capabilities)
+    expect(new LoomRuntimeService(null).getStatus().capabilities).toEqual(status.capabilities)
 
     // The engine can still be starting when status is read; client hosting stays static, so the switch must too.
     setRuntimeBrowserCommandsFactory(() => commands, {
@@ -131,7 +131,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
       getSettings: () => ({ terminalWindowsShell: 'git-bash' }) as never
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: getStatus() only calls store.getSettings() on the injected RuntimeStore.
-    const runtime = new OrcaRuntimeService(store as never)
+    const runtime = new LoomRuntimeService(store as never)
 
     const status = runtime.getStatus()
     expect(status.terminalWindowsShell).toBe('powershell.exe')
@@ -152,7 +152,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
       getSettings: () => ({ floatingTerminalEnabled }) as never
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: getStatus() only calls store.getSettings() on the injected RuntimeStore.
-    const runtime = new OrcaRuntimeService(store as never)
+    const runtime = new LoomRuntimeService(store as never)
     runtime.attachWindow(1)
 
     expect(runtime.getStatus().capabilities).not.toContain(

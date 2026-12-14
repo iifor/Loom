@@ -25,7 +25,7 @@ const PLAIN_NODE_ENTRY_NAMES = [
   'session-scanner-service-entry',
   'computer-sidecar',
   'wsl-transcript-fs-process-entry',
-  'orcad/orcad-local-serve-selection-entry',
+  'loomd/loomd-local-serve-selection-entry',
   // ELECTRON_RUN_AS_NODE plugin worker host; it now bundles sucrase for TypeScript workers.
   'plugin-host-entry',
   ...CLI_MAIN_ENTRY_NAMES
@@ -128,7 +128,7 @@ function assertNoElectronRequire(
 
 // Relocated Windows daemon copies only these packages; other bare requires cause silent fallback to an unrelocated daemon that updates kill.
 const DAEMON_HOST_MIRRORED_PACKAGES = [
-  '@orca/process-host',
+  '@loom/process-host',
   'node-pty',
   '@vscode/windows-process-tree'
 ]
@@ -270,7 +270,7 @@ export function createPlainNodeEntryGuardPlugin(
   let daemonOutputDir: string | undefined
 
   return {
-    name: 'orca-plain-node-entry-guard',
+    name: 'loom-plain-node-entry-guard',
     buildStart(options: NormalizedInputOptions) {
       assertEntryNamesAreRollupInputs(options.input)
     },

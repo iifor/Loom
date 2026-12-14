@@ -1,10 +1,10 @@
 import { isAbsolute } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
 
-export const ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV = 'ORCA_DESKTOP_BUN_AOT_RUNTIME'
-export const ORCA_DISABLE_BUN_AOT_RUNTIME_ENV = 'ORCA_DISABLE_BUN_AOT_RUNTIME'
+export const LOOM_DESKTOP_BUN_AOT_RUNTIME_ENV = 'LOOM_DESKTOP_BUN_AOT_RUNTIME'
+export const LOOM_DISABLE_BUN_AOT_RUNTIME_ENV = 'LOOM_DISABLE_BUN_AOT_RUNTIME'
 
-const INSTALLED_PATH_SLOT = Symbol.for('orca.runtime.installedBunAotPath')
+const INSTALLED_PATH_SLOT = Symbol.for('loom.runtime.installedBunAotPath')
 
 type InstalledSlot = { [INSTALLED_PATH_SLOT]?: string | null }
 
@@ -23,14 +23,14 @@ export function getInstalledBunAotRuntimePath(): string | null {
 }
 
 /**
- * Resolves the compiled multi-dispatch `orca-runtime` Bun AOT binary for Desktop helper processes
+ * Resolves the compiled multi-dispatch `loom-runtime` Bun AOT binary for Desktop helper processes
  * (`daemon-entry`, `daemon-relay-entry`, `session-scanner-service-entry`, `computer-sidecar`,
- * `backend-entry`). Respects `ORCA_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
+ * `backend-entry`). Respects `LOOM_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
  */
 export function resolveDesktopBunAotRuntimePath(
   env: NodeJS.ProcessEnv = process.env
 ): string | null {
-  if (env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV] === '1') {
+  if (env[LOOM_DISABLE_BUN_AOT_RUNTIME_ENV] === '1') {
     return null
   }
   const installed = getInstalledBunAotRuntimePath()
@@ -40,7 +40,7 @@ export function resolveDesktopBunAotRuntimePath(
   if (hasAppEnvironment() && getAppEnvironment().isPackaged()) {
     return null
   }
-  const configured = env[ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV]?.trim()
+  const configured = env[LOOM_DESKTOP_BUN_AOT_RUNTIME_ENV]?.trim()
   if (!configured || !isAbsolute(configured)) {
     return null
   }

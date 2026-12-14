@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithAgentPromptRequestCorrelation } from '../input/orca-runtime-agent-prompt-request-correlation'
+import { LoomRuntimeWithAgentPromptRequestCorrelation } from '../input/loom-runtime-agent-prompt-request-correlation'
 import type { RuntimeTerminalAgentStatusSnapshot } from '../query/runtime-terminal-agent-status-query'
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
 import type { RuntimeTerminalWaitBlockedReason } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
@@ -34,11 +34,11 @@ import { isPtyActivelyTyping, type PtyDeliveryHold } from './terminal-delivery-h
 import { isHeadlessScreenLagging } from './blocked-tail-screen-clear'
 
 export type TerminalWaitPermissionInputs = ReturnType<
-  OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission['getTerminalWaitPermissionInputs']
+  LoomRuntimeWithResolveAuthoritativeTerminalWaitPermission['getTerminalWaitPermissionInputs']
 >
 
 export type TerminalWaitStatusEvidence = Parameters<
-  OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission['resolveAuthoritativeTerminalWaitPermission']
+  LoomRuntimeWithResolveAuthoritativeTerminalWaitPermission['resolveAuthoritativeTerminalWaitPermission']
 >[1]
 
 export type TerminalInteractiveWaitEvidence = {
@@ -48,7 +48,7 @@ export type TerminalInteractiveWaitEvidence = {
   unconfirmed: boolean
 }
 
-export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission extends OrcaRuntimeWithAgentPromptRequestCorrelation {
+export abstract class LoomRuntimeWithResolveAuthoritativeTerminalWaitPermission extends LoomRuntimeWithAgentPromptRequestCorrelation {
   readOpenCodeStartupPromptOwner(ptyId: string, incarnationId: string, launchToken: string) {
     const pty = this.ptysById.get(ptyId)
     if (!pty || pty.incarnationId !== incarnationId) {

@@ -1,12 +1,12 @@
-// Inspects raw agent MCP config entries for tool restrictions and Orca-owned stdio bridges,
-// including entries carrying user-added flags or filters that Orca intentionally refuses to import.
+// Inspects raw agent MCP config entries for tool restrictions and Loom-owned stdio bridges,
+// including entries carrying user-added flags or filters that Loom intentionally refuses to import.
 import {
   agentMcpConfigEntryDisabled,
-  hasOrcaBridgeWords,
+  hasLoomBridgeWords,
   type AgentMcpConfigDialect
 } from './agent-mcp-config-entry'
 
-export type RawOrcaBridgeEntry = {
+export type RawLoomBridgeEntry = {
   env?: Record<string, string>
   disabled: boolean
   restricted: boolean
@@ -53,13 +53,13 @@ function stringEntries(value: unknown): Record<string, string> | undefined {
 }
 
 /**
- * Recognizes an Orca-owned stdio bridge entry even when the user added fields Orca won't import
+ * Recognizes a Loom-owned stdio bridge entry even when the user added fields Loom won't import
  * (such as `disabledTools` or `enabledTools`), so delivery can keep its disable/filter intact.
  */
-export function rawOrcaBridgeEntry(
+export function rawLoomBridgeEntry(
   raw: unknown,
   dialect: AgentMcpConfigDialect
-): RawOrcaBridgeEntry | null {
+): RawLoomBridgeEntry | null {
   const entry = record(raw)
   if (!entry) {
     return null
@@ -91,7 +91,7 @@ export function rawOrcaBridgeEntry(
     words = [entry.command, ...args]
     env = stringEntries(entry.env)
   }
-  if (env?.ORCA_USER_DATA_PATH === undefined && !hasOrcaBridgeWords(words)) {
+  if (env?.LOOM_USER_DATA_PATH === undefined && !hasLoomBridgeWords(words)) {
     return null
   }
   return {

@@ -299,7 +299,7 @@ export async function importTerminalHostHandover(
   }
 
   access.onAdoptedSessionsAdded?.(adoptedForGate.filter((e) => access.sessions.has(e.sessionId)))
-  // Drain every byte and exit event buffered by orca-terminal-host during the handover window.
+  // Drain every byte and exit event buffered by loom-terminal-host during the handover window.
   await rustClient.resumeStream()
   await rm(bundlePath, { force: true }).catch(() => {})
   return { importedCount }

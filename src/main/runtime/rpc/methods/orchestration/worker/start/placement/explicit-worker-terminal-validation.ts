@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../../loom-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { refuseUnmatchedWorkerSelector } from '../worker-start-selector-refusal'
 import { isPeerCaller } from '../../../../../../orchestration/addressing/orchestration-caller-identity'
@@ -8,8 +8,8 @@ import type {
   OrchestrationPartyIdentity as OrchestrationParty
 } from '../../../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
-import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
-import { formatOrcaSessionAddress } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+import type { LoomSessionId } from '../../../../../../../../shared/agent-session/identity/loom-session-address'
+import { formatLoomSessionAddress } from '../../../../../../../../shared/agent-session/identity/loom-session-address'
 import {
   admitChatAssignee,
   chatAssigneeOf,
@@ -18,7 +18,7 @@ import {
 
 /** Before any effects, refuse coordinator self-assignment, foreign-workspace panes and terminals without agents. */
 export async function assertExplicitWorkerTerminalUsable(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   terminal: string
   from: string
   coordinator: OrchestrationCallerIdentity | null
@@ -32,7 +32,7 @@ export async function assertExplicitWorkerTerminalUsable(args: {
   const targetPane = runtime.getTerminalPaneKey(terminal)
   const callerPane = coordinator?.paneKey ?? runtime.getTerminalPaneKey(from)
   // Structured coordinators may have no showable terminal; compare their handle/pane identity, or session address for handle-less callers.
-  // A paired Orca's coordinator has no terminal here either; its address is its handle.
+  // A paired Loom's coordinator has no terminal here either; its address is its handle.
   const coordinatorHandle =
     coordinator?.terminalHandle === null || isPeerCaller(coordinator)
       ? coordinator.address
@@ -88,7 +88,7 @@ export async function assertExplicitWorkerTerminalUsable(args: {
 
 /** `--terminal` without `--worktree` starts where that terminal or chat already is, not in the caller's workspace. */
 export async function explicitWorkerWorkspace(
-  runtime: Pick<OrcaRuntimeService, 'showTerminal' | 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LoomRuntimeService, 'showTerminal' | 'ensureStructuredAgentSessionHost'>,
   db: OrchestrationDb,
   terminal: OrchestrationParty | '' | undefined
 ): Promise<string> {
@@ -106,9 +106,9 @@ export async function explicitWorkerWorkspace(
   return workspaceId ? `id:${workspaceId}` : 'current'
 }
 
-/** A `--terminal` party: a terminal pane, or a chat named by its Orca session ID. */
+/** A `--terminal` party: a terminal pane, or a chat named by its Loom session ID. */
 export async function assertExplicitWorkerUsable(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   terminal: OrchestrationParty
   from: string
@@ -121,24 +121,24 @@ export async function assertExplicitWorkerUsable(args: {
     : assertExplicitWorkerTerminalUsable({ ...args, terminal: args.terminal.address }))
 }
 
-/** The same refusals for a chat named by its Orca session ID: itself, unreachable, another worktree. */
+/** The same refusals for a chat named by its Loom session ID: itself, unreachable, another worktree. */
 async function assertExplicitWorkerChatUsable(args: {
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>
+  runtime: Pick<LoomRuntimeService, 'ensureStructuredAgentSessionHost'>
   db: OrchestrationDb
-  chat: OrcaSessionId
+  chat: LoomSessionId
   coordinator: OrchestrationCallerIdentity | null
   resolvedWorktreeId: string | undefined
 }): Promise<void> {
   refuseChatSelfAssignment({
     sessionId: args.chat,
-    coordinatorSessionId: args.coordinator?.orcaSessionId,
+    coordinatorSessionId: args.coordinator?.loomSessionId,
     remedy: 'Pass --terminal for a different agent, or omit it so worker-start creates one.'
   })
   const session = await admitChatAssignee(args.runtime, args.chat, args.db)
   if (session.location.workspaceId !== args.resolvedWorktreeId) {
     throw new OrchestrationError(
       'terminal_worktree_mismatch',
-      `${formatOrcaSessionAddress(args.chat)} does not belong to worktree ${args.resolvedWorktreeId}.`
+      `${formatLoomSessionAddress(args.chat)} does not belong to worktree ${args.resolvedWorktreeId}.`
     )
   }
 }

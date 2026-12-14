@@ -4,7 +4,7 @@ import type {
   TerminalPreviewConnectResult,
   TerminalPreviewSnapshot
 } from '../../../shared/terminal/replay/terminal-preview'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { isDashboardPopoutRenderer } from '../../window/dashboard-popout-window'
 import { isTrustedUIRenderer } from '../ui'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
@@ -25,7 +25,7 @@ function isTerminalPreviewRenderer(sender: WebContents): boolean {
 }
 /** Pop-out terminal transport with an atomic snapshot/live boundary. */
 export function registerTerminalPreviewHandlers(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   if (ipc === ipcMain) {

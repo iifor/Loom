@@ -1,6 +1,6 @@
 import { app, session, webContents, type Session, type WebContents } from 'electron'
 import { closeRouteGuest } from '../guest-authority/browser-route-guest-guard'
-import { activeBrowserRoutePartitionOrcaProfileId } from '../partitions/browser-route-partition-binding-runtime'
+import { activeBrowserRoutePartitionLoomProfileId } from '../partitions/browser-route-partition-binding-runtime'
 import {
   isBrowserRoutePartitionRetainedByAnyOwner,
   registerBrowserRoutePartitionRetentionProbe
@@ -61,11 +61,11 @@ export function preparedLocalSshBrowserPartition(
   targetId: string,
   browserProfileId: string
 ): string | null {
-  const orcaProfileId = activeBrowserRoutePartitionOrcaProfileId()
-  if (!orcaProfileId) {
+  const loomProfileId = activeBrowserRoutePartitionLoomProfileId()
+  if (!loomProfileId) {
     return null
   }
-  const { partition } = deriveLocalSshBrowserPartition(orcaProfileId, targetId, browserProfileId)
+  const { partition } = deriveLocalSshBrowserPartition(loomProfileId, targetId, browserProfileId)
   return isLocalSshBrowserPartition(partition) ? partition : null
 }
 
@@ -124,8 +124,8 @@ async function prepareFresh(
   input: { targetId: string; browserProfileId: string; skipProbe?: boolean },
   storage: PendingLocalSshPartition['storage']
 ): Promise<PreparedLocalSshPartition> {
-  const orcaProfileId = activeBrowserRoutePartitionOrcaProfileId()
-  if (!orcaProfileId) {
+  const loomProfileId = activeBrowserRoutePartitionLoomProfileId()
+  if (!loomProfileId) {
     throw new Error('browser_local_route_profile_unavailable')
   }
   browserSessionRegistry.requireRouteBrowserProfile(input.browserProfileId)
@@ -141,14 +141,14 @@ async function prepareFresh(
     }
   }
   const targetPartition = deriveLocalSshBrowserPartition(
-    orcaProfileId,
+    loomProfileId,
     input.targetId,
     input.browserProfileId
   ).partition
   await waitForBrowserRoutePartitionRetirement(targetPartition)
   browserSessionRegistry.requireRouteBrowserProfile(input.browserProfileId)
   const derived = bindLocalSshBrowserPartitionFor(
-    orcaProfileId,
+    loomProfileId,
     input.targetId,
     input.browserProfileId
   )

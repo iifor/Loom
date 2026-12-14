@@ -5,7 +5,7 @@ import {
   moveGroupLeafBesideBranch,
   removeGroupLayoutLeaf
 } from '../tab-groups/tab-group-layout-tree'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { applied, refuse, workspaceOrEmpty, type Applied } from './workspace-layout-command-steps'
 import type { CommandOf, NewGroupSplit } from '../workspace-layout-command-types'
 import type { LayoutGroup, WorkspaceLayout, WorkspaceLayoutModel } from '../workspace-layout-model'
@@ -66,7 +66,7 @@ export function createEmptyGroup(
   model: WorkspaceLayoutModel,
   command: CommandOf<'createEmptyGroup'>
 ): Applied {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return refuse('group_not_found')
   }
   if (!model.workspaces[command.workspace]?.groups.length) {
@@ -82,7 +82,7 @@ export function closeEmptyGroup(
   model: WorkspaceLayoutModel,
   command: CommandOf<'closeEmptyGroup'>
 ): Applied {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return applied(model)
   }
   const workspace = model.workspaces[command.workspace]!

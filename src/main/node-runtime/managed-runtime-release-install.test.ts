@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type * as FsPromises from 'node:fs/promises'
 import type { ManagedRuntimePin } from './managed-runtime-release'
 
-// Endpoint security briefly locks a release Orca just ran, so publishing it is refused at first.
+// Endpoint security briefly locks a release Loom just ran, so publishing it is refused at first.
 const locked = vi.hoisted(() => ({
   renames: 0,
   onRefused: () => {},
@@ -57,7 +57,7 @@ beforeEach(async () => {
   locked.onRefused = () => {}
   locked.backoff = async () => {}
   commit.mockReset()
-  root = await mkdtemp(join(tmpdir(), 'orca-runtime-publish-'))
+  root = await mkdtemp(join(tmpdir(), 'loom-runtime-publish-'))
 })
 afterEach(async () => {
   Object.defineProperty(process, 'platform', { value: platform })

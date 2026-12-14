@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithTitlelessPaneAgentIdentity } from '../wait/titleless-pane-agent-identity'
+import { LoomRuntimeWithTitlelessPaneAgentIdentity } from '../wait/titleless-pane-agent-identity'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 import {
   AGENT_PROMPT_SUBMIT,
@@ -47,7 +47,7 @@ function armsOpenCodePasteRetry(held: HeldAgentPrompt): boolean {
   )
 }
 
-export abstract class OrcaRuntimeWithResubmitHeldAgentPrompt extends OrcaRuntimeWithTitlelessPaneAgentIdentity {
+export abstract class LoomRuntimeWithResubmitHeldAgentPrompt extends LoomRuntimeWithTitlelessPaneAgentIdentity {
   /** The extra Enters a send waits for; OpenCode's paste retry runs on after the send instead. */
   protected resubmitHeldAgentPromptForSend(
     ptyId: string,

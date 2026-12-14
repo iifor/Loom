@@ -23,15 +23,15 @@ import { vitestReactCompiler } from './build-plugins/vitest-react-compiler.ts'
 const nodeRuntimeInclude = process.versions.bun
   ? getNodeRuntimeInclude({ filters: readRunFilters() })
   : []
-const balancedShards = process.env.ORCA_BALANCE_UNIT_SHARDS === '1'
-// An Orca terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
+const balancedShards = process.env.LOOM_BALANCE_UNIT_SHARDS === '1'
+// A Loom terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
 // Direct vitest runs must not reveal or focus windows, as `pnpm test` already ensures.
 const testEnv = {
   ...gitSigningOffEnv(),
-  ORCA_WSL_HOSTS_GATE_STATE: '',
-  ORCA_BACKGROUND_LAUNCH: '1'
+  LOOM_WSL_HOSTS_GATE_STATE: '',
+  LOOM_BACKGROUND_LAUNCH: '1'
 }
-const moduleCachePath = process.env.ORCA_UNIT_MODULE_CACHE_PATH
+const moduleCachePath = process.env.LOOM_UNIT_MODULE_CACHE_PATH
 const phoneContractPattern = /\/mobile\/src\/.*\.(?:ts|tsx)(?:\?.*)?$/
 const patchedNoTestFoundLoggers = new WeakSet<object>()
 const transforms = {
@@ -123,16 +123,16 @@ const transforms = {
     }
   ],
   define: {
-    ORCA_FEATURE_WALL_ENABLED: 'true',
+    LOOM_FEATURE_WALL_ENABLED: 'true',
     // Why: tests only interpolate it; they must not depend on the checkout's HEAD.
-    ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
-    // A dark switch set to 'main' in the env (`ORCA_SIDEBAR_INPUTS=main pnpm vitest`) is on in tests.
+    LOOM_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
+    // A dark switch set to 'main' in the env (`LOOM_SIDEBAR_INPUTS=main pnpm vitest`) is on in tests.
     ...createRequire(import.meta.url)('./dark-build-switches.cjs').turnedOnDarkBuildDefines()
   },
   resolve: {
     alias: [
-      ...(process.env.ORCA_UNIT_ZOD_BUNDLE
-        ? [{ find: /^zod$/, replacement: process.env.ORCA_UNIT_ZOD_BUNDLE }]
+      ...(process.env.LOOM_UNIT_ZOD_BUNDLE
+        ? [{ find: /^zod$/, replacement: process.env.LOOM_UNIT_ZOD_BUNDLE }]
         : []),
       ...createWorkspaceSourceResolver().aliases,
       { find: '@renderer', replacement: resolve('src/renderer/src') },
@@ -150,7 +150,7 @@ const testOptions = {
   // Keyed by ci-unit-module-cache.mjs in CI and vitest-local-module-cache.mjs locally.
   fsModuleCache: Boolean(moduleCachePath),
   ...(moduleCachePath ? { fsModuleCachePath: moduleCachePath } : {}),
-  env: { ...testEnv, ORCA_VITEST_RUNTIME: 'node' },
+  env: { ...testEnv, LOOM_VITEST_RUNTIME: 'node' },
   server: { deps: { inline: ['zod'] } },
   // Node's storage globals and V8 retention checks require the existing child flags.
   execArgv: [
@@ -181,7 +181,7 @@ const nodeProject = {
   test: {
     ...testOptions,
     name: process.versions.bun ? 'node-runtime' : 'node',
-    env: { ...testEnv, ORCA_VITEST_RUNTIME: process.versions.bun ? 'node-runtime' : 'node' },
+    env: { ...testEnv, LOOM_VITEST_RUNTIME: process.versions.bun ? 'node-runtime' : 'node' },
     include: process.versions.bun ? nodeRuntimeInclude : UNIT_INCLUDE,
     sequence: { groupOrder: 1 },
     ...(process.versions.bun
@@ -195,7 +195,7 @@ const bunProject = {
   test: {
     ...testOptions,
     name: 'bun',
-    env: { ...testEnv, ORCA_VITEST_RUNTIME: 'bun' },
+    env: { ...testEnv, LOOM_VITEST_RUNTIME: 'bun' },
     pool: 'forks',
     exclude: [...testOptions.exclude, ...nodeRuntimeInclude],
     sequence: { groupOrder: 1 }
@@ -216,13 +216,13 @@ export const vitestBaseConfig: ViteUserConfig = {
 
 export default defineConfig(() => {
   // Files whose state the per-file reset can undo share one worker's module cache instead of
-  // re-importing thousands of modules each. ORCA_VITEST_ISOLATE_EVERY_FILE=1 turns it off.
+  // re-importing thousands of modules each. LOOM_VITEST_ISOLATE_EVERY_FILE=1 turns it off.
   // Windows workers that keep native addons (process tree, ConPTY) across files die of heap
   // corruption (0xC0000374); production code loads them lazily, so the file scan can't see them.
   const runtimeProject = process.versions.bun ? bunProject : nodeProject
   const nodeRuntimeFiles = new Set(nodeRuntimeInclude.map((file) => file.replaceAll('\\', '/')))
   const sharedWorkerFiles =
-    process.env.ORCA_VITEST_ISOLATE_EVERY_FILE === '1' || process.platform === 'win32'
+    process.env.LOOM_VITEST_ISOLATE_EVERY_FILE === '1' || process.platform === 'win32'
       ? []
       : filesSafeToShareWorker(
           process.cwd(),

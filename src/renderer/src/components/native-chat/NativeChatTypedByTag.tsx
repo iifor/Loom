@@ -7,9 +7,9 @@ import {
   type PersonTypist
 } from '../../../../shared/agent-session/journal/agent-journal-typed-by'
 
-/** The typist when it is someone other than this window's Orca account, else undefined. */
+/** The typist when it is someone other than this window's Loom account, else undefined. */
 export function useOtherPersonTypist(typist: PersonTypist | undefined): PersonTypist | undefined {
-  const viewer = useAppStore((state) => state.orcaProfileAuthStatus?.cloud?.userId)
+  const viewer = useAppStore((state) => state.loomProfileAuthStatus?.cloud?.userId)
   return typistOtherThanViewer(typist, viewer)
 }
 

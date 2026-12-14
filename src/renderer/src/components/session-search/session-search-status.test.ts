@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AiVaultSearchStatus } from '../../../../shared/ai-vault/search/ai-vault-search-types'
-import { createOrcaI18n } from '../../../../shared/i18n/orca-i18n-instance'
+import { createLoomI18n } from '../../../../shared/i18n/loom-i18n-instance'
 import { sessionSearchStatusDetails } from './session-search-status'
 
 function degradedStatus(filesFailed: number, degradedRootCount: number): AiVaultSearchStatus {
@@ -33,7 +33,7 @@ describe('sessionSearchStatusDetails', () => {
   })
 
   it('still fills a translated pack that predates the count placeholder', async () => {
-    const { i18n, translate } = createOrcaI18n({
+    const { i18n, translate } = createLoomI18n({
       loadCatalog: () => undefined,
       englishResources: {}
     })

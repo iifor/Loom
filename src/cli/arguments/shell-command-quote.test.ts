@@ -3,10 +3,10 @@ import { quoteCliCommandArgument } from './shell-command-quote'
 
 describe('quoteCliCommandArgument on Windows', () => {
   const savedEnv = {
-    ORCA_TERMINAL_WINDOWS_SHELL: process.env.ORCA_TERMINAL_WINDOWS_SHELL,
-    ORCA_WINDOWS_SHELL: process.env.ORCA_WINDOWS_SHELL,
+    LOOM_TERMINAL_WINDOWS_SHELL: process.env.LOOM_TERMINAL_WINDOWS_SHELL,
+    LOOM_WINDOWS_SHELL: process.env.LOOM_WINDOWS_SHELL,
     MSYSTEM: process.env.MSYSTEM,
-    ORCA_CLI_WSL_DISTRO: process.env.ORCA_CLI_WSL_DISTRO,
+    LOOM_CLI_WSL_DISTRO: process.env.LOOM_CLI_WSL_DISTRO,
     PROMPT: process.env.PROMPT,
     SHELL: process.env.SHELL
   }
@@ -23,10 +23,10 @@ describe('quoteCliCommandArgument on Windows', () => {
   })
 
   function clearShellEnv(): void {
-    delete process.env.ORCA_TERMINAL_WINDOWS_SHELL
-    delete process.env.ORCA_WINDOWS_SHELL
+    delete process.env.LOOM_TERMINAL_WINDOWS_SHELL
+    delete process.env.LOOM_WINDOWS_SHELL
     delete process.env.MSYSTEM
-    delete process.env.ORCA_CLI_WSL_DISTRO
+    delete process.env.LOOM_CLI_WSL_DISTRO
     delete process.env.PROMPT
     delete process.env.SHELL
   }
@@ -82,8 +82,8 @@ describe('quoteCliCommandArgument on Windows', () => {
   it('uses POSIX quoting for a WSL caller even with a Windows shell override', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     clearShellEnv()
-    process.env.ORCA_CLI_WSL_DISTRO = 'Ubuntu'
-    process.env.ORCA_WINDOWS_SHELL = 'powershell.exe'
+    process.env.LOOM_CLI_WSL_DISTRO = 'Ubuntu'
+    process.env.LOOM_WINDOWS_SHELL = 'powershell.exe'
     expect(quoteCliCommandArgument("C:/it's `n $(x)")).toBe(`'C:/it'\\''s \`n $(x)'`)
   })
 
@@ -92,11 +92,11 @@ describe('quoteCliCommandArgument on Windows', () => {
     clearShellEnv()
 
     for (const shell of ['cmd', 'C:\\Windows\\System32\\cmd']) {
-      process.env.ORCA_TERMINAL_WINDOWS_SHELL = shell
+      process.env.LOOM_TERMINAL_WINDOWS_SHELL = shell
       expect(quoteCliCommandArgument('path:C:/work/$review')).toBe('"path:C:/work/$review"')
     }
 
-    process.env.ORCA_TERMINAL_WINDOWS_SHELL = 'Git-Bash'
+    process.env.LOOM_TERMINAL_WINDOWS_SHELL = 'Git-Bash'
     expect(quoteCliCommandArgument("C:/it's `n $(x)")).toBe(`'C:/it'\\''s \`n $(x)'`)
   })
 })

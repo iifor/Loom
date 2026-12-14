@@ -1,6 +1,6 @@
 import { noteRequestWrite } from '../../../persistence/request-write-scope'
 // Main-owned early launch tabs are written before launch and withdrawn through main close; paired-runtime workspaces retain window relay.
-import { OrcaRuntimeWithCloseStructuredAgentSessionTab } from '../chat/structured-session-tab-close'
+import { LoomRuntimeWithCloseStructuredAgentSessionTab } from '../chat/structured-session-tab-close'
 import type {
   AgentLaunchTabPublished,
   AgentLaunchTabPublishRequest
@@ -8,7 +8,7 @@ import type {
 import type { AgentLaunchPlacementReceipt } from '../../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { AgentLaunchPaneAddress } from '../../../../shared/agent-launch/contracts/agent-launch-pane-verdict'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { windowOwns } from '../person/person-workspace-target'
@@ -25,7 +25,7 @@ function placementFallback(
   return asked?.afterTabId !== undefined && !anchored ? 'active-group' : undefined
 }
 
-export abstract class OrcaRuntimeWithMainLayoutAgentLaunchTabs extends OrcaRuntimeWithCloseStructuredAgentSessionTab {
+export abstract class LoomRuntimeWithMainLayoutAgentLaunchTabs extends LoomRuntimeWithCloseStructuredAgentSessionTab {
   protected abstract getPtyRecordForPaneKey(
     paneKey: string,
     context?: TerminalIdentityReadContext
@@ -42,7 +42,7 @@ export abstract class OrcaRuntimeWithMainLayoutAgentLaunchTabs extends OrcaRunti
       return null
     }
     // Main's bound terminal may survive listing gaps; only certified exit frees its pane.
-    const live = ORCA_LAYOUT_OWNER_IS_MAIN
+    const live = LOOM_LAYOUT_OWNER_IS_MAIN
       ? this.getPtyLivenessVerdict(pty.ptyId)?.status !== 'exited'
       : pty.connected === true
     return live ? pty.ptyId : null

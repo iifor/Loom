@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   TerminalStreamOpcode,
   decodeTerminalStreamFrame,
@@ -11,7 +11,7 @@ import type { MultiplexSubscriptionCallbacks } from '../remote/remote-runtime-pt
 
 vi.mock('@/store/index', () => ({ useAppStore: { getState: vi.fn() } }))
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 let subscriptionCallbacks: MultiplexSubscriptionCallbacks = null
@@ -77,7 +77,7 @@ async function createConnectedPairedTransport() {
 
 describe('switch-off parity: remote-runtime-pty-transport wake and input guards', () => {
   beforeEach(async () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     resetRemoteRuntimeTransport()
     const mod = await import('./attachment/host-slept-terminals')
     mod.resetHostSleptTerminalsForTests()

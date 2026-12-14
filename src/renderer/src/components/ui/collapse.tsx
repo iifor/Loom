@@ -107,7 +107,7 @@ function Collapse({
             setClosing(false)
           }
         }}
-        className={cn('orca-collapse-mounted', className)}
+        className={cn('loom-collapse-mounted', className)}
       >
         <div
           className={cn(
@@ -229,7 +229,7 @@ function HorizontalCollapse({
           }
         }
       }}
-      className={cn('orca-collapse-x shrink-0', className)}
+      className={cn('loom-collapse-x shrink-0', className)}
     >
       <div className={cn('min-w-0 min-h-0 overflow-hidden', innerClassName)}>{children}</div>
     </div>

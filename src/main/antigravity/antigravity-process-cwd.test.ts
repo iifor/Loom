@@ -34,7 +34,7 @@ async function testWindowsProfileDir(): Promise<string> {
   if (hostPlatform !== 'win32') {
     return 'C:\\Users\\tester'
   }
-  const dir = await mkdtemp(join(tmpdir(), 'orca-agy-win-profile-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loom-agy-win-profile-'))
   folders.push(dir)
   return dir
 }
@@ -195,7 +195,7 @@ describe('Antigravity Windows WSL UNC process cwd', () => {
 
   it('spawns agy.exe in a local Windows folder while passing WSL UNC paths to session/new, session/load, and session/resume', async () => {
     setPlatform('win32')
-    const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-agy-wsl-cwd-'))
+    const dataDirectory = await mkdtemp(join(tmpdir(), 'loom-agy-wsl-cwd-'))
     folders.push(dataDirectory)
     const userProfile = await testWindowsProfileDir()
 
@@ -415,7 +415,7 @@ describe('Antigravity Windows WSL UNC process cwd', () => {
 
   it('uses local Windows process cwd for conversation copy and version probes while keeping WSL UNC for session/fork', async () => {
     setPlatform('win32')
-    const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-agy-wsl-copy-'))
+    const dataDirectory = await mkdtemp(join(tmpdir(), 'loom-agy-wsl-copy-'))
     folders.push(dataDirectory)
     const userProfile = await testWindowsProfileDir()
     const wslPath = '\\\\wsl.localhost\\Ubuntu\\home\\tester\\repo'
@@ -437,11 +437,11 @@ describe('Antigravity Windows WSL UNC process cwd', () => {
     )
     expect(probedCwds).toEqual([userProfile])
 
-    // Verify Orca-owned home spec inherits processCwd as well.
-    const orcaHomeSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.otherSpecs[0]
+    // Verify Loom-owned home spec inherits processCwd as well.
+    const loomHomeSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.otherSpecs[0]
     expect(
       await acpProcessCwd({
-        spec: orcaHomeSpec,
+        spec: loomHomeSpec,
         cwd: wslPath,
         env: { USERPROFILE: userProfile }
       })

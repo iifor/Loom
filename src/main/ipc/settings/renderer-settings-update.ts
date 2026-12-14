@@ -26,7 +26,7 @@ export function sanitizeRendererSettingsUpdate(
   delete sanitizedArgs.floatingTerminalDefaultedForAllUsers
   delete sanitizedArgs.worktreeCardStyleInSettings
   delete sanitizedArgs.workspaceBoardAvailable
-  delete sanitizedArgs.orcaChatHistoryNoticeEligible
+  delete sanitizedArgs.loomChatHistoryNoticeEligible
   // Telemetry identity, consent, and cohorts are main-owned.
   delete sanitizedArgs.telemetry
   if (

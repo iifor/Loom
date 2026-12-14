@@ -167,11 +167,11 @@ describe('mobile transcript & status wire diet', () => {
       ['antigravity', 'plan'],
       ['claude', 'message:assistant:content:fallback'],
       ['codex', 'notification:model/rerouted'],
-      ['orca', 'notice:account-switch'],
-      ['orca', 'notice:permission-next-message'],
+      ['loom', 'notice:account-switch'],
+      ['loom', 'notice:permission-next-message'],
       ['claude', 'message:result:success', 'error', 'err'],
       ['codex', 'notification:item/autoApprovalReview/completed', undefined, 'denied'],
-      ['orca', 'bot-create-offer:destination.v1', undefined, 'offer'],
+      ['loom', 'bot-create-offer:destination.v1', undefined, 'offer'],
       ['antigravity', 'failure-notice', 'error', 'Verification Required']
     ]
     for (const [provider, kind, tone, text] of cases) {

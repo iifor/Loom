@@ -1,5 +1,5 @@
 // Where a sign-in page for a host's bots opens. This app's own bots: as before. A paired server's
-// bots: always in that server's own page in Orca's browser, whatever the link setting says, so the
+// bots: always in that server's own page in Loom's browser, whatever the link setting says, so the
 // page has the server's own logins and its traffic, a 127.0.0.1 return included, goes through the
 // server. The link setting still picks foreground or background there.
 import { useSyncExternalStore } from 'react'
@@ -37,7 +37,7 @@ export type BotHostPageOptions = {
   /** The bot the page is for, whose workspace it must open in; without one, any bot of the host
    *  lends its workspace. */
   bot?: BotRef
-  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in Orca". */
+  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in Loom". */
   local: 'system' | 'link-setting'
   onBrowserOpenComplete?: OpenHttpLinkOptions['onBrowserOpenComplete']
   linkContext?: OpenHttpLinkOptions['linkContext']
@@ -56,7 +56,7 @@ export function openBotHostPage(
     openBotToolSignInPage(url)
     return 'system-browser'
   }
-  return openOnServer(hostId, url, options.bot, options) ? 'orca-browser' : 'unrouted'
+  return openOnServer(hostId, url, options.bot, options) ? 'loom-browser' : 'unrouted'
 }
 
 /**
@@ -132,7 +132,7 @@ export function openOnServer(
     return false
   }
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
-  // An Orca-browser page is owned as resolved here; routed only when that owner is another computer.
+  // A Loom-browser page is owned as resolved here; routed only when that owner is another computer.
   const state = useAppStore.getState()
   const owner = resolveNativeChatHttpLinkSourceOwner(state, worktreeId)
   // Decided before opening: a link the workspace's browser can't host would go to the system browser.
@@ -152,7 +152,7 @@ export function openOnServer(
         onBrowserOpenComplete: completion.onBrowserOpenComplete
       })
     : openAppHttpLink(url, { worktreeId, forceInApp: true })
-  return opened === 'orca-browser'
+  return opened === 'loom-browser'
 }
 
 // The server's own browser only: never this device's, even when its SSH host browses from here.

@@ -61,7 +61,7 @@ export async function importCookiesFromFirefox(
 ): Promise<BrowserCookieImportResult> {
   diag(`importCookiesFromFirefox: partition="${targetPartition}"`)
 
-  const tmpDir = await mkdtemp(join(tmpdir(), 'orca-cookie-import-'))
+  const tmpDir = await mkdtemp(join(tmpdir(), 'loom-cookie-import-'))
   const tmpCookiesPath = join(tmpDir, 'cookies.sqlite')
 
   try {

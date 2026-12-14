@@ -1,7 +1,7 @@
 // Write a pane admission's change back: a sliced load patches key by key, a whole load keeps its build's write.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   loadWorkspaceLayoutWithoutReport,
   workspaceKeys
@@ -92,7 +92,7 @@ export function loadPaneChange(
     noteSliceUsedForOracle()
   }
   const sliced = slice !== undefined
-  if (!slice && !ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!slice && !LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { loaded, sliced }
   }
   return {
@@ -102,7 +102,7 @@ export function loadPaneChange(
       const before = saveWorkspaceLayout(loaded)
       const patched = !slice
         ? patchStoredSession(session, before, after)
-        : ORCA_LAYOUT_OWNER_IS_MAIN
+        : LOOM_LAYOUT_OWNER_IS_MAIN
           ? patchSlicedSession(session, before, after)
           : rewriteSliceRecords(patchSlicedSession(session, before, after), slice, after)
       return patched === session ? null : patched

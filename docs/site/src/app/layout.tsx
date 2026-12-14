@@ -6,11 +6,11 @@ import './globals.css'
 const siteUrl = 'https://orca.dev'
 
 export const metadata: Metadata = {
-  title: 'Orca Docs — Agent Development Environment Documentation',
+  title: 'Loom Docs — Agent Development Environment Documentation',
   description:
-    'Product documentation for Orca — the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other AI coding agents across isolated git worktrees.',
+    'Product documentation for Loom — the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other AI coding agents across isolated git worktrees.',
   metadataBase: new URL(siteUrl),
-  applicationName: 'Orca',
+  applicationName: 'Loom',
   authors: [{ name: 'Lovecast Inc. d/b/a Stably AI', url: 'https://stably.ai' }],
   creator: 'Lovecast Inc. d/b/a Stably AI',
   publisher: 'Lovecast Inc. d/b/a Stably AI',
@@ -23,26 +23,26 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: `${siteUrl}/docs`,
-    siteName: 'Orca',
-    title: 'Orca Docs',
+    siteName: 'Loom',
+    title: 'Loom Docs',
     description:
-      'Product documentation for Orca — the open-source Agent Development Environment (ADE) for AI coding agents.',
+      'Product documentation for Loom — the open-source Agent Development Environment (ADE) for AI coding agents.',
     images: [
       {
         url: '/docs/og',
         width: 1200,
         height: 630,
-        alt: 'Orca Docs'
+        alt: 'Loom Docs'
       }
     ]
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@orca_build',
-    creator: '@orca_build',
-    title: 'Orca Docs',
+    site: '@loom_build',
+    creator: '@loom_build',
+    title: 'Loom Docs',
     description:
-      'Product documentation for Orca — the open-source Agent Development Environment (ADE) for AI coding agents.',
+      'Product documentation for Loom — the open-source Agent Development Environment (ADE) for AI coding agents.',
     images: ['/docs/og']
   },
   robots: {

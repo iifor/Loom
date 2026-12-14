@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LOOM_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { dispatch } from '../dispatch/dispatch'
 import { RuntimeClient } from '../runtime/client'
 
@@ -8,7 +8,7 @@ import { RuntimeClient } from '../runtime/client'
 // --on started it on this machine, --bot acted on the caller's bot, and bot item --for/--chat sent the
 // item to the wrong bot or chat, and jira --site / --reference-site used the selected Jira site.
 function clientWithSpy() {
-  const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+  const client = new RuntimeClient('/tmp/loom-unused', 1_000, null, null)
   const call = vi.spyOn(client, 'call').mockImplementation(async () => ({
     id: 'req-1',
     ok: true,
@@ -20,7 +20,7 @@ function clientWithSpy() {
 }
 
 describe('empty selector flags', () => {
-  beforeEach(() => vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, undefined))
+  beforeEach(() => vi.stubEnv(LOOM_AGENT_SESSION_ID_ENV, undefined))
   afterEach(() => vi.unstubAllEnvs())
 
   it.each([
@@ -84,27 +84,6 @@ describe('empty selector flags', () => {
     ['cookie delete', 'domain', ['cookie', 'delete'], [['name', 'n']]],
     ['cookie delete', 'url', ['cookie', 'delete'], [['name', 'n']]],
     ['set offline', 'state', ['set', 'offline'], []],
-    [
-      'emulator tap',
-      'device',
-      ['emulator', 'tap'],
-      [
-        ['x', '0.5'],
-        ['y', '0.5']
-      ]
-    ],
-    [
-      'emulator tap',
-      'emulator',
-      ['emulator', 'tap'],
-      [
-        ['x', '0.5'],
-        ['y', '0.5']
-      ]
-    ],
-    ['emulator kill', 'device', ['emulator', 'kill'], []],
-    ['emulator list', 'worktree', ['emulator', 'list'], []],
-    ['emulator attach', 'device', ['emulator', 'attach'], []],
     ['jira issue', 'site', ['jira', 'issue'], [['key', 'PROJ-1']]],
     ['jira list', 'site', ['jira', 'list'], []],
     [

@@ -6,8 +6,8 @@ import type { DesktopPairingNotification } from '../../../../shared/remote-runti
 import { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { OrcaRuntimeService } from '../../orca-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoomRuntimeService } from '../../loom-runtime'
+import { LoomRuntimeRpcServer } from './runtime-rpc'
 import { readRuntimeMetadata } from './runtime-metadata'
 import { sendRequest } from './runtime-rpc-test-harness'
 
@@ -41,9 +41,9 @@ function assertAvailableOffer(value: unknown): {
 
 describe('desktop pairing notifications', () => {
   it('emits cli-offer-created for owner RPC offers and device-paired once on first sighting', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-desktop-pairing-notice-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loom-desktop-pairing-notice-'))
+    const server = new LoomRuntimeRpcServer({
+      runtime: new LoomRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -64,7 +64,7 @@ describe('desktop pairing notifications', () => {
       expect(desktopOffer.available).toBe(true)
       expect(notifications).toEqual([])
 
-      // Owner CLI offers (`orca pair`) emit cli-offer-created.
+      // Owner CLI offers (`loom pair`) emit cli-offer-created.
       const metadata = readRuntimeMetadata(userDataPath)!
       const rpcResponse = await sendRequest(metadata.transports[0]!.endpoint, {
         id: 'create-offer',
@@ -119,8 +119,8 @@ describe('desktop pairing notifications', () => {
       const registry = server.getDeviceRegistry()!
       const parent = registry.addDevice('Parent Desktop', 'runtime')
       registry.updateLastSeen(parent.deviceId)
-      const [delegated] = registry.upsertDelegatedMobileDevices(parent, [
-        { phoneKey: 'phone-1', name: 'Relayed Phone' }
+      const [delegated] = registry.upsertDelegatedRuntimeDevices(parent, [
+        { clientKey: 'phone-1', name: 'Relayed Phone', scope: 'runtime' }
       ])
       expect(registry.updateLastSeenDeferred(delegated!.deviceId)).toBeNull()
 

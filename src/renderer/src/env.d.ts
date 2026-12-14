@@ -27,7 +27,7 @@ declare module 'monaco-editor/esm/vs/basic-languages/swift/swift.js' {
   export const language: languages.IMonarchLanguage
 }
 
-// Monaco contributions lack public types; declare only Orca’s paste-override surface.
+// Monaco contributions lack public types; declare only Loom’s paste-override surface.
 declare module 'monaco-editor/esm/vs/editor/contrib/clipboard/browser/clipboard.js' {
   type PasteImplementation = () => boolean | Promise<unknown>
   export const PasteAction:
@@ -140,8 +140,10 @@ declare module 'monaco-editor/esm/vs/editor/browser/widget/diffEditor/utils/edit
 }
 
 declare global {
+  var __LOOM_WEB_CLIENT__: boolean | undefined
+  var __loomAtlasFontProbe: ((mismatch: { desired?: string; actual?: string }) => void) | undefined
   /** Full commit the build was made from, stamped by the renderer build. */
-  const ORCA_BUILD_COMMIT: string
+  const LOOM_BUILD_COMMIT: string
   var MonacoEnvironment:
     | {
         getWorker(workerId: string, label: string): Worker
@@ -149,6 +151,7 @@ declare global {
     | undefined
   // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface
   interface Window {
+    __loomContextualTourGlobalKeyGuardInstalled?: boolean
     __paneManagers?: Map<string, PaneManager>
     __onboardingFeatureSetupDeps?: OnboardingFeatureSetupDeps
     __terminalParkingDebug?: {
@@ -173,9 +176,9 @@ declare global {
       snapshot: () => { createdPageId: string | null }
     }
     /** Main's layout path, which preload copies from argv before any page script (layout-owner-startup.ts). */
-    __orcaLayoutOwner?: 'window' | 'main'
+    __loomLayoutOwner?: 'window' | 'main'
     /** E2E/test builds only: layout cache oracle errors recorded in this window. */
-    __orcaLayoutCacheOracleErrors?: string[]
+    __loomLayoutCacheOracleErrors?: string[]
     /** Chromium Local Font Access; not yet in TypeScript's DOM lib. */
     queryLocalFonts?: () => Promise<{ family: string }[]>
   }

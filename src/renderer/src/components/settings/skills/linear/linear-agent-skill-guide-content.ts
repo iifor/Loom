@@ -28,11 +28,11 @@ export function getLinearGuideNotes(t: Translate = translate): LinearGuideNote[]
       icon: Slash,
       title: t(
         'auto.components.settings.LinearAgentSkillGuide.noteSlashTitle',
-        'Mention /orca-linear'
+        'Mention /loom-linear'
       ),
       body: t(
         'auto.components.settings.LinearAgentSkillGuide.noteSlashBody',
-        'In chat, use /orca-linear (or ask in plain language) so the agent loads the skill for that turn.'
+        'In chat, use /loom-linear (or ask in plain language) so the agent loads the skill for that turn.'
       )
     },
     {

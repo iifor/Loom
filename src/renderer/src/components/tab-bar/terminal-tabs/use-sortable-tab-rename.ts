@@ -45,7 +45,7 @@ export function useSortableTabRename({
     }
     committedOrCancelledRef.current = true
     const trimmed = renameValue.trim()
-    // Why: leaving a prefilled display label untouched must not freeze synthetic titles (e.g. "orca · 2") as customTitle.
+    // Why: leaving a prefilled display label untouched must not freeze synthetic titles (e.g. "loom · 2") as customTitle.
     if (!customTitle && trimmed === initialValueRef.current.trim()) {
       setIsEditing(false)
       return

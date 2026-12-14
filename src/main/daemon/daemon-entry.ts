@@ -1,5 +1,5 @@
 import '../memory/host-malloc-tunables-claim'
-import '../ipc/pty/host-env/inherited-orca-identity-claim'
+import '../ipc/pty/host-env/inherited-loom-identity-claim'
 import { parseArgs } from './launch/daemon-command-arguments'
 import { readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -58,7 +58,7 @@ async function main(): Promise<void> {
     logFilePath
   } = parseArgs(process.argv.slice(2))
   const startedAtMs = Date.now() - process.uptime() * 1000
-  // Detached orca-terminal-host lives alongside daemon endpoints so PTYs survive JS daemon upgrades.
+  // Detached loom-terminal-host lives alongside daemon endpoints so PTYs survive JS daemon upgrades.
   configureDetachedRustPtyHost(dirname(tokenPath))
   // Keep the extracted AppImage generation alive after its launcher exits.
   void leaseAppImageGenerationForCurrentProcess()
@@ -137,7 +137,7 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'))
 
   // Inject verdicts for e2e: fabricating macOS audit-session death requires privileged PAM teardown.
-  const e2eProbeFile = process.env.ORCA_E2E_LOGIN_SESSION_PROBE_FILE
+  const e2eProbeFile = process.env.LOOM_E2E_LOGIN_SESSION_PROBE_FILE
   const readE2eVerdict = (): string => {
     try {
       return readFileSync(e2eProbeFile as string, 'utf8').trim()
@@ -195,8 +195,8 @@ async function main(): Promise<void> {
     providerSpawn:
       process.platform === 'darwin' &&
       process.ppid === 1 &&
-      process.env.ORCA_PROVIDER_HOST === '1' &&
-      process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents'),
+      process.env.LOOM_PROVIDER_HOST === '1' &&
+      process.execPath.endsWith('/Loom Agents.app/Contents/MacOS/Loom Agents'),
     ...(pidPath ? { pidPath } : {}),
     ...(launchNonce ? { launchNonce } : {}),
     ...(pidPath ? { startedAtMs } : {}),
@@ -268,8 +268,8 @@ async function main(): Promise<void> {
   }
 }
 
-// Tests and build-orcad.mjs load checks import this module without starting a daemon.
-const isDirectExecution = !process.env.VITEST && !process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK
+// Tests and build-loomd.mjs load checks import this module without starting a daemon.
+const isDirectExecution = !process.env.VITEST && !process.env.LOOM_DAEMON_ENTRY_LOAD_CHECK
 if (isDirectExecution) {
   main().catch((err) => {
     console.error('[daemon] Fatal:', err)

@@ -7,9 +7,9 @@ import type {
 import type { AgentSessionUsageLimitWindow } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
 import {
-  NativeChatOrcaStopContext,
-  type NativeChatOrcaStopView
-} from '../messages/notices/native-chat-orca-stop-context'
+  NativeChatLoomStopContext,
+  type NativeChatLoomStopView
+} from '../messages/notices/native-chat-loom-stop-context'
 import { UsageLimitActionsContext, type UsageLimitActions } from './NativeChatUsageLimitActions'
 import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-limit-auto-continue-setting'
 
@@ -23,7 +23,7 @@ export type UsageLimitFixtureState = {
   window?: AgentSessionUsageLimitWindow
   /** Minutes until the provider's reset; undefined for an unknown reset. */
   resetIn?: number
-  /** Minutes until Orca's own continue, when it differs from the reset. */
+  /** Minutes until Loom's own continue, when it differs from the reset. */
   autoIn?: number
   auto?: 'off' | 'scheduled' | 'cancelled'
   account?: 'switch' | 'loading'
@@ -116,7 +116,7 @@ export function UsageLimitFixtureProviders({
   // Continue ends the stop and a cancel clears the schedule, so the built fixture can be clicked through.
   const [stopped, setStopped] = useState(active)
   const [auto, setAuto] = useState(state.auto)
-  const view = useMemo<NativeChatOrcaStopView>(
+  const view = useMemo<NativeChatLoomStopView>(
     () => ({
       hostLabel: null,
       remoteHost: false,
@@ -154,10 +154,10 @@ export function UsageLimitFixtureProviders({
   )
   const block = useMemo(() => usageLimitFixtureBlock(state, now), [state, now])
   return (
-    <NativeChatOrcaStopContext.Provider value={view}>
+    <NativeChatLoomStopContext.Provider value={view}>
       <UsageLimitActionsContext.Provider value={actions}>
         {children(block)}
       </UsageLimitActionsContext.Provider>
-    </NativeChatOrcaStopContext.Provider>
+    </NativeChatLoomStopContext.Provider>
   )
 }

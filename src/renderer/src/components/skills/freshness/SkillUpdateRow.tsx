@@ -60,8 +60,8 @@ function ChoiceLine({
               }
             />
             {t(
-              'auto.components.skills.SkillUpdateRow.replaceWithOrca',
-              "Replace with Orca's copy (keeps a backup)"
+              'auto.components.skills.SkillUpdateRow.replaceWithLoom',
+              "Replace with Loom's copy (keeps a backup)"
             )}
           </label>
           <span

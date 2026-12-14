@@ -14,15 +14,15 @@ import {
   openTopologyStore,
   reopenTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
-import { OrcaRuntimeRpcServer } from '../../rpc/server/runtime-rpc'
+import { LoomRuntimeService } from '../../loom-runtime'
+import { LoomRuntimeRpcServer } from '../../rpc/server/runtime-rpc'
 import { dropUnhostedClientBrowserTabs } from './client-hosted-browser-tab-records'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
 import { openClientPageTabFirst } from './browser-client-page-tab-record'
 import { getBrowserHostLeaseRegistry } from '../../browser-host/leases/browser-host-lease-registry-instance'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
 vi.mock('../../../ssh/config/ssh-config-parser', () => ({
@@ -40,10 +40,10 @@ afterEach(async () => {
 })
 
 async function openServer() {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-client-hosted-tabs-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loom-client-hosted-tabs-'))
   directories.push(directory)
   const store = await openTopologyStore(directory, emptyTerminalSessionProfile())
-  return { directory, store, runtime: new OrcaRuntimeService(store) }
+  return { directory, store, runtime: new LoomRuntimeService(store) }
 }
 
 /** The saved browser tabs, as the store would load them, with the pairing each was recorded by. */
@@ -68,7 +68,7 @@ async function openOwnTab(store: Store, tabId: string, clientHost: BrowserTabCli
 }
 
 /** A page a desktop runs for the server, written before it starts as the server writes it. */
-async function openClientPage(runtime: OrcaRuntimeService, pageId: string, device: string) {
+async function openClientPage(runtime: LoomRuntimeService, pageId: string, device: string) {
   await runtime.serveBrowserTabs.openThenStart(
     {
       worktreeId: WT,
@@ -103,9 +103,9 @@ async function openClientPage(runtime: OrcaRuntimeService, pageId: string, devic
 describe('unpairing a desktop', () => {
   it('removes its pages and its own tabs, re-adopted under a new pairing too, and keeps the other desktop’s', async () => {
     const { directory, store, runtime } = await openServer()
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-client-hosted-tabs-rpc-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loom-client-hosted-tabs-rpc-'))
     directories.push(userDataPath)
-    const rpc = new OrcaRuntimeRpcServer({
+    const rpc = new LoomRuntimeRpcServer({
       runtime,
       userDataPath,
       enableWebSocket: true,
@@ -241,7 +241,7 @@ describe('the startup sweep', () => {
     await openClientPage(runtime, 'page-a', 'a')
     // Restarted: no desktop has published its page again yet, and none ever will for this one.
     const restarted = await reopenTopologyStore(store, directory)
-    const runtimeAfter = new OrcaRuntimeService(restarted)
+    const runtimeAfter = new LoomRuntimeService(restarted)
 
     dropUnhostedClientBrowserTabs(runtimeAfter, now)
     await runtimeAfter.serveBrowserTabs.closesSettled()

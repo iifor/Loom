@@ -1,6 +1,6 @@
 // Layout owner: a windowless server keeps a tab record for each page a paired desktop runs; these remove the records no desktop will come back for.
 
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { CLIENT_HOSTED_BROWSER_PAGE_MAX_AGE_MS } from '../../../../shared/workspace-session/client-hosted-browser-page-record'
 import type { ServeBrowserTabs } from '../headless/serve-browser-tabs'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
@@ -15,7 +15,7 @@ export function forgetPairedDeviceBrowserTabs(
   runtime: ClientHostedTabsRuntime,
   pairedDeviceId: string
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   const registry = getRuntimeBrowserPageRegistry(runtime)
@@ -38,7 +38,7 @@ export function dropUnhostedClientBrowserTabs(
   runtime: ClientHostedTabsRuntime,
   now: number = Date.now()
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   const registry = getRuntimeBrowserPageRegistry(runtime)

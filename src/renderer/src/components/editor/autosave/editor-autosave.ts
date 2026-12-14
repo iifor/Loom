@@ -11,23 +11,23 @@ import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { isAutosavePausedForNonUtf8File } from './editor-non-utf8-autosave-pause'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 
-export const ORCA_EDITOR_QUIESCE_FILE_SAVES_EVENT = 'orca:editor-quiesce-file-saves'
-export const ORCA_EDITOR_EXTERNAL_FILE_CHANGE_EVENT = 'orca:editor-external-file-change'
-export const ORCA_EDITOR_SAVE_FILE_EVENT = 'orca:editor-save-file'
-export const ORCA_EDITOR_SAVE_AND_CLOSE_EVENT = 'orca:save-and-close'
-export const ORCA_EDITOR_FILE_SAVED_EVENT = 'orca:editor-file-saved'
+export const LOOM_EDITOR_QUIESCE_FILE_SAVES_EVENT = 'loom:editor-quiesce-file-saves'
+export const LOOM_EDITOR_EXTERNAL_FILE_CHANGE_EVENT = 'loom:editor-external-file-change'
+export const LOOM_EDITOR_SAVE_FILE_EVENT = 'loom:editor-save-file'
+export const LOOM_EDITOR_SAVE_AND_CLOSE_EVENT = 'loom:save-and-close'
+export const LOOM_EDITOR_FILE_SAVED_EVENT = 'loom:editor-file-saved'
 // Refresh sibling caches when their disk baseline advances.
-export const ORCA_EDITOR_FILE_CACHE_STALE_EVENT = 'orca:editor-file-cache-stale'
+export const LOOM_EDITOR_FILE_CACHE_STALE_EVENT = 'loom:editor-file-cache-stale'
 
 export function notifyEditorFileCacheStale(fileId: string, savedContent?: string): void {
   window.dispatchEvent(
-    new CustomEvent<{ fileId: string; savedContent?: string }>(ORCA_EDITOR_FILE_CACHE_STALE_EVENT, {
+    new CustomEvent<{ fileId: string; savedContent?: string }>(LOOM_EDITOR_FILE_CACHE_STALE_EVENT, {
       detail: { fileId, savedContent }
     })
   )
 }
-export const ORCA_EDITOR_REQUEST_CMD_SAVE_EVENT = 'orca:editor-request-cmd-save'
-export const ORCA_EDITOR_REQUEST_FILE_CLOSE_EVENT = 'orca:editor-request-file-close'
+export const LOOM_EDITOR_REQUEST_CMD_SAVE_EVENT = 'loom:editor-request-cmd-save'
+export const LOOM_EDITOR_REQUEST_FILE_CLOSE_EVENT = 'loom:editor-request-file-close'
 
 export type EditorPathMutationTarget = {
   worktreeId: string
@@ -189,7 +189,7 @@ export async function requestEditorSaveQuiesce(
   await new Promise<void>((resolve, reject) => {
     let claimed = false
     window.dispatchEvent(
-      new CustomEvent<EditorSaveQuiesceDetail>(ORCA_EDITOR_QUIESCE_FILE_SAVES_EVENT, {
+      new CustomEvent<EditorSaveQuiesceDetail>(LOOM_EDITOR_QUIESCE_FILE_SAVES_EVENT, {
         detail: {
           ...target,
           claim: () => {
@@ -215,7 +215,7 @@ export async function requestEditorFileSave(target: EditorSaveFileTarget): Promi
   await new Promise<void>((resolve, reject) => {
     let claimed = false
     window.dispatchEvent(
-      new CustomEvent<EditorSaveFileDetail>(ORCA_EDITOR_SAVE_FILE_EVENT, {
+      new CustomEvent<EditorSaveFileDetail>(LOOM_EDITOR_SAVE_FILE_EVENT, {
         detail: {
           ...target,
           claim: () => {
@@ -238,7 +238,7 @@ export function requestEditorFileClose(
   options?: Pick<EditorRequestFileCloseDetail, 'onClosed' | 'tabId'>
 ): void {
   window.dispatchEvent(
-    new CustomEvent<EditorRequestFileCloseDetail>(ORCA_EDITOR_REQUEST_FILE_CLOSE_EVENT, {
+    new CustomEvent<EditorRequestFileCloseDetail>(LOOM_EDITOR_REQUEST_FILE_CLOSE_EVENT, {
       detail: { fileId, ...options }
     })
   )
@@ -247,7 +247,7 @@ export function requestEditorFileClose(
 // CONTRACT: consumers must skip dirty files individually; this event can include dirty tabs whose drafts must survive reload.
 export function notifyEditorExternalFileChange(target: EditorPathMutationTarget): void {
   window.dispatchEvent(
-    new CustomEvent<EditorPathMutationTarget>(ORCA_EDITOR_EXTERNAL_FILE_CHANGE_EVENT, {
+    new CustomEvent<EditorPathMutationTarget>(LOOM_EDITOR_EXTERNAL_FILE_CHANGE_EVENT, {
       detail: target
     })
   )

@@ -12,11 +12,11 @@ describe('withoutClaudeRootBypass', () => {
     ).toBe("claude --plugin-dir '/tmp/view x' --model opus 'fix --dangerously-skip-permissions'")
     expect(
       withoutClaudeRootBypass(
-        'orca claude-teams --dangerously-skip-permissions',
+        'loom claude-teams --dangerously-skip-permissions',
         'claude-agent-teams',
         'posix'
       )
-    ).toBe('orca claude-teams')
+    ).toBe('loom claude-teams')
   })
 
   it('leaves commands alone when removal is unsafe or would not stop the refusal', () => {

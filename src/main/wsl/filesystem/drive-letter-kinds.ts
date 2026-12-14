@@ -1,6 +1,6 @@
 // Classifies drive letters for the runtime ask without reading any drive: its device type plus the registry's saved mapping.
-import { runProcess } from '@orca/process-host'
-import { windowsPowerShellPath } from '@orca/process-host/windows-system-binary'
+import { runProcess } from '@loom/process-host'
+import { windowsPowerShellPath } from '@loom/process-host/windows-system-binary'
 import {
   rememberWslMappedDriveAbsent,
   rememberWslMappedDriveFailure,

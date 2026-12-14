@@ -114,7 +114,7 @@ export function CandidateRowDetails({
             </Button>
             {onForgetLocally ? (
               <Button variant="ghost-muted" size="xs" onClick={() => onForgetLocally(candidate)}>
-                {t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Orca')}
+                {t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Loom')}
               </Button>
             ) : null}
           </div>

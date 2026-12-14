@@ -1,6 +1,6 @@
 import { expect, vi } from 'vitest'
 import { createSqliteTestStore } from './persistence-test-harness'
-import type { PersistedState } from '../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../shared/loom-profiles/persisted-state-types'
 
 type PrCacheEntry = PersistedState['githubCache']['pr'][string]
 

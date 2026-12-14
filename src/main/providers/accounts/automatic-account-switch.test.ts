@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
-import { getDefaultSettings } from '../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../shared/loom-profiles/constants'
 import { installClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { ClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-router'
 import { claudeStateFile } from '../../claude-accounts/sign-in/claude-account-folder'
@@ -135,7 +135,7 @@ function makeCut(homePath: string, turnItemId: string, now: number): AutomaticAc
 }
 
 it('checks an unchecked Codex candidate once, skips a dead login to the next account, persists signedOutAt, and does not re-check after restart', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-switch-dead-login-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-switch-dead-login-'))
   try {
     let { settings, transcriptPath } = makeCodexFixture(root, ['first', 'dead', 'third'])
     const home = {
@@ -245,7 +245,7 @@ it('checks an unchecked Codex candidate once, skips a dead login to the next acc
 it('retries a network check failure once after 2s, skips with could-not-check, and persists the handled cut', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(NOW)
-  const root = mkdtempSync(join(tmpdir(), 'orca-switch-network-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-switch-network-'))
   try {
     let { settings, transcriptPath } = makeCodexFixture(root, ['first', 'flaky'])
     const home = {
@@ -342,7 +342,7 @@ it('retries a network check failure once after 2s, skips with could-not-check, a
 })
 
 it('does not cache a Claude stale-token check reading so a later switch within 30 min still picks that idle account', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-switch-claude-stale-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-switch-claude-stale-'))
   try {
     const ids = ['first', 'idle']
     let settings = {
@@ -468,7 +468,7 @@ it('does not cache a Claude stale-token check reading so a later switch within 3
 })
 
 it('hops onward on a signed-out continue (A->B->C), stops with :stop when C fails, and respects manual floor', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-onward-switch-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-onward-switch-'))
   try {
     const fixture = makeCodexFixture(root, ['a', 'b', 'c'])
     let settings = fixture.settings

@@ -61,7 +61,7 @@ export class RuntimeRpcBotShareDevices extends RuntimeRpcMobileDevices {
         this.mobileSocketWiring?.terminateDeviceConnections(device.deviceId)
       }
       if (plan.length > 0) {
-        this.mobileRelayPairingProvider?.onDemandStateChanged?.()
+        this.relayPairingProvider?.onDemandStateChanged?.()
       }
     }
   }
@@ -80,7 +80,7 @@ export class RuntimeRpcBotShareDevices extends RuntimeRpcMobileDevices {
     return scope?.kind === 'bot-share' ? { botId: scope.botId, accountId: scope.accountId } : null
   }
 
-  /** A phone's share credential leaves Orca Cloud too, retried from its outbox until it does. */
+  /** A phone's share credential leaves Loom Cloud too, retried from its outbox until it does. */
   private async queuePhoneCredentialRemoval(device: BotShareDevice): Promise<boolean> {
     if (!device.shareId) {
       return true

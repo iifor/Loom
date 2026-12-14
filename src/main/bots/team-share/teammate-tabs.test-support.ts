@@ -77,8 +77,8 @@ export async function settleTeammateRig(): Promise<void> {
 
 /** The app's data folder, where a started chat's agent home is made: the test's own. */
 export function stubUserData(): void {
-  userData ??= mkdtempSync(join(tmpdir(), 'orca-teammate-user-data-'))
-  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
+  userData ??= mkdtempSync(join(tmpdir(), 'loom-teammate-user-data-'))
+  vi.stubEnv('LOOM_USER_DATA_PATH', userData)
 }
 
 const share = (accountId: string, name: string) => ({
@@ -103,7 +103,6 @@ function shareDevices(): BotShareDevices {
     isOwnerDevice: (deviceId) => deviceId.startsWith('owner-'),
     mintBotShareOffer: vi.fn(),
     revokeBotShareDevices: vi.fn(),
-    provisionBotSharePhone: vi.fn(),
     revokeBotSharePhone: vi.fn(),
     getE2EEPublicKey: () => null,
     reachedAccounts: () => new Map(),

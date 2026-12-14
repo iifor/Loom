@@ -5,7 +5,7 @@ import type { PairedE2EEDeviceKeyCredential } from '../e2ee/paired-e2ee-client-h
 import type { RuntimeRelayCredentialStore } from '../control/remote-runtime-relay-authenticated-channel'
 import type { KnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import type { PairedRuntimeConnection } from './paired-runtime-connection'
-import type { PairingRelay } from './mobile-relay-pairing-offer'
+import type { PairingRelay } from './relay-pairing-offer'
 import { runtimeRelayEndpoint } from './runtime-relay-endpoint'
 
 const SHARED_HOST_TOKEN_PREFIX = 'shared-host:'
@@ -47,7 +47,7 @@ let registered = new Promise<void>((resolve) => (markRegistered = resolve))
 // fenced on it, and a host that restarted answers from a new one.
 const answeredRuntimeIds = new Map<string, string>()
 
-/** Set once by each process: the desktop's and `orca serve`'s kept shares, or NO_SHARED_HOSTS. Null
+/** Set once by each process: the desktop's and `loom serve`'s kept shares, or NO_SHARED_HOSTS. Null
  *  only in tests that end. */
 export function setSharedHosts(registry: SharedHostRegistry | null) {
   hosts = registry

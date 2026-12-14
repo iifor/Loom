@@ -88,7 +88,7 @@ describe('buildPluginWorkerEnv', () => {
     })
   })
 
-  it('passes Windows profile folders so a worker can run the orca CLI', () => {
+  it('passes Windows profile folders so a worker can run the loom CLI', () => {
     const env = buildPluginWorkerEnv(
       {
         AppData: 'C:\\Users\\ada\\AppData\\Roaming',
@@ -100,13 +100,13 @@ describe('buildPluginWorkerEnv', () => {
     expect(env.LOCALAPPDATA).toBe('C:\\Users\\ada\\AppData\\Local')
   })
 
-  it("points a worker's orca CLI at the profile Orca runs from", () => {
-    expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/orca-dev')).toMatchObject({
-      ORCA_USER_DATA_PATH: '/home/ada/.config/orca-dev'
+  it("points a worker's loom CLI at the profile Loom runs from", () => {
+    expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/loom-dev')).toMatchObject({
+      LOOM_USER_DATA_PATH: '/home/ada/.config/loom-dev'
     })
     expect(
-      buildPluginWorkerEnv({ ...sessionEnv, ORCA_USER_DATA_PATH: '/tmp/profile' }, 'linux')
-        .ORCA_USER_DATA_PATH
+      buildPluginWorkerEnv({ ...sessionEnv, LOOM_USER_DATA_PATH: '/tmp/profile' }, 'linux')
+        .LOOM_USER_DATA_PATH
     ).toBe('/tmp/profile')
   })
 })

@@ -23,7 +23,7 @@ import { setWindowMaterialSuppressed } from '../window/presentation/window-mater
 import { isTrustedUIRenderer } from './ui'
 import { handleAppQuitRequest } from './renderer-requests/app-quit-request'
 import {
-  isOrcaAppWindowRenderer,
+  isLoomAppWindowRenderer,
   routeAppRestartRequest
 } from './renderer-requests/app-restart-request'
 import { quitProcess } from '../startup/quit/process-quit-request'
@@ -134,7 +134,7 @@ function resolveDevFeatureWallAssetDir(): string {
 
 export function registerAppHandlers(store: Store, options: RegisterAppHandlersOptions): void {
   recordLaunchBundleIdentity()
-  if (process.env.ORCA_E2E_MENU_BAR === '1' && process.env.ORCA_E2E_USER_DATA_DIR) {
+  if (process.env.LOOM_E2E_MENU_BAR === '1' && process.env.LOOM_E2E_USER_DATA_DIR) {
     ipcMain.handle('e2e:menuBar', (event, command: unknown) => {
       if (
         !isTrustedUIRenderer(event.sender) ||
@@ -276,7 +276,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   ipcMain.handle(
     'app:isInstalledBundleReplaced',
-    (event) => isOrcaAppWindowRenderer(event.sender) && isInstalledBundleReplaced()
+    (event) => isLoomAppWindowRenderer(event.sender) && isInstalledBundleReplaced()
   )
 
   ipcMain.handle('app:quit', (event) => handleAppQuitRequest(event, () => options.onQuit?.()))

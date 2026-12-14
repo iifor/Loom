@@ -7,17 +7,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { setSecretStore } from '../../shared/secure-storage/secret-store'
 import { CONNECTOR_PATHS } from '../../shared/connectors/connector-cloud-contract'
-import type { OrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { linkOrcaProfileToCloud } from '../orca-profiles/cloud-auth/profile-cloud-index'
-import { signInCloudSession } from '../orca-profiles/cloud-session/profile-cloud-session-owner'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
+import type { LoomCloudAuthConfig } from '../loom-profiles/cloud-auth/profile-cloud-auth-config'
+import { linkLoomProfileToCloud } from '../loom-profiles/cloud-auth/profile-cloud-index'
+import { signInCloudSession } from '../loom-profiles/cloud-session/profile-cloud-session-owner'
+import { ensureActiveLoomProfile } from '../loom-profiles/profile-index-store'
 import {
   knownHostInstallationId,
   loadOrCreateHostInstallationId
 } from '../runtime/hosts/platform-probe/host-descriptor'
-import { exchangeOrcaCloudAuthCode } from '../orca-profiles/cloud-auth/profile-cloud-client'
-import { beginCloudConnectAttempt } from '../orca-profiles/cloud-auth/profile-cloud-connect-attempts'
-import { commitExchangedCloudSession } from '../orca-profiles/cloud-session/profile-cloud-session-commit'
+import { exchangeLoomCloudAuthCode } from '../loom-profiles/cloud-auth/profile-cloud-client'
+import { beginCloudConnectAttempt } from '../loom-profiles/cloud-auth/profile-cloud-connect-attempts'
+import { commitExchangedCloudSession } from '../loom-profiles/cloud-session/profile-cloud-session-commit'
 import { SharedBotHosts } from '../bots/shared-with-me/shared-bot-hosts'
 import { sharedBotsCloud } from '../bots/shared-with-me/shared-bots-cloud'
 import { ConnectorCloud } from './connector-cloud'
@@ -32,7 +32,7 @@ const MINUTE_MS = 60_000
 const AUTH = 'https://auth.test'
 const WAKE_URL = 'wss://wake.test/v1/connector/wake'
 const MINE = `${CONNECTOR_PATHS.shares}/mine`
-const config: OrcaCloudAuthConfig = {
+const config: LoomCloudAuthConfig = {
   apiBaseUrl: AUTH,
   authorizeEndpoint: `${AUTH}/authorize`,
   sessionEndpoint: `${AUTH}/session`,
@@ -98,7 +98,7 @@ const fetchImpl: typeof globalThis.fetch = async (input, init) => {
   if (url.pathname === MINE) {
     const headers = new Headers(init?.headers)
     const token = headers.get('authorization')?.slice('Bearer '.length) ?? null
-    cloud.mineReads.push({ token, machineId: headers.get('x-orca-machine-id') })
+    cloud.mineReads.push({ token, machineId: headers.get('x-loom-machine-id') })
     // The wake URL rides only on a read made with the sign-in token, as the rollout sends it.
     const signIn = token?.startsWith('access-') === true
     return Response.json(
@@ -106,7 +106,7 @@ const fetchImpl: typeof globalThis.fetch = async (input, init) => {
       {
         headers:
           signIn && cloud.issuesWakeTokens && cloud.sendsWakeUrl
-            ? { 'x-orca-wake-url': WAKE_URL }
+            ? { 'x-loom-wake-url': WAKE_URL }
             : {}
       }
     )
@@ -160,7 +160,7 @@ beforeEach(() => {
     now: NOW
   })
   vi.stubGlobal('fetch', fetchImpl)
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-invite-wake-'))
+  userDataPath = mkdtempSync(join(tmpdir(), 'loom-invite-wake-'))
   setSecretStore({
     isEncryptionAvailable: () => true,
     encryptString: (value) => Buffer.from(`sealed:${value}`),
@@ -172,7 +172,7 @@ beforeEach(() => {
   wake = new FakeWakeSockets()
   cloud = { issuesWakeTokens: true, sendsWakeUrl: true, refreshes: [], signIns: [], mineReads: [] }
   // Signed in before this build: a session with no wake token, about to expire.
-  const profileId = ensureActiveOrcaProfile(userDataPath).profile.id
+  const profileId = ensureActiveLoomProfile(userDataPath).profile.id
   signInCloudSession(profileId, userDataPath, {
     accessToken: 'access-0',
     refreshToken: 'refresh-0',
@@ -180,7 +180,7 @@ beforeEach(() => {
     capabilities: { flags: {}, refreshedAt: 1 },
     cloud: { ...cloudSummary, linkedAt: 1 }
   })
-  linkOrcaProfileToCloud(profileId, { ...cloudSummary, linkedAt: 1 }, userDataPath)
+  linkLoomProfileToCloud(profileId, { ...cloudSummary, linkedAt: 1 }, userDataPath)
 })
 
 afterEach(() => {
@@ -237,8 +237,8 @@ describe('the invite wake on a desktop with no connector', () => {
 
   it('dials right after a sign-in with the wake token the sign-in returned, with no refresh', async () => {
     const machineId = await loadOrCreateHostInstallationId(userDataPath)
-    const profileId = ensureActiveOrcaProfile(userDataPath).profile.id
-    const exchange = await exchangeOrcaCloudAuthCode(config, {
+    const profileId = ensureActiveLoomProfile(userDataPath).profile.id
+    const exchange = await exchangeLoomCloudAuthCode(config, {
       code: 'code-1',
       codeVerifier: 'verifier-1',
       nonce: 'nonce-1',
@@ -296,7 +296,7 @@ async function upAndRead() {
 }
 
 describe('the invite socket closing', () => {
-  it('closes when Orca quits, and never redials', async () => {
+  it('closes when Loom quits, and never redials', async () => {
     const { connector, hosts, quit } = await upAndRead()
     quit.fenced = true
     connector.fence()

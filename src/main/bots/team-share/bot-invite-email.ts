@@ -1,8 +1,8 @@
-// The invite email for someone a bot was just shared with, sent by Orca Cloud's sign-in service as
+// The invite email for someone a bot was just shared with, sent by Loom Cloud's sign-in service as
 // this host's signed-in account (the bot's owner). Only the email: the share stands either way.
 import { randomUUID } from 'node:crypto'
 import * as z from 'zod'
-import { OrcaCloudRequestError } from '../../orca-profiles/cloud-auth/profile-cloud-client'
+import { LoomCloudRequestError } from '../../loom-profiles/cloud-auth/profile-cloud-client'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 const INVITE_TIMEOUT_MS = 15_000
@@ -31,7 +31,7 @@ export async function postBotInvite(
     signal: AbortSignal.timeout(INVITE_TIMEOUT_MS)
   })
   if (response.status === 401) {
-    throw new OrcaCloudRequestError(401)
+    throw new LoomCloudRequestError(401)
   }
   // Past its hourly limit (429), on an older cloud with no such route (404), and in log mode or on
   // a refusal (sent: false), the email waits for Resend.
@@ -42,7 +42,7 @@ export async function postBotInvite(
   return answer.data?.sent === true
 }
 
-/** Whether the email went out; false (Email not sent yet) on a host with no Orca Cloud. Never
+/** Whether the email went out; false (Email not sent yet) on a host with no Loom Cloud. Never
  *  throws, since a share is never refused for its email. */
 export async function sendBotInviteEmail(
   call: BotInviteCloudCall | null,

@@ -1,7 +1,7 @@
 import type {
-  OrcadHealth,
+  LoomdHealth,
   PairingOfferUnavailableReason
-} from '../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+} from '../../shared/remote-runtime/loomd-distribution/loomd-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'
@@ -13,8 +13,7 @@ export type ServePairingReadiness =
       endpoint: string
       deviceId: string
       webClientUrl: string | null
-      scope: 'runtime' | 'mobile'
-      qr: string | null
+      scope: 'runtime'
     }
   | {
       available: false
@@ -29,7 +28,7 @@ export type ServeReadiness = {
   managedWslCliReconciliation: 'pending' | 'settled' | 'failed'
   pairing: ServePairingReadiness
   /** Optional for older/Electron hosts: absence means unreported, never healthy. Carries build identity, Node ABI and terminal-daemon self-test. */
-  health?: OrcadHealth
+  health?: LoomdHealth
 }
 
 export type ServeReadinessOutput =
@@ -76,7 +75,7 @@ export function renderServeReadiness(
   }
   if (output.mode === 'json') {
     return JSON.stringify({
-      type: 'orca_server_ready',
+      type: 'loom_server_ready',
       schemaVersion: 1,
       runtimeId: readiness.runtimeId,
       endpoint: readiness.boundEndpoint,
@@ -92,7 +91,7 @@ export function renderServeReadiness(
 
 function renderHumanReadiness(readiness: ServeReadiness): string {
   const lines = [
-    'Orca server ready',
+    'Loom server ready',
     `Bound endpoint: ${readiness.boundEndpoint ?? 'websocket unavailable'}`,
     `Advertised endpoint: ${readiness.advertisedEndpoint ?? 'unavailable'}`
   ]
@@ -105,7 +104,7 @@ function renderHumanReadiness(readiness: ServeReadiness): string {
     lines.push(
       `Terminal daemon: ${daemon.state} — PTY self-test ${daemon.selfTest.ok ? 'passed' : 'FAILED'}` +
         ` (${daemon.selfTest.coverage}: ${daemon.selfTest.verdict})` +
-        `; terminals survive an orcad restart: ${daemon.ownsFreshSessions ? 'yes' : 'NO'}`
+        `; terminals survive an loomd restart: ${daemon.ownsFreshSessions ? 'yes' : 'NO'}`
     )
     if (daemon.processCeiling !== undefined) {
       lines.push(`Terminal process ceiling: ${describePtyProcessCeiling(daemon.processCeiling)}`)
@@ -114,9 +113,6 @@ function renderHumanReadiness(readiness: ServeReadiness): string {
   if (readiness.pairing.available) {
     if (readiness.pairing.webClientUrl) {
       lines.push(`Web client URL: ${readiness.pairing.webClientUrl}`)
-    }
-    if (readiness.pairing.scope === 'mobile' && readiness.pairing.qr) {
-      lines.push(`Mobile pairing QR:\n${readiness.pairing.qr}`)
     }
     lines.push(`Pairing URL: ${readiness.pairing.url}`)
   } else {

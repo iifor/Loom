@@ -1,4 +1,4 @@
-// Manifest persistence and digest verification for Orca-managed bot skill copies.
+// Manifest persistence and digest verification for Loom-managed bot skill copies.
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import { realFolderUnderRoot } from '../filesystem/real-folder-under-root'
 import type { RecordedSkillTreeStat } from './bot-skill-copy-stat-cache'
 import { compareCodeUnits, digestSkillTree, inspectPathState } from './bot-skill-copy-tree'
 
-const COPIES_MANIFEST_DIR = '.orca'
+const COPIES_MANIFEST_DIR = '.loom'
 const COPIES_MANIFEST_FILE = 'bot-skill-copies.json'
 const COPIES_MANIFEST_VERSION = 1
 const SHA256_HEX = /^[a-f0-9]{64}$/u
@@ -79,7 +79,7 @@ export function matchesManagedCopyDigest(record: ManagedSkillCopyEntry, digest: 
 }
 
 export function skillCopyBackupName(entry: string): string {
-  return `.${entry}.orca-old-${process.pid}-${randomUUID()}`
+  return `.${entry}.loom-old-${process.pid}-${randomUUID()}`
 }
 
 /** Full SHA-256 verification (never relies on stat fingerprints) required before destructive removal. */
@@ -141,7 +141,7 @@ function parseTreeStat(value: unknown): RecordedSkillTreeStat | undefined {
 const PENDING_BACKUP_SUFFIX = /^\d+-[a-zA-Z0-9-]+$/u
 
 function isValidBackupName(backupName: string, entry: string): boolean {
-  const marker = '.orca-old-'
+  const marker = '.loom-old-'
   const prefixLen = 1 + entry.length + marker.length
   return (
     backupName.length > prefixLen &&
@@ -237,8 +237,8 @@ export async function readManagedSkillCopies(
   home: string,
   realHome: string
 ): Promise<ReadManagedSkillCopiesResult> {
-  const orcaDir = join(home, COPIES_MANIFEST_DIR)
-  const dirState = await inspectPathState(orcaDir)
+  const loomDir = join(home, COPIES_MANIFEST_DIR)
+  const dirState = await inspectPathState(loomDir)
   if (dirState.state === 'missing') {
     return { status: 'ok', entries: new Map() }
   }
@@ -303,7 +303,7 @@ export async function writeManagedSkillCopies(
     }
     return
   }
-  // Refuse to publish untracked copies when `.orca` is not a real folder we can record into.
+  // Refuse to publish untracked copies when `.loom` is not a real folder we can record into.
   if (state === 'other') {
     throw new Error('bot-skill-copies-manifest-unavailable')
   }

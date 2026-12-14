@@ -11,9 +11,9 @@ import {
 } from '@/components/bots/bot-host-twins.test-fixture'
 import type { AgentMessageSender } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 import {
-  createOrcaSessionId,
-  formatOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+  createLoomSessionId,
+  formatLoomSessionAddress
+} from '../../../../../../shared/agent-session/identity/loom-session-address'
 import {
   useAgentMessageSenderBot,
   useAgentMessageSenderName
@@ -21,7 +21,7 @@ import {
 
 const HOME = 'folder:home'
 const TARGET = { kind: 'environment', environmentId: 'env-1' } as const
-const WORKER = createOrcaSessionId(() => '11111111-1111-4111-8111-111111111111')
+const WORKER = createLoomSessionId(() => '11111111-1111-4111-8111-111111111111')
 
 const workerTab = makeUnifiedTab({
   id: 'worker-tab',
@@ -33,7 +33,7 @@ const workerTab = makeUnifiedTab({
 })
 
 const sender: AgentMessageSender = {
-  party: { address: formatOrcaSessionAddress(WORKER), terminalHandle: null, orcaSessionId: WORKER },
+  party: { address: formatLoomSessionAddress(WORKER), terminalHandle: null, loomSessionId: WORKER },
   name: 'Saved Bot',
   bot: true
 }

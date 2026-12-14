@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { withDurableRuntimeStore } from '../../construction/test-context/runtime-durable-store-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 
 const LEAF = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 
-class PaneStarterProbe extends OrcaRuntimeService {
+class PaneStarterProbe extends LoomRuntimeService {
   paneStarterCalls = 0
 
   protected override paneStarter() {
@@ -15,7 +15,7 @@ class PaneStarterProbe extends OrcaRuntimeService {
   }
 }
 
-describe.skipIf(ORCA_LAYOUT_OWNER_IS_MAIN)('natural PTY exit with switch off', () => {
+describe.skipIf(LOOM_LAYOUT_OWNER_IS_MAIN)('natural PTY exit with switch off', () => {
   it('does not allocate PaneStarter when a PTY ends on its own', async () => {
     const session = getDefaultWorkspaceSession()
     const store = withDurableRuntimeStore({

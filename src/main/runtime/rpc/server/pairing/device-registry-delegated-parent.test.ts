@@ -6,12 +6,12 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTreeSync } from '../../../../../shared/file-write/windows-transient-lock-removal'
 import { DeviceRegistry } from './device-registry'
-import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
+import { DEVICE_REGISTRY_FILENAME } from './pairing-files'
 
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-registry-parent-'))
+  dir = mkdtempSync(join(tmpdir(), 'loom-device-registry-parent-'))
   vi.useFakeTimers({ toFake: ['performance'] })
 })
 
@@ -32,8 +32,8 @@ function delegatedRegistry() {
   const registry = new DeviceRegistry(dir)
   const desktop = registry.addDevice('desktop', 'runtime')
   registry.updateLastSeen(desktop.deviceId)
-  const [child] = registry.upsertDelegatedMobileDevices(desktop, [
-    { phoneKey: 'phone-1', name: 'Pixel' }
+  const [child] = registry.upsertDelegatedRuntimeDevices(desktop, [
+    { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
   ])
   if (!child) {
     throw new Error('expected a delegated child')
@@ -69,7 +69,9 @@ describe('delegated phone auth follows its parent desktop', () => {
       )
       const children =
         scope === 'runtime'
-          ? registry.upsertDelegatedMobileDevices(fork, [{ phoneKey: 'phone', name: 'Pixel' }])
+          ? registry.upsertDelegatedRuntimeDevices(fork, [
+              { clientKey: 'phone', name: 'Pixel', scope: 'runtime' }
+            ])
           : []
       const principal = { deviceId: fork.deviceId, credentialRevision: 0 }
       expect(registry.lookupDeviceKey(fork.deviceId)).toMatchObject({ kind: 'found' })
@@ -117,8 +119,8 @@ describe('a delegated phone row stored without its token', () => {
     )
     const registry = new DeviceRegistry(dir)
 
-    const [synced] = registry.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const [synced] = registry.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
 
     expect(synced?.deviceId).toBe(child.deviceId)

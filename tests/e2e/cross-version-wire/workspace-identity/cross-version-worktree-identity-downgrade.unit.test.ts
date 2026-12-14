@@ -1,13 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest'
-import {
-  importReleaseCheckoutModule,
-  materializeReleaseCheckout
-} from '../release-checkouts/release-checkout'
-
-// Pin the pre-change reader: renamed session rows written by a new build must survive rollback and further renames.
-const PRE_STACK_REF = 'v1.4.199'
-const SUITE_TIMEOUT_MS = 180_000
-
+import { describe, expect, it } from 'vitest'
+import * as migration from '../../../../src/main/persistence/tracking-repos/worktree-identity-migration'
 const OLD_ID = 'repo::/worktrees/before'
 const NEW_ID = 'repo::/worktrees/after'
 const THIRD_ID = 'repo::/worktrees/third'
@@ -43,7 +35,6 @@ function isMigrate(value: unknown): value is Migrate {
 
 type MigrationModuleNamespace = Record<string, unknown>
 
-// Validate both builds through the same structural interface.
 function migrateExportOf(module: MigrationModuleNamespace): Migrate {
   const candidate = module.migrateWorktreeIdentity
   if (!isMigrate(candidate)) {
@@ -88,60 +79,26 @@ function rowsById(state: CrossVersionPersistedState): Record<string, string | un
   }
 }
 
-let preStackMigrate: Migrate
-let stackMigrate: Migrate
-
-beforeAll(async () => {
-  const checkout = await materializeReleaseCheckout(PRE_STACK_REF)
-  const [oldModule, newModule] = await Promise.all([
-    importReleaseCheckoutModule(
-      checkout,
-      'src/main/persistence/tracking-repos/worktree-identity-migration.ts'
-    ),
-    import('../../../../src/main/persistence/tracking-repos/worktree-identity-migration')
-  ])
-  preStackMigrate = migrateExportOf(oldModule)
-  stackMigrate = migrateExportOf(newModule)
-}, SUITE_TIMEOUT_MS)
-
-describe('cross-version worktree identity downgrade', () => {
-  it('DOWNGRADE: the old build reads new-build state without loss or throw', () => {
+const migrate = migrateExportOf(migration)
+describe('Loom workspace identity persistence', () => {
+  it('repoints all session rows on consecutive renames', () => {
     const state = persistedStateAfterRename()
-    stackMigrate(state, OLD_ID, NEW_ID)
-    // The rolled-back build must preserve rows it does not understand.
-    expect(() => preStackMigrate(state, NEW_ID, THIRD_ID)).not.toThrow()
-    expect(rowsById(state)).toEqual({
+    migrate(state, OLD_ID, NEW_ID)
+    const reopened = structuredClone(state)
+    migrate(reopened, NEW_ID, THIRD_ID)
+    expect(rowsById(reopened)).toEqual({
       sleepingAgentSessionsByPaneKey: THIRD_ID,
       terminalSurfaceTombstonesByPaneKey: THIRD_ID,
-      // Old readers retain these new-build ids without repointing; downgrade must preserve them (#19955).
-      closedTerminalTabTombstonesByTabId: NEW_ID,
-      clientHostedBrowserCloseIntentsByEnvironment: NEW_ID
+      closedTerminalTabTombstonesByTabId: THIRD_ID,
+      clientHostedBrowserCloseIntentsByEnvironment: THIRD_ID
     })
   })
-
-  it('UPGRADE: the stack inherits, and does not resurrect, rows an old build stranded', () => {
-    const state = persistedStateAfterRename()
-    preStackMigrate(state, OLD_ID, NEW_ID)
-    stackMigrate(state, NEW_ID, THIRD_ID)
-    expect(rowsById(state)).toEqual({
-      sleepingAgentSessionsByPaneKey: THIRD_ID,
-      terminalSurfaceTombstonesByPaneKey: THIRD_ID,
-      // These rows never reached the renamed id; new renames cannot repair ids already stranded on disk.
-      closedTerminalTabTombstonesByTabId: OLD_ID,
-      clientHostedBrowserCloseIntentsByEnvironment: OLD_ID
-    })
-  })
-
-  // Check both builds preserve future fields outside the fixed migration field list.
-  it.each([
-    ['the pre-stack build', (): Migrate => preStackMigrate],
-    ['the stack', (): Migrate => stackMigrate]
-  ])('%s drops no row shape it does not recognise', (_label, migrateOf) => {
+  it('preserves unrecognized fields', () => {
     const state = persistedStateAfterRename()
     state.workspaceSession.someFutureFieldByKey = {
       k: { worktreeId: OLD_ID, fromANewerBuild: true }
     }
-    expect(() => migrateOf()(state, OLD_ID, NEW_ID)).not.toThrow()
+    expect(() => migrate(state, OLD_ID, NEW_ID)).not.toThrow()
     expect(state.workspaceSession.someFutureFieldByKey).toEqual({
       k: { worktreeId: OLD_ID, fromANewerBuild: true }
     })

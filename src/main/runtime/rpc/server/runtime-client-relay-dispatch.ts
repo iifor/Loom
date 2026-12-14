@@ -88,11 +88,11 @@ function forwardRelayedCall(
   const { request, device } = call
   // Listed before the sync the link runs, so the host mints this client's runtime child.
   const browser = call.callerScope.kind === 'runtime-paired' && call.callerScope.browser === true
-  const phoneKey = deps.clients.add(environmentId, device.deviceId, browser, socket.connectionId)
+  const clientKey = deps.clients.add(environmentId, device.deviceId, browser, socket.connectionId)
   return relay.forward(
     {
       delegatedScope: 'runtime',
-      phoneKey,
+      clientKey,
       connectionId: socket.connectionId,
       deviceId: device.deviceId,
       deviceToken: socket.device.clientId,

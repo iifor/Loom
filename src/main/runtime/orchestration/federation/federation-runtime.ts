@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 
 export type FederationRuntime = Pick<
-  OrcaRuntimeService,
+  LoomRuntimeService,
   | 'syncOrchestrationFederatedDispatch'
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'

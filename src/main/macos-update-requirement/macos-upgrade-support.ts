@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import {
   isVenturaRequirement,
   type MacosUpgradeSupport

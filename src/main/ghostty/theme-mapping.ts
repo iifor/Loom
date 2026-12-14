@@ -18,7 +18,7 @@ import {
 } from '../../shared/terminal-themes/terminal-custom-themes'
 import { DEFAULT_TERMINAL_THEME_DARK } from '../../shared/terminal-themes/terminal-theme-selection'
 import { TERMINAL_THEME_CATALOG } from '../../shared/terminal-themes/terminal-theme-catalog'
-import { mapGhosttyToOrca } from './mapper'
+import { mapGhosttyToLoom } from './mapper'
 import { resolveGhosttyThemeColors } from './theme-resolution'
 
 export type GhosttyThemePair = { light: string; dark: string }
@@ -70,7 +70,7 @@ function normalizeCatalogName(name: string): string {
 
 let catalogNamesByKey: Map<string, string> | null = null
 
-// Without a Ghostty install (Windows, or a config copied from another machine) Orca's own catalog is the only theme set left.
+// Without a Ghostty install (Windows, or a config copied from another machine) Loom's own catalog is the only theme set left.
 function findBuiltInThemeName(name: string): string | null {
   catalogNamesByKey ??= new Map(
     Object.keys(TERMINAL_THEME_CATALOG).map((catalogName) => [
@@ -127,15 +127,15 @@ async function resolveTheme(
     return builtIn ? { selection: builtIn, name: builtIn } : null
   }
 
-  const themeDiff = mapGhosttyToOrca(colors).diff
+  const themeDiff = mapGhosttyToLoom(colors).diff
   const terminal = ghosttyThemeTerminalColors(themeDiff.terminalColorOverrides ?? {})
   const dividerColor = themeDiff.terminalDividerColorDark
-  // A Ghostty theme Orca already ships selects the built-in instead of adding a same-named duplicate.
+  // A Ghostty theme Loom already ships selects the built-in instead of adding a same-named duplicate.
   if (builtIn && hasSamePalette(terminal, TERMINAL_THEME_CATALOG[builtIn])) {
     return { selection: builtIn, name: builtIn, dividerColor }
   }
   const fileName = normalizeTerminalThemeName(path.basename(themeName.replaceAll('\\', '/')))
-  // Ghostty's palette differs from Orca's same-named built-in, so the label tells the two apart.
+  // Ghostty's palette differs from Loom's same-named built-in, so the label tells the two apart.
   let name = builtIn ? `${fileName} (Ghostty)` : fileName
   let id = `ghostty:${normalizeTerminalThemeId(name)}`
   const claimed = claimedThemes.get(id)
@@ -222,7 +222,7 @@ export async function importGhosttyTheme(
     }
   }
 
-  // A single Ghostty theme paints both appearances, which Orca expresses as the dark slot alone.
+  // A single Ghostty theme paints both appearances, which Loom expresses as the dark slot alone.
   if (!isPair && themeNames.dark !== undefined) {
     diff.terminalUseSeparateLightTheme = false
   } else if (isPair && themeNames.light !== undefined) {

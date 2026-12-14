@@ -7,7 +7,7 @@ import type { AgentLaunchPreferences } from '../../../../../../../../shared/agen
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { CoordinatorChatPermission } from '../worker-chat-permission'
 import { executeAgentLaunch } from '../../../../../../../agent-launch/agent-launch-executor'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import { WORKER_START_VOCABULARY } from '../../../structured-workers/orchestration-worker-start-mode'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
@@ -48,7 +48,7 @@ export type WorkerAgentPlacement = {
 }
 
 type WorkerAgentPlacementArgs = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   dispatchId: string
   taskId: string
@@ -109,7 +109,7 @@ export async function placeWorkerAgent(
     args.effects.push({
       kind: 'terminal',
       role: 'agent',
-      // Only a resumed tab is Orca's to clean up; a chat keeps its conversation.
+      // Only a resumed tab is Loom's to clean up; a chat keeps its conversation.
       action: reopened.chat ? 'reused' : 'created',
       id: reopened.handle
     })

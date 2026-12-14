@@ -208,7 +208,7 @@ export async function readSessionModels(
                 const efforts = effortOpt
                   ? acpSelectChoices(effortOpt).map((choice) => ({
                       value: spec.dialect.wireEffortValue
-                        ? spec.dialect.wireEffortValue.toOrca(choice.value)
+                        ? spec.dialect.wireEffortValue.toLoom(choice.value)
                         : choice.value,
                       label: choice.name,
                       ...(choice.description ? { description: choice.description } : {})

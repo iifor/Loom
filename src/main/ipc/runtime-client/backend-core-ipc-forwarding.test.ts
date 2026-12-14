@@ -202,7 +202,7 @@ describe('backend core IPC forwarding and host', () => {
     const callRuntimeControl = vi.fn(
       async (method: string, params: unknown, signal?: AbortSignal) => {
         if (!backendAlive) {
-          throw new Error('Orca disconnected. Try again after it reconnects.')
+          throw new Error('Loom disconnected. Try again after it reconnects.')
         }
         expect(method).toBe(BACKEND_RUNTIME_CORE_IPC_INVOKE_METHOD)
         const parsed = BackendRuntimeCoreIpcInvokeParamsSchema.parse(params)
@@ -427,7 +427,7 @@ describe('backend core IPC forwarding and host', () => {
   })
 
   it('re-reports current PR visibility on reconnect and rejects reports from the previous backend', async () => {
-    const repoPath = mkdtempSync(join(tmpdir(), 'orca-pr-refresh-reconnect-'))
+    const repoPath = mkdtempSync(join(tmpdir(), 'loom-pr-refresh-reconnect-'))
     const repos = [
       { id: 'repo-1', path: repoPath, displayName: 'Test', badgeColor: '', addedAt: 0 }
     ]

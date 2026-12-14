@@ -4,7 +4,7 @@ import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { useAppStore } from '@/store'
 import { useSystemPrefersDark } from '@/hooks/theme/use-system-prefers-dark'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/loom-profiles/constants'
 import { TerminalSettingsPreview } from './TerminalSettingsPreview'
 
 const SAMPLE = `// Forced colors sample
@@ -74,7 +74,7 @@ export const translucent = defineFixture({
   width: 560,
   store: {
     settings: {
-      ...getDefaultSettings('/Users/alice/orca'),
+      ...getDefaultSettings('/Users/alice/loom'),
       terminalBackgroundOpacity: 0.4,
       terminalCursorOpacity: 0.3,
       terminalInactivePaneOpacity: 0.3

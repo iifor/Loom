@@ -2,7 +2,7 @@
 import type { z } from 'zod'
 import type { PairedSender } from '../../../../../../shared/orchestration/mailbox/paired-sender-name'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import type { ActingMail, ActingSender, ReceivingBot } from './bot-recipient'
 import type { SendParams } from './send-params'
 
@@ -12,7 +12,7 @@ export type SendParamsInput = Pick<
 >
 
 export type SendBotRequestArgs = ActingMail & {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   params: SendParamsInput
   from: string
@@ -23,7 +23,7 @@ export type SendBotRequestArgs = ActingMail & {
   senderPaneKey: string | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
   messageId?: string
-  /** Who sent it as the card shows them, for a sender this Orca has no record of (another computer's). */
+  /** Who sent it as the card shows them, for a sender this Loom has no record of (another computer's). */
   senderSnapshot?: string
   /** Its sender is an agent on a computer paired with this one, either side of the pairing. */
   pairedSender?: PairedSender
@@ -33,7 +33,7 @@ export type SendBotRequestArgs = ActingMail & {
   held?: (() => void)[]
   /** Commits with the request's admission, before anyone is woken for it. */
   onAdmitted?: () => void
-  /** Orca picked the addressed chat (`--item`'s, a maker comment's); the sender didn't name it. */
+  /** Loom picked the addressed chat (`--item`'s, a maker comment's); the sender didn't name it. */
   chatPicked?: boolean
   /** Fall back to Home Chat at admission if the addressed chat is confirmed closed. */
   homeOnceClosed?: true

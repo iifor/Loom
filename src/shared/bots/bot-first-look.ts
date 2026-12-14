@@ -35,7 +35,7 @@ function areaOfCommand(command: string): FirstLookArea | null {
     if ((first === 'claude' || first === 'codex') && second === 'mcp') {
       return 'tools'
     }
-    if (first && /orca/i.test(first)) {
+    if (first && /loom/i.test(first)) {
       if (second === 'repo' && third === 'list') {
         return 'projects'
       }
@@ -73,7 +73,7 @@ function parsed(output: string): unknown {
 const RepoList = lazyZodSchema(() =>
   z.object({ repos: z.array(z.object({ displayName: z.string() })) })
 )
-// `orca … --json` prints an RPC envelope, its payload under `result`.
+// `loom … --json` prints an RPC envelope, its payload under `result`.
 const Repos = lazyZodSchema(() =>
   z.union([z.object({ result: RepoList }).transform((value) => value.result), RepoList])
 )
@@ -115,7 +115,7 @@ function lines(output: string): string[] {
     .filter((line) => line.length > 0)
 }
 
-/** `orca repo list` prints `id  name  path` per repo. */
+/** `loom repo list` prints `id  name  path` per repo. */
 function repoNamesFromText(output: string): string[] | undefined {
   if (output.startsWith('No repos found.')) {
     return []
@@ -131,7 +131,7 @@ function repoNamesFromText(output: string): string[] | undefined {
   return names
 }
 
-/** `orca linear list-issues` prints one issue per line, then `truncated: showing N` at its limit. */
+/** `loom linear list-issues` prints one issue per line, then `truncated: showing N` at its limit. */
 function issueCountFromText(output: string): Partial<FirstLookRow> {
   if (output.startsWith('No Linear issues found.')) {
     return { count: 0 }
@@ -141,7 +141,7 @@ function issueCountFromText(output: string): Partial<FirstLookRow> {
   return rows.length > count ? { count, more: true } : { count }
 }
 
-/** `orca worktree ps` prints a block per workspace; an open agent's line names its `--terminal`. */
+/** `loom worktree ps` prints a block per workspace; an open agent's line names its `--terminal`. */
 function agentWorkspacesFromText(output: string): number | undefined {
   if (output.startsWith('No worktrees found.')) {
     return 0

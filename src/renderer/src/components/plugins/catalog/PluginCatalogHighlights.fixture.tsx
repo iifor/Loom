@@ -19,7 +19,7 @@ function entry(
   return {
     ...pluginListEntryFromListing({
       marketplaceSourceId: official ? 'official' : 'community',
-      marketplaceName: official ? 'Orca Official Plugins' : 'Orca Community Plugins',
+      marketplaceName: official ? 'Loom Official Plugins' : 'Loom Community Plugins',
       marketplaceOwner: 'stablyai',
       marketplaceCommit: 'c'.repeat(40),
       pluginKey,
@@ -40,26 +40,26 @@ const addedHoursAgo = (hours: number): string =>
 
 const entries = [
   entry(
-    'stablyai.orca-ayu-theme',
-    'Ayu for Orca',
+    'stablyai.loom-ayu-theme',
+    'Ayu for Loom',
     'Simple, bright and elegant: Ayu Light, Mirage and Dark app themes with matching code and terminal colors.',
     ['themes']
   ),
   entry(
-    'stablyai.orca-catppuccin-theme',
-    'Catppuccin for Orca',
-    'Soothing pastel app themes for Orca: Mocha for dark mode and Latte for light mode.',
+    'stablyai.loom-catppuccin-theme',
+    'Catppuccin for Loom',
+    'Soothing pastel app themes for Loom: Mocha for dark mode and Latte for light mode.',
     ['themes']
   ),
   entry(
-    'stablyai.orca-excalidraw',
+    'stablyai.loom-excalidraw',
     'Excalidraw',
-    'Draw and edit .excalidraw diagrams, and .excalidraw.svg and .excalidraw.png images, right in Orca.',
+    'Draw and edit .excalidraw diagrams, and .excalidraw.svg and .excalidraw.png images, right in Loom.',
     ['editors']
   ),
   entry(
-    'stablyai.orca-material-icons',
-    'Material Icon Theme for Orca',
+    'stablyai.loom-material-icons',
+    'Material Icon Theme for Loom',
     'Colorful Material file icons for about 470 file types and names, with a variant for light themes.',
     ['icons']
   ),
@@ -86,21 +86,21 @@ const entries = [
   entry(
     'hilbana.hilbana',
     'Hilbana',
-    'Your Hilbana issues inside Orca: list, filters, search, detail, state changes and comments.',
+    'Your Hilbana issues inside Loom: list, filters, search, detail, state changes and comments.',
     ['panels'],
     { addedAt: addedHoursAgo(2.5) }
   ),
   entry(
     'ebbop.italiano',
     'Italiano',
-    'Traduzione italiana dell’interfaccia di Orca.',
+    'Traduzione italiana dell’interfaccia di Loom.',
     ['language-packs'],
     { addedAt: addedHoursAgo(30) }
   ),
   entry(
     'gongxliang.claude-paper',
     'Claude Paper',
-    'Warm paper light and charcoal dark for Orca: chat, code, diffs and terminal.',
+    'Warm paper light and charcoal dark for Loom: chat, code, diffs and terminal.',
     ['themes'],
     { addedAt: addedHoursAgo(80) }
   ),
@@ -128,7 +128,7 @@ const entries = [
   entry(
     'kodama.deutsch',
     'Deutsch',
-    'Deutsche Übersetzung der Orca-Oberfläche.',
+    'Deutsche Übersetzung der Loom-Oberfläche.',
     ['language-packs'],
     { addedAt: addedHoursAgo(24 * 17) }
   ),
@@ -156,17 +156,17 @@ const handlers: CatalogCardHandlers = {
     onRemoveRequest: () => undefined
   },
   busyPluginKeys: new Set(),
-  orcaVersion: '1.4.256',
+  loomVersion: '1.4.256',
   refreshing: false
 }
 
 function setup(): void {
   usePluginInstallCountsStore.setState({
     counts: {
-      'stablyai.orca-ayu-theme': 2467,
-      'stablyai.orca-catppuccin-theme': 2134,
-      'stablyai.orca-excalidraw': 2384,
-      'stablyai.orca-material-icons': 1576,
+      'stablyai.loom-ayu-theme': 2467,
+      'stablyai.loom-catppuccin-theme': 2134,
+      'stablyai.loom-excalidraw': 2384,
+      'stablyai.loom-material-icons': 1576,
       'thailoc-dev.dev-toolbox': 422
     }
   })
@@ -175,7 +175,7 @@ function setup(): void {
 function render(): React.JSX.Element {
   return (
     <div className="@container/plugin-catalog space-y-8 p-6">
-      <PluginCatalogHighlights entries={entries} orcaVersion="1.4.256" cardHandlers={handlers} />
+      <PluginCatalogHighlights entries={entries} loomVersion="1.4.256" cardHandlers={handlers} />
     </div>
   )
 }
@@ -200,19 +200,19 @@ const fiveNew = (() => {
 /** Highlights over the catalog groups, as the plugins page lays them out. */
 function renderPage(pageEntries: readonly PluginListEntry[]): () => React.JSX.Element {
   const groups = [
-    { id: 'official', title: 'Orca Official Plugins', detail: 'verified · stablyai' },
+    { id: 'official', title: 'Loom Official Plugins', detail: 'verified · stablyai' },
     {
       id: 'community',
-      title: 'Orca Community Plugins',
+      title: 'Loom Community Plugins',
       // Why unverified with the URL: community sources are not official, so the app names the repo.
-      detail: 'unverified · https://github.com/stablyai/orca-community-plugins.git'
+      detail: 'unverified · https://github.com/stablyai/loom-community-plugins.git'
     }
   ]
   return () => (
     <div className="@container/plugin-catalog space-y-8 p-6">
       <PluginCatalogHighlights
         entries={pageEntries}
-        orcaVersion="1.4.256"
+        loomVersion="1.4.256"
         cardHandlers={handlers}
       />
       {groups.map((group) => (

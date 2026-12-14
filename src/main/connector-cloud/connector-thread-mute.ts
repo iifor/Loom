@@ -1,5 +1,5 @@
 // Per-thread mute for a bot's Slack thread, decided before the agent sees the message: once the bot
-// has left the thread (`orca bot reply --leave-thread`), later replies stop reaching it until someone
+// has left the thread (`loom bot reply --leave-thread`), later replies stop reaching it until someone
 // @mentions it. The bot's own posts (a background run's result, an automation) still go out.
 import type {
   ConnectorConversation,
@@ -19,7 +19,7 @@ type MuteFacts = Pick<RequestDelivery, 'bareMention' | 'mentioned'> & {
   asker?: { app?: true; via?: unknown }
 }
 
-/** Whether a person wrote it: another Slack app's message, or an Orca bot's on someone's behalf,
+/** Whether a person wrote it: another Slack app's message, or a Loom bot's on someone's behalf,
  *  never unmutes a bot, so no agent relaying a mention moves it. */
 export function byPerson(delivery: Pick<MuteFacts, 'asker'>): boolean {
   return delivery.asker !== undefined && !delivery.asker.app && !delivery.asker.via

@@ -60,7 +60,7 @@ function unnamedWorkspaces(source: Rule['source'], count: number): string {
   }
 }
 
-/** Names first, the rest counted: "#orca and 1 more". */
+/** Names first, the rest counted: "#loom and 1 more". */
 function namedAndMore(names: string[], unnamed: number): string {
   const joined = names.join(', ')
   return unnamed === 0
@@ -71,7 +71,7 @@ function namedAndMore(names: string[], unnamed: number): string {
       })
 }
 
-/** Names first; the rest counted ("#orca and 1 more"), or wholly in words when none is named. */
+/** Names first; the rest counted ("#loom and 1 more"), or wholly in words when none is named. */
 function listed(names: string[], unnamed: number, unnamedWords: string): string {
   return names.length === 0 ? unnamedWords : namedAndMore(names, unnamed)
 }
@@ -108,7 +108,7 @@ function eitherOf(names: string[], unnamed: number, unnamedWords: string): strin
       })
 }
 
-/** "in #orca", "in stablyai/orca", or "in a Slack channel" for a rule saved before names. */
+/** "in #loom", "in stablyai/loom", or "in a Slack channel" for a rule saved before names. */
 export function placesPhrase(rule: Rule): string | null {
   if (!rule.in?.length) {
     return null
@@ -141,7 +141,7 @@ export function projectPhrase(rule: Rule): string | null {
       })
 }
 
-/** "in a thread in #orca" for a Slack thread; "on ENG-42" or "on stablyai/orca#12" otherwise. */
+/** "in a thread in #loom" for a Slack thread; "on ENG-42" or "on stablyai/loom#12" otherwise. */
 export function subjectPhrase(rule: Rule): string | null {
   if (!rule.subject) {
     return null

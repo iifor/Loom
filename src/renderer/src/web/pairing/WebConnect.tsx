@@ -33,7 +33,7 @@ export default function WebConnect({
   const t = useTranslate()
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
-    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Orca Server'
+    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Loom Server'
   )
   const [pairingCode, setPairingCode] = useState(initialPairingInput ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -46,21 +46,12 @@ export default function WebConnect({
   const connect = async (): Promise<void> => {
     setError(null)
     if (!parsedOffer) {
-      setError('Enter a valid Orca pairing URL or pairing code.')
-      return
-    }
-    if (parsedOffer.scope === 'mobile') {
-      setError(
-        t(
-          'auto.web.WebConnect.mobileScopeRejected',
-          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
-        )
-      )
+      setError('Enter a valid Loom pairing URL or pairing code.')
       return
     }
     if (isMixedContentWebSocket(parsedOffer.endpoint)) {
       setError(
-        'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'
+        'This HTTPS page cannot connect to a plain ws:// Loom server. Open the web client over HTTP or pair with a wss:// endpoint.'
       )
       return
     }
@@ -76,13 +67,12 @@ export default function WebConnect({
       if (!response.ok) {
         throw new Error(response.error.message)
       }
-      // Why: older pairing offers may not carry scope metadata. The server
-      // stamps it onto status.get so those links still fail before app entry.
-      if ((response.result as RuntimeStatus | null)?.deviceScope === 'mobile') {
+      const scope = (response.result as RuntimeStatus | null)?.deviceScope
+      if (scope !== undefined && scope !== 'runtime') {
         setError(
           t(
-            'auto.web.WebConnect.mobileScopeRejected',
-            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
+            'auto.components.settings.RuntimeHostAccessForm.invalidLinkHelp',
+            'Generate a new access link on the other host and try again.'
           )
         )
         return
@@ -101,8 +91,6 @@ export default function WebConnect({
     }
   }
 
-  // Why: a deep-linked offer that reaches this screen either has mobile scope
-  // or unknown legacy scope; run the same connect path to reject/probe it.
   const autoConnect = useEffectEvent(() => void connect())
   useEffect(() => {
     if (
@@ -132,12 +120,12 @@ export default function WebConnect({
           </div>
           <div className="min-w-0">
             <h1 className="text-base font-semibold leading-6">
-              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Orca')}
+              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Loom')}
             </h1>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
               {t(
                 'auto.web.WebConnect.3affe7de3a',
-                'Paste a pairing URL from an Orca server that this browser can reach.'
+                'Paste a pairing URL from a Loom server that this browser can reach.'
               )}
             </p>
           </div>
@@ -163,7 +151,7 @@ export default function WebConnect({
             id="web-runtime-pairing-code"
             value={pairingCode}
             onChange={(event) => setPairingCode(event.target.value)}
-            placeholder={t('auto.web.WebConnect.27393856e4', 'orca://pair?code=...')}
+            placeholder={t('auto.web.WebConnect.27393856e4', 'loom://pair?code=...')}
             autoComplete="off"
             spellCheck={false}
           />

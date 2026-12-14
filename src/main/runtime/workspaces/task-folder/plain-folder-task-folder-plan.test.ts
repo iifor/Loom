@@ -15,7 +15,7 @@ function setPlatform(platform: NodeJS.Platform): void {
 async function resolveTaskNames(
   requestedName: string
 ): Promise<{ folder: string; branchName: string }> {
-  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-plain-plan-'))
+  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'loom-plain-plan-'))
   tempDirs.push(workspaceDir)
   const repo: Repo = {
     id: 'repo-1',

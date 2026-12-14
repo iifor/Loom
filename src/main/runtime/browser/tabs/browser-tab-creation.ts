@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   normalizeBrowserNavigationUrl,
   redactKagiSessionToken
@@ -127,7 +127,7 @@ export class RuntimeBrowserTabCreation {
     if (params.split && params.placement?.kind === 'client') {
       throw new BrowserError(
         'invalid_argument',
-        'Opening a browser tab in a split pane needs an Orca desktop window on this host.'
+        'Opening a browser tab in a split pane needs a Loom desktop window on this host.'
       )
     }
     if (params.placement?.kind === 'client') {
@@ -174,7 +174,7 @@ export class RuntimeBrowserTabCreation {
       params.split ? { direction: params.split, fromTabId: params.splitFromTabId } : undefined,
       undefined,
       // Switch point: a window's page joins, or follows, the tab a paired desktop named.
-      ORCA_LAYOUT_OWNER_IS_MAIN
+      LOOM_LAYOUT_OWNER_IS_MAIN
         ? { browserTabId: params.browserTabId, afterTabId: params.afterTabId }
         : undefined
     )
@@ -241,7 +241,7 @@ export class RuntimeBrowserTabCreation {
       })
     const serveTabs = this.host.serveBrowserTabs
     // Switch point: main writes the tab under the page's id before the page starts.
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && worktreeId && serveTabs) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN && worktreeId && serveTabs) {
       const pageId = params.page ?? randomUUID()
       const created = await serveTabs.openThenStart(
         {

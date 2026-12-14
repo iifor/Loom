@@ -1,6 +1,6 @@
 import { realpathSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { test } from '../desktop/electron-fixtures/orca-app'
+import { test } from '../desktop/electron-fixtures/loom-app'
 import { expect } from '@stablyai/playwright-test'
 import {
   cleanupGoldenWorktree,
@@ -14,7 +14,7 @@ import {
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 
 test('@golden opens an unstaged file diff from Source Control', async ({
-  orcaPage,
+  loomPage,
   testRepoPath,
   registerPostElectronShutdownCleanup
 }) => {
@@ -22,38 +22,38 @@ test('@golden opens an unstaged file diff from Source Control', async ({
   registerPostElectronShutdownCleanup(async () => cleanupGoldenWorktree(testRepoPath, fixture))
   seedGoldenSourceEdit(fixture.worktreePath)
 
-  await waitForSessionReady(orcaPage)
-  await openGoldenSourceControl(orcaPage, testRepoPath, fixture)
+  await waitForSessionReady(loomPage)
+  await openGoldenSourceControl(loomPage, testRepoPath, fixture)
 
-  const changedFile = orcaPage
+  const changedFile = loomPage
     .locator('[data-testid="source-control-entry"]')
     .filter({ hasText: path.basename(GOLDEN_CHANGED_PATH) })
   await expect(changedFile).toBeVisible({ timeout: 15_000 })
   await changedFile.click()
 
-  await expect(orcaPage.locator('.monaco-diff-editor')).toBeVisible({ timeout: 20_000 })
+  await expect(loomPage.locator('.monaco-diff-editor')).toBeVisible({ timeout: 20_000 })
   await expect(
-    orcaPage
+    loomPage
       .locator('.original-in-monaco-diff-editor .view-line')
       .filter({ hasText: GOLDEN_REMOVED_LINE })
   ).toBeVisible()
   await expect(
-    orcaPage
+    loomPage
       .locator('.modified-in-monaco-diff-editor .view-line')
       .filter({ hasText: GOLDEN_ADDED_LINE })
   ).toBeVisible()
-  await expect(orcaPage.locator('.editor-header-path').first()).toHaveAttribute(
+  await expect(loomPage.locator('.editor-header-path').first()).toHaveAttribute(
     'title',
     `${realpathSync(path.join(fixture.worktreePath, GOLDEN_CHANGED_PATH)).replaceAll('\\', '/')} (diff)`
   )
 
-  const probe = orcaPage.getByRole('button', { name: /Source Control/ })
+  const probe = loomPage.getByRole('button', { name: /Source Control/ })
   await probe.focus()
   await expect(probe).toBeFocused()
 })
 
 test('@golden keeps the sticky file filter in place while collapsing a section', async ({
-  orcaPage,
+  loomPage,
   testRepoPath,
   registerPostElectronShutdownCleanup
 }) => {
@@ -65,17 +65,17 @@ test('@golden keeps the sticky file filter in place while collapsing a section',
       'export const value = 1\n'
     )
   }
-  await orcaPage.setViewportSize({ width: 1000, height: 720 })
-  await waitForSessionReady(orcaPage)
-  await openGoldenSourceControl(orcaPage, testRepoPath, fixture)
-  const search = orcaPage.getByTestId('source-control-filter-toggle')
+  await loomPage.setViewportSize({ width: 1000, height: 720 })
+  await waitForSessionReady(loomPage)
+  await openGoldenSourceControl(loomPage, testRepoPath, fixture)
+  const search = loomPage.getByTestId('source-control-filter-toggle')
   await search.click()
-  const input = orcaPage.getByTestId('source-control-filter-input')
+  const input = loomPage.getByTestId('source-control-filter-input')
   await input.fill('settings-')
 
-  const header = orcaPage.locator('[data-file-list-header]')
-  const expanded = orcaPage.getByRole('button', { name: /^Changes\b/i, expanded: true })
-  const collapsed = orcaPage.getByRole('button', { name: /^Changes\b/i, expanded: false })
+  const header = loomPage.locator('[data-file-list-header]')
+  const expanded = loomPage.getByRole('button', { name: /^Changes\b/i, expanded: true })
+  const collapsed = loomPage.getByRole('button', { name: /^Changes\b/i, expanded: false })
   await expect(expanded).toBeVisible()
   const geometry = await header.evaluate((node) => {
     const scroller = node.parentElement!
@@ -119,7 +119,7 @@ test('@golden keeps the sticky file filter in place while collapsing a section',
   await expect(collapsed).toBeVisible()
   await expect.poll(async () => (await header.boundingBox())!.y).toBe(unpinnedTop)
 
-  await orcaPage.getByRole('button', { name: 'Clear and close filter' }).click()
+  await loomPage.getByRole('button', { name: 'Clear and close filter' }).click()
   await expect(search).toBeFocused()
   const closedTop = (await header.boundingBox())!.y
   expect(closedTop).toBeGreaterThan(unpinnedTop)

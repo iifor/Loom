@@ -1,6 +1,6 @@
 import {
   WorkspaceCleanupCodexHistoryDiskUsageParams,
-  WorkspaceCleanupDeleteOldOrcaChatsParams,
+  WorkspaceCleanupDeleteOldLoomChatsParams,
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -12,8 +12,8 @@ import {
   getCodexHistoryDiskUsage,
   releaseCodexHistoryDiskUsage
 } from '../../../../codex/history/disk-usage/codex-history-disk-usage'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
-import { readOrcaChatHistoryDiskUsage } from '../../../../workspaces/cleanup/chat-history/orca-chat-history-disk-usage'
+import { getProfileUserDataPath } from '../../../../loom-profiles/profile-storage-paths'
+import { readLoomChatHistoryDiskUsage } from '../../../../workspaces/cleanup/chat-history/loom-chat-history-disk-usage'
 import { defineMethod, type RpcContext } from '../../core'
 
 // Ids come from clients, so one socket can't release another's read.
@@ -89,27 +89,27 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     handler: (params, ctx) => readCodexHistoryDiskUsage(params.consumerId, ctx)
   }),
   defineMethod({
-    name: 'workspaceCleanup.orcaChatHistoryDiskUsage',
+    name: 'workspaceCleanup.loomChatHistoryDiskUsage',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: () => readOrcaChatHistoryDiskUsage(getProfileUserDataPath())
+    handler: () => readLoomChatHistoryDiskUsage(getProfileUserDataPath())
   }),
   defineMethod({
-    name: 'workspaceCleanup.oldOrcaChats',
+    name: 'workspaceCleanup.oldLoomChats',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
     handler: async (_params, { runtime }) =>
-      (await ensureWorkspaceCleanupRunner(runtime)).oldOrcaChats.preview()
+      (await ensureWorkspaceCleanupRunner(runtime)).oldLoomChats.preview()
   }),
   defineMethod({
-    name: 'workspaceCleanup.deleteOldOrcaChats',
+    name: 'workspaceCleanup.deleteOldLoomChats',
     permission: 'workspace',
     share: 'not-shared',
-    params: WorkspaceCleanupDeleteOldOrcaChatsParams,
+    params: WorkspaceCleanupDeleteOldLoomChatsParams,
     handler: async ({ previewId, replyBy }, { runtime }) =>
-      (await ensureWorkspaceCleanupRunner(runtime)).oldOrcaChats.delete(previewId, replyBy)
+      (await ensureWorkspaceCleanupRunner(runtime)).oldLoomChats.delete(previewId, replyBy)
   }),
   defineMethod({
     name: 'workspaceCleanup.releaseCodexHistoryDiskUsage',

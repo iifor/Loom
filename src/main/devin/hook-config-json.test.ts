@@ -17,7 +17,7 @@ it('reads and edits a Devin config.json saved with a UTF-8 BOM', () => {
   }
   const nextHooks: NonNullable<HooksConfig['hooks']> = {
     ...userHooks,
-    Stop: [{ hooks: [{ type: 'command', command: 'orca' }] }]
+    Stop: [{ hooks: [{ type: 'command', command: 'loom' }] }]
   }
 
   expect(parseDevinHooksConfigText(saved, 'Devin config.json')).toEqual({ hooks: userHooks })

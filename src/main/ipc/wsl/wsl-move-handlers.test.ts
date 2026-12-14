@@ -23,7 +23,7 @@ describe('wslMove:useProjectHereAgain', () => {
     const { registerWslMoveHandlers, WSL_MOVE_USE_HERE_RETIRED_MESSAGE } =
       await import('./wsl-move-handlers')
     registerWslMoveHandlers(
-      () => '/tmp/orca-test-user-data',
+      () => '/tmp/loom-test-user-data',
       () => true
     )
     const result = await handlers.get('wslMove:useProjectHereAgain')?.(

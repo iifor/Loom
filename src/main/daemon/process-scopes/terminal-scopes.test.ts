@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
   it('wraps terminals with the system env, not a shadowing env earlier on PATH', () => {
-    shim = mkdtempSync(join(tmpdir(), 'orca-terminal-scopes-'))
+    shim = mkdtempSync(join(tmpdir(), 'loom-terminal-scopes-'))
     for (const name of ['env', 'systemd-run']) {
       writeFileSync(join(shim, name), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
     }
@@ -22,12 +22,12 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
     const resolved = resolveTerminalScopes({
       env: { PATH: `${shim}:/usr/bin:/bin` },
       platform: 'linux',
-      daemonScope: 'orca-daemon-test.scope',
+      daemonScope: 'loom-daemon-test.scope',
       unifiedCgroup: () => true,
       run: (program) => ({
         code: 0,
         timedOut: false,
-        stdout: program === 'busctl' ? '' : '0::/user.slice/orca_ptys_x.slice/run-1.scope\n'
+        stdout: program === 'busctl' ? '' : '0::/user.slice/loom_ptys_x.slice/run-1.scope\n'
       })
     })
 

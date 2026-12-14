@@ -9,7 +9,7 @@ export type BrowserScreencastSubscriber = {
   emitDriver?: (driver: RuntimeTerminalDriverState) => void
 }
 
-/** Only phone pairing scope claims mobile presence; the stream is shared by all client kinds. */
+/** Only the mobile client scope claims mobile presence; the stream is shared by all client kinds. */
 export function screencastSubscriberDrivesAsMobile(
   clientKind: 'mobile' | 'runtime' | undefined
 ): boolean {

@@ -8,7 +8,7 @@ import {
   groupCodexRolloutCopyAliases
 } from '../scanners/codex/codex-session-root-dedup'
 import { antigravityHistoryPathForBrainDir } from '../scanners/antigravity/session-scanner-antigravity-paths'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isLoomJournalSessionPath } from '../../../shared/ai-vault/session-display/loom-journal-session-path'
 import { codexHomeForSessionsDir } from '../scanners/codex/session-scanner-codex-paths'
 import { DEFAULT_CODEX_HOME_DIR } from './session-scanner-agent-sources'
 import type {
@@ -25,14 +25,14 @@ export function discoveryFileCandidates(
   options: AiVaultScanOptions
 ): SessionFileCandidate[] {
   const codexHome =
-    discovery.agent === 'codex' && !discovery.orcaJournal
+    discovery.agent === 'codex' && !discovery.loomJournal
       ? codexHomeForSessionsDir(
           discovery.rootDir,
           options.defaultCodexHomeDir ?? DEFAULT_CODEX_HOME_DIR
         )
       : null
   const antigravityHistoryPath =
-    discovery.agent === 'antigravity' && !discovery.orcaJournal
+    discovery.agent === 'antigravity' && !discovery.loomJournal
       ? antigravityHistoryPathForBrainDir(discovery.rootDir)
       : undefined
   return files.map((file) => ({
@@ -40,7 +40,7 @@ export function discoveryFileCandidates(
     file,
     codexHome,
     antigravityHistoryPath,
-    ...(discovery.orcaJournal && options.folderWorkspacePathsById
+    ...(discovery.loomJournal && options.folderWorkspacePathsById
       ? { folderWorkspacePathsById: options.folderWorkspacePathsById }
       : {})
   }))
@@ -48,7 +48,7 @@ export function discoveryFileCandidates(
 
 const CODEX_ALIAS_ACCESSORS = {
   isCodex: (candidate: SessionFileCandidate) =>
-    candidate.agent === 'codex' && !isOrcaJournalSessionPath(candidate.file.path),
+    candidate.agent === 'codex' && !isLoomJournalSessionPath(candidate.file.path),
   getFilePath: (candidate: SessionFileCandidate) => candidate.file.path,
   getCodexHome: (candidate: SessionFileCandidate) => candidate.codexHome,
   getHardlinkIdentity: (candidate: SessionFileCandidate) =>

@@ -55,15 +55,15 @@ export async function continueWorkerStartInBackground(
     ...(args.warning ? { warning: args.warning } : {}),
     residualResources: [],
     nextCommands: [
-      `orca orchestration worker-show --dispatch ${dispatchId} --json`,
-      `orca terminal read --terminal ${screenHandle} --screen`,
-      `orca orchestration worker-stop --dispatch ${dispatchId} --json`
+      `loom orchestration worker-show --dispatch ${dispatchId} --json`,
+      `loom terminal read --terminal ${screenHandle} --screen`,
+      `loom orchestration worker-stop --dispatch ${dispatchId} --json`
     ],
     next: args.waitForStructuredSetup
-      ? `Worker ${terminalHandle} (Dispatch ${dispatchId}) is live, but its Setup is still running. Orca sends the task once Setup finishes, waiting up to ${durationText(SETUP_WAIT_GATE_MAX_MS)} for Setup and then up to ${agentStartCeilingText()} for its agent to start, and you're told when it reports; if Setup fails or runs past that, the start fails and you're told then. Carry on with other work or end your turn; starting this task again would run it twice.`
+      ? `Worker ${terminalHandle} (Dispatch ${dispatchId}) is live, but its Setup is still running. Loom sends the task once Setup finishes, waiting up to ${durationText(SETUP_WAIT_GATE_MAX_MS)} for Setup and then up to ${agentStartCeilingText()} for its agent to start, and you're told when it reports; if Setup fails or runs past that, the start fails and you're told then. Carry on with other work or end your turn; starting this task again would run it twice.`
       : blockedReason
-        ? `Worker ${terminalHandle} (Dispatch ${dispatchId}) is live, but its agent is waiting on a screen only a person can answer (${blockedReason}); you'll get a separate message with that screen. Orca types the task in once the agent is ready, and fails the start if it isn't ready ${by}. Carry on with other work or end your turn; a new start would stop at the same screen.`
-        : `Worker ${terminalHandle} (Dispatch ${dispatchId}) is live, but its agent isn't ready yet. Orca types the task in once it is, and you're told when it reports; if it isn't ready ${by}, the start fails and you're told then. Carry on with other work or end your turn; starting this task again would run it twice. If you think this launch has hung, because its screen (\`orca terminal read --terminal ${terminalHandle} --screen\`) shows something a fresh start would fix, stop it with \`orca orchestration worker-stop --dispatch ${dispatchId}\` and retry it with \`orca orchestration worker-start --task ${args.taskId} --retry-of ${dispatchId}\`.`
+        ? `Worker ${terminalHandle} (Dispatch ${dispatchId}) is live, but its agent is waiting on a screen only a person can answer (${blockedReason}); you'll get a separate message with that screen. Loom types the task in once the agent is ready, and fails the start if it isn't ready ${by}. Carry on with other work or end your turn; a new start would stop at the same screen.`
+        : `Worker ${terminalHandle} (Dispatch ${dispatchId}) is live, but its agent isn't ready yet. Loom types the task in once it is, and you're told when it reports; if it isn't ready ${by}, the start fails and you're told then. Carry on with other work or end your turn; starting this task again would run it twice. If you think this launch has hung, because its screen (\`loom terminal read --terminal ${terminalHandle} --screen\`) shows something a fresh start would fix, stop it with \`loom orchestration worker-stop --dispatch ${dispatchId}\` and retry it with \`loom orchestration worker-start --task ${args.taskId} --retry-of ${dispatchId}\`.`
   }
 }
 

@@ -4,7 +4,7 @@ import { resolvePaneHeaderTitle, type PaneHeaderTitleSources } from './pane-head
 
 function makeDispatchPrompt(taskId: string, body: string): string {
   return [
-    'You are working inside Orca, a multi-agent IDE. You are a dispatched worker.',
+    'You are working inside Loom, a multi-agent IDE. You are a dispatched worker.',
     `Your task ID is: ${taskId}`,
     '---',
     '=== TASK ===',
@@ -335,10 +335,10 @@ describe('resolvePaneHeaderTitle', () => {
       expect(
         resolvePaneHeaderTitle({
           oscTitle,
-          folderPath: 'C:\\Users\\dev\\orca\\'
+          folderPath: 'C:\\Users\\dev\\loom\\'
         })
       ).toEqual({
-        title: 'orca',
+        title: 'loom',
         subLabel: expectedSubLabel,
         source: 'folder'
       })

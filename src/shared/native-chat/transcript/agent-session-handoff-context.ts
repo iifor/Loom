@@ -3,7 +3,7 @@ import type {
   NativeChatToolCallBlock,
   NativeChatToolResultBlock
 } from '../native-chat-types'
-import { isNativeChatOrcaCard } from '../native-chat-orca-card'
+import { isNativeChatLoomCard } from '../native-chat-loom-card'
 import { isWordlessProviderFrameBlock } from './notices/native-chat-provider-frame-summary'
 import { pairToolBlocks, type NativeChatToolPair } from '../tools/native-chat-tool-pairs'
 import { formatToolInputPreview } from '../tools/native-chat-tool-summary'
@@ -19,8 +19,8 @@ const MAX_MESSAGE_CHARS = 8_000
 const MAX_TOOL_INPUT_CHARS = 1_000
 const MAX_TOOL_OUTPUT_CHARS = 2_000
 const MIN_ENTRY_CHARS = 256
-const OMISSION_MARKER = '[Orca: some saved chat messages or tool details omitted from this excerpt]'
-const SHORTENING_MARKER = '\n[Orca: middle omitted]\n'
+const OMISSION_MARKER = '[Loom: some saved chat messages or tool details omitted from this excerpt]'
+const SHORTENING_MARKER = '\n[Loom: middle omitted]\n'
 
 type ToolEvidencePart = { block: NativeChatToolCallBlock | NativeChatToolResultBlock; text: string }
 type ContextEntry = { messageIndex: number; blockIndex: number; text: string }
@@ -74,7 +74,7 @@ function contextEntryChars(entries: readonly { text: string }[]): number {
 
 function prioritizeConversation(messages: readonly NativeChatMessage[]): ConversationMessage[] {
   const candidates = messages.flatMap((message, messageIndex) => {
-    if (isNativeChatOrcaCard(message) || message.role === 'reasoning') {
+    if (isNativeChatLoomCard(message) || message.role === 'reasoning') {
       return []
     }
     const fallbacks = workerTranscriptBlockFallbacks(message.blocks)
@@ -124,7 +124,7 @@ function selectToolEvidence(messages: readonly NativeChatMessage[]): {
     () => []
   )
   messages.forEach((message, messageIndex) => {
-    if (isNativeChatOrcaCard(message) || message.role === 'reasoning') {
+    if (isNativeChatLoomCard(message) || message.role === 'reasoning') {
       return
     }
     message.blocks.forEach((block, blockIndex) => {

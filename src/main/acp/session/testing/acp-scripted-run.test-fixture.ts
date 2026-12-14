@@ -24,8 +24,8 @@ export async function acquireScriptedAcpRun(input: {
   permissionMode?: 'full-access'
 }) {
   const spec = input.spec ?? KILO_LAUNCH_SPEC
-  const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-acp-scripted-data-'))
-  const botFolder = await mkdtemp(join(tmpdir(), 'orca-acp-scripted-bot-'))
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'loom-acp-scripted-data-'))
+  const botFolder = await mkdtemp(join(tmpdir(), 'loom-acp-scripted-bot-'))
   const runFolder = await mkdtemp(join(dataDirectory, 'run-'))
   folders.push(dataDirectory, botFolder)
   const settled: unknown[] = []

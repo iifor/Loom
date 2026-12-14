@@ -1,7 +1,7 @@
 export const PERF_NOTICE_IDS = [
   'disk-almost-full',
   'hidden-browser-tabs',
-  'orca-chat-history'
+  'loom-chat-history'
 ] as const
 export type PerfNoticeId = (typeof PERF_NOTICE_IDS)[number]
 
@@ -10,19 +10,19 @@ export type PerfNoticeGlobalSettings = {
    *  Ids this build doesn't know are kept, so a newer build's opt-outs survive a downgrade. */
   perfNoticesOff?: string[]
   /** Frozen on first load: true only for profiles that existed before this notice shipped. */
-  orcaChatHistoryNoticeEligible?: boolean
+  loomChatHistoryNoticeEligible?: boolean
 }
 
 /** Only existing profiles whose workspace chat-deletion switch is still off see the large-history tip. */
-export function isOrcaChatHistoryNoticeEligible(
+export function isLoomChatHistoryNoticeEligible(
   settings:
-    | (PerfNoticeGlobalSettings & { deleteOrcaChatsWithWorkspace?: boolean })
+    | (PerfNoticeGlobalSettings & { deleteLoomChatsWithWorkspace?: boolean })
     | null
     | undefined
 ): boolean {
   return (
-    settings?.orcaChatHistoryNoticeEligible === true &&
-    settings.deleteOrcaChatsWithWorkspace !== true
+    settings?.loomChatHistoryNoticeEligible === true &&
+    settings.deleteLoomChatsWithWorkspace !== true
   )
 }
 

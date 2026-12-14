@@ -3,7 +3,7 @@
 
 import type { WorkspaceSessionPartitionId } from '../../workspace-session/teammate-homes-session-partition'
 import { ReverseIndexedMap } from '../../collections/reverse-indexed-map'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { loadWorkspaceLayoutWithoutReport, workspaceKeys } from './workspace-layout-load'
 import {
   loadedShareRefs,
@@ -87,7 +87,7 @@ function freshSingleSessionRefs(session: WorkspaceSessionState): CachedSessionRe
 export function cachedSessionRefsForSession(
   session: WorkspaceSessionState
 ): CachedSessionRefs | null {
-  return ORCA_LAYOUT_OWNER_IS_MAIN
+  return LOOM_LAYOUT_OWNER_IS_MAIN
     ? cachedSessionRefs(session, memoizedWorkspaceRefs)
     : freshSingleSessionRefs(session)
 }
@@ -112,7 +112,7 @@ function combinedRefs(sessions: readonly WorkspaceSessionState[]): SessionRefsIn
       return null
     }
     for (const key of workspaceKeys(session)) {
-      const held = ORCA_LAYOUT_OWNER_IS_MAIN
+      const held = LOOM_LAYOUT_OWNER_IS_MAIN
         ? memoizedWorkspaceRefs(session, key)
         : workspaceRefs(session, key)
       if (!held) {
@@ -147,7 +147,7 @@ export function tieWorkspaces(
 ): TiedWorkspaces | null {
   const single =
     sessions.length === 1
-      ? ORCA_LAYOUT_OWNER_IS_MAIN
+      ? LOOM_LAYOUT_OWNER_IS_MAIN
         ? cachedSessionRefs(sessions[0]!, memoizedWorkspaceRefs)
         : freshSingleSessionRefs(sessions[0]!)
       : null

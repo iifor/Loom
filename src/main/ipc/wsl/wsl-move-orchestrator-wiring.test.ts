@@ -23,7 +23,7 @@ const SIDECAR_RECORDS = [{ distro: 'Ubuntu', state: 'failed' }]
 const MAIN_WINDOW = { id: 7 }
 
 vi.mock('electron', () => ({
-  app: { getPath: () => '/tmp/orca-test-user-data', getVersion: () => '0.0.0' },
+  app: { getPath: () => '/tmp/loom-test-user-data', getVersion: () => '0.0.0' },
   ipcMain: {
     handle: (channel: string, listener: (...args: unknown[]) => unknown) =>
       state.handlers.set(channel, listener),

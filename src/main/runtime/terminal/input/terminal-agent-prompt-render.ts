@@ -1,10 +1,10 @@
-import { OrcaRuntimeWithSubmitTerminalAgentPrompt } from './terminal-agent-prompt-submit'
+import { LoomRuntimeWithSubmitTerminalAgentPrompt } from './terminal-agent-prompt-submit'
 import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitCondition
 } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeTerminalPromptSubmit } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { isCompleteAgentPromptDraft } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import {
   readTerminalComposerTypedText,
@@ -27,7 +27,7 @@ const CLAUDE_COMPOSER_WRAP_INSET_COLUMNS = 4
 
 type AgentPromptRenderWaitEnd = NonNullable<RuntimeTerminalPromptSubmit['renderWait']>
 
-export abstract class OrcaRuntimeWithCreateAgentPromptRenderGate extends OrcaRuntimeWithSubmitTerminalAgentPrompt {
+export abstract class LoomRuntimeWithCreateAgentPromptRenderGate extends LoomRuntimeWithSubmitTerminalAgentPrompt {
   /** A wait on an Agent-slept pane, answered as for an idle agent; null when the handle isn't slept. */
   protected abstract waitForSleptAgent(
     handle: string,
@@ -261,7 +261,7 @@ export abstract class OrcaRuntimeWithCreateAgentPromptRenderGate extends OrcaRun
       return slept
     }
     // Switch point: a saved pane main holds with no terminal yet starts first (once, shared).
-    const starting = ORCA_LAYOUT_OWNER_IS_MAIN
+    const starting = LOOM_LAYOUT_OWNER_IS_MAIN
       ? this.startRestoredHandlePane(handle, options ?? {})
       : null
     if (starting) {

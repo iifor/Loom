@@ -4,7 +4,7 @@
 // once per workspace. The bounds hold for an incremental index too.
 
 import { describe, expect, it, vi } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { loadWorkspaceLayoutWithoutReport } from '../../../../shared/workspace-layout/persistence/workspace-layout-load'
 import { nameBasedLoadContext } from '../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
@@ -17,7 +17,7 @@ import { TerminalSurfaceIndex } from './terminal-surface-index'
 const work = vi.hoisted(() => ({ surfaceProjections: 0, workspaceProjections: 0, routingReads: 0 }))
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 vi.mock('../records/runtime-leaf-record-projection', async (importOriginal) => {

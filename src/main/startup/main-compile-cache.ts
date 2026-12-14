@@ -4,12 +4,12 @@ import { lstat, lutimes, readdir, realpath, rm, writeFile } from 'node:fs/promis
 import module, { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { ORCA_APP_ID } from '../../shared/remote-runtime/orcad-distribution/local-build-compatibility'
+import { LOOM_APP_ID } from '../../shared/remote-runtime/loomd-distribution/local-build-compatibility'
 import { enableLinearRegexpFallback } from './chromium-policy/linear-regexp-fallback'
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
 
 export const MAIN_COMPILE_CACHE_DIRNAME = 'node-compile-cache'
-export const MAIN_COMPILE_CACHE_GENERATE_ENV = 'ORCA_GENERATE_COMPILE_CACHE'
+export const MAIN_COMPILE_CACHE_GENERATE_ENV = 'LOOM_GENERATE_COMPILE_CACHE'
 export const MAIN_COMPILE_CACHE_READY_MARKER = '.ready'
 export const MAIN_COMPILE_CACHE_LAZY_PREFIX = 'main-lazy-'
 const MAIN_COMPILE_CACHE_GENERATE_TIMEOUT_MS = 60_000
@@ -26,7 +26,7 @@ export function resolvePackagedMainCompileCacheDir(mainDir: string): string {
 }
 
 export function resolveMacMainCompileCacheRoot(homeDir: string = homedir()): string {
-  return join(homeDir, 'Library', 'Caches', ORCA_APP_ID, MAIN_COMPILE_CACHE_DIRNAME)
+  return join(homeDir, 'Library', 'Caches', LOOM_APP_ID, MAIN_COMPILE_CACHE_DIRNAME)
 }
 
 function isSafeVersionSegment(version: string): boolean {
@@ -92,7 +92,7 @@ export async function pruneStaleMacMainCompileCaches(
       }
       await rm(target, { recursive: true, force: true })
     } catch {
-      // Another Orca instance may hold or have already removed the stale entry.
+      // Another Loom instance may hold or have already removed the stale entry.
     }
   }
 }
@@ -203,7 +203,7 @@ export function runMainCompileCacheGenerationPreflight(
   if (env[MAIN_COMPILE_CACHE_GENERATE_ENV] !== '1' || !isPackaged) {
     return false
   }
-  env.ORCA_BACKGROUND_LAUNCH = '1'
+  env.LOOM_BACKGROUND_LAUNCH = '1'
   const hideDock = options.hideDock ?? (() => app.dock?.hide())
   try {
     hideDock()

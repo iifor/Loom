@@ -1,7 +1,7 @@
 import { isAbsolute } from 'node:path'
 import { defineMethod, defineStreamingMethod, type RpcContext, notShared } from '../../core'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import * as paramsSchema from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import { AntigravityChatAuthConfigSchema } from '../../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
@@ -25,21 +25,21 @@ import * as chatApiKey from '../../../../antigravity/antigravity-chat-api-key'
 import { detectAntigravityChatAuth } from '../../../../antigravity/antigravity-chat-auth-detect'
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loom-profiles/profile-storage-paths'
 import { ANTIGRAVITY_LOGIN_METHODS } from './antigravity-login-methods'
 import { agyGoogleSignInEnv } from '../../../../antigravity/antigravity-chat-credential'
 
 const stopLiveChats = () => chatStop.stopStructuredAgentChats('antigravity', 'Antigravity')
-const restartLiveKeyChats = (runtime: OrcaRuntimeService): Promise<void> =>
+const restartLiveKeyChats = (runtime: LoomRuntimeService): Promise<void> =>
   chatRoute.savedChatAuthUsesGeminiApiKey(runtime.requireStore().getSettings().antigravityChatAuth)
     ? stopLiveChats().catch((e: unknown) => console.warn('[antigravity] chats kept old key:', e))
     : Promise.resolve()
-const chatLaunchEnv = (runtime: OrcaRuntimeService) => () =>
+const chatLaunchEnv = (runtime: LoomRuntimeService) => () =>
   resolveHostStructuredAgentLaunchEnvironment('antigravity', runtime.requireStore().getSettings())
-const apiKeyStatus = (runtime: OrcaRuntimeService) =>
+const apiKeyStatus = (runtime: LoomRuntimeService) =>
   chatApiKey.readAntigravityChatApiKeyStatus(chatLaunchEnv(runtime))
 
-function detectChatAuth(runtime: OrcaRuntimeService) {
+function detectChatAuth(runtime: LoomRuntimeService) {
   // One environment read serves the key check and the ADC lookup. It serves the shell capture
   // chats launch from, refreshed in the background at most every 10s; it waits only for the
   // first capture after a start, so a GEMINI_API_KEY exported by the profile is seen.
@@ -56,7 +56,7 @@ function detectChatAuth(runtime: OrcaRuntimeService) {
 }
 
 /** Signs agy in where chats on agy's own home run it, with their environment. */
-const agySignInHost = (runtime: OrcaRuntimeService): chatSignIn.AntigravityChatSignInHost => ({
+const agySignInHost = (runtime: LoomRuntimeService): chatSignIn.AntigravityChatSignInHost => ({
   agy: async () => {
     // A launch restore that began before this sign-in finishes writing before agy's login can.
     await (await getAntigravityAccountService({ runtime: 'host' })).settled()
@@ -135,7 +135,7 @@ const accountsAnswer =
   }
 
 async function applyApiKeyChange(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   mutate: () => Promise<void>,
   saved: boolean
 ): Promise<ReturnType<typeof apiKeyStatus>> {

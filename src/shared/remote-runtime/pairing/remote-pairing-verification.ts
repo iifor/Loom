@@ -53,9 +53,7 @@ function hasValidRuntimeStatus(status: Record<string, unknown>): boolean {
       isNonNegativeSafeInteger(status.authoritativeWindowId)) &&
     isNonNegativeSafeInteger(status.liveTabCount) &&
     isNonNegativeSafeInteger(status.liveLeafCount) &&
-    (status.deviceScope === undefined ||
-      status.deviceScope === 'mobile' ||
-      status.deviceScope === 'runtime') &&
+    (status.deviceScope === undefined || status.deviceScope === 'runtime') &&
     (status.capabilities === undefined ||
       (Array.isArray(status.capabilities) &&
         status.capabilities.every((capability) => typeof capability === 'string')))
@@ -73,11 +71,11 @@ export function verifyRemotePairingRuntimeStatus(
     }
   }
   const status = value as Partial<RuntimeStatus> & Record<string, unknown>
-  if (status.deviceScope === 'mobile') {
+  if (status.deviceScope !== undefined && status.deviceScope !== 'runtime') {
     return {
       ok: false,
       kind: 'access-link-invalid',
-      message: 'This link grants mobile-only access. Generate a link for another Orca client.'
+      message: 'Generate a new access link on the other host and try again.'
     }
   }
   const versionFields = [
@@ -110,8 +108,8 @@ export function verifyRemotePairingRuntimeStatus(
       kind: 'protocol-incompatible',
       message:
         compatibility.reason === 'client-too-old'
-          ? 'Update this Orca client before adding the remote host.'
-          : 'Update Orca on the remote host before adding it.'
+          ? 'Update this Loom client before adding the remote host.'
+          : 'Update Loom on the remote host before adding it.'
     }
   }
   if (!hasValidRuntimeStatus(status)) {

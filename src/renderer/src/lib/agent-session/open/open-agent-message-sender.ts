@@ -126,7 +126,7 @@ async function openSender(
     .filter((message) => message.from === party.address)
     .map((message) => message.messageId)
   const state = useAppStore.getState()
-  const root = party.orcaSessionId
+  const root = party.loomSessionId
   const known = root
     ? Object.entries(state.unifiedTabsByWorktree).flatMap(([worktreeId, tabs]) =>
         tabs.flatMap((tab) =>
@@ -177,7 +177,7 @@ export function terminalEnvironmentId(
   return host.kind === 'environment' ? host.environmentId : (result.environmentId ?? null)
 }
 
-/** Opens an orchestration party by address on its host; a terminal worker Orca closed reopens there. */
+/** Opens an orchestration party by address on its host; a terminal worker Loom closed reopens there. */
 export async function openOrchestrationDispatch(
   address: string,
   label: string,
@@ -191,7 +191,7 @@ export async function openOrchestrationDispatch(
     const result = await openDesktopStructuredSession(
       {
         kind: 'sender',
-        party: { address, terminalHandle: null, orcaSessionId: null },
+        party: { address, terminalHandle: null, loomSessionId: null },
         messageIds: [],
         displayName: label
       },

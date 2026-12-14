@@ -1,7 +1,7 @@
 // The runtime layer that keeps main's closed-tab stack: user closes record, session.tabs.reopenClosed pops.
 
-import { OrcaRuntimeWithRelayHostNotices } from '../../construction/orca-runtime-relay-host-notices'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LoomRuntimeWithRelayHostNotices } from '../../construction/loom-runtime-relay-host-notices'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimeSessionTabsReopenClosedResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { LayoutApplyReply } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import type { WindowLayoutCommand } from '../../terminal/layout/runtime-layout-apply'
@@ -24,21 +24,21 @@ type ReopenCaller = {
   person: TabPerson
 }
 
-export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRelayHostNotices {
+export abstract class LoomRuntimeWithClosedTabReopen extends LoomRuntimeWithRelayHostNotices {
   abstract override get workspaceLayoutReads(): WorkspaceLayoutReads
   abstract override applyLayoutCommand(command: WindowLayoutCommand): Promise<LayoutApplyReply>
 
   /** User-closed tabs of main-owned workspaces, for reopen. In memory only. */
-  private readonly closedTabs = ORCA_LAYOUT_OWNER_IS_MAIN ? new ClosedTabReopenStack() : null
+  private readonly closedTabs = LOOM_LAYOUT_OWNER_IS_MAIN ? new ClosedTabReopenStack() : null
 
   override async closeMobileSessionTab(
-    ...args: Parameters<OrcaRuntimeWithRelayHostNotices['closeMobileSessionTab']>
-  ): ReturnType<OrcaRuntimeWithRelayHostNotices['closeMobileSessionTab']> {
+    ...args: Parameters<LoomRuntimeWithRelayHostNotices['closeMobileSessionTab']>
+  ): ReturnType<LoomRuntimeWithRelayHostNotices['closeMobileSessionTab']> {
     const [worktree, tabId, options] = args
     const close = () => super.closeMobileSessionTab(...args)
     // Switch point: only main-owned layouts keep a reopen stack; the window keeps its own.
     // Teammate closes are not recorded on the owner's single closed-tab stack.
-    return ORCA_LAYOUT_OWNER_IS_MAIN &&
+    return LOOM_LAYOUT_OWNER_IS_MAIN &&
       (options?.reason ?? 'user') === 'user' &&
       (options?.person === undefined || options.person === 'owner')
       ? recordingUserClose(this.closedTabReopenHost(), worktree, tabId, close)
@@ -52,7 +52,7 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
     newWorktreeId: string
   ): void {
     super.notifyWorktreeFolderRenamed(repoId, oldWorktreeId, newWorktreeId)
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN || !this.closedTabs) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN || !this.closedTabs) {
       return
     }
     const oldRoot = splitWorktreeIdForFilesystem(oldWorktreeId)?.worktreePath
@@ -65,7 +65,7 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
   /** A removed workspace's reopen list goes with it. */
   protected override notifyMobileSessionTabsRemoved(worktreeId: string): void {
     super.notifyMobileSessionTabsRemoved(worktreeId)
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     this.closedTabs?.drop(worktreeId)
@@ -77,7 +77,7 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
     apply: () => Promise<LayoutApplyReply>
   ): Promise<LayoutApplyReply> {
     // Switch point: only main-owned layouts keep a reopen stack.
-    return ORCA_LAYOUT_OWNER_IS_MAIN
+    return LOOM_LAYOUT_OWNER_IS_MAIN
       ? recordingLayoutClose(this.closedTabReopenHost(), command, apply)
       : apply()
   }
@@ -87,14 +87,14 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
     worktree: string,
     caller: ReopenCaller = { person: 'owner' }
   ): Promise<RuntimeSessionTabsReopenClosedResult> {
-    return ORCA_LAYOUT_OWNER_IS_MAIN
+    return LOOM_LAYOUT_OWNER_IS_MAIN
       ? reopenClosedTab(this.closedTabReopenHost(caller), worktree, caller.pairedDeviceId)
       : { reopened: false }
   }
 
   /** `caller`: the client that asked; only its screen follows the reopened tab. */
   private closedTabReopenHost(caller: ReopenCaller = { person: 'owner' }): ClosedTabReopenHost {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN || !this.closedTabs) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN || !this.closedTabs) {
       throw new Error('layout_owner_disabled')
     }
     const navigation = caller.clientKind ? ('caller' as const) : undefined

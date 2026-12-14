@@ -20,24 +20,24 @@ export function getRequiredReleaseAssetNames(tag) {
     'latest-mac.yml',
     'latest.yml',
     'latest-arm64.yml',
-    'orca-linux.AppImage',
-    'orca-linux-arm64.AppImage',
-    `orca-ide_${version}_amd64.deb`,
-    `orca-ide_${version}_arm64.deb`,
-    `orca-ide-${version}.x86_64.rpm`,
-    `orca-ide-${version}.aarch64.rpm`,
-    'orca-windows-setup.exe',
-    'orca-windows-setup.exe.blockmap',
-    'orca-windows-setup-arm64.exe',
-    'orca-windows-setup-arm64.exe.blockmap',
-    `Orca-${version}-mac.zip`,
-    `Orca-${version}-mac.zip.blockmap`,
-    `Orca-${version}-arm64-mac.zip`,
-    `Orca-${version}-arm64-mac.zip.blockmap`,
-    'orca-macos-x64.dmg',
-    'orca-macos-x64.dmg.blockmap',
-    'orca-macos-arm64.dmg',
-    'orca-macos-arm64.dmg.blockmap'
+    'loom-linux.AppImage',
+    'loom-linux-arm64.AppImage',
+    `loom-ide_${version}_amd64.deb`,
+    `loom-ide_${version}_arm64.deb`,
+    `loom-ide-${version}.x86_64.rpm`,
+    `loom-ide-${version}.aarch64.rpm`,
+    'loom-windows-setup.exe',
+    'loom-windows-setup.exe.blockmap',
+    'loom-windows-setup-arm64.exe',
+    'loom-windows-setup-arm64.exe.blockmap',
+    `Loom-${version}-mac.zip`,
+    `Loom-${version}-mac.zip.blockmap`,
+    `Loom-${version}-arm64-mac.zip`,
+    `Loom-${version}-arm64-mac.zip.blockmap`,
+    'loom-macos-x64.dmg',
+    'loom-macos-x64.dmg.blockmap',
+    'loom-macos-arm64.dmg',
+    'loom-macos-arm64.dmg.blockmap'
   ]
 }
 
@@ -252,7 +252,7 @@ async function main() {
   if (!token) {
     throw new Error('GH_TOKEN or GITHUB_TOKEN must be set')
   }
-  const repo = process.env.GITHUB_REPOSITORY || 'stablyai/orca'
+  const repo = process.env.GITHUB_REPOSITORY || 'stablyai/loom'
   const requireFreshWindowsArm64 =
     requireFreshFlag || process.env.REQUIRE_FRESH_WINDOWS_ARM64 === 'true'
   const result = await verifyRequiredReleaseAssets({

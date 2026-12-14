@@ -61,7 +61,7 @@ const UP_NEXT: BotUpNext = {
       's1',
       'Answer Bob’s review on #40167',
       'He asked two questions yesterday. The PR is waiting on you.',
-      'https://github.com/stablyai/orca/pull/40167'
+      'https://github.com/iifor/Loom/pull/40167'
     ),
     suggestion(
       's2',
@@ -258,7 +258,7 @@ export const automationsFolded = defineFixture({
   setup: () => {
     stubBotPanel(NEEDS_YOU)()
     window.localStorage.setItem(
-      'orca.bots.panelFolds',
+      'loom.bots.panelFolds',
       JSON.stringify({ [cos.id]: ['automations'] })
     )
   },

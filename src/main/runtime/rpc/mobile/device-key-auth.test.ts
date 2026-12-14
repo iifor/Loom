@@ -10,7 +10,7 @@ import {
   type DeviceProofPurpose
 } from '../../../../shared/remote-runtime/pairing/device-key-proof'
 import { DeviceRegistry } from '../server/pairing/device-registry'
-import { BOT_SHARE_DEVICES_FILENAME } from '../server/pairing/mobile-pairing-files'
+import { BOT_SHARE_DEVICES_FILENAME } from '../server/pairing/pairing-files'
 import { BotShareDeviceStore } from '../server/pairing/bot-share-device-store'
 import { botSharedWithAccount } from '../../../bots/team-share/bot-share-access'
 import type { Bot } from '../../../../shared/bot-types'
@@ -116,7 +116,7 @@ function harness(
 }
 
 function freshRegistry(): DeviceRegistry {
-  return new DeviceRegistry(mkdtempSync(join(tmpdir(), 'orca-device-key-')))
+  return new DeviceRegistry(mkdtempSync(join(tmpdir(), 'loom-device-key-')))
 }
 
 describe('device-key authentication (host)', () => {
@@ -277,7 +277,7 @@ describe('device-key authentication (host)', () => {
       new BotShareDeviceStore(dir, (grant) => botSharedWithAccount(bots(), grant))
 
     it('signs in as its one-bot grant, never as a paired device, and is cut off once removed', async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-share-key-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-share-key-'))
       const registry = new DeviceRegistry(dir)
       const shares = shareStore(dir, sharedWithAlice)
       const key = nacl.sign.keyPair()
@@ -312,7 +312,7 @@ describe('device-key authentication (host)', () => {
     })
 
     it('refuses a removed teammate whose device row is still on disk, every frame and every reconnect', async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-share-key-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-share-key-'))
       const registry = new DeviceRegistry(dir)
       let bots = sharedWithAlice()
       const shares = shareStore(dir, () => bots)
@@ -343,7 +343,7 @@ describe('device-key authentication (host)', () => {
     })
 
     it('names another teammate’s workspace from a share device by person alone, and closes when that view ends', async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-share-key-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-share-key-'))
       const registry = new DeviceRegistry(dir)
       const shares = shareStore(dir, sharedWithAlice)
       const key = nacl.sign.keyPair()
@@ -397,7 +397,7 @@ describe('device-key authentication (host)', () => {
     })
 
     it('lets the owner’s own paired devices name a teammate’s workspace with its agent, and no one else', async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-owner-view-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-owner-view-'))
       const registry = new DeviceRegistry(dir)
       const shares = shareStore(dir, sharedWithAlice)
       const { connect } = harness(registry, undefined, shares)
@@ -445,7 +445,7 @@ describe('device-key authentication (host)', () => {
     })
 
     it('signs a teammate’s computer in to another teammate’s workspace through its kept share', async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-share-key-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-share-key-'))
       const shares = shareStore(dir, sharedWithAlice)
       const key = nacl.sign.keyPair()
       const device = await shares.add({
@@ -533,7 +533,7 @@ describe('device-key authentication (host)', () => {
     })
 
     it('refuses a malformed row without telling the client its key is gone', () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-share-key-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-share-key-'))
       const key = nacl.sign.keyPair()
       const row = {
         deviceId: 'share-1',

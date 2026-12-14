@@ -15,11 +15,11 @@ afterEach(() => {
 })
 
 async function expectTuiEntryRemoved(bom: string, list: string, expected: string): Promise<void> {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-opencode-hook-files-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-opencode-hook-files-'))
   dirs.push(dir)
-  const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
-  mkdirSync(join(dir, 'plugins', 'orca-opencode-status-tui'), { recursive: true })
-  writeFileSync(entry, 'process.env.ORCA_AGENT_HOOK_PORT\n')
+  const entry = join(dir, 'plugins', 'loom-opencode-status-tui', 'tui.js')
+  mkdirSync(join(dir, 'plugins', 'loom-opencode-status-tui'), { recursive: true })
+  writeFileSync(entry, 'process.env.LOOM_AGENT_HOOK_PORT\n')
   const configPath = join(dir, 'tui.jsonc')
   const wrap = (body: string): string =>
     `{\n  "plugin": ${body.replaceAll('"H"', `"${pathToFileURL(entry).href}"`)}\n}\n`

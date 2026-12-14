@@ -1,4 +1,4 @@
-// Host lifecycle coordinator for Feishu/Lark: runs on Desktop and paired orca serve / orcad.
+// Host lifecycle coordinator for Feishu/Lark: runs on Desktop and paired loom serve / loomd.
 import { join } from 'node:path'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { LarkBridge } from './lark-bridge'
@@ -63,7 +63,7 @@ export class LarkHostService {
       listConnectedAppIds: () => [...this.clients.keys()],
       getBotNameForApp: (appId) => {
         const app = this.appsCache.get(appId)
-        return this.deps.getBots().find((b) => b.id === app?.botId)?.name ?? app?.botName ?? 'Orca'
+        return this.deps.getBots().find((b) => b.id === app?.botId)?.name ?? app?.botName ?? 'Loom'
       },
       getRouter: () => this.router,
       replyJournal:

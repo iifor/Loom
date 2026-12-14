@@ -10,7 +10,7 @@ import {
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
 import { resolveSplitCwd, type PaneCwdMap } from './resolve-split-cwd'
 import { recordCreatedTerminalPaneSplit } from './terminal-pane-split-completion'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   splitPaneFirstSize,
   splitPaneInMain,
@@ -41,7 +41,7 @@ export function splitTerminalPaneWithInheritedCwd(args: SplitArgs): void {
     return
   }
   // Main starts the split and frames draw it; handle-less server-framed panes use their paired main.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     const request: SplitInMainRequest = {
       worktreeId: args.worktreeId,
       tabId: args.tabId,

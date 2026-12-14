@@ -9,8 +9,8 @@ import {
   driveKindsScript
 } from './drive-letter-kinds'
 
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn() }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@loom/process-host', () => ({ runProcess: vi.fn() }))
+vi.mock('@loom/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
 
 const OUTPUT = ['D|Fixed|', 'E||\\\\wsl.localhost\\Ubuntu', 'F|Network|', 'G|CDRom|'].join('\r\n')
 

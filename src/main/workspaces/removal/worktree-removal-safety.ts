@@ -15,25 +15,25 @@ import {
   type WorktreeProofAccess
 } from './worktree-orphan-gitdir-proof'
 
-const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['orcaCreationSource']>>([
+const LOOM_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['loomCreationSource']>>([
   'desktop',
   'runtime',
   'cli',
   'ssh'
 ])
-const ORCA_OWNED_PROVENANCE_META_KEYS = [
-  'orcaCreatedAt',
-  'orcaCreationSource',
-  'orcaCreationWorkspaceLayout',
+const LOOM_OWNED_PROVENANCE_META_KEYS = [
+  'loomCreatedAt',
+  'loomCreationSource',
+  'loomCreationWorkspaceLayout',
   'automationProvenance',
   'cliProvenance',
   'creatorProvenance',
   'botOwner'
 ] as const
-type UnregisteredOrcaCleanupMeta = Pick<
+type UnregisteredLoomCleanupMeta = Pick<
   WorktreeMeta,
-  | 'orcaCreatedAt'
-  | 'orcaCreationSource'
+  | 'loomCreatedAt'
+  | 'loomCreationSource'
   | 'createdAt'
   | 'createdWithAgent'
   | 'pushTarget'
@@ -157,33 +157,33 @@ export async function canSafelyRemoveOrphanedWorktreeDirectory(
   })
 }
 
-export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+export function canCleanupUnregisteredLoomWorktreeDirectory(args: {
+  meta: UnregisteredLoomCleanupMeta | null | undefined
 }): boolean {
-  if (hasCurrentOrcaCreationProvenance(args.meta)) {
+  if (hasCurrentLoomCreationProvenance(args.meta)) {
     return true
   }
 
-  if (hasLegacyOrcaCreationEvidence(args.meta)) {
+  if (hasLegacyLoomCreationEvidence(args.meta)) {
     return true
   }
 
-  // Users can create ordinary Git worktrees under Orca's root; path shape alone does not prove ownership.
+  // Users can create ordinary Git worktrees under Loom's root; path shape alone does not prove ownership.
   return false
 }
 
-function hasCurrentOrcaCreationProvenance(
-  meta: Pick<WorktreeMeta, 'orcaCreatedAt' | 'orcaCreationSource'> | null | undefined
+function hasCurrentLoomCreationProvenance(
+  meta: Pick<WorktreeMeta, 'loomCreatedAt' | 'loomCreationSource'> | null | undefined
 ): boolean {
   return (
-    typeof meta?.orcaCreatedAt === 'number' &&
-    !!meta.orcaCreationSource &&
-    ORCA_CREATION_SOURCES.has(meta.orcaCreationSource)
+    typeof meta?.loomCreatedAt === 'number' &&
+    !!meta.loomCreationSource &&
+    LOOM_CREATION_SOURCES.has(meta.loomCreationSource)
   )
 }
 
-function hasLegacyOrcaCreationEvidence(
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+function hasLegacyLoomCreationEvidence(
+  meta: UnregisteredLoomCleanupMeta | null | undefined
 ): boolean {
   return Boolean(
     meta?.createdAt ||
@@ -195,11 +195,11 @@ function hasLegacyOrcaCreationEvidence(
   )
 }
 
-export function stripOrcaProvenanceMetaUpdates(
+export function stripLoomProvenanceMetaUpdates(
   updates: Partial<WorktreeMeta> | null | undefined
 ): Partial<WorktreeMeta> {
   const sanitized = { ...updates }
-  for (const key of ORCA_OWNED_PROVENANCE_META_KEYS) {
+  for (const key of LOOM_OWNED_PROVENANCE_META_KEYS) {
     delete sanitized[key]
   }
   return sanitized

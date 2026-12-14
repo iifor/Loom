@@ -1,40 +1,40 @@
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import type { RemoveLocalWorktreeMarkerOptions } from './local-worktree-filesystem'
 
-const PARSE_ORCA_GITDIR_LINE = [
-  'orca_line=$(LC_ALL=C head -n 1 ./.git)',
-  'orca_line="${orca_line%"${orca_line##*[![:space:]]}"}"',
-  'case "$orca_line" in [Gg][Ii][Tt][Dd][Ii][Rr]:*) orca_gitdir=${orca_line#*:}; orca_gitdir="${orca_gitdir#"${orca_gitdir%%[![:space:]]*}"}" ;; *) orca_gitdir="" ;; esac'
+const PARSE_LOOM_GITDIR_LINE = [
+  'loom_line=$(LC_ALL=C head -n 1 ./.git)',
+  'loom_line="${loom_line%"${loom_line##*[![:space:]]}"}"',
+  'case "$loom_line" in [Gg][Ii][Tt][Dd][Ii][Rr]:*) loom_gitdir=${loom_line#*:}; loom_gitdir="${loom_gitdir#"${loom_gitdir%%[![:space:]]*}"}" ;; *) loom_gitdir="" ;; esac'
 ].join(' && ')
 
 const VERIFY_MARKER_BATCH_AND_RM = quotePosixShell(
   [
-    'orca_t=$1; orca_rm=$2; orca_mid=$3; orca_sgd=$4; shift 4;',
-    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_t" 2>/dev/null)" = "$orca_rm" ] || exit 4;',
-    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- . 2>/dev/null)" = "$orca_rm" ] || exit 4;',
-    "if orca_m=$(LC_ALL=C stat -c '%F#%d:%i' -- ./.git 2>&1); then",
-    "case \"$orca_m\" in 'regular file#'*|'regular empty file#'*) ;; *) exit 4 ;; esac;",
-    '[ "${orca_m#*#}" = "$orca_mid" ] || exit 4;',
-    'orca_line=$(LC_ALL=C head -n 1 ./.git) || exit 4;',
-    'orca_line="${orca_line%"${orca_line##*[![:space:]]}"}";',
-    'case "$orca_line" in [Gg][Ii][Tt][Dd][Ii][Rr]:*) orca_gd=${orca_line#*:}; orca_gd="${orca_gd#"${orca_gd%%[![:space:]]*}"}" ;; *) orca_gd="" ;; esac;',
-    '[ "$orca_gd" = "$orca_sgd" ] || exit 4;',
+    'loom_t=$1; loom_rm=$2; loom_mid=$3; loom_sgd=$4; shift 4;',
+    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_t" 2>/dev/null)" = "$loom_rm" ] || exit 4;',
+    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- . 2>/dev/null)" = "$loom_rm" ] || exit 4;',
+    "if loom_m=$(LC_ALL=C stat -c '%F#%d:%i' -- ./.git 2>&1); then",
+    "case \"$loom_m\" in 'regular file#'*|'regular empty file#'*) ;; *) exit 4 ;; esac;",
+    '[ "${loom_m#*#}" = "$loom_mid" ] || exit 4;',
+    'loom_line=$(LC_ALL=C head -n 1 ./.git) || exit 4;',
+    'loom_line="${loom_line%"${loom_line##*[![:space:]]}"}";',
+    'case "$loom_line" in [Gg][Ii][Tt][Dd][Ii][Rr]:*) loom_gd=${loom_line#*:}; loom_gd="${loom_gd#"${loom_gd%%[![:space:]]*}"}" ;; *) loom_gd="" ;; esac;',
+    '[ "$loom_gd" = "$loom_sgd" ] || exit 4;',
     'LC_ALL=C exec rm -rf -- "$@";',
-    "else case \"$orca_m\" in *': No such file or directory'|*': Not a directory') exit 0 ;; *) printf '%s\\n' \"$orca_m\" >&2; exit 1 ;; esac; fi"
+    "else case \"$loom_m\" in *': No such file or directory'|*': Not a directory') exit 0 ;; *) printf '%s\\n' \"$loom_m\" >&2; exit 1 ;; esac; fi"
   ].join(' ')
 )
 
 const VERIFY_MARKERLESS_BATCH_AND_RM = quotePosixShell(
   [
-    'orca_t=$1; orca_rm=$2; shift 2;',
-    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_t" 2>/dev/null)" = "$orca_rm" ] || exit 4;',
-    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- . 2>/dev/null)" = "$orca_rm" ] || exit 4;',
+    'loom_t=$1; loom_rm=$2; shift 2;',
+    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_t" 2>/dev/null)" = "$loom_rm" ] || exit 4;',
+    '[ "$(LC_ALL=C stat -c \'%F#%d:%i\' -- . 2>/dev/null)" = "$loom_rm" ] || exit 4;',
     "if LC_ALL=C stat -c '%F' -- ./.git >/dev/null 2>&1; then exit 4; fi;",
     'LC_ALL=C exec rm -rf -- "$@"'
   ].join(' ')
 )
 
-// Pin the sweep to a subshell cwd verified against orca_root_meta, re-verify before each rm batch, and exit the subshell before rmdir (#16463).
+// Pin the sweep to a subshell cwd verified against loom_root_meta, re-verify before each rm batch, and exit the subshell before rmdir (#16463).
 export function buildWslMarkerLastScript(
   target: string,
   {
@@ -47,62 +47,62 @@ export function buildWslMarkerLastScript(
   const expectedClause = forbidAnyMarker
     ? ' || true'
     : expectedMarker !== undefined
-      ? ` || [ "$orca_gitdir#$orca_marker_ino" != ${quotePosixShell(expectedMarker)} ]`
+      ? ` || [ "$loom_gitdir#$loom_marker_ino" != ${quotePosixShell(expectedMarker)} ]`
       : ''
   const expectedRootClause =
     expectedRoot !== undefined
-      ? `if [ "\${orca_root_meta#*#}" != ${quotePosixShell(expectedRoot)} ]; then exit 4; fi;`
+      ? `if [ "\${loom_root_meta#*#}" != ${quotePosixShell(expectedRoot)} ]; then exit 4; fi;`
       : ''
   const markerlessBranch = requireMarker
     ? "if LC_ALL=C stat -c '%F' -- ./.git >/dev/null 2>&1; then exit 4; fi;"
     : [
         "if LC_ALL=C stat -c '%F' -- ./.git >/dev/null 2>&1; then exit 4; fi &&",
-        `orca_find_status=0; LC_ALL=C find -P . -mindepth 1 -maxdepth 1 ! -name .git -exec sh -c ${VERIFY_MARKERLESS_BATCH_AND_RM} sh "$orca_target" "$orca_root_meta" {} + || orca_find_status=$?;`,
-        'orca_cur_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_target") || exit $? &&',
-        'case "$orca_cur_root" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac &&',
-        'if [ "$orca_cur_root" != "$orca_root_meta" ]; then exit 4; fi &&',
-        "if orca_after=$(LC_ALL=C stat -c '%F' -- ./.git 2>&1); then exit 4;",
-        'else case "$orca_after" in *\': No such file or directory\'|*\': Not a directory\') if [ "$orca_find_status" -ne 0 ]; then exit "$orca_find_status"; fi ;; *) printf \'%s\\n\' "$orca_after" >&2; exit 1 ;; esac; fi;'
+        `loom_find_status=0; LC_ALL=C find -P . -mindepth 1 -maxdepth 1 ! -name .git -exec sh -c ${VERIFY_MARKERLESS_BATCH_AND_RM} sh "$loom_target" "$loom_root_meta" {} + || loom_find_status=$?;`,
+        'loom_cur_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_target") || exit $? &&',
+        'case "$loom_cur_root" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac &&',
+        'if [ "$loom_cur_root" != "$loom_root_meta" ]; then exit 4; fi &&',
+        "if loom_after=$(LC_ALL=C stat -c '%F' -- ./.git 2>&1); then exit 4;",
+        'else case "$loom_after" in *\': No such file or directory\'|*\': Not a directory\') if [ "$loom_find_status" -ne 0 ]; then exit "$loom_find_status"; fi ;; *) printf \'%s\\n\' "$loom_after" >&2; exit 1 ;; esac; fi;'
       ].join(' ')
   return [
-    `orca_target=${target};`,
-    'orca_root_meta=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_target") || exit $?;',
-    'case "$orca_root_meta" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac;',
+    `loom_target=${target};`,
+    'loom_root_meta=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_target") || exit $?;',
+    'case "$loom_root_meta" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac;',
     expectedRootClause,
-    '( cd -P -- "$orca_target" || exit $?;',
-    "orca_pwd_meta=$(LC_ALL=C stat -c '%F#%d:%i' -- .) || exit $?;",
-    'if [ "$orca_pwd_meta" != "$orca_root_meta" ]; then exit 4; fi;',
-    "if orca_meta=$(LC_ALL=C stat -c '%F#%d:%i#%i' -- ./.git 2>&1); then orca_has_git=1;",
-    "else case \"$orca_meta\" in *': No such file or directory'|*': Not a directory') orca_has_git=0 ;; *) printf '%s\\n' \"$orca_meta\" >&2; exit 1 ;; esac; fi;",
-    'if [ "$orca_has_git" = 1 ]; then',
-    "case \"$orca_meta\" in 'regular file#'*|'regular empty file#'*) ;; *) exit 4 ;; esac &&",
-    'orca_rest=${orca_meta#*#} && orca_marker_id=${orca_rest%#*} && orca_marker_ino=${orca_rest#*#} &&',
-    `${PARSE_ORCA_GITDIR_LINE} &&`,
-    `if [ -z "$orca_gitdir" ]${expectedClause}; then exit 4; fi &&`,
-    'orca_saved_gitdir=$orca_gitdir &&',
-    `orca_find_status=0; if [ -n "$(LC_ALL=C find -P . -mindepth 1 -maxdepth 1 -name .git -print)" ]; then LC_ALL=C find -P . -mindepth 1 -maxdepth 1 ! -name .git -exec sh -c ${VERIFY_MARKER_BATCH_AND_RM} sh "$orca_target" "$orca_root_meta" "$orca_marker_id" "$orca_saved_gitdir" {} + || orca_find_status=$?; else LC_ALL=C find -P . -mindepth 1 -maxdepth 1 \\( ! -iname .git -o ! -samefile ./.git \\) -exec sh -c ${VERIFY_MARKER_BATCH_AND_RM} sh "$orca_target" "$orca_root_meta" "$orca_marker_id" "$orca_saved_gitdir" {} + || orca_find_status=$?; fi;`,
-    'orca_cur_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_target") || exit $? &&',
-    'case "$orca_cur_root" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac &&',
-    'if [ "$orca_cur_root" != "$orca_root_meta" ]; then exit 4; fi &&',
-    "if orca_after=$(LC_ALL=C stat -c '%F#%d:%i' -- ./.git 2>&1); then",
-    "case \"$orca_after\" in 'regular file#'*|'regular empty file#'*) ;; *) exit 4 ;; esac &&",
-    'if [ "${orca_after#*#}" != "$orca_marker_id" ]; then exit 4; fi &&',
-    `${PARSE_ORCA_GITDIR_LINE} &&`,
-    'if [ "$orca_gitdir" != "$orca_saved_gitdir" ]; then exit 4; fi &&',
-    'if [ "$orca_find_status" -ne 0 ]; then exit "$orca_find_status"; fi &&',
+    '( cd -P -- "$loom_target" || exit $?;',
+    "loom_pwd_meta=$(LC_ALL=C stat -c '%F#%d:%i' -- .) || exit $?;",
+    'if [ "$loom_pwd_meta" != "$loom_root_meta" ]; then exit 4; fi;',
+    "if loom_meta=$(LC_ALL=C stat -c '%F#%d:%i#%i' -- ./.git 2>&1); then loom_has_git=1;",
+    "else case \"$loom_meta\" in *': No such file or directory'|*': Not a directory') loom_has_git=0 ;; *) printf '%s\\n' \"$loom_meta\" >&2; exit 1 ;; esac; fi;",
+    'if [ "$loom_has_git" = 1 ]; then',
+    "case \"$loom_meta\" in 'regular file#'*|'regular empty file#'*) ;; *) exit 4 ;; esac &&",
+    'loom_rest=${loom_meta#*#} && loom_marker_id=${loom_rest%#*} && loom_marker_ino=${loom_rest#*#} &&',
+    `${PARSE_LOOM_GITDIR_LINE} &&`,
+    `if [ -z "$loom_gitdir" ]${expectedClause}; then exit 4; fi &&`,
+    'loom_saved_gitdir=$loom_gitdir &&',
+    `loom_find_status=0; if [ -n "$(LC_ALL=C find -P . -mindepth 1 -maxdepth 1 -name .git -print)" ]; then LC_ALL=C find -P . -mindepth 1 -maxdepth 1 ! -name .git -exec sh -c ${VERIFY_MARKER_BATCH_AND_RM} sh "$loom_target" "$loom_root_meta" "$loom_marker_id" "$loom_saved_gitdir" {} + || loom_find_status=$?; else LC_ALL=C find -P . -mindepth 1 -maxdepth 1 \\( ! -iname .git -o ! -samefile ./.git \\) -exec sh -c ${VERIFY_MARKER_BATCH_AND_RM} sh "$loom_target" "$loom_root_meta" "$loom_marker_id" "$loom_saved_gitdir" {} + || loom_find_status=$?; fi;`,
+    'loom_cur_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_target") || exit $? &&',
+    'case "$loom_cur_root" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac &&',
+    'if [ "$loom_cur_root" != "$loom_root_meta" ]; then exit 4; fi &&',
+    "if loom_after=$(LC_ALL=C stat -c '%F#%d:%i' -- ./.git 2>&1); then",
+    "case \"$loom_after\" in 'regular file#'*|'regular empty file#'*) ;; *) exit 4 ;; esac &&",
+    'if [ "${loom_after#*#}" != "$loom_marker_id" ]; then exit 4; fi &&',
+    `${PARSE_LOOM_GITDIR_LINE} &&`,
+    'if [ "$loom_gitdir" != "$loom_saved_gitdir" ]; then exit 4; fi &&',
+    'if [ "$loom_find_status" -ne 0 ]; then exit "$loom_find_status"; fi &&',
     'LC_ALL=C rm -f -- ./.git;',
-    'else case "$orca_after" in *\': No such file or directory\'|*\': Not a directory\') if [ "$orca_find_status" -ne 0 ]; then exit "$orca_find_status"; fi ;; *) printf \'%s\\n\' "$orca_after" >&2; exit 1 ;; esac; fi;',
+    'else case "$loom_after" in *\': No such file or directory\'|*\': Not a directory\') if [ "$loom_find_status" -ne 0 ]; then exit "$loom_find_status"; fi ;; *) printf \'%s\\n\' "$loom_after" >&2; exit 1 ;; esac; fi;',
     'else',
     markerlessBranch,
     'fi ) || exit $?;',
-    'orca_cur_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_target") || exit $?;',
-    'case "$orca_cur_root" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac;',
-    'if [ "$orca_cur_root" != "$orca_root_meta" ]; then exit 4; fi;',
-    'if ! LC_ALL=C rmdir -- "$orca_target"; then',
-    'if LC_ALL=C stat -c \'%F\' -- "$orca_target/.git" >/dev/null 2>&1; then exit 4; fi;',
-    'orca_after_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$orca_target" 2>/dev/null || true);',
-    'if [ -n "$orca_after_root" ] && [ "$orca_after_root" != "$orca_root_meta" ]; then exit 4; fi;',
-    'if [ -n "$(LC_ALL=C ls -A -- "$orca_target" 2>/dev/null)" ]; then exit 5; fi;',
+    'loom_cur_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_target") || exit $?;',
+    'case "$loom_cur_root" in \'directory#\'*) ;; *) echo "Refusing to delete non-directory worktree path" >&2; exit 3 ;; esac;',
+    'if [ "$loom_cur_root" != "$loom_root_meta" ]; then exit 4; fi;',
+    'if ! LC_ALL=C rmdir -- "$loom_target"; then',
+    'if LC_ALL=C stat -c \'%F\' -- "$loom_target/.git" >/dev/null 2>&1; then exit 4; fi;',
+    'loom_after_root=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$loom_target" 2>/dev/null || true);',
+    'if [ -n "$loom_after_root" ] && [ "$loom_after_root" != "$loom_root_meta" ]; then exit 4; fi;',
+    'if [ -n "$(LC_ALL=C ls -A -- "$loom_target" 2>/dev/null)" ]; then exit 5; fi;',
     'exit 1;',
     'fi'
   ]

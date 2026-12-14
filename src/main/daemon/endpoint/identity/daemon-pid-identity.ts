@@ -74,7 +74,7 @@ function isRustTerminalHostExecutable(commandLine: string): boolean {
   const basename = normalized.slice(
     Math.max(normalized.lastIndexOf('/'), normalized.lastIndexOf('\\')) + 1
   )
-  return basename === 'orca-terminal-host' || basename === 'orca-terminal-host.exe'
+  return basename === 'loom-terminal-host' || basename === 'loom-terminal-host.exe'
 }
 
 export function commandLineMatchesDaemon(

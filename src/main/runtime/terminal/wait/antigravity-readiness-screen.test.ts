@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { AGENT_PROMPT_BRACKETED_PASTE_END } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { EMPTY_TAIL_LINE_RING, EMPTY_TRANSCRIPT_LINE_RING } from '../output/tail/terminal-line-ring'
 import { visibleNonBlankTerminalLines } from '../output/tail/terminal-tail-read'
@@ -433,25 +433,25 @@ describe('Antigravity TUI readiness (issue #54349)', () => {
       evaluateAgentStateRules('antigravity', { readScreenLines: () => lines })
 
     // 1 to 3 custom status rows below `? for shortcuts`, including xhigh effort, narrow bare hint, and decorative dividers.
-    expect(rule(['⣷ build saved', RULE, modePrompt, RULE, hint, '📁 orca · main'])).toMatchObject({
+    expect(rule(['⣷ build saved', RULE, modePrompt, RULE, hint, '📁 loom · main'])).toMatchObject({
       state: 'idle',
       ruleId: 'composer_ready'
     })
     expect(
-      rule([RULE, '>', RULE, xhighHint, '📁 orca · main', '────────────', '42% context'])
+      rule([RULE, '>', RULE, xhighHint, '📁 loom · main', '────────────', '42% context'])
     ).toMatchObject({ state: 'idle', ruleId: 'composer_ready' })
-    expect(rule([RULE, modePrompt, RULE, '? for shortcuts', '📁 orca · main'])).toMatchObject({
+    expect(rule([RULE, modePrompt, RULE, '? for shortcuts', '📁 loom · main'])).toMatchObject({
       state: 'idle',
       ruleId: 'composer_ready'
     })
 
     // 1 to 6 running background tasks with 1 to 3 stacked custom rows.
     expect(
-      rule([RULE, '>', RULE, ...tasks.slice(0, 6), RULE, bgHint, '📁 orca · main', '42% context'])
+      rule([RULE, '>', RULE, ...tasks.slice(0, 6), RULE, bgHint, '📁 loom · main', '42% context'])
     ).toMatchObject({ state: 'idle', ruleId: 'composer_ready_background_tasks' })
 
     // Stacked statusLine still blocks on announcement banners, busy turns, drafts (including xhigh/max), 4+ rows, 7 tasks, and superseded footers.
-    expect(rule([...ANNOUNCEMENT_NEON_LINES, '📁 orca · main'])).toMatchObject({
+    expect(rule([...ANNOUNCEMENT_NEON_LINES, '📁 loom · main'])).toMatchObject({
       state: 'hold',
       ruleId: 'composer_not_shown'
     })
@@ -460,11 +460,11 @@ describe('Antigravity TUI readiness (issue #54349)', () => {
         ptyTuiIdleEvidence(
           makeSource({
             readRuledScreen: () => ({
-              lines: [...ANNOUNCEMENT_NEON_LINES, '📁 orca · main'],
+              lines: [...ANNOUNCEMENT_NEON_LINES, '📁 loom · main'],
               alternateScreen: false
             }),
             readCaughtUpRuledScreen: () => ({
-              lines: [...ANNOUNCEMENT_NEON_LINES, '📁 orca · main'],
+              lines: [...ANNOUNCEMENT_NEON_LINES, '📁 loom · main'],
               alternateScreen: false
             }),
             getFirstPartyAgentStatus: () => ({
@@ -474,18 +474,18 @@ describe('Antigravity TUI readiness (issue #54349)', () => {
             })
           }),
           makePty(),
-          () => [...ANNOUNCEMENT_NEON_LINES, '📁 orca · main'].join('\n')
+          () => [...ANNOUNCEMENT_NEON_LINES, '📁 loom · main'].join('\n')
         )
       )
     ).toEqual({ kind: 'blocked', reason: 'agent-startup-menu-prompt' })
-    expect(rule([RULE, '>', RULE, busyHint, '📁 orca · main'])).toMatchObject({ state: 'hold' })
+    expect(rule([RULE, '>', RULE, busyHint, '📁 loom · main'])).toMatchObject({ state: 'hold' })
     expect(
-      rule([RULE, '> dark mode: fix toggle', RULE, 'auto · Gemini 4 Neon · xhigh', '📁 orca'])
+      rule([RULE, '> dark mode: fix toggle', RULE, 'auto · Gemini 4 Neon · xhigh', '📁 loom'])
     ).toMatchObject({ state: 'hold' })
     expect(rule([RULE, '>', RULE, hint, 'row 1', 'row 2', 'row 3', 'row 4'])).toMatchObject({
       state: 'hold'
     })
-    expect(rule([RULE, '>', RULE, ...tasks, RULE, bgHint, '📁 orca · main'])).toMatchObject({
+    expect(rule([RULE, '>', RULE, ...tasks, RULE, bgHint, '📁 loom · main'])).toMatchObject({
       state: 'hold'
     })
     expect(rule([RULE, '>', RULE, hint, RULE, '> unsent draft', RULE])).toMatchObject({
@@ -493,18 +493,18 @@ describe('Antigravity TUI readiness (issue #54349)', () => {
       ruleId: 'stacked_newer_composer_below_hint'
     })
     expect(
-      rule([RULE, '>', RULE, tasks[0], RULE, bgHint, '📁 orca', RULE, '> unsent draft'])
+      rule([RULE, '>', RULE, tasks[0], RULE, bgHint, '📁 loom', RULE, '> unsent draft'])
     ).toMatchObject({
       state: 'hold',
       ruleId: 'stacked_newer_composer_below_hint'
     })
     expect(
-      rule([RULE, '>', RULE, hint, '📁 orca', '42% context', RULE, '> unsent draft'])
+      rule([RULE, '>', RULE, hint, '📁 loom', '42% context', RULE, '> unsent draft'])
     ).toMatchObject({
       state: 'hold',
       ruleId: 'composer_not_shown'
     })
-    expect(rule([RULE, '>', RULE, hint, '>', 'esc to cancel', '📁 orca'])).toMatchObject({
+    expect(rule([RULE, '>', RULE, hint, '>', 'esc to cancel', '📁 loom'])).toMatchObject({
       state: 'hold',
       ruleId: 'stacked_invalid_footer'
     })
@@ -607,7 +607,7 @@ describe('Antigravity TUI readiness (issue #54349)', () => {
   })
 })
 
-class WindowsAntigravityRuntime extends OrcaRuntimeService {
+class WindowsAntigravityRuntime extends LoomRuntimeService {
   protected override getPtyWriteHostPlatform(): NodeJS.Platform {
     return 'win32'
   }

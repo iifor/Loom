@@ -1,4 +1,4 @@
-// Who made an item event, as Activity names them: You, the owner or a teammate by name, Orca, the bot,
+// Who made an item event, as Activity names them: You, the owner or a teammate by name, Loom, the bot,
 // the maker, or another agent.
 import type { Bot } from '../bot-types'
 import type { BotItem, BotItemEvent } from './bot-items'
@@ -25,8 +25,8 @@ export function botItemActorName(
       }
       return looking ? (looking.ownerName ?? t('bots.items.filter.owner', 'Owner')) : you
     }
-    case 'orca':
-      return 'Orca'
+    case 'loom':
+      return 'Loom'
     case 'bot':
       if (event.actor.botId === item.owner.botId) {
         return item.owner.name ?? ''

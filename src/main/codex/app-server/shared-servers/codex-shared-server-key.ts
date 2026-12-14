@@ -3,8 +3,8 @@ import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute } from 'node:path'
 import {
-  ORCA_AGENT_SESSION_ID_ENV,
-  ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV
+  LOOM_AGENT_SESSION_ID_ENV,
+  LOOM_AGENT_SESSION_SPAWN_TOKEN_ENV
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
@@ -19,9 +19,9 @@ const THREAD_UNLOAD_DELAY = 'thread_unload_delay_secs'
 
 /** Per-chat keys: each thread gets them through shell_environment_policy.set, never the shared env. */
 const PER_CHAT_ENV_KEYS = [
-  ORCA_AGENT_SESSION_ID_ENV,
-  ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
-  'ORCA_TERMINAL_HANDLE',
+  LOOM_AGENT_SESSION_ID_ENV,
+  LOOM_AGENT_SESSION_SPAWN_TOKEN_ENV,
+  'LOOM_TERMINAL_HANDLE',
   NATIVE_CHAT_SCRATCH_DIR_ENV,
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
 ] as const
@@ -73,7 +73,7 @@ export async function codexSharedServerSpec(
       ? [...launch.args.slice(0, -1), '-c', `${THREAD_UNLOAD_DELAY}=0`, 'app-server']
       : launch.args
   // A --config value may be a path Codex resolves from its folder, so such a launch keeps its own.
-  const cwd = configs.some((value) => !isOrcaHooksState(value))
+  const cwd = configs.some((value) => !isLoomHooksState(value))
     ? launch.cwd
     : sharedServerFolder(launch)
   const env = { ...launch.env }
@@ -130,10 +130,10 @@ function configValues(args: readonly string[]): string[] {
 
 const HOOK_STATE_OFF = /"((?:[^"\\]|\\.)*)"=\{enabled=false\}/g
 
-/** Orca's own hooks-off override (`hooks.state={"<absolute hooks.json>:<event>:<g>:<h>"=
+/** Loom's own hooks-off override (`hooks.state={"<absolute hooks.json>:<event>:<g>:<h>"=
  *  {enabled=false},…}`): every entry names a hooks.json by absolute path, so nothing in it
  *  depends on the folder. Any other hooks.state value counts as folder-sensitive. */
-function isOrcaHooksState(value: string): boolean {
+function isLoomHooksState(value: string): boolean {
   const body = /^hooks\.state=\{(.+)\}$/.exec(value)?.[1]
   if (!body || body.replace(HOOK_STATE_OFF, '').replace(/,/g, '') !== '') {
     return false

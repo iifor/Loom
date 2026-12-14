@@ -14,7 +14,7 @@ import type { SourceControlStoreActions } from '../listing/use-store-actions'
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
 import { refreshSourceControlAfterRemoteAction, resolveRemoteActionError } from './remote-refresh'
-import { orcaRebaseMarkerFromResult } from './orca-rebase-marker'
+import { loomRebaseMarkerFromResult } from './loom-rebase-marker'
 import type { SourceControlStatusRefresh } from './use-status-refresh'
 import { runWithFinally } from '@/lib/run-with-finally'
 
@@ -117,9 +117,9 @@ export function useSourceControlRemoteActionRunner({
       const failureBranchName = targetIsActiveWorktree ? branchName || null : null
       // A push or pull that lands reconciles with the remote, so the post-rebase Pull hiding retires.
       // A rejected one leaves the divergence the rebase made, so the marker stays.
-      const retireOrcaRebaseMarker = (): void => {
+      const retireLoomRebaseMarker = (): void => {
         if (targetIsActiveWorktree) {
-          operationStore.setState({ orcaRebase: null })
+          operationStore.setState({ loomRebase: null })
         }
       }
       return runWithFinally(
@@ -134,7 +134,7 @@ export function useSourceControlRemoteActionRunner({
                 target.pushTarget,
                 { runtimeTarget: target.target }
               )
-              retireOrcaRebaseMarker()
+              retireLoomRebaseMarker()
               return { status: 'ok' }
             }
             if (kind === 'push') {
@@ -147,7 +147,7 @@ export function useSourceControlRemoteActionRunner({
                 target.pushTarget,
                 { runtimeTarget: target.target }
               )
-              retireOrcaRebaseMarker()
+              retireLoomRebaseMarker()
               return { status: 'ok' }
             }
             if (kind === 'force_push') {
@@ -159,7 +159,7 @@ export function useSourceControlRemoteActionRunner({
                 target.pushTarget,
                 { forceWithLease: true, runtimeTarget: target.target }
               )
-              retireOrcaRebaseMarker()
+              retireLoomRebaseMarker()
               return { status: 'ok' }
             }
             if (kind === 'pull') {
@@ -170,7 +170,7 @@ export function useSourceControlRemoteActionRunner({
                 target.pushTarget,
                 { runtimeTarget: target.target }
               )
-              retireOrcaRebaseMarker()
+              retireLoomRebaseMarker()
               return { status: 'ok' }
             }
             if (kind === 'fast_forward') {
@@ -181,7 +181,7 @@ export function useSourceControlRemoteActionRunner({
                 target.pushTarget,
                 { runtimeTarget: target.target }
               )
-              retireOrcaRebaseMarker()
+              retireLoomRebaseMarker()
               return { status: 'ok' }
             }
             if (kind === 'fetch') {
@@ -196,7 +196,7 @@ export function useSourceControlRemoteActionRunner({
             }
             if (kind === 'rebase') {
               // A new rebase replaces any earlier marker, whether or not it completes.
-              retireOrcaRebaseMarker()
+              retireLoomRebaseMarker()
               const baseRef = options?.baseRef ?? effectiveBaseRef
               if (!baseRef) {
                 return { status: 'skipped' }
@@ -213,7 +213,7 @@ export function useSourceControlRemoteActionRunner({
               // The store is the active worktree's; another target's rebase must not touch its marker.
               if (targetIsActiveWorktree) {
                 operationStore.setState({
-                  orcaRebase: orcaRebaseMarkerFromResult(branchName, result)
+                  loomRebase: loomRebaseMarkerFromResult(branchName, result)
                 })
               }
               return { status: 'ok' }
@@ -227,7 +227,7 @@ export function useSourceControlRemoteActionRunner({
                 runtimeTarget: target.target
               }
             )
-            retireOrcaRebaseMarker()
+            retireLoomRebaseMarker()
             if (operationStore.getState().remoteActionSequence === sequence) {
               operationStore.setState({ remoteActionError: null })
             }

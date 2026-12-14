@@ -32,21 +32,21 @@ export function MilestonesMenuItem({
 
 export function useHelpMenuItems(milestones: SetupMilestones | null): React.JSX.Element {
   const t = useTranslate()
-  const [isRestartingOrca, setIsRestartingOrca] = useState(false)
+  const [isRestartingLoom, setIsRestartingLoom] = useState(false)
   const lastShowOnboardingAtRef = React.useRef(0)
   const mountedRef = useMountedRef()
 
   // Owned here, not by the menu items: selecting Restart closes the menu and unmounts the items,
-  // so a failure handled there would never clear isRestartingOrca or show the error.
-  const handleRestartOrca = (): void => {
-    if (isRestartingOrca) {
+  // so a failure handled there would never clear isRestartingLoom or show the error.
+  const handleRestartLoom = (): void => {
+    if (isRestartingLoom) {
       return
     }
-    setIsRestartingOrca(true)
+    setIsRestartingLoom(true)
     toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Loom…'))
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
-        setIsRestartingOrca(false)
+        setIsRestartingLoom(false)
         toast.error(
           t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Loom."),
           { description: error instanceof Error ? error.message : undefined }
@@ -59,8 +59,8 @@ export function useHelpMenuItems(milestones: SetupMilestones | null): React.JSX.
     <React.Suspense fallback={null}>
       <LazyHelpMenuItems
         milestones={milestones}
-        isRestartingOrca={isRestartingOrca}
-        onRestartOrca={handleRestartOrca}
+        isRestartingLoom={isRestartingLoom}
+        onRestartLoom={handleRestartLoom}
         lastShowOnboardingAtRef={lastShowOnboardingAtRef}
       />
     </React.Suspense>

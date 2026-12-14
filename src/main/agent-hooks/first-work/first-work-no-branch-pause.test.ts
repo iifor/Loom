@@ -74,7 +74,7 @@ vi.mock('../server/agent-hook-server', () => ({
   }
 }))
 
-const ID = 'repo-1::/orca-test/worktrees/nautilus'
+const ID = 'repo-1::/loom-test/worktrees/nautilus'
 const T0 = Date.UTC(2026, 0, 1)
 let incarnation = 'incarnation-1'
 let repoConnectionId: string | null = null
@@ -85,7 +85,7 @@ const deps: FirstWorkRetryDeps = {
   getSettings: () => ({ autoRenameBranchFromWork: true, branchPrefix: 'none' }),
   getRepo: () => ({
     id: 'repo-1',
-    path: '/orca-test/repo',
+    path: '/loom-test/repo',
     displayName: 'repo',
     badgeColor: '#000000',
     addedAt: 0,
@@ -93,7 +93,7 @@ const deps: FirstWorkRetryDeps = {
   }),
   getAgentEnvResolvers: () => undefined,
   getCurrentDisplayName: () => undefined,
-  canRenameOrcaCreatedBranch: () => true,
+  canRenameLoomCreatedBranch: () => true,
   setDisplayName: () => {},
   setRenameError: (_id, error) => {
     renameErrors.push(error)
@@ -161,7 +161,7 @@ const attemptEvents: BranchAutoRenameAttemptEvent[] = []
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(T0)
-  vi.stubEnv('ORCA_GIT_ADMISSION_DISABLED', '1')
+  vi.stubEnv('LOOM_GIT_ADMISSION_DISABLED', '1')
   resetFirstWorkBranchRenameState()
   incarnation = 'incarnation-1'
   repoConnectionId = null

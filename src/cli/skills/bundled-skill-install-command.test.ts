@@ -22,11 +22,11 @@ vi.mock('../../main/skills/bundled-skill-install/bundled-skill-local-host', () =
 }))
 
 const HOME = '/fixture-home'
-const PROFILE = `${HOME}/orca-profile`
-const NAME = 'orca-computer-use'
+const PROFILE = `${HOME}/loom-profile`
+const NAME = 'loom-computer-use'
 const SHARED = `${HOME}/.agents/skills/${NAME}`
 const CLAUDE = `${HOME}/.claude/skills/${NAME}`
-const BACKUP = `${HOME}/.agents/.orca-skill-backups/${NAME}-backup`
+const BACKUP = `${HOME}/.agents/.loom-skill-backups/${NAME}-backup`
 const FORMER = `${HOME}/.agents/skills/computer-use`
 const RELEASED_FOLDER = {
   kind: 'folder',
@@ -78,8 +78,8 @@ let previousExitCode: typeof process.exitCode
 beforeEach(() => {
   previousExitCode = process.exitCode
   // Managed shells can inherit this. The local CLI rejects forwarded invocations.
-  vi.stubEnv('ORCA_CLI_CWD', undefined)
-  vi.stubEnv('ORCA_USER_DATA_PATH', PROFILE)
+  vi.stubEnv('LOOM_CLI_CWD', undefined)
+  vi.stubEnv('LOOM_USER_DATA_PATH', PROFILE)
   vi.mocked(localBundledSkillInput).mockReset()
   vi.mocked(previewBundledSkillInstall).mockReset()
   vi.mocked(installBundledSkills).mockReset()
@@ -114,7 +114,7 @@ async function run(
 
   await dispatch(['skills', verb], {
     flags,
-    client: new RuntimeClient(PROFILE, undefined, null, null, 'orca'),
+    client: new RuntimeClient(PROFILE, undefined, null, null, 'loom'),
     cwd: HOME,
     json: true
   })

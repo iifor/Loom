@@ -26,7 +26,7 @@ import type {
 } from '../../../providers/accounts/automatic-switch-adapter'
 import { usageLimitContinueHostCalls } from './structured-agent-session-usage-limit-goal-resume'
 import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
-import { createAutomaticSwitchNoteWriter } from '../structured-agent-session-orca-note'
+import { createAutomaticSwitchNoteWriter } from '../structured-agent-session-loom-note'
 import {
   createAccountSwitchVerdicts,
   eligibleAccountSwitchCut,

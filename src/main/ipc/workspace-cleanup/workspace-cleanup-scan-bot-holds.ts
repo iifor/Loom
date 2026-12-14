@@ -23,7 +23,7 @@ import {
   knownHostInstallationId,
   readExistingHostInstallationId
 } from '../../runtime/hosts/platform-probe/host-descriptor'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import {
   buildBotAutomationIndex,
@@ -47,9 +47,9 @@ import {
 import { throwIfWorkspaceCleanupScanAborted } from './workspace-cleanup-scan-primitives'
 
 export type WorkspaceCleanupBotHoldsRuntime = WorkspaceCleanupPRBackfillRuntime & {
-  botItems?: OrcaRuntimeService['botItems']
-  readStoreInstallationId?: OrcaRuntimeService['readStoreInstallationId']
-  getExistingOrchestrationDb?: OrcaRuntimeService['getExistingOrchestrationDb']
+  botItems?: LoomRuntimeService['botItems']
+  readStoreInstallationId?: LoomRuntimeService['readStoreInstallationId']
+  getExistingOrchestrationDb?: LoomRuntimeService['getExistingOrchestrationDb']
 }
 
 export type ManualScanBotHoldsSnapshot = {
@@ -77,7 +77,7 @@ export function readManualScanBotHomeKeys(
     keys.add(folderWorkspaceKey(bot.folderWorkspaceId))
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: loadedBotGroupHomeFolderIds only performs a WeakMap lookup by runtime identity.
-  for (const id of loadedBotGroupHomeFolderIds(runtime as OrcaRuntimeService)) {
+  for (const id of loadedBotGroupHomeFolderIds(runtime as LoomRuntimeService)) {
     keys.add(folderWorkspaceKey(id))
   }
   return keys

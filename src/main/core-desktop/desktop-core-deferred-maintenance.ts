@@ -1,5 +1,5 @@
 import type { DesktopCore } from './desktop-core'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from '../ipc/lazy-ipc-handle-group'
 import type { StarNagService } from '../star-nag/service'
@@ -14,7 +14,7 @@ const STAR_NAG_IPC_CHANNELS = [
   'star-nag:complete',
   'star-nag:disable',
   'star-nag:openWeb',
-  'star-nag:starOrca',
+  'star-nag:starLoom',
   'star-nag:forceShow',
   'star-nag:agentValueMoment',
   'star-nag:showAgentValueMoment',
@@ -26,7 +26,7 @@ export const WORKTREE_TRASH_SWEEP_FALLBACK_MS = 15_000
 
 export function registerDeferredDesktopCoreServices(
   core: DesktopCore,
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   store: Store,
   isQuitting: () => boolean,
   providerMaintenanceReady: Promise<void>
@@ -71,7 +71,7 @@ export function registerDeferredDesktopCoreServices(
 }
 
 export function scheduleDeferredMaintenance(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   store: Store,
   deps: {
     paths: { userData: string }
@@ -125,10 +125,10 @@ export function scheduleDeferredMaintenance(
     })
   }
   afterFirstWindow(() => {
-    void import('../orcad/artifact-slots/orcad-artifact-cache-retention')
-      .then(({ pruneDesktopOrcadArtifactCache }) => pruneDesktopOrcadArtifactCache(paths.userData))
+    void import('../loomd/artifact-slots/loomd-artifact-cache-retention')
+      .then(({ pruneDesktopLoomdArtifactCache }) => pruneDesktopLoomdArtifactCache(paths.userData))
       .catch((error) => {
-        console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)
+        console.warn('[loomd-artifacts] Failed to bound the slot cache:', error)
       })
   })
   // The startup pass ran before browser sessions and any window existed, so `browser-cookies` paused.

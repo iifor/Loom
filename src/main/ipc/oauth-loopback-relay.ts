@@ -14,11 +14,11 @@ import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn,
   type LoopbackBindHost
-} from '../orca-profiles/cloud-auth/loopback-callback'
+} from '../loom-profiles/cloud-auth/loopback-callback'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
-} from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
+  loomCallbackOutcome,
+  loomCallbackReceivedPage
+} from '../loom-profiles/cloud-auth/profile-cloud-callback-page'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { abortWhenRendererGone } from './renderer-requests/renderer-lifetime-abort'
 
@@ -105,17 +105,17 @@ function isValidCallbackQuery(
 }
 
 const outcomeHtml = ({ ok, heading, line }: OauthLoopbackOutcome): string =>
-  orcaCallbackOutcome({
+  loomCallbackOutcome({
     ok,
     heading: heading ?? (ok ? 'Signed in' : 'Couldn’t sign in'),
     line:
-      line ?? (ok ? 'You can close this tab and return to Orca.' : 'Return to Orca and try again.')
+      line ?? (ok ? 'You can close this tab and return to Loom.' : 'Return to Loom and try again.')
   })
 
-const HOLD_PENDING_HTML = orcaCallbackOutcome({
+const HOLD_PENDING_HTML = loomCallbackOutcome({
   ok: null,
-  heading: 'Finishing in Orca',
-  line: 'Return to Orca to check whether sign-in completed.'
+  heading: 'Finishing in Loom',
+  line: 'Return to Loom to check whether sign-in completed.'
 })
 
 export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
@@ -202,11 +202,11 @@ export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
       timeoutMs,
       signal: controller.signal,
       errors: RELAY_ERRORS,
-      hold: { received: orcaCallbackReceivedPage(), pending: HOLD_PENDING_HTML, ms: holdMs },
+      hold: { received: loomCallbackReceivedPage(), pending: HOLD_PENDING_HTML, ms: holdMs },
       read: (url) =>
         isValidCallbackQuery(url.searchParams, entry.armed, entry.expectedState)
           ? { kind: 'accept', value: { query: url.search.slice(1), rawSearch: url.search } }
-          : { kind: 'stray', message: 'Nothing to finish here. Return to Orca.' },
+          : { kind: 'stray', message: 'Nothing to finish here. Return to Loom.' },
       onListening: (port) => {
         boundPort = port
         opened.resolve(port)

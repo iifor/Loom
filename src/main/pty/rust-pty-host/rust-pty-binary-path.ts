@@ -1,7 +1,7 @@
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
 import {
   currentWorkerEntryLayout,
@@ -11,7 +11,7 @@ import {
 } from '../../worker-threads/worker-thread-entry-path'
 
 function binaryName(): string {
-  return process.platform === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
+  return process.platform === 'win32' ? 'loom-terminal-host.exe' : 'loom-terminal-host'
 }
 
 function platformArchVariants(): string[] {
@@ -28,21 +28,21 @@ export function rustPtyHostCandidates(
   const binName = binaryName()
   const execDir = dirname(process.execPath)
   const scriptDir = resolveEntryScriptDir()
-  const envBin = process.env.ORCA_TERMINAL_HOST_BIN?.trim()
-  // Never resolve relative to process.cwd(): a cloned repo could plant native/orca-terminal-host/...
+  const envBin = process.env.LOOM_TERMINAL_HOST_BIN?.trim()
+  // Never resolve relative to process.cwd(): a cloned repo could plant native/loom-terminal-host/...
   const checkoutRoot = resolveDevCheckoutRoot(layout)
   const devCandidates = checkoutRoot
     ? [
         ...platformArchVariants().map((variant) =>
-          join(checkoutRoot, 'native/orca-terminal-host/.build', variant, binName)
+          join(checkoutRoot, 'native/loom-terminal-host/.build', variant, binName)
         ),
-        join(checkoutRoot, 'native/orca-terminal-host/target/release', binName)
+        join(checkoutRoot, 'native/loom-terminal-host/target/release', binName)
       ]
     : []
 
   const normalizedExecDir = execDir.replaceAll('\\', '/')
   const normalizedModuleDir = layout.moduleDir.replaceAll('\\', '/')
-  // Never probe relative to /tmp (e.g. AppImage /tmp/.mount_*/orca -> /tmp/Resources/...).
+  // Never probe relative to /tmp (e.g. AppImage /tmp/.mount_*/loom -> /tmp/Resources/...).
   const macHelperBundleCandidates =
     process.platform === 'darwin' && normalizedExecDir.endsWith('/Contents/MacOS')
       ? [resolve(execDir, '../Resources/daemon/bin', binName)]
@@ -87,7 +87,7 @@ export function isRustPtyHostEnabled(): boolean {
   if (isBunStandaloneRuntime()) {
     return true
   }
-  return process.env.ORCA_USE_RUST_PTY_HOST !== '0'
+  return process.env.LOOM_USE_RUST_PTY_HOST !== '0'
 }
 
 export async function resolveRustPtyHostBinaryCandidates(
@@ -110,7 +110,7 @@ export async function resolveRustPtyHostBinaryCandidates(
 }
 
 const RUST_PTY_HOST_PROBE_TIMEOUT_MS = 5_000
-const RUST_PTY_HOST_VERSION_PREFIX = 'orca-terminal-host '
+const RUST_PTY_HOST_VERSION_PREFIX = 'loom-terminal-host '
 
 // Spawn faults that say nothing about the binary itself.
 const RUST_PTY_HOST_TRANSIENT_SPAWN_CODES = new Set([

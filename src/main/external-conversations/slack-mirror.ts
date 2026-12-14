@@ -1,4 +1,4 @@
-// Posts the owner's Orca-typed messages into their bot chat's Slack thread, and holds the turn's
+// Posts the owner's Loom-typed messages into their bot chat's Slack thread, and holds the turn's
 // reply until those posts settled, so Slack never shows an answer before its question.
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -36,16 +36,16 @@ import {
 /** The send id behind a person's message item; null for any other item. */
 function clientMessageIdOf(itemId: string): string | null {
   const identity = parseAgentJournalItemKey(itemId)
-  return identity?.provider === 'orca' && 'clientMessageId' in identity
+  return identity?.provider === 'loom' && 'clientMessageId' in identity
     ? identity.clientMessageId
     : null
 }
 
 export type SlackMirrorDeps = SlackMirrorLinkDeps & {
   cloud: () => SlackMirrorCloud | null
-  /** The Orca account's name, posted beside the words. */
-  orcaName: () => string
-  /** A bot's "Post my Orca messages to Slack threads I start"; undefined reads as on. */
+  /** The Loom account's name, posted beside the words. */
+  loomName: () => string
+  /** A bot's "Post my Loom messages to Slack threads I start"; undefined reads as on. */
   botSetting: (botId: string) => boolean | undefined
   /** A message of the chat, read back for Retry. */
   readMessage: (sessionId: string, itemId: string) => Promise<AgentJournalMessageItem | null>
@@ -133,7 +133,7 @@ export class SlackMirror extends SlackMirrorLinks {
   }
 
   /** Whether the thread saw the chat's running turn: one of its messages is posted or posting, not
-   *  failed or dismissed. A restart ends the turn (its continuation is Orca's), so memory suffices. */
+   *  failed or dismissed. A restart ends the turn (its continuation is Loom's), so memory suffices. */
   turnPosted(sessionId: string): boolean {
     const posts = this.linkOfSession(sessionId)?.link.mirrorPosts ?? {}
     return [...(this.turnPosts.get(sessionId) ?? [])].some((itemId) => {
@@ -142,7 +142,7 @@ export class SlackMirror extends SlackMirrorLinks {
     })
   }
 
-  /** The chat's turn ended: null when none of its messages posted, so its reply stays in Orca. */
+  /** The chat's turn ended: null when none of its messages posted, so its reply stays in Loom. */
   turnEnded(sessionId: string): SlackMirrorTurn | null {
     const posts = [...(this.turnPosts.get(sessionId) ?? [])]
     this.turnPosts.delete(sessionId)
@@ -260,7 +260,7 @@ export class SlackMirror extends SlackMirrorLinks {
   }
 
   /** A default-on chat reads its thread before posting: a Slack Connect thread the owner never
-   *  turned on stays in Orca, and an unread one fails with Retry rather than post (Q3). */
+   *  turned on stays in Loom, and an unread one fails with Retry rather than post (Q3). */
   private async postOnce(
     sessionId: string,
     itemId: string,
@@ -296,7 +296,7 @@ export class SlackMirror extends SlackMirrorLinks {
             clientMessageId,
             conversation,
             body,
-            orcaName: this.deps.orcaName()
+            loomName: this.deps.loomName()
           })
         : null
     const current = this.linkOfSession(sessionId)

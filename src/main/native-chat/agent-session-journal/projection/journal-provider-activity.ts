@@ -28,10 +28,10 @@ export function isJournalProviderActivity(
     return false
   }
   const identity = parseAgentJournalItemKey(itemId)
-  // Codex detail rows use Orca IDs; fallback rows already identify their provider.
+  // Codex detail rows use Loom IDs; fallback rows already identify their provider.
   if (
     !identity ||
-    (identity.provider === 'orca' &&
+    (identity.provider === 'loom' &&
       !identity.clientMessageId.startsWith('codex-item:') &&
       !(body.kind === 'status' && body.providerFrame !== undefined))
   ) {

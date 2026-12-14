@@ -22,7 +22,7 @@ vi.mock('../endpoint/identity/daemon-pid-identity', async (importOriginal) => ({
 describe.skipIf(process.platform === 'win32')('killStaleDaemon over an empty pid record', () => {
   let dir = ''
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-stale-kill-'))
+    dir = mkdtempSync(join(tmpdir(), 'loom-stale-kill-'))
   })
   afterEach(() => {
     rmSync(dir, { recursive: true, force: true })
@@ -74,7 +74,7 @@ describe('killStaleDaemon signal errors', () => {
   const daemonPid = 4_242_424
   let dir = ''
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-stale-kill-'))
+    dir = mkdtempSync(join(tmpdir(), 'loom-stale-kill-'))
     publishDaemonPidFile(getDaemonPidPath(dir), { pid: daemonPid, startedAtMs: 1 })
     vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
   })

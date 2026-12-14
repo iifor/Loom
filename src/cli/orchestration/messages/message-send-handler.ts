@@ -57,7 +57,7 @@ function rejectLifecycleGroupRecipient(type: string | undefined, to: string): vo
 export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
   'orchestration send': async (ctx) => {
     const { flags, client, cwd, json } = ctx
-    // An empty --type/--to/--chat/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Orca.
+    // An empty --type/--to/--chat/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Loom.
     const type = getPresentStringFlag(flags, 'type')
     const toFlag = getPresentStringFlag(flags, 'to')
     const chat = getPresentStringFlag(flags, 'chat')
@@ -75,7 +75,7 @@ export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
     }
     await refuseAgentServerRoute('send', ctx)
     await requirePeerMailCarrier(ctx)
-    // With --on the recipient lives on that server, so this Orca's tabs cannot name it.
+    // With --on the recipient lives on that server, so this Loom's tabs cannot name it.
     const to = toFlag
       ? await resolveRecipientReference(client, toFlag, {
           remote: Boolean(on)
@@ -94,7 +94,7 @@ export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
     if (
       (type === 'worker_done' || type === 'heartbeat') &&
       !getOptionalStringFlag(flags, 'from') &&
-      !process.env.ORCA_TERMINAL_HANDLE &&
+      !process.env.LOOM_TERMINAL_HANDLE &&
       !readInjectedAgentSessionId()
     ) {
       // Focus cannot establish lifecycle ownership; never guess a worker for an identity-less subprocess.
@@ -133,7 +133,7 @@ export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
       senderPaneKey:
         from === undefined || readInjectedAgentSessionId()
           ? undefined
-          : process.env.ORCA_PANE_KEY || undefined,
+          : process.env.LOOM_PANE_KEY || undefined,
       waitForLifecycleSettlement: type === 'worker_done' ? true : undefined,
       ...(interrupt ? { interrupt: true } : {}),
       ...(delivery ? { delivery } : {}),

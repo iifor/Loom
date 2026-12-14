@@ -10,8 +10,8 @@ import {
   testState,
   writeDataFile
 } from './persistence-test-harness'
-import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
+import { initializeNewLoomProfileState } from '../loom-profiles/storage/new-profile-state'
+import { getLoomProfileDataFile } from '../loom-profiles/profile-storage-paths'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { isWorkspaceBoardAvailable } from '../../shared/settings/workspace-board-availability'
 import { getUnavailableKeybindingActionIds } from '../../shared/keybindings/keybinding-feature-gates'
@@ -46,7 +46,7 @@ async function loadedAvailability(): Promise<boolean | undefined> {
 
 describe('workspace board availability cohort', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-workspace-board-cohort-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loom-workspace-board-cohort-'))
   })
 
   afterEach(async () => {
@@ -90,15 +90,15 @@ describe('workspace board availability cohort', () => {
   })
 
   it('carries an existing person’s board into a profile they create, and only theirs', () => {
-    initializeNewOrcaProfileState('from-existing', undefined, testState.dir, {
+    initializeNewLoomProfileState('from-existing', undefined, testState.dir, {
       workspaceBoardAvailable: true
     })
-    initializeNewOrcaProfileState('from-new', undefined, testState.dir, {
+    initializeNewLoomProfileState('from-new', undefined, testState.dir, {
       workspaceBoardAvailable: false
     })
-    initializeNewOrcaProfileState('no-creator', undefined, testState.dir)
+    initializeNewLoomProfileState('no-creator', undefined, testState.dir)
     const read = (id: string): boolean | undefined =>
-      readPersistedState(getOrcaProfileDataFile(id, testState.dir), id).settings
+      readPersistedState(getLoomProfileDataFile(id, testState.dir), id).settings
         .workspaceBoardAvailable
     expect([read('from-existing'), read('from-new'), read('no-creator')]).toEqual([
       true,

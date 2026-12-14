@@ -1,4 +1,4 @@
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isLoomJournalSessionPath } from '../../../shared/ai-vault/session-display/loom-journal-session-path'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
@@ -245,7 +245,7 @@ async function reuseCachedSession(
     stats.reused++
   }
   let session = entry.session
-  const isJournal = isOrcaJournalSessionPath(candidate.file.path)
+  const isJournal = isLoomJournalSessionPath(candidate.file.path)
   // Zero-turn parents may never change again; recount late subagent transcripts outside the cached file signature.
   if (session && session.messageCount === 0 && !isJournal) {
     const subagentTranscriptCount =

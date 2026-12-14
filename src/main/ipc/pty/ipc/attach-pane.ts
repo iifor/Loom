@@ -6,7 +6,7 @@ import {
   type PaneAttachMiss,
   type PaneAttachReply
 } from '../../../../shared/terminal/pty/lifecycle/pane-attach-reply'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { isClosedPaneRefusal } from '../../../../shared/workspace-layout/closed-pane-spawn-refusal'
@@ -20,7 +20,7 @@ export async function attachPaneView(
   deps: PtySpawnIpcDeps,
   raw: unknown
 ): Promise<PaneAttachReply<PtySpawnResult>> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     throw new Error('pane_attach_request_invalid')
   }
   const request = parsePaneAttachRequest(raw)

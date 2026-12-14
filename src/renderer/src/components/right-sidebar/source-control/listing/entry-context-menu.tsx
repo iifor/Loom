@@ -82,7 +82,7 @@ export function SourceControlEntryContextMenu({
     void window.api.ui.writeClipboardText(relativePath)
   }, [relativePath])
 
-  const handleRevealInOrcaExplorer = useCallback(() => {
+  const handleRevealInLoomExplorer = useCallback(() => {
     if (!absolutePath) {
       return
     }
@@ -101,7 +101,7 @@ export function SourceControlEntryContextMenu({
   )
   const handleOpenPage = useCallback(() => {
     if (absolutePath) {
-      fileOpenActions().openInOrcaBrowser(currentWorktreeId, absolutePath)
+      fileOpenActions().openInLoomBrowser(currentWorktreeId, absolutePath)
     }
   }, [absolutePath, currentWorktreeId, fileOpenActions])
   const handleOpenMarkdownPreview = useCallback(() => {
@@ -176,7 +176,7 @@ export function SourceControlEntryContextMenu({
           {revealBlocked ? <LocalOnlyMenuHint /> : null}
         </ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem onSelect={handleRevealInOrcaExplorer} disabled={!absolutePath}>
+        <ContextMenuItem onSelect={handleRevealInLoomExplorer} disabled={!absolutePath}>
           <FolderOpen className="size-3.5" />
           {t('auto.components.right.sidebar.SourceControl.cc05b2d088', 'Open in File Explorer')}
         </ContextMenuItem>
@@ -204,8 +204,8 @@ function OpenPageMenuItem({
   }
   return (
     <ContextMenuItem onSelect={onSelect}>
-      <ChangedFileOpenIcon target="orca-browser" className="size-3.5" />
-      {changedFileOpenLabel('orca-browser', t)}
+      <ChangedFileOpenIcon target="loom-browser" className="size-3.5" />
+      {changedFileOpenLabel('loom-browser', t)}
     </ContextMenuItem>
   )
 }

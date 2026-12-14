@@ -1,5 +1,5 @@
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { StoreRuntimeState } from '../store-runtime-state'
 import { refileHeldLayouts } from './held-layouts'
 import { WORKSPACE_SESSION_DOMAINS } from '../../workspace-session-domains'
@@ -97,7 +97,7 @@ export function notifyWorkspaceSessionOperationEnded(
   hostIds: readonly WorkspaceSessionPartitionId[] | null,
   workspaces?: ReadonlyMap<WorkspaceSessionPartitionId, ReadonlySet<string>>
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     notifyWorkspaceSessionWritten(runtime)
     return
   }

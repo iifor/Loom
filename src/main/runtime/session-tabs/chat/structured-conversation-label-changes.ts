@@ -1,5 +1,5 @@
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { partitionHoldsWorktree } from '../../workspaces/session-hosts/twin-repo-session-host'
@@ -95,7 +95,7 @@ export class StructuredConversationLabelChanges {
     // On a single-partition store with a scoped write and clean routes, only the written workspaces can change.
     // `writtenRefs` only names tab/pane/tombstone share refs, never worktree-keyed `unifiedTabs` or route claims.
     const scopedCandidates =
-      ORCA_LAYOUT_OWNER_IS_MAIN &&
+      LOOM_LAYOUT_OWNER_IS_MAIN &&
       writtenHost !== null &&
       !routesDirty &&
       writtenWorkspaces !== undefined &&
@@ -142,7 +142,7 @@ export class StructuredConversationLabelChanges {
       const ownerSession = baseline.hostId ? sessionFor(baseline.hostId) : undefined
       const nextUnifiedTabs = ownerSession?.unifiedTabs?.[workspaceId]
       if (
-        ORCA_LAYOUT_OWNER_IS_MAIN &&
+        LOOM_LAYOUT_OWNER_IS_MAIN &&
         baseline.hostId === prevHost &&
         nextUnifiedTabs === baseline.unifiedTabsRef
       ) {

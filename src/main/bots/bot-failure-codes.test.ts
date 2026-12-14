@@ -23,16 +23,6 @@ const english = (_key: string, fallback: string, values?: Record<string, unknown
   )
 
 describe('bot failure codes', () => {
-  it('ships every code in the desktop and phone English catalogs, word for word', () => {
-    for (const catalog of [
-      'src/renderer/src/i18n/locales/en.json',
-      'mobile/src/i18n/locales/en.json'
-    ]) {
-      const en = JSON.parse(readFileSync(join(ROOT, catalog), 'utf8'))
-      expect(en.bots.failures).toEqual(BOT_FAILURE_COPY)
-    }
-  })
-
   it('keeps the English main sent before codes', () => {
     expect(LOOK_FAILURES.timedOut).toBe('The last look was stopped after 10 min.')
     expect(TIDY_UP_FAILURES.tooLong).toBe(
@@ -54,6 +44,7 @@ describe('bot failure codes', () => {
 
   it('keeps the owner notices, group errors and bot run skips in their old English', () => {
     const en = JSON.parse(readFileSync(join(ROOT, 'src/renderer/src/i18n/locales/en.json'), 'utf8'))
+    expect(en.bots.failures).toEqual(BOT_FAILURE_COPY)
     expect(en.bots.notices).toEqual(BOT_OWNER_NOTICE_COPY)
     // No desktop surface (a headless host): the English the banner and push sent before.
     expect(botOwnerNoticeText('couldNotFinish', { bot: 'Ada' })).toBe("Ada couldn't finish")
@@ -85,12 +76,12 @@ describe('bot failure codes', () => {
       'Choose a current room member in Room replies.'
     )
     expect(automationRunFailure('botPaused', { bot: 'Ada' })).toEqual({
-      error: 'Ada is paused, so Orca skipped this run.',
+      error: 'Ada is paused, so Loom skipped this run.',
       errorCode: 'botPaused',
       errorParams: { bot: 'Ada' }
     })
     expect(automationRunFailure('botsOff').error).toBe(
-      'Bots are turned off in Settings, so Orca skipped this run.'
+      'Bots are turned off in Settings, so Loom skipped this run.'
     )
   })
 
@@ -117,6 +108,6 @@ describe('bot failure codes', () => {
       code: 'tidyUpAllSkipped' satisfies BotFailureCode,
       params: { detail: 'line 3 is a decision' }
     })
-    expect(botRunFailure('Something a newer Orca wrote.')).toBeUndefined()
+    expect(botRunFailure('Something a newer Loom wrote.')).toBeUndefined()
   })
 })

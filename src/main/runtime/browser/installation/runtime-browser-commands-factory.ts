@@ -104,7 +104,7 @@ export function runtimeBrowserCommandsFactorySupportsEngineCapability(capability
   )
 }
 
-/** Hosts without their own identity store (orcad) serve the browser engine's. */
+/** Hosts without their own identity store (loomd) serve the browser engine's. */
 export function runtimeBrowserEngineIdentity(): RuntimeBrowserIdentity | null {
   return runtimeBrowserCommandsFactoryIsAvailable() ? (currentOptions.identity?.() ?? null) : null
 }
@@ -174,7 +174,7 @@ export function getRuntimeBrowserExtensions(): NonNullable<
   ) {
     throw new BrowserError(
       'browser_unavailable',
-      'Browser extension management requires the Orca desktop on this host; it is unavailable in headless or remote browser providers.'
+      'Browser extension management requires the Loom desktop on this host; it is unavailable in headless or remote browser providers.'
     )
   }
   return currentOptions.extensions

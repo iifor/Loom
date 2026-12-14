@@ -3,7 +3,7 @@ import { useAppStore } from '@/store'
 import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
 import { replaceTabBuckets } from '@/store/record-transitions/keyed-record-transitions'
 import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 
 // One write moves a terminal between workspaces, naming its new workspace before its old one.
 const FROM = 'wt-from'
@@ -33,8 +33,8 @@ beforeEach(() => {
   })
 })
 
-// Two-pass cross-workspace terminal tab moves are gated behind ORCA_LAYOUT_OWNER_IS_MAIN on layout-reland.
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+// Two-pass cross-workspace terminal tab moves are gated behind LOOM_LAYOUT_OWNER_IS_MAIN on layout-reland.
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'keeps a terminal agent row when one write moves its tab to another workspace',
   () => {
     expect(listed(FROM)).toEqual([PANE])

@@ -1,16 +1,16 @@
-import { OrcaRuntimeWithTeammateWorkspaceFrame } from '../person/teammate-workspace-frame'
+import { LoomRuntimeWithTeammateWorkspaceFrame } from '../person/teammate-workspace-frame'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import { StructuredConversationLabelChanges } from './structured-conversation-label-changes'
 import { retitleStructuredConversationTabs } from './structured-conversation-tab-title'
 import { savedWorkspaceCatalog } from '../../../persistence/profile-save-domains'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { structuredChatDisplayName } from '../../../../shared/agent-session/view/structured-chat-row-name'
 import { agentSessionRecordShownNameIn } from '../../agent-session/records/agent-session-record-shown-name'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { MainSessionTabRows } from '../layout/main-session-tab-rows'
 
-export abstract class OrcaRuntimeWithSavedConversationTitlePublication extends OrcaRuntimeWithTeammateWorkspaceFrame {
+export abstract class LoomRuntimeWithSavedConversationTitlePublication extends LoomRuntimeWithTeammateWorkspaceFrame {
   private labelChangesTracker?: StructuredConversationLabelChanges
   private titleRoutesDirty = false
   private titleWorktrees?: WeakRef<object>
@@ -23,9 +23,9 @@ export abstract class OrcaRuntimeWithSavedConversationTitlePublication extends O
     ))
   }
 
-  constructor(...args: ConstructorParameters<typeof OrcaRuntimeWithTeammateWorkspaceFrame>) {
+  constructor(...args: ConstructorParameters<typeof LoomRuntimeWithTeammateWorkspaceFrame>) {
     super(...args)
-    const worktrees = ORCA_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
+    const worktrees = LOOM_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
     if (worktrees) {
       this.titleWorktrees = new WeakRef(worktrees)
     }
@@ -67,7 +67,7 @@ export abstract class OrcaRuntimeWithSavedConversationTitlePublication extends O
     const nameStore = getStructuredAgentSessionHost()?.deps?.store ?? null
     const sourceChanged = nameStore !== this.titleNameStore
     this.titleNameStore = nameStore
-    const worktrees = ORCA_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
+    const worktrees = LOOM_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
     const routesDirty =
       this.titleRoutesDirty || (this.titleWorktrees?.deref() ?? null) !== (worktrees ?? null)
     this.titleRoutesDirty = false

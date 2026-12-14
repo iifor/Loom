@@ -20,7 +20,7 @@ import type {
   ConnectorDiscordState
 } from '../../../../../shared/connector-bot-discord-contract'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { DiscordSetupMount, useOwnedDiscordSetup } from './DiscordSetupMount'
 
@@ -315,7 +315,7 @@ describe('Discord setup auto-attach paths', () => {
     expect(screen.getByText('Cedar is in Discord')).toBeTruthy()
   })
 
-  it('keeps the setup dialog and watch alive when opening the invite in Orca browser and attaches on callback', async () => {
+  it('keeps the setup dialog and watch alive when opening the invite in Loom browser and attaches on callback', async () => {
     const cedar = makeBot('bot-cedar', 'Cedar')
     const workspaceId = folderWorkspaceKey(cedar.folderWorkspaceId)
     publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
@@ -342,10 +342,10 @@ describe('Discord setup auto-attach paths', () => {
     fireEvent.click(openInTrigger)
     await flush()
 
-    const orcaBrowserOption = screen.getByRole('menuitem', {
-      name: /Orca browser on this computer/
+    const loomBrowserOption = screen.getByRole('menuitem', {
+      name: /Loom browser on this computer/
     })
-    fireEvent.click(orcaBrowserOption)
+    fireEvent.click(loomBrowserOption)
     await flush(12)
 
     const afterOpen = useAppStore.getState()
@@ -579,7 +579,7 @@ describe('Discord setup auto-attach paths', () => {
     // Open in regular browser -> enters waiting screen.
     fireEvent.click(screen.getByRole('button', { name: 'Add to Discord' }))
     await flush()
-    expect(screen.getByText('Finish adding Orca to your server in Discord…')).toBeTruthy()
+    expect(screen.getByText('Finish adding Loom to your server in Discord…')).toBeTruthy()
 
     // Approval arrives, but bots.update fails once.
     runtime.setGuilds([makeGuild(GUILD_HARBOR, 'Harbor Ops', 200)])
@@ -590,7 +590,7 @@ describe('Discord setup auto-attach paths', () => {
     await flush()
 
     // Must leave waiting mode and show the newly installed server's Add button for recovery.
-    expect(screen.queryByText('Finish adding Orca to your server in Discord…')).toBeNull()
+    expect(screen.queryByText('Finish adding Loom to your server in Discord…')).toBeNull()
     expect(screen.getByText('Harbor Ops')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
     await flush()

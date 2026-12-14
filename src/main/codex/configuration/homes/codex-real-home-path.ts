@@ -8,15 +8,15 @@ import { readPowerShellProfileEnvValues } from '../../../pty/shell-startup/power
 
 export function hasCustomCodexHomeOverride(env: NodeJS.ProcessEnv = process.env): boolean {
   const codexHome = env.CODEX_HOME?.trim()
-  const orcaCodexHome = env.ORCA_CODEX_HOME?.trim()
+  const loomCodexHome = env.LOOM_CODEX_HOME?.trim()
   const normalizedCodexHome = codexHome ? normalizePathForComparison(codexHome) : undefined
-  const normalizedOrcaCodexHome = orcaCodexHome
-    ? normalizePathForComparison(orcaCodexHome)
+  const normalizedLoomCodexHome = loomCodexHome
+    ? normalizePathForComparison(loomCodexHome)
     : undefined
-  // Custom native homes need ownership tracking before Orca can safely mutate and clean them.
+  // Custom native homes need ownership tracking before Loom can safely mutate and clean them.
   return Boolean(
     normalizedCodexHome &&
-    normalizedCodexHome !== normalizedOrcaCodexHome &&
+    normalizedCodexHome !== normalizedLoomCodexHome &&
     normalizedCodexHome !== normalizePathForComparison(getSystemCodexHomePath())
   )
 }
@@ -25,7 +25,7 @@ export function hasCustomCodexHomeOverrideForLaunch(launchEnv?: NodeJS.ProcessEn
   if (
     hasCustomCodexHomeOverride({
       CODEX_HOME: getLaunchEnvValue(launchEnv, 'CODEX_HOME'),
-      ORCA_CODEX_HOME: getLaunchEnvValue(launchEnv, 'ORCA_CODEX_HOME')
+      LOOM_CODEX_HOME: getLaunchEnvValue(launchEnv, 'LOOM_CODEX_HOME')
     })
   ) {
     return true
@@ -57,7 +57,7 @@ export function hasCustomCodexHomeOverrideForLaunch(launchEnv?: NodeJS.ProcessEn
 
 type LaunchEnvKey =
   | 'CODEX_HOME'
-  | 'ORCA_CODEX_HOME'
+  | 'LOOM_CODEX_HOME'
   | 'HOME'
   | 'USERPROFILE'
   | 'SHELL'

@@ -11,7 +11,7 @@ import type {
   VisibleWorkspaceHostIds,
   WorkspaceHostScope
 } from '../../../../../../shared/ui-chrome/ui-chrome-types'
-import { pickerExecutionHosts } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
+import { pickerExecutionHosts } from '../../../../../../shared/execution-host/managed-loomd-execution-host'
 import {
   getCheckedHostRows,
   toggleAllVisibleHosts,
@@ -57,7 +57,7 @@ function getHostMetadata(host: SidebarHostOption, t: Translate = translate): str
     // The only fix is on the machine that runs it: say so instead of showing no projects.
     return t(
       'hosts.relayedWsl.needsUpdate',
-      'Update Orca on {{distro}} to open its projects here',
+      'Update Loom on {{distro}} to open its projects here',
       { distro: relayed.distro }
     )
   }

@@ -1,5 +1,5 @@
 /** Mail that reaches a bot from outside it: by `bot:<name|id>`, its session's address, or the Run its
- * chat coordinates. Orca resolves the receiving bot first, then reads who the sending turn is for from
+ * chat coordinates. Loom resolves the receiving bot first, then reads who the sending turn is for from
  * its own record, never the model's. */
 
 import type { Bot } from '../../../../../../shared/bot-types'
@@ -20,15 +20,15 @@ import {
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorLoomSessionId } from '../../../../orchestration/db/runs/run-coordinator-loom-session'
 import { readAgentSessionRecordStore } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import { mayNameSession, readSessionRecipient } from './session-recipient'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+  isLoomSessionId,
+  type LoomSessionId
+} from '../../../../../../shared/agent-session/identity/loom-session-address'
 import type { PairedSender } from '../../../../../../shared/orchestration/mailbox/paired-sender-name'
 import { isOwnBackgroundWake, toOtherChat } from './bot-chat-self-mail'
 import { readBotTurn } from './bot-turn-read'
@@ -40,7 +40,7 @@ export { readBotTurn, toOtherChat }
 export type ReceivingBot = {
   bot: Bot
   via: 'alias' | 'address'
-  chat: OrcaSessionId | null
+  chat: LoomSessionId | null
   newChat?: boolean
 }
 
@@ -56,7 +56,7 @@ type AddressReach =
 /** What an address may reach, decided without waiting: a bot by name (an unknown name is refused), a
  *  Run a bot's chat coordinates, or a session to look up. A Run's own workers mail it as ever. */
 export function botAddressReach(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   to: string,
   sender: OrchestrationCallerIdentity,
@@ -80,9 +80,9 @@ export function botAddressReach(
     const member =
       db.getActiveDispatchForIdentity(sender.address, sender.paneKey ?? undefined)?.run_id === runId
     const run = member ? undefined : db.getRun(runId)
-    const coordinator = run ? currentRunCoordinatorOrcaSessionId(run) : null
+    const coordinator = run ? currentRunCoordinatorLoomSessionId(run) : null
     const bot = coordinator ? botOfSession(runtime.bots, coordinator) : null
-    const chat = coordinator && isOrcaSessionId(coordinator) ? coordinator : null
+    const chat = coordinator && isLoomSessionId(coordinator) ? coordinator : null
     return bot ? { kind: 'bot', receiving: { bot, via: 'address', chat } } : { kind: 'none' }
   }
   return mayNameSession(to) ? { kind: 'session' } : { kind: 'none' }
@@ -90,7 +90,7 @@ export function botAddressReach(
 
 /** Whether an address could reach a bot; decided without waiting, so other mail is stored as before. */
 export function mayReachBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   to: string,
   sender: OrchestrationCallerIdentity
 ): boolean {
@@ -99,7 +99,7 @@ export function mayReachBot(
 
 /** The bot an address reaches, or null when it reaches no bot. */
 export async function receivingBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   reach: AddressReach,
   to: string
 ): Promise<ReceivingBot | null> {
@@ -156,9 +156,9 @@ export function creatorSession(
     dispatch = creator
   }
   return {
-    sessionId: dispatch.creator_orca_session_id,
+    sessionId: dispatch.creator_loom_session_id,
     dispatchId,
-    terminalCreated: dispatch.creator_orca_session_id === null && dispatch.creator_handle !== null
+    terminalCreated: dispatch.creator_loom_session_id === null && dispatch.creator_handle !== null
   }
 }
 
@@ -172,7 +172,7 @@ export type ActingMail = {
   params?: { type?: string }
   /** Whom a paired computer's sending turn acts for, beside this sender's own. */
   carriedAskers?: readonly BotRequestAsker[]
-  /** Sent by a teammate's Orca over the share of the bot it reaches: it is their ask, never the
+  /** Sent by a teammate's Loom over the share of the bot it reaches: it is their ask, never the
    *  owner's, and lands in their Home. */
   teammate?: { accountId: string }
 }
@@ -180,7 +180,7 @@ export type ActingMail = {
 /** Who the sender acts for; null for a bot's own worker, or its background job, mailing its own chat:
  *  that is ordinary mail. */
 export async function readActingSender(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   callerSessionId: string | undefined,
   mail: ActingMail,
@@ -212,7 +212,7 @@ export async function readActingSender(
 }
 
 async function readOwnActingSender(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   callerSessionId: string | undefined,
   sender: OrchestrationCallerIdentity,
@@ -245,7 +245,7 @@ async function readOwnActingSender(
         worker: creator.dispatchId
       }
     }
-    // The owner's own orchestration; a worker whose starter Orca can't name is no one's.
+    // The owner's own orchestration; a worker whose starter Loom can't name is no one's.
     const known = creator.sessionId !== null || creator.terminalCreated
     return {
       sessionId: null,

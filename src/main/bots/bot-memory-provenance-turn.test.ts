@@ -14,7 +14,7 @@ import { localBotHomeFilesystem } from './bot-home'
 import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from './bot-turn-context'
 
-const FOLDER = '/home/me/.orca/bots/scout'
+const FOLDER = '/home/me/.loom/bots/scout'
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const SOUL = join(FOLDER, 'SOUL.md')
 
@@ -175,7 +175,7 @@ function bot(memory: string) {
     writeSoul: (text: string) => files.set(SOUL, text),
     raceNextRead: (line: string) => (racing = line),
     remove: () => files.delete(MEMORY),
-    /** Forget, as Settings runs it, or as a chat's own `orca bot memory forget` does. */
+    /** Forget, as Settings runs it, or as a chat's own `loom bot memory forget` does. */
     forget: (fact: string, sessionId?: string) =>
       record.forget(
         'bot-1',
@@ -198,7 +198,7 @@ describe('where memories came from', () => {
     const chat = conversation('s1')
     await chat.started()
     write('- 2026-10-31 deploys at noon\n- 2026-10-01 owner fact\n')
-    await chat.ended(said('[Orca event]', { memorySource: 'Webhook deploys' }), edits('x'))
+    await chat.ended(said('[Loom event]', { memorySource: 'Webhook deploys' }), edits('x'))
 
     expect(read()).toBe(
       '- 2026-10-31 deploys at noon · from: Webhook deploys\n- 2026-10-01 owner fact\n'
@@ -356,7 +356,7 @@ describe('where memories came from', () => {
   })
 
   it('the disk write refuses a file that changed since it was read', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-bot-memory-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-bot-memory-'))
     try {
       const path = join(dir, 'MEMORY.md')
       writeFileSync(path, '- b\n')
@@ -641,7 +641,7 @@ describe('a chat hears of MEMORY.md edited outside it', () => {
     const forgetCommand: AgentJournalItemBody = {
       kind: 'tool-call',
       name: 'Bash',
-      input: { command: 'orca bot memory forget --fact "owner fact"' },
+      input: { command: 'loom bot memory forget --fact "owner fact"' },
       state: 'completed'
     }
     expect(await forget('owner fact', 's1')).toBe(true)

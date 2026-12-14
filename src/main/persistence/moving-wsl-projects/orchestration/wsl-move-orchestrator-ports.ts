@@ -57,7 +57,7 @@ export type WslMoveOrchestratorPorts = {
   preview: (distro: string, userAsked: boolean) => Promise<WslMovePreview>
   /**
    * Runs the move. `stillWanted` turns false once the user released or snoozed the distro, or for
-   * Orca's own move once Stage 2 is switched off; the port checks it after its own waits (the
+   * Loom's own move once Stage 2 is switched off; the port checks it after its own waits (the
    * window's panes) and refuses rather than start.
    */
   start: (

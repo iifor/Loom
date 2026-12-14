@@ -102,7 +102,7 @@ describe('connect Telegram with a pasted token', () => {
     })
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'orca-tg-token-'))
+    dir = await mkdtemp(join(tmpdir(), 'loom-tg-token-'))
     fake = new FakeTelegramServer()
     await fake.start()
     bots = [makeBot()]

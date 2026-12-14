@@ -7,11 +7,11 @@ import { SidebarHeaderActions } from '../../chrome/sidebar-header-actions'
 const composerProjects: NewWorkspaceProjectOption[] = [
   {
     kind: 'project',
-    id: 'orca',
-    projectId: 'orca',
-    displayName: 'orca',
+    id: 'loom',
+    projectId: 'loom',
+    displayName: 'loom',
     badgeColor: 'var(--muted-foreground)',
-    detail: 'stablyai/orca'
+    detail: 'stablyai/loom'
   },
   {
     kind: 'project',
@@ -36,7 +36,7 @@ function SidebarHeaderFrame(): React.JSX.Element {
 
 function ComposerFrame({
   projectOptions = composerProjects,
-  selectedProjectId = 'orca'
+  selectedProjectId = 'loom'
 }: {
   projectOptions?: NewWorkspaceProjectOption[]
   selectedProjectId?: string | null
@@ -146,7 +146,7 @@ export const composerComboboxEmptyCascade = defineFixture({
 export const composerComboboxSingleCascade = defineFixture({
   width: 680,
   render: () => (
-    <ComposerFrame projectOptions={composerProjects.slice(0, 1)} selectedProjectId="orca" />
+    <ComposerFrame projectOptions={composerProjects.slice(0, 1)} selectedProjectId="loom" />
   ),
   interact: openComboboxCascade
 })

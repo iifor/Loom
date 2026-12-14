@@ -15,7 +15,7 @@ export function resolveArtifactCloudApiUrl(
   env: NodeJS.ProcessEnv = process.env,
   packaged = isPackaged()
 ): string {
-  const candidate = override?.trim() || env.ORCA_ARTIFACTS_API_URL?.trim()
+  const candidate = override?.trim() || env.LOOM_ARTIFACTS_API_URL?.trim()
   const url = new URL(candidate || PRODUCTION_ARTIFACTS_API_URL)
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
   const firstParty = ['onorca.dev', 'orca.dev'].some(

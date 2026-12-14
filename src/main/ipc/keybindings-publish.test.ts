@@ -45,7 +45,7 @@ function plugin(id: string, action: string): ValidDiscoveredPlugin {
     publisher: 'samples',
     name: id,
     version: '1.0.0',
-    engines: { orca: '>=1.4.160' },
+    engines: { loom: '>=1.4.160' },
     pluginApi: 1,
     capabilities: [],
     contributes: {
@@ -103,7 +103,7 @@ function setup() {
 
 describe('opening or revealing keybindings publishes the committed snapshot', () => {
   beforeEach(() => {
-    homePath = mkdtempSync(join(tmpdir(), 'orca-keybindings-publish-'))
+    homePath = mkdtempSync(join(tmpdir(), 'loom-keybindings-publish-'))
     electron.openPath.mockReset()
     electron.showItemInFolder.mockReset()
   })

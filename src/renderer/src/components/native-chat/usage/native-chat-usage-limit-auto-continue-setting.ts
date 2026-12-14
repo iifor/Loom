@@ -119,7 +119,7 @@ export function useLocalSwitchableAccountEvidence({
     : loaded !== null && loaded.roster === claude && loaded.proven
 }
 
-/** Whether Orca will send the continue itself at the reset, as a usage-limit row shows it. */
+/** Whether Loom will send the continue itself at the reset, as a usage-limit row shows it. */
 export type NativeChatUsageLimitAutoContinueState =
   | { kind: 'off'; resume?: () => void; resumeDisabled?: boolean }
   | {

@@ -14,7 +14,7 @@ import {
   SkillInstallResultSchema,
   SkillPackageIdentitySchema
 } from '../../../shared/skills/installation/skill-install-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import {
   supportsSkillRuntimeBundleInstall,
   supportsSkillRuntimeManagement
@@ -52,7 +52,7 @@ type BundlePreviewInput = z.infer<typeof SkillBundleInstallPreviewRequestSchema>
 
 const REMOTE_BUNDLE_PREVIEW_CONCURRENCY = 8
 
-async function previewBundleInstall(runtime: OrcaRuntimeService, input: BundlePreviewInput) {
+async function previewBundleInstall(runtime: LoomRuntimeService, input: BundlePreviewInput) {
   if (!input.environmentId) {
     return runtime.previewSharedSkillBundleInstallRequest(input)
   }
@@ -105,7 +105,7 @@ async function previewBundleInstall(runtime: OrcaRuntimeService, input: BundlePr
   })
 }
 
-export function registerSkillInstallManagementIpcHandlers(runtime: OrcaRuntimeService): void {
+export function registerSkillInstallManagementIpcHandlers(runtime: LoomRuntimeService): void {
   handleMainWindowSkillIpc('skills:previewInstall', async (_event, value: unknown) => {
     const input = installPreviewSchema.parse(value)
     const request = { package: input.package, name: input.name, destination: input.destination }

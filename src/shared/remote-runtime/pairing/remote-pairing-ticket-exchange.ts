@@ -1,4 +1,4 @@
-import type { PairingOffer } from './mobile-relay-pairing-offer'
+import type { PairingOffer } from './relay-pairing-offer'
 import { encodePairingOffer } from './pairing'
 import { pairedRuntimeConnectionFromOffer } from './paired-runtime-connection'
 import {

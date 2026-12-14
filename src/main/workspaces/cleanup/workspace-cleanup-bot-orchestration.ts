@@ -1,8 +1,8 @@
 // Aggregates strictly-indexed orchestration query rows into per-worktree bot provenance & holds.
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+  formatLoomSessionAddress,
+  isLoomSessionId
+} from '../../../shared/agent-session/identity/loom-session-address'
 import type { Bot } from '../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { readWorkerTerminalHostScope } from '../../../shared/orchestration/workers/worker-terminal-host-scope'
@@ -262,8 +262,8 @@ function aggregateBotOrchestrationRows(
     const isBotCreator =
       meta !== undefined &&
       (meta.origin_ref?.startsWith('bot-item:') ||
-        isBotSession(meta.creator_orca_session_id) ||
-        isBotSession(meta.coordinator_orca_session_id))
+        isBotSession(meta.creator_loom_session_id) ||
+        isBotSession(meta.coordinator_loom_session_id))
     entry.hasBotDispatch ||= isBotCreator
     if (startedAt !== undefined) {
       if (entry.createdWorkerStartedAt === null || startedAt > entry.createdWorkerStartedAt) {
@@ -290,8 +290,8 @@ function aggregateBotOrchestrationRows(
     if (meta?.assignee_handle) {
       entry.handles.add(meta.assignee_handle)
     }
-    if (meta?.assignee_orca_session_id && isOrcaSessionId(meta.assignee_orca_session_id)) {
-      entry.handles.add(formatOrcaSessionAddress(meta.assignee_orca_session_id))
+    if (meta?.assignee_loom_session_id && isLoomSessionId(meta.assignee_loom_session_id)) {
+      entry.handles.add(formatLoomSessionAddress(meta.assignee_loom_session_id))
     }
   }
   for (const row of raw.worktreeTerminals) {

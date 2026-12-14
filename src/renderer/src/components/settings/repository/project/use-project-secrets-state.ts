@@ -13,7 +13,7 @@ import type {
   ProjectSecretBindingSummary,
   ProjectSecretCheckEntry
 } from '../../../../../../shared/project/secrets/project-secret-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { LoomHooks } from '../../../../../../shared/workspace-setup/loom-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import {
   checkProjectSecretsReadiness,
@@ -31,7 +31,7 @@ export type SecretBindingTarget = {
   isRemote: boolean
 }
 
-export function useProjectSecretsState(project: Project | null, yamlHooks: OrcaHooks | null) {
+export function useProjectSecretsState(project: Project | null, yamlHooks: LoomHooks | null) {
   const t = useTranslate()
   const projectHostSetups = useAppStore((s) => s.projectHostSetups)
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)

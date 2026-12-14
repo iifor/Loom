@@ -91,9 +91,9 @@ export function formatProfileStateStartupFailure(
         ),
         translate(
           'profileState.startupFailure.repairCommand',
-          'Stop Orca, then run `{{command}}` to repair only the damaged parts and keep everything else. Orca keeps a copy of the damaged file.',
+          'Stop Loom, then run `{{command}}` to repair only the damaged parts and keep everything else. Loom keeps a copy of the damaged file.',
           {
-            command: `orca profile state rollback --repair --profile-id ${error.profileId}`
+            command: `loom profile state rollback --repair --profile-id ${error.profileId}`
           }
         ),
         sqlitePath,
@@ -101,8 +101,8 @@ export function formatProfileStateStartupFailure(
           'profileState.startupFailure.restoreWholeBackup',
           'To restore a whole backup instead, run `{{exportsCommand}}`, then `{{rollbackCommand}}`.',
           {
-            exportsCommand: 'orca profile state exports',
-            rollbackCommand: 'orca profile state rollback --backup <id>'
+            exportsCommand: 'loom profile state exports',
+            rollbackCommand: 'loom profile state rollback --backup <id>'
           }
         )
       ].join('\n')
@@ -110,7 +110,7 @@ export function formatProfileStateStartupFailure(
     return [
       translate(
         'profileState.startupFailure.sqliteUnreadable',
-        'Orca cannot safely open the active profile because its SQLite state is unreadable.'
+        'Loom cannot safely open the active profile because its SQLite state is unreadable.'
       ),
       translate('profileState.startupFailure.legacyJsonPath', 'Legacy JSON path: {{path}}', {
         path: error.dataFile
@@ -122,15 +122,15 @@ export function formatProfileStateStartupFailure(
       retainedExports,
       translate(
         'profileState.startupFailure.chooseRecoveryArtifact',
-        'Stop Orca, then run `{{command}}` and choose a known-good recovery artifact.',
-        { command: 'orca profile state exports' }
+        'Stop Loom, then run `{{command}}` and choose a known-good recovery artifact.',
+        { command: 'loom profile state exports' }
       ),
       translate(
         'profileState.startupFailure.restoreCommands',
         'Restore SQLite with `{{backupCommand}}`, or restore a JSON export with `{{revisionCommand}}`.',
         {
-          backupCommand: 'orca profile state rollback --backup <id>',
-          revisionCommand: 'orca profile state rollback --revision <revision>'
+          backupCommand: 'loom profile state rollback --backup <id>',
+          revisionCommand: 'loom profile state rollback --revision <revision>'
         }
       )
     ].join('\n')
@@ -140,7 +140,7 @@ export function formatProfileStateStartupFailure(
     return [
       translate(
         'profileState.startupFailure.authorityAmbiguous',
-        'Orca cannot safely choose a profile-state authority: {{detail}}',
+        'Loom cannot safely choose a profile-state authority: {{detail}}',
         { detail: error.message }
       ),
       translate(
@@ -149,24 +149,24 @@ export function formatProfileStateStartupFailure(
       ),
       translate(
         'profileState.startupFailure.authorityCopyFirst',
-        'Stop Orca and copy the profile directory before choosing which state to keep.'
+        'Stop Loom and copy the profile directory before choosing which state to keep.'
       ),
       translate(
         'profileState.startupFailure.authorityKeepJson',
         'To keep the current JSON, including edits from an older build, run `{{command}}`. This archives both copies and does not merge their contents.',
-        { command: 'orca profile state rollback --current-json' }
+        { command: 'loom profile state rollback --current-json' }
       ),
       translate(
         'profileState.startupFailure.authorityInspect',
         'Run `{{command}}` to inspect retained recovery points.',
-        { command: 'orca profile state exports' }
+        { command: 'loom profile state exports' }
       ),
       translate(
         'profileState.startupFailure.authorityRestore',
         'Use `{{backupCommand}}` or `{{revisionCommand}}` only after selecting the state you want to restore.',
         {
-          backupCommand: 'orca profile state rollback --backup <id>',
-          revisionCommand: 'orca profile state rollback --revision <revision>'
+          backupCommand: 'loom profile state rollback --backup <id>',
+          revisionCommand: 'loom profile state rollback --revision <revision>'
         }
       )
     ].join('\n')
@@ -184,19 +184,19 @@ export function formatProfileStateStartupFailure(
   if (failureClass === 'newer-schema') {
     return translate(
       'profileState.startupFailure.newerSchema',
-      'This profile was saved by a newer version of Orca. Open it with that version or a newer release. Your profile has not been changed.'
+      'This profile was saved by a newer version of Loom. Open it with that version or a newer release. Your profile has not been changed.'
     )
   }
   if (failureClass === 'revision-conflict') {
     return translate(
       'profileState.startupFailure.revisionConflict',
-      'The active profile changed while Orca was starting. Close other Orca processes using this profile, then restart Orca.'
+      'The active profile changed while Loom was starting. Close other Loom processes using this profile, then restart Loom.'
     )
   }
   if (failureClass === 'writer-unavailable') {
     return translate(
       'profileState.startupFailure.writerUnavailable',
-      'Orca could not start profile persistence. Restart Orca; if the problem continues, repair or reinstall this build.'
+      'Loom could not start profile persistence. Restart Loom; if the problem continues, repair or reinstall this build.'
     )
   }
 
@@ -211,16 +211,16 @@ export function profileStatePublicationFailureText(
   return [
     translate(
       'profileState.startupFailure.publicationUnavailable',
-      'Orca could not safely publish profile state in {{directory}}.',
+      'Loom could not safely publish profile state in {{directory}}.',
       { directory }
     ),
     translate(
       'profileState.startupFailure.publicationNeedsHardLinks',
-      'This location must support hard links, and Orca needs permission to create them.'
+      'This location must support hard links, and Loom needs permission to create them.'
     ),
     translate(
       'profileState.startupFailure.publicationMoveData',
-      'Close Orca and orcad before checking folder permissions or moving the complete Orca data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
+      'Close Loom and loomd before checking folder permissions or moving the complete Loom data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
     ),
     translate(
       'profileState.startupFailure.publicationKeepFiles',

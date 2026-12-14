@@ -99,10 +99,10 @@ const party = lazyZodSchema(() => z.string().nullish())
 const CreatedDispatchParties = lazyZodSchema(() =>
   z.object({
     run_id: z.string(),
-    creator_orca_session_id: party,
+    creator_loom_session_id: party,
     creator_handle: party,
     creator_pane_key: party,
-    assignee_orca_session_id: party,
+    assignee_loom_session_id: party,
     assignee_handle: party,
     assignee_pane_key: party
   })
@@ -135,7 +135,7 @@ const RunCoordinator = lazyZodSchema(() =>
   z.object({
     coordinatorHandle: party,
     coordinatorPaneKey: party,
-    coordinatorOrcaSessionId: party
+    coordinatorLoomSessionId: party
   })
 )
 

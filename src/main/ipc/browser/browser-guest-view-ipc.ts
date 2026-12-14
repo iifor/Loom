@@ -1,5 +1,5 @@
 import { ipcMain, webContents, type IpcMainInvokeEvent } from 'electron'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { recordWindowPageAudioMuted } from '../../browser/guest-lifecycle/manager/window-page-rows'
 import { isTrustedBrowserRenderer } from './browser-renderer-trust'
@@ -66,7 +66,7 @@ export function registerBrowserGuestViewHandlers(): void {
       }
       const guest = pageGuest(event, args.browserPageId)
       guest?.setAudioMuted(args.muted)
-      if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
         return Boolean(guest)
       }
       // The tab's mute holds while its pages are freed; main-written rows read it from here.

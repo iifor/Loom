@@ -43,7 +43,7 @@ export const CURSOR_INTERACTIVE_ELEMENTS_EXPRESSION = `(() => {
           } catch {}
         });
 
-        window.__orcaCursorInteractive = matchedElements;
+        window.__loomCursorInteractive = matchedElements;
         return JSON.stringify(found);
       })()`
 
@@ -66,11 +66,18 @@ export async function findCursorInteractiveElements(
 
     for (let i = 0; i < elements.length; i++) {
       try {
-        const { result: objResult } = (await sendCommand('Runtime.evaluate', {
-          expression: `window.__orcaCursorInteractive[${i}]`
-        })) as { result: { objectId?: string } }
-
-        if (!objResult.objectId) {
+        const response = await sendCommand('Runtime.evaluate', {
+          expression: `window.__loomCursorInteractive[${i}]`
+        })
+        const objResult =
+          response && typeof response === 'object' && 'result' in response ? response.result : null
+        if (
+          !objResult ||
+          typeof objResult !== 'object' ||
+          !('objectId' in objResult) ||
+          typeof objResult.objectId !== 'string' ||
+          !objResult.objectId
+        ) {
           continue
         }
 
@@ -95,7 +102,7 @@ export async function findCursorInteractiveElements(
     }
 
     await sendCommand('Runtime.evaluate', {
-      expression: 'delete window.__orcaCursorInteractive',
+      expression: 'delete window.__loomCursorInteractive',
       returnByValue: true
     })
   } catch {

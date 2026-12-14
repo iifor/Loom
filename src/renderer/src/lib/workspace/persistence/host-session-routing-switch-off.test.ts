@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   buildHostSessionRouting,
   type HostPersistenceState
 } from './workspace-session-host-persistence'
 
-describe.skipIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+describe.skipIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'switch-off parity: buildHostSessionRouting stays unmemoized',
   () => {
     it('rebuilds routing fresh on each call instead of serving a module-level memo', () => {
-      expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+      expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
       const repo: {
         id: string
         connectionId?: string | null

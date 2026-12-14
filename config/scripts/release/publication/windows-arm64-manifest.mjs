@@ -1,5 +1,5 @@
 // Pure parsing and integrity checks for Windows ARM64 release triples
-// (orca-windows-setup-arm64.exe, orca-windows-setup-arm64.exe.blockmap, latest-arm64.yml).
+// (loom-windows-setup-arm64.exe, loom-windows-setup-arm64.exe.blockmap, latest-arm64.yml).
 // Uses only Node built-ins so workflow jobs without pnpm install can import it directly.
 
 import { createHash } from 'node:crypto'
@@ -7,8 +7,8 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 
-export const WINDOWS_ARM64_INSTALLER_ASSET = 'orca-windows-setup-arm64.exe'
-export const WINDOWS_ARM64_BLOCKMAP_ASSET = 'orca-windows-setup-arm64.exe.blockmap'
+export const WINDOWS_ARM64_INSTALLER_ASSET = 'loom-windows-setup-arm64.exe'
+export const WINDOWS_ARM64_BLOCKMAP_ASSET = 'loom-windows-setup-arm64.exe.blockmap'
 export const WINDOWS_ARM64_MANIFEST_ASSET = 'latest-arm64.yml'
 export const WINDOWS_ARM64_ASSET_NAMES = [
   WINDOWS_ARM64_INSTALLER_ASSET,

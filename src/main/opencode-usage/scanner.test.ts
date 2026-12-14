@@ -13,7 +13,7 @@ type ScanResult = Awaited<ReturnType<typeof scanOpenCodeUsageDatabases>>
 
 let root: string
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-opencode-usage-scan-')))
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'loom-opencode-usage-scan-')))
 })
 afterEach(() => {
   vi.unstubAllEnvs()

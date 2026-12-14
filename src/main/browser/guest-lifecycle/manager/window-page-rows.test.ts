@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { WindowPageRows } from './window-page-rows'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 describe('window page rows: tab mutes', () => {

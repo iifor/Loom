@@ -14,7 +14,7 @@ const dirs: string[] = []
 // The launch identity is module state; each case starts from a fresh launch.
 async function launchFromBundle(contents: string) {
   vi.resetModules()
-  const dir = mkdtempSync(join(tmpdir(), 'orca-bundle-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-bundle-'))
   dirs.push(dir)
   appState.appPath = join(dir, 'app.asar')
   writeFileSync(appState.appPath, contents)

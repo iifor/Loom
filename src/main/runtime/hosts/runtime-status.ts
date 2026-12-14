@@ -24,11 +24,11 @@ import {
 } from '../browser/installation/runtime-browser-commands-factory'
 import { isBrowserIdentityModeStoreInitialized } from '../../browser/identity/mode/browser-identity-mode-store'
 import {
-  ORCA_E2E_WSL_MOVE_DESTINATION_ENV,
+  LOOM_E2E_WSL_MOVE_DESTINATION_ENV,
   servesLocalWslMigrationSource
-} from '../../orcad/migration/orcad-migration-wsl-destination'
-import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
-import { advertisedOrcadMigrationDestinationCapabilities } from '../../orcad/migration/orcad-migration-destination-capabilities'
+} from '../../loomd/migration/loomd-migration-wsl-destination'
+import { LOOMD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/loomd-runtime-capabilities'
+import { advertisedLoomdMigrationDestinationCapabilities } from '../../loomd/migration/loomd-migration-destination-capabilities'
 import { USAGE_POLLER_REQUIRED_CAPABILITIES } from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
@@ -74,7 +74,7 @@ import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/b
 import { resolveAvailableWindowsTerminalShell } from '../../../shared/shell/launch/windows-terminal-shell'
 import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
 
-export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
+export abstract class LoomRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
   private cachedCapabilitiesMask = -1
   private cachedCapabilities: NonNullable<RuntimeStatus['capabilities']> | null = null
 
@@ -98,20 +98,20 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const supportsProfileCookieClear = runtimeBrowserCommandsFactorySupportsEngineCapability(
       BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY
     )
-    const disableSharedControl = process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
-    const disablePairedParking = process.env.ORCA_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
+    const disableSharedControl = process.env.LOOM_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
+    const disablePairedParking = process.env.LOOM_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
     const disableAuthSessionTabs =
-      process.env.ORCA_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY === '1'
+      process.env.LOOM_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY === '1'
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
     const hasBrowserIdentity =
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
     const wslMovedPaneHistory =
-      localWslSource || process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
+      localWslSource || process.env[LOOM_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
     const hasGoogleConnect = hasGoogleConnectInstalled()
     const desktopBrowserBridge = isDesktopBrowserBridgeHostEnabled()
-    const olderUnreadHost = process.env.ORCA_E2E_OLDER_UNREAD_HOST === '1'
+    const olderUnreadHost = process.env.LOOM_E2E_OLDER_UNREAD_HOST === '1'
 
     const settings = this.store?.getSettings?.()
     const floatingWorkspaceEnabled = settings?.floatingTerminalEnabled === true
@@ -144,7 +144,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
       capabilities = RUNTIME_CAPABILITIES.filter(
         (capability) =>
-          // The browser engine (an orcad's sidecar app may be older) holds the profiles these clear.
+          // The browser engine (an loomd's sidecar app may be older) holds the profiles these clear.
           (capability !== BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY || supportsGoogleCookieClear) &&
           (capability !== BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY || supportsProfileCookieClear) &&
           (capability !== 'browser.screencast.v1' || canBrowse) &&
@@ -171,16 +171,16 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       if (hasOffscreen || hasHeadlessCommands) {
         capabilities.push(BROWSER_HEADLESS_RUNTIME_CAPABILITY)
       }
-      // Only initialized identity stores can serve this process-wide, pre-ready mode; orcad serves its engine's.
+      // Only initialized identity stores can serve this process-wide, pre-ready mode; loomd serves its engine's.
       if (hasBrowserIdentity) {
         capabilities.push(BROWSER_IDENTITY_RUNTIME_CAPABILITY)
       }
       // Only the daemon inside a distro can receive that distro's projects.
       if (localWslSource) {
-        capabilities.push(ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY)
+        capabilities.push(LOOMD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY)
       }
       // Advertise only installed blob kinds; senders refuse unsupported kinds instead of silently losing staged data.
-      capabilities.push(...advertisedOrcadMigrationDestinationCapabilities())
+      capabilities.push(...advertisedLoomdMigrationDestinationCapabilities())
       if (canBrowse) {
         capabilities.push(...PAGE_HOSTING_RUNTIME_CAPABILITIES)
       }

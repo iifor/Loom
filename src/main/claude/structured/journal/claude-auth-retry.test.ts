@@ -28,7 +28,7 @@ function claudeChat() {
   const send = (message: Record<string, unknown>, startsTurn?: true) =>
     journal.handle({
       type: 'message',
-      sessionId: 'orca',
+      sessionId: 'loom',
       observedAt: 1_000,
       message: { session_id: SESSION, parent_tool_use_id: null, ...message },
       ...(startsTurn ? { startsTurn } : {})
@@ -54,7 +54,7 @@ const retry = (status: number, attempt = 3) => ({
   error: 'authentication_failed'
 })
 
-// The result Claude ends a turn with once Orca interrupts it.
+// The result Claude ends a turn with once Loom interrupts it.
 const interrupted = {
   type: 'result',
   subtype: 'error_during_execution',
@@ -72,7 +72,7 @@ const failureKinds = (items: AgentJournalRenderItem[]) =>
       : []
   )
 
-it('ends a turn Orca interrupted on a 401 retry as a sign-in failure', () => {
+it('ends a turn Loom interrupted on a 401 retry as a sign-in failure', () => {
   const { items, send } = claudeChat()
   send(retry(401))
   send(interrupted)

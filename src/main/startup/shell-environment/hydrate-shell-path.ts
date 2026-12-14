@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process'
 import { delimiter, win32 as pathWin32 } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@loom/process-host'
 import type { ShellHydrationFailureReason } from '../../../shared/shell/launch/shell-path-hydration-types'
 import { resolveWindowsShellStartupFamily } from '../../../shared/shell/launch/windows-terminal-shell'
 import { parseCapturedPath, shellPathProbe } from './shell-path-probe'
@@ -28,7 +28,7 @@ const LAUNCH_PATH_KEY =
   process.platform === 'win32' && process.env.Path !== undefined ? 'Path' : 'PATH'
 const LAUNCH_PATH = process.env[LAUNCH_PATH_KEY] ?? null
 // Allow heavy rc files to recognize the probe and skip multiplexers/prompts.
-export const PROBE_MARKER_ENV_VAR = 'ORCA_SHELL_PATH_PROBE'
+export const PROBE_MARKER_ENV_VAR = 'LOOM_SHELL_PATH_PROBE'
 let launchPathOverride: { key: string; value: string } | null = null
 let configuredWindowsShell = 'powershell.exe'
 let configuredWindowsGitBashPath: string | null = null
@@ -84,7 +84,7 @@ function applyLaunchPath(env: NodeJS.ProcessEnv, key: string, value: string | nu
   env[key] = value
 }
 
-/** Copy `env` with Orca's launch PATH, so profiles add their entries to a clean PATH, not Orca's merged one. */
+/** Copy `env` with Loom's launch PATH, so profiles add their entries to a clean PATH, not Loom's merged one. */
 export function withLaunchPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const next = { ...env }
   applyLaunchPath(
@@ -99,7 +99,7 @@ function shellProbeEnv(): NodeJS.ProcessEnv {
   return withLaunchPath({ ...process.env, [PROBE_MARKER_ENV_VAR]: '1' })
 }
 
-/** Run a synchronous launcher without passing Orca's seeded PATH to its child. */
+/** Run a synchronous launcher without passing Loom's seeded PATH to its child. */
 export function runWithLaunchPath<T>(action: () => T): T {
   const key = launchPathOverride?.key ?? LAUNCH_PATH_KEY
   const value = launchPathOverride?.value ?? LAUNCH_PATH

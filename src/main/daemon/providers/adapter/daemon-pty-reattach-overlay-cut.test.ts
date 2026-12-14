@@ -41,7 +41,7 @@ let adapter: DaemonPtyAdapter
 let lastSubprocess: ReturnType<typeof createMockSubprocess>
 
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-reattach-overlay-cut-'))
+  dir = mkdtempSync(join(tmpdir(), 'loom-reattach-overlay-cut-'))
   const log: DaemonFileLog = { log: () => {}, close: () => {} }
   server = new DaemonServer({
     socketPath: getDaemonSocketPath(dir),

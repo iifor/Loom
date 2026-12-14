@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithCreatePtyHeadlessTerminalState } from './headless-terminal-state'
+import { LoomRuntimeWithCreatePtyHeadlessTerminalState } from './headless-terminal-state'
 import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
 import type {
   PtyHistorySeed,
@@ -12,7 +12,7 @@ import { AUTHORITATIVE_TERMINAL_SNAPSHOT_TIMEOUT_MS } from './provider-snapshot-
 
 const AGENT_RESTART_SEED_READ_TIMEOUT_MS = 5_000
 
-export abstract class OrcaRuntimeWithSerializeTerminalBufferFromAvailableState extends OrcaRuntimeWithCreatePtyHeadlessTerminalState {
+export abstract class LoomRuntimeWithSerializeTerminalBufferFromAvailableState extends LoomRuntimeWithCreatePtyHeadlessTerminalState {
   protected abstract captureProviderTerminalBuffer(
     ptyId: string,
     opts: PtyProviderBufferSnapshotOptions,

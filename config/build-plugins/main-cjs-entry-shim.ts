@@ -1,11 +1,11 @@
 import type { Plugin } from 'vite'
-import { createInheritedOrcaIdentityDropBanner } from './inherited-orca-identity-banner'
+import { createInheritedLoomIdentityDropBanner } from './inherited-loom-identity-banner'
 
 const MAIN_RUNTIME_FILE_NAME = 'main-runtime.js'
 const MAIN_RUNTIME_MAP_FILE_NAME = `${MAIN_RUNTIME_FILE_NAME}.map`
 const MAIN_COMPILE_CACHE_DIRNAME = 'node-compile-cache'
-const GENERATE_COMPILE_CACHE_ENV = 'ORCA_GENERATE_COMPILE_CACHE'
-const MACOS_COMPILE_CACHE_APP_ID = 'com.stablyai.orca'
+const GENERATE_COMPILE_CACHE_ENV = 'LOOM_GENERATE_COMPILE_CACHE'
+const MACOS_COMPILE_CACHE_APP_ID = 'com.stablyai.loom'
 
 /** Enable the shipped portable compile cache beside app.asar, or per-user cache on macOS, before requiring main-runtime.js. */
 export function createMainCompileCacheEnableBanner(): string {
@@ -65,7 +65,7 @@ export function createMainCompileCacheEnableBanner(): string {
  */
 export function createMainCjsEntryShimPlugin(): Plugin {
   return {
-    name: 'orca-main-cjs-entry-shim',
+    name: 'loom-main-cjs-entry-shim',
     generateBundle(_options, bundle) {
       const entry = bundle['index.js']
       if (!entry || entry.type !== 'chunk') {
@@ -85,7 +85,7 @@ export function createMainCjsEntryShimPlugin(): Plugin {
         })
         delete bundle['index.js.map']
       }
-      entry.code = `${createInheritedOrcaIdentityDropBanner()}${createMainCompileCacheEnableBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
+      entry.code = `${createInheritedLoomIdentityDropBanner()}${createMainCompileCacheEnableBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
     }
   }
 }

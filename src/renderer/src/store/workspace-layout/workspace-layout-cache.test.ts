@@ -266,8 +266,8 @@ describe('MutableWorkspaceLayoutCache full-recompute parity', () => {
   })
 
   it('coheres with openWorkspaceLayoutFrameSync full-recompute check across multi-frame flushes', async () => {
-    const prevOracle = process.env.ORCA_LAYOUT_CACHE_ORACLE
-    process.env.ORCA_LAYOUT_CACHE_ORACLE = '1'
+    const prevOracle = process.env.LOOM_LAYOUT_CACHE_ORACLE
+    process.env.LOOM_LAYOUT_CACHE_ORACLE = '1'
     let onFrame: ((frame: WorkspaceLayoutChangeFrame) => void) | null = null
     vi.resetModules()
     vi.doMock('@/runtime/workspace-layout/frames/runtime-layout-client', () => ({
@@ -362,9 +362,9 @@ describe('MutableWorkspaceLayoutCache full-recompute parity', () => {
       vi.doUnmock('@/runtime/workspace-layout/frames/runtime-layout-client')
       vi.resetModules()
       if (prevOracle === undefined) {
-        delete process.env.ORCA_LAYOUT_CACHE_ORACLE
+        delete process.env.LOOM_LAYOUT_CACHE_ORACLE
       } else {
-        process.env.ORCA_LAYOUT_CACHE_ORACLE = prevOracle
+        process.env.LOOM_LAYOUT_CACHE_ORACLE = prevOracle
       }
     }
   })

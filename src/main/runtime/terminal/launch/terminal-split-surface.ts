@@ -1,5 +1,5 @@
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
-import { OrcaRuntimeWithSplitTerminal } from './terminal-split'
+import { LoomRuntimeWithSplitTerminal } from './terminal-split'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import type { TerminalPaneSplitSource } from '../../../../shared/feature-education/feature-education-telemetry'
 import type { RuntimeTerminalSplit } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
@@ -15,7 +15,7 @@ import { ownerSurfacing } from './terminal-presentation'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { spawnInAdmittedPane, withdrawRuntimePane } from './runtime-pane-admission'
 import { UNMEASURED_PTY_SIZE } from '../../../ipc/pty/delivery/pty-first-size'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { resolveLaunchCommandPaneAgent } from './runtime-agent-launch-resolution'
 import { recordFreshLaunch } from './launch-evidence'
 import { awaitTerminalLaunchPaint } from '../input/terminal-command-paint-record'
@@ -40,7 +40,7 @@ export type TerminalSplitOptions = Pick<TerminalCreateOptions, 'terminalImageVie
   preAllocatedHandle?: string
 }
 
-export abstract class OrcaRuntimeWithSplitPtyBackedTerminal extends OrcaRuntimeWithSplitTerminal {
+export abstract class LoomRuntimeWithSplitPtyBackedTerminal extends LoomRuntimeWithSplitTerminal {
   protected async splitPtyBackedTerminal(
     pty: RuntimePtyWorktreeRecord,
     opts: TerminalSplitOptions = {},
@@ -82,7 +82,7 @@ export abstract class OrcaRuntimeWithSplitPtyBackedTerminal extends OrcaRuntimeW
     const paneKey = makePaneKey(parentTabId, leafId)
     const splitArgs: Parameters<typeof spawnInAdmittedPane>[2] = {
       // A window-owned split has no size of its own until the window lays it out.
-      ...(ORCA_LAYOUT_OWNER_IS_MAIN
+      ...(LOOM_LAYOUT_OWNER_IS_MAIN
         ? this.firstPaneSize({ workspaceId: workspace.id, tabId: parentTabId, leafId })
         : UNMEASURED_PTY_SIZE),
       cwd: workspace.path,

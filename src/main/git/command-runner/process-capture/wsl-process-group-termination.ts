@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { ProcessTerminationBarrier } from '@orca/process-host/process-spec'
+import type { ProcessTerminationBarrier } from '@loom/process-host/process-spec'
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { runWslProcess } from '../../../wsl/execution/wsl-runner'
 import {
@@ -20,7 +20,7 @@ export type WslProcessGroupTermination = ProcessTerminationBarrier & {
 }
 
 export function createWslProcessGroupTermination(distro: string): WslProcessGroupTermination {
-  const marker = `__ORCA_WSL_PROCESS_GROUP_${randomUUID()}__=`
+  const marker = `__LOOM_WSL_PROCESS_GROUP_${randomUUID()}__=`
   let processGroupId: number | null = null
   // When the guest proved it ran; a 'stopped' read probed before then cannot prove the group ended.
   let groupObservedAt = -Infinity
@@ -53,12 +53,12 @@ export function createWslProcessGroupTermination(distro: string): WslProcessGrou
       }
     }
     const script = [
-      '_orca_group=$1',
-      `kill -${signal} "-$_orca_group" 2>/dev/null || :`,
-      '_orca_attempt=0',
-      'while kill -0 "-$_orca_group" 2>/dev/null; do',
-      `  [ "$_orca_attempt" -ge ${GUEST_TERMINATION_ATTEMPTS} ] && exit 1`,
-      '  _orca_attempt=$((_orca_attempt + 1))',
+      '_loom_group=$1',
+      `kill -${signal} "-$_loom_group" 2>/dev/null || :`,
+      '_loom_attempt=0',
+      'while kill -0 "-$_loom_group" 2>/dev/null; do',
+      `  [ "$_loom_attempt" -ge ${GUEST_TERMINATION_ATTEMPTS} ] && exit 1`,
+      '  _loom_attempt=$((_loom_attempt + 1))',
       `  sleep ${GUEST_TERMINATION_INTERVAL_SECONDS}`,
       'done'
     ].join('\n')
@@ -86,11 +86,11 @@ export function createWslProcessGroupTermination(distro: string): WslProcessGrou
       // BusyBox setsid lacks --wait; without a new session, report no group to avoid killing another owner.
       const script = [
         'if setsid --wait true 2>/dev/null; then',
-        `  exec setsid --wait sh -c ${quotePosixShell(reportGroup)} orca-wsl-process-group "$@"`,
+        `  exec setsid --wait sh -c ${quotePosixShell(reportGroup)} loom-wsl-process-group "$@"`,
         'fi',
         'exec "$@"'
       ].join('\n')
-      return ['sh', '-c', script, 'orca-wsl-process-group', ...args]
+      return ['sh', '-c', script, 'loom-wsl-process-group', ...args]
     },
     stripControlOutput: (stderr) => stderr.replace(new RegExp(`${marker}\\d+\\r?\\n?`, 'g'), '')
   }

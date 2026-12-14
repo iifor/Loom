@@ -6,7 +6,6 @@ import type { RuntimeDeviceGrant } from '../callers/rpc-method-permission'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { DesktopPairingNotification } from '../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
-import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TokenDeviceEntry } from './pairing/device-entry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import type { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
@@ -16,7 +15,7 @@ import type {
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { PushUnregisterOutbox } from '../../push/push-unregister-outbox'
 import { encodePairingOffer } from '../../../../shared/remote-runtime/pairing/pairing'
-import { PAIRING_OFFER_VERSION } from '../../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import { PAIRING_OFFER_VERSION } from '../../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import {
   validatePairingOfferPrerequisites,
@@ -29,15 +28,14 @@ import type { MobileDesktopRelayHosts } from '../../mobile-desktop-relay/mobile-
 import { MobileRelayHostCatalog } from '../../mobile-desktop-relay/mobile-relay-host-catalog'
 import { OnDemandServerWorktreeRows } from '../../mobile-desktop-relay/on-demand-server-worktree-rows'
 import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
-import type { DelegatedPhone } from '../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
-import { relayedPhoneRoster } from './relayed-device-roster'
+import type { DelegatedClient } from '../../../../shared/remote-runtime/pairing/delegated-runtime-device-contract'
 import { allocateTerminalSubscriptionStreamId } from '../methods/terminal/terminal-subscription-stream-id'
 import { isStructuredNativeChatDefaultFor } from '../methods/structured-sessions/structured-agent-session-policy'
 import {
   createWebClientUrl,
   DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
   pairingUnavailable,
-  type MobileRelayPairingProvider,
+  type RelayPairingProvider,
   type PairingOfferUnavailable
 } from './runtime-rpc-pairing-types'
 import {
@@ -54,13 +52,11 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     return this.botShareDevices
   }
 
-  /** A device that signs in through Relay on its own: a phone, or a teammate's share device. */
+  /** A device that signs in through Relay on its own: a shared agent or test runtime. */
   isRelayClientDevice(deviceId: string): boolean {
     const device = this.deviceRegistry?.getDevice(deviceId)
     return (
-      device?.scope === 'mobile' ||
-      isTestRelayRuntimeDevice(device) ||
-      (this.botShareDevices?.get(deviceId) ?? null) !== null
+      isTestRelayRuntimeDevice(device) || (this.botShareDevices?.get(deviceId) ?? null) !== null
     )
   }
 
@@ -84,18 +80,16 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     return this.pushUnregisterOutbox
   }
 
-  /** Binds a phone or share device to its Relay credential, in whichever store holds it. */
+  /** Binds a share device or test runtime to its Relay credential, in whichever store holds it. */
   async setRelayDeviceBinding(deviceId: string, binding: RelayDeviceBinding): Promise<boolean> {
     const share = this.botShareDevices?.get(deviceId) ?? null
-    const phone = share ? null : this.deviceRegistry?.getDevice(deviceId)
+    const runtimeDevice = share ? null : this.deviceRegistry?.getDevice(deviceId)
     const current =
       share ??
-      (phone?.scope === 'mobile' &&
-      this.deviceRegistry?.getMobilePairingConnectionMode(deviceId) !== 'local-only'
-        ? phone
-        : null) ??
       // Test-only: a paired desktop takes a Relay binding in a dev build (runtime-relay-endpoint.ts).
-      (phone?.scope === 'runtime' && runtimeRelayPairingTestSwitchOn() ? phone : null)
+      (runtimeDevice?.scope === 'runtime' && runtimeRelayPairingTestSwitchOn()
+        ? runtimeDevice
+        : null)
     if (!current) {
       return false
     }
@@ -114,7 +108,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
         ? await this.botShareDevices?.setRelayBinding(deviceId, binding)
         : this.deviceRegistry?.setRelayBinding(deviceId, binding)) ?? false
     if (updated) {
-      this.mobileRelayPairingProvider?.onDemandStateChanged?.()
+      this.relayPairingProvider?.onDemandStateChanged?.()
     }
     return updated
   }
@@ -136,12 +130,12 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     this.onPairedDevicesChanged = callback
   }
 
-  setMobileRelayPairingProvider(provider: MobileRelayPairingProvider | null): void {
-    this.mobileRelayPairingProvider = provider
+  setRelayPairingProvider(provider: RelayPairingProvider | null): void {
+    this.relayPairingProvider = provider
   }
 
-  setMobileRelayPairingProviderInstaller(install: (() => Promise<unknown>) | null): void {
-    this.mobileRelayPairingProviderInstaller = install
+  setRelayPairingProviderInstaller(install: (() => Promise<unknown>) | null): void {
+    this.relayPairingProviderInstaller = install
   }
 
   setMobileDesktopRelayHosts(hosts: MobileDesktopRelayHosts | null): void {
@@ -156,10 +150,6 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           allocateStreamId: allocateTerminalSubscriptionStreamId,
           nativeChatDefault: (agent) => isStructuredNativeChatDefaultFor(this.runtime, agent),
           sourceControlAiSettings: () => this.runtime.requireStore().getSettings(),
-          phoneConnectionMode: (deviceId) =>
-            this.deviceRegistry?.getMobilePairingConnectionMode(deviceId) === 'local-only'
-              ? 'local-only'
-              : 'automatic',
           prepareBrowserHost: async (host) => {
             if (this.runtime.getStatus().capabilities?.includes('browser.screencast.v1')) {
               const placement = await hosts.prepareBrowserHost?.(
@@ -211,17 +201,14 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     this.runtime.setPairedWorkspaceContextSource(this.mobileRelayHostCatalog)
   }
 
-  protected listRelayedPhones(): DelegatedPhone[] | null {
-    return relayedPhoneRoster(this.deviceRegistry, this.runtime.readMachineName())
-  }
-
-  // Phones first, so the sync cap never drops a phone for a relayed desktop/web client.
-  private listRelayedDevices(environmentId: string): DelegatedPhone[] | null {
-    const phones = this.listRelayedPhones()
-    const devices = this.deviceRegistry?.listDevices() ?? []
-    const name = this.runtime.readMachineName()
-    return (
-      phones && [...phones, ...this.relayedRuntimeClients.listFor(environmentId, devices, name)]
+  private listRelayedDevices(environmentId: string): DelegatedClient[] | null {
+    if (!this.deviceRegistry?.isReadable()) {
+      return null
+    }
+    return this.relayedRuntimeClients.listFor(
+      environmentId,
+      this.deviceRegistry.listDevices(),
+      this.runtime.readMachineName()
     )
   }
 
@@ -247,7 +234,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     address?: string | null
     name?: string
     rotate?: boolean
-    scope?: DeviceScope
+    scope?: 'runtime'
     // Persist local-only policy on grants so reconnect cannot expose every interface; other callers default to network reach (STA-2370).
     reach?: RuntimePairingReach
     // Grant administrative permissions only at pairing, never as later device upgrades.
@@ -256,7 +243,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     offerTtlMs?: number
     // The paired client whose terminal asked; revoking it revokes the offer and whoever paired with it.
     createdByDeviceId?: string
-    // Pre-allocated id for automatic Relay offers whose invite mints before persisting to orca-devices.json.
+    // Pre-allocated id for automatic Relay offers whose invite mints before persisting to loom-devices.json.
     deviceId?: string
   }):
     | PairingOfferUnavailable
@@ -268,16 +255,13 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
         webClientUrl: string | null
         offerExpiresAt: number | null
       } {
-    if (args.scope === 'mobile') {
-      return pairingUnavailable('websocket_unavailable', 'Phone pairing is unavailable in Loom.')
-    }
     const prerequisites = this.validatePairingOfferPrerequisites(args)
     if (!prerequisites.available) {
       return prerequisites
     }
     const { endpoint, publicKeyB64, deviceRegistry } = prerequisites
     const deviceName = args.name ?? `CLI ${new Date().toLocaleDateString()}`
-    const scope = args.scope ?? 'runtime'
+    const scope = 'runtime'
     let device: TokenDeviceEntry
     try {
       const argsList = [
@@ -305,15 +289,14 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
       publicKeyB64,
       pairedDeviceId: device.deviceId,
       scope,
-      ...(this.hostDescriptor && scope === 'runtime' ? { hostDescriptor: this.hostDescriptor } : {})
+      ...(this.hostDescriptor ? { hostDescriptor: this.hostDescriptor } : {})
     })
     return {
       available: true,
       pairingUrl,
       endpoint,
       deviceId: device.deviceId,
-      webClientUrl:
-        this.webClientRoot && scope === 'runtime' ? createWebClientUrl(endpoint, pairingUrl) : null,
+      webClientUrl: this.webClientRoot ? createWebClientUrl(endpoint, pairingUrl) : null,
       offerExpiresAt: device.offerExpiresAt ?? null
     }
   }

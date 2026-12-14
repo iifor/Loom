@@ -8,7 +8,7 @@ import {
   resolveWebRuntimeBrowserClientTargetGroupId,
   type WebRuntimeBrowserCreationContext
 } from './web-runtime-browser-creation-context'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { BrowserTabCreateResult } from '../../../../../shared/browser/runtime/runtime-browser-contracts'
 
 /** A frame-drawn tab goes where its placeholder is: the server's group and order are this desktop's. */
@@ -16,7 +16,7 @@ export function frameDrawnCreatePlace(context: WebRuntimeBrowserCreationContext)
   targetGroupId?: string
   afterTabId?: string
 } {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return {}
   }
   const { args } = context
@@ -38,7 +38,7 @@ export async function settleFrameDrawnBrowserCreate(
   /** A client-hosted page's handle comes with its placement from session.tabs, as before. */
   clientHosted: boolean
 ): Promise<void> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   await waitForLayoutFrame(created.frameSeq, context.environmentId)
@@ -63,7 +63,7 @@ export async function settleFrameDrawnBrowserCreate(
 }
 
 export function waitForLayoutFrame(frameSeq: number | undefined, environmentId: string) {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return Promise.resolve()
   }
   return new Promise<void>((resolve) => afterLayoutFrame(frameSeq, resolve, environmentId))

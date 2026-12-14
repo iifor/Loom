@@ -1,4 +1,4 @@
-// The CLI version each model on Orca's list needs, read from Orca's repo at most hourly.
+// The CLI version each model on Loom's list needs, read from Loom's repo at most hourly.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -12,7 +12,7 @@ import bundled from './agent-cli-model-requirements.json'
 
 // Every released app reads this path, so the file must stay where it is.
 const LIST_URL =
-  'https://raw.githubusercontent.com/stablyai/orca/main/src/main/agent-cli-update/agent-cli-model-requirements.json'
+  'https://raw.githubusercontent.com/iifor/Loom/main/src/main/agent-cli-update/agent-cli-model-requirements.json'
 const REFRESH_MS = 60 * 60_000
 const LIST_TIMEOUT_MS = 10_000
 

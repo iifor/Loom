@@ -1,4 +1,4 @@
-// Which of Orca's copies of agent CLIs are installed, for agent detection.
+// Which of Loom's copies of agent CLIs are installed, for agent detection.
 
 import {
   installedManagedAgentCommand,
@@ -9,7 +9,7 @@ import {
   type ManagedAgentCliId
 } from '../../../../managed-agent-cli/managed-agent-cli-registry'
 import { runtimeReleaseMayBePublished } from '../../../../node-runtime/managed-runtime-release'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loom-profiles/profile-storage-paths'
 import { provideInstalledManagedAgents } from '../../../../preflight/managed-agent-detection'
 import { notifyAgentsRefreshedOnHost } from '../../../../preflight/agents-refreshed-on-host'
 
@@ -22,7 +22,7 @@ function rememberedManagedAgents(): ManagedAgentCliId[] {
 }
 
 /** An installed copy is an installed agent to menus and Settings. Until launch reclaim has read
- *  Orca's releases, detection looks for them itself, so no reader waits for that read. */
+ *  Loom's releases, detection looks for them itself, so no reader waits for that read. */
 export function provideManagedAgentDetection(): void {
   provideInstalledManagedAgents(async () => {
     try {
@@ -46,13 +46,13 @@ export function provideManagedAgentDetection(): void {
       }
       return found
     } catch (error) {
-      console.warn('[managed-runtime] Orca-installed agents left out of detection:', error)
+      console.warn('[managed-runtime] Loom-installed agents left out of detection:', error)
       return []
     }
   })
 }
 
-/** Launch reclaim has read Orca's releases: detection answers from them from now on, and a copy the
+/** Launch reclaim has read Loom's releases: detection answers from them from now on, and a copy the
  *  disk check counted that the read found unusable (damaged, another platform's) is announced. */
 export function noteManagedReleasesRead(): void {
   noteLaunchReleasesRecorded()

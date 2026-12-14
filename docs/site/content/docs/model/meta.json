@@ -1,10 +1,10 @@
 {
-  "title": "The Orca Model",
+  "title": "The Loom Model",
   "defaultOpen": true,
   "pages": [
     "worktrees",
     "multi-repo-projects",
-    "orca-yaml",
+    "loom-yaml",
     "secrets-and-environment",
     "tabs-panes-splits",
     "agents-sessions",

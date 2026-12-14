@@ -1,52 +1,52 @@
 import type { BackendCoreHost } from './core-runtime'
-import type { OrcadHandle } from '../orcad/serve-startup/orcad-start-contract'
+import type { LoomdHandle } from '../loomd/serve-startup/loomd-start-contract'
 import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
 import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
-  startOrcadAgentSessionRecordStoreOpen,
-  stopOrcadStructuredAgentSessions
-} from '../orcad/host-lifecycle/orcad-lifecycle'
+  startLoomdAgentSessionRecordStoreOpen,
+  stopLoomdStructuredAgentSessions
+} from '../loomd/host-lifecycle/loomd-lifecycle'
 import type { BackendServiceCleanup } from './service-composition'
-import { bindOrcadStopTerminalAdmission } from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
-import { beginOrcadIdleExit } from '../orcad/host-lifecycle/idle-exit/orcad-managed-idle-exit-host'
+import { bindLoomdStopTerminalAdmission } from '../loomd/host-lifecycle/managed-stop/loomd-stop-terminal-admission'
+import { beginLoomdIdleExit } from '../loomd/host-lifecycle/idle-exit/loomd-managed-idle-exit-host'
 import {
-  orcadSchedulersKeepHostBusy,
-  startOrcadSchedulers
-} from '../orcad/host-runtime/orcad-schedulers'
+  loomdSchedulersKeepHostBusy,
+  startLoomdSchedulers
+} from '../loomd/host-runtime/loomd-schedulers'
 import {
   changedAiVaultSearchSettings,
   type AiVaultSearchSettings
 } from '../../shared/ai-vault/search/ai-vault-search-settings'
-import { adoptWslHostLoginEnvironmentLogged } from '../orcad/host-runtime/orcad-wsl-host-login-environment'
-import { createOrcadStartupTimingForHost } from '../orcad/diagnostics/orcad-startup-timing'
-import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
-import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
+import { adoptWslHostLoginEnvironmentLogged } from '../loomd/host-runtime/loomd-wsl-host-login-environment'
+import { createLoomdStartupTimingForHost } from '../loomd/diagnostics/loomd-startup-timing'
+import { restoreLoomdTerminalAuthority } from '../loomd/host-runtime/loomd-restored-terminal-authority'
+import { installLoomdFeatureReadiness } from '../runtime/rpc/startup/loomd-readiness'
 import { isAgentStatusHooksEnabled } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import {
-  commitOrcadCandidateWithHealth,
-  orcadCandidateUncommitted
-} from '../orcad/host-lifecycle/orcad-supervisor-channel'
-import { installOrcadConnectorHost } from '../orcad/orcad-orca-account'
+  commitLoomdCandidateWithHealth,
+  loomdCandidateUncommitted
+} from '../loomd/host-lifecycle/loomd-supervisor-channel'
+import { installLoomdConnectorHost } from '../loomd/loomd-loom-account'
 import {
-  attachOrcadRuntimeServices,
-  installOrcadDaemonProviderRelayRoute,
-  publishOrcadRuntimeGraph,
-  registerOrcadRuntimeShutdownSteps,
-  repairOrcadDuplicatePtyPanes,
-  startOrcadHostSearchAndModels,
-  startOrcadManagedRuntimeReleases
-} from '../orcad/host-runtime/orcad-runtime-attachments'
+  attachLoomdRuntimeServices,
+  installLoomdDaemonProviderRelayRoute,
+  publishLoomdRuntimeGraph,
+  registerLoomdRuntimeShutdownSteps,
+  repairLoomdDuplicatePtyPanes,
+  startLoomdHostSearchAndModels,
+  startLoomdManagedRuntimeReleases
+} from '../loomd/host-runtime/loomd-runtime-attachments'
 
 export async function activateBackendRuntime(
   host: BackendCoreHost,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   profileShutdown: BackendCoreProfileShutdown,
   setObservabilityCleanup: (close: () => Promise<void>) => void
-): Promise<Pick<OrcadHandle, 'readiness'>> {
-  const { time: timed, report } = createOrcadStartupTimingForHost(host.onProgress)
+): Promise<Pick<LoomdHandle, 'readiness'>> {
+  const { time: timed, report } = createLoomdStartupTimingForHost(host.onProgress)
   // Overlap login-shell probing with imports and store startup.
   const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
   const { ready: daemonStartup } = await prepareBackendDaemon(
@@ -54,29 +54,29 @@ export async function activateBackendRuntime(
     timed,
     registerCleanup
   )
-  const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedOrcaRuntime } =
+  const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedLoomRuntime } =
     await import('./shared-runtime-construction')
-  const { createOrcadRuntimeRpcServer } = await import('../orcad/host-runtime/orcad-runtime-rpc')
+  const { createLoomdRuntimeRpcServer } = await import('../loomd/host-runtime/loomd-runtime-rpc')
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
   const { getLocalPtyProvider } = await import('../ipc/pty/provider/registry')
-  const { installOrcadObservability } = await import('../orcad/diagnostics/orcad-observability')
-  setObservabilityCleanup(installOrcadObservability())
+  const { installLoomdObservability } = await import('../loomd/diagnostics/loomd-observability')
+  setObservabilityCleanup(installLoomdObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
-  const { buildOrcadServeReadiness } = await import('../orcad/serve-startup/orcad-serve-readiness')
-  const { createOrcadProfileStateStartup } =
-    await import('../orcad/profile-state/orcad-profile-state-startup')
+  const { buildLoomdServeReadiness } = await import('../loomd/serve-startup/loomd-serve-readiness')
+  const { createLoomdProfileStateStartup } =
+    await import('../loomd/profile-state/loomd-profile-state-startup')
   const { daemonOwnsFreshPersistentPtys } =
     await import('../daemon/providers/lifecycle/daemon-provider-state')
   const { resolveDaemonSessionScrollbackRows } =
     await import('../daemon/sessions/daemon-session-scrollback-window')
-  const { collectOrcadHealth } = await import('../orcad/diagnostics/orcad-health')
+  const { collectLoomdHealth } = await import('../loomd/diagnostics/loomd-health')
   const { agentHookServer } = await import('../agent-hooks/server/agent-hook-server')
   await import('../agent-hooks/installation/managed-agent-hook-controls')
   const { installHookStatusSessionTabsRepublish } =
     await import('../agent-hooks/runtime/hook-status-session-tabs-republish')
-  const { startOrcadAgentHookServer, startOrcadManagedAgentHooks, stopOrcadAgentListeners } =
-    await import('../orcad/host-runtime/orcad-managed-agent-hooks')
+  const { startLoomdAgentHookServer, startLoomdManagedAgentHooks, stopLoomdAgentListeners } =
+    await import('../loomd/host-runtime/loomd-managed-agent-hooks')
   const { AgentStatusObservedPaneIdentities, AgentStatusObservedPaneIdentityCapture } =
     await import('../runtime/terminal/identity/agent-status-observed-pane-identity')
 
@@ -91,34 +91,34 @@ export async function activateBackendRuntime(
   // commit while one still reads would rebuild its history caches on this thread.
   let returnFreePagesAtStop: (() => Promise<void>) | undefined
   registerCleanup(({ failed }) => (failed ? undefined : returnFreePagesAtStop?.()))
-  registerCleanup(() => stopOrcadAgentListeners(agentHookServer))
+  registerCleanup(() => stopLoomdAgentListeners(agentHookServer))
   registerCleanup(() => uninstallHookStatusRepublish())
   registerCleanup(() => uninstallObservedStatusIdentity())
   registerCleanup(profileShutdown.finalize)
-  registerCleanup(stopOrcadStructuredAgentSessions)
+  registerCleanup(stopLoomdStructuredAgentSessions)
   registerCleanup(() => disposeWatcherProcessAndWait())
   // An update's download, staging and collection must not outlive the host that started them.
-  const { startOrcadDesktopPushService } = await import('../orcad/host-runtime/orcad-desktop-push')
+  const { startLoomdDesktopPushService } = await import('../loomd/host-runtime/loomd-desktop-push')
 
   const runtimeUserDataPath = getAppEnvironment().getPath('userData')
   const { startEventLoopDelayProbe } = await import('../diagnostics/event-loop-delay-probe')
-  startEventLoopDelayProbe('orcad', runtimeUserDataPath)
+  startEventLoopDelayProbe('loomd', runtimeUserDataPath)
   await timed('cli-launcher', () => host.prepareCliLauncher()).catch((error: unknown) => {
-    console.warn('[orcad] Could not prepare the profile CLI launcher', error)
+    console.warn('[loomd] Could not prepare the profile CLI launcher', error)
   })
-  const idleExitStartup = beginOrcadIdleExit(runtimeUserDataPath)
-  const { applyOrcadSessionScannerIdleTimeout } =
-    await import('../orcad/host-runtime/orcad-session-scanner-idle')
-  await applyOrcadSessionScannerIdleTimeout()
+  const idleExitStartup = beginLoomdIdleExit(runtimeUserDataPath)
+  const { applyLoomdSessionScannerIdleTimeout } =
+    await import('../loomd/host-runtime/loomd-session-scanner-idle')
+  await applyLoomdSessionScannerIdleTimeout()
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createOrcadProfileStateStartup(runtimeUserDataPath)
+    createLoomdProfileStateStartup(runtimeUserDataPath)
   )
   profileShutdown.store = profileStore
-  installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
-  const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
-  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+  installLoomdDaemonProviderRelayRoute(daemonStartup, profileStore)
+  const { installLoomdUsageService } = await import('../loomd/host-runtime/loomd-usage-service')
+  const usageClients = installLoomdUsageService(profileStore, runtimeUserDataPath, registerCleanup)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
@@ -127,19 +127,19 @@ export async function activateBackendRuntime(
     observedStatusCapture.observe(enriched)
   )
   // Subscribe before hooks start so early turns are counted.
-  const { startOrcadStats } = await import('../orcad/host-runtime/orcad-stats')
-  const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
-  await startOrcadAgentHookServer(agentHookServer, {
+  const { startLoomdStats } = await import('../loomd/host-runtime/loomd-stats')
+  const stats = startLoomdStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
+  await startLoomdAgentHookServer(agentHookServer, {
     env: 'production',
     userDataPath: runtimeUserDataPath,
     statusHooksEnabled: isAgentStatusHooksEnabled(profileStore.getSettings()),
     // A candidate that is rejected is restored from a snapshot, so it must accept no agent's work until it commits.
-    holdIngress: orcadCandidateUncommitted()
+    holdIngress: loomdCandidateUncommitted()
   })
 
   // Reconcile, daemon and runtime all consume this environment.
   await timed('login-env-wait', () => loginEnvironment)
-  const managedAgentHooks = startOrcadManagedAgentHooks(
+  const managedAgentHooks = startLoomdManagedAgentHooks(
     profileStore,
     (enabled) => agentHookServer.setStatusHooksEnabled(enabled),
     registerCleanup
@@ -149,23 +149,23 @@ export async function activateBackendRuntime(
   const { installLegacyJournalRetirementRelay } =
     await import('../native-chat/agent-session-journal/journal-legacy-retirement-relay')
   registerCleanup(installLegacyJournalRetirementRelay())
-  const chatJournal = await startOrcadAgentSessionRecordStoreOpen(profileStore)
+  const chatJournal = await startLoomdAgentSessionRecordStoreOpen(profileStore)
 
   // Install the daemon provider before PTY handlers can route their first call.
   await daemonStartup
 
   // Runtime constructor callbacks use this index only after it is installed.
   let sessionSearch: { apply(settings: AiVaultSearchSettings): void; dispose(): void } | null = null
-  const { orcadCodexAccountHomes } =
-    await import('../orcad/account-launch/orcad-codex-account-homes')
+  const { loomdCodexAccountHomes } =
+    await import('../loomd/account-launch/loomd-codex-account-homes')
   const getSettings = () => profileStore.getSettings()
-  const codexAccountHomes = orcadCodexAccountHomes(getSettings, registerCleanup)
+  const codexAccountHomes = loomdCodexAccountHomes(getSettings, registerCleanup)
 
   // Gates open where each phase finishes today; RPC starts after all of them.
-  const featureReadiness = installOrcadFeatureReadiness()
-  const { createOrcadAccountServices } =
-    await import('../orcad/account-launch/orcad-account-services')
-  const accountLaunch = createOrcadAccountServices({
+  const featureReadiness = installLoomdFeatureReadiness()
+  const { createLoomdAccountServices } =
+    await import('../loomd/account-launch/loomd-account-services')
+  const accountLaunch = createLoomdAccountServices({
     store: profileStore,
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),
@@ -174,14 +174,14 @@ export async function activateBackendRuntime(
   })
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
-  const { createOrcadPairedEnvironmentOptions } =
-    await import('../orcad/host-runtime/orcad-paired-environment-options')
-  const pairedEnvironments = createOrcadPairedEnvironmentOptions()
+  const { createLoomdPairedEnvironmentOptions } =
+    await import('../loomd/host-runtime/loomd-paired-environment-options')
+  const pairedEnvironments = createLoomdPairedEnvironmentOptions()
   const getAdditionalCodexHomePaths = (): readonly string[] => [
     ...codexAccountHomes.listSessionHomes(),
     ...(accountLaunch?.listCodexSessionHomes() ?? [])
   ]
-  const { runtime } = createSharedOrcaRuntime({
+  const { runtime } = createSharedLoomRuntime({
     store: profileStore,
     stats,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(runtimeUserDataPath, runtimeUserDataPath),
@@ -204,27 +204,27 @@ export async function activateBackendRuntime(
       }
     }
   })
-  bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
+  bindLoomdStopTerminalAdmission(runtime.terminalUpdateAdmission)
   profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachOrcadRuntimeServices({
+  const relay = await attachLoomdRuntimeServices({
     runtime,
     store: profileStore,
     registerCleanup,
     attachAccounts: () => accountLaunch?.attachToRuntime(runtime)
   })
-  // A headless host dials its own paired servers; one removed by `orca environment rm` must stop.
+  // A headless host dials its own paired servers; one removed by `loom environment rm` must stop.
   const { watchRemovedRuntimeEnvironmentTransports } =
     await import('../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(runtimeUserDataPath))
   // Restore prior desktop-pushed account selection before automations or CLI launches.
-  const { restoreOrcadHostAccountLaunchEnv } =
-    await import('../orcad/account-launch/orcad-host-account-launch-env-store')
-  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  const { restoreLoomdHostAccountLaunchEnv } =
+    await import('../loomd/account-launch/loomd-host-account-launch-env-store')
+  restoreLoomdHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
-  sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
+  sessionSearch = await startLoomdHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
-  await repairOrcadDuplicatePtyPanes(profileStore, runtime)
+  await repairLoomdDuplicatePtyPanes(profileStore, runtime)
 
   // Status changes must republish session.tabs to paired clients.
   uninstallHookStatusRepublish = installHookStatusSessionTabsRepublish(
@@ -249,11 +249,11 @@ export async function activateBackendRuntime(
   // Recover browser/orchestration authority before clients attach to the runtime graph.
   attachSharedRuntimeHostPorts(runtime, {})
 
-  await restoreOrcadTerminalAuthority(runtime, timed, featureReadiness)
+  await restoreLoomdTerminalAuthority(runtime, timed, featureReadiness)
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
-  registerOrcadRuntimeShutdownSteps(runtime, registerCleanup)
+  registerLoomdRuntimeShutdownSteps(runtime, registerCleanup)
   returnFreePagesAtStop = async () => {
     const { maintainOrchestrationDbAtQuit } =
       await import('../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
@@ -263,20 +263,20 @@ export async function activateBackendRuntime(
   // Recovery establishes terminal/dispatch identities before fencing observations.
   observedStatusCapture.attach(runtime)
   bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
-  await publishOrcadRuntimeGraph(runtime)
+  await publishLoomdRuntimeGraph(runtime)
 
-  const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
+  const connector = await installLoomdConnectorHost(runtime, profileStore, registerCleanup)
 
-  const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath)
+  const rpc = createLoomdRuntimeRpcServer(runtime, runtimeUserDataPath, host.options)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
-  const collectHealth = await commitOrcadCandidateWithHealth(
+  const collectHealth = await commitLoomdCandidateWithHealth(
     () =>
-      collectOrcadHealth(
+      collectLoomdHealth(
         getAppEnvironment().getVersion(),
         profileStateAuthority,
         idleExitStartup.previousIdleStop
@@ -302,13 +302,13 @@ export async function activateBackendRuntime(
     .catch((error) => {
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
-  const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  const { automations } = startLoomdSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)
-  startOrcadDesktopPushService(runtime, rpc)
-  console.error('[orcad] Local runtime socket ready')
+  startLoomdDesktopPushService(runtime, rpc)
+  console.error('[loomd] Local runtime socket ready')
 
-  const readiness = await buildOrcadServeReadiness({
+  const readiness = await buildLoomdServeReadiness({
     options: host.options,
     runtimeId: runtime.getRuntimeId(),
     rpc,
@@ -318,15 +318,15 @@ export async function activateBackendRuntime(
   await new ServeReadinessPublisher().publish(readiness, servePublishMode(host.options))
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.
   chatJournal.serving(runtime)
-  await startOrcadManagedRuntimeReleases(runtime)
+  await startLoomdManagedRuntimeReleases(runtime)
   report()
   managedAgentHooks.readinessPublished()
 
   await idleExitStartup.start({
     rpc,
     agentStates: () => agentHookServer.getStatusSnapshot(),
-    hasStagedMigration: () => profileStore.hasStagedOrcadMigrationCatalog(),
-    automationsBusy: () => orcadSchedulersKeepHostBusy(runtime, profileStore),
+    hasStagedMigration: () => profileStore.hasStagedLoomdMigrationCatalog(),
+    automationsBusy: () => loomdSchedulersKeepHostBusy(runtime, profileStore),
     emulatorsBusy: async () =>
       (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
     registerCleanup

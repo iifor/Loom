@@ -160,7 +160,7 @@ describe('antigravityConversationIds', () => {
 
 describe('runAvatarImageAgent Antigravity containment and ownership', () => {
   it('never reads or deletes a pre-existing conversation_id returned by agy (including case variants and db-only sessions)', async () => {
-    const userHome = await makeTempDir('orca-avatar-existing-')
+    const userHome = await makeTempDir('loom-avatar-existing-')
     const agyHome = join(userHome, '.gemini', 'antigravity-cli')
     const existingId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
     const dbOnlyId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -194,8 +194,8 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
   })
 
   it('rejects a symlinked brain/<conversation_id> escaping antigravity-cli and neither reads nor deletes the target', async () => {
-    const userHome = await makeTempDir('orca-avatar-symlink-dir-')
-    const outside = await makeTempDir('orca-avatar-outside-')
+    const userHome = await makeTempDir('loom-avatar-symlink-dir-')
+    const outside = await makeTempDir('loom-avatar-outside-')
     const agyHome = join(userHome, '.gemini', 'antigravity-cli')
     const linkedId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
 
@@ -223,8 +223,8 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
   })
 
   it('cleans up an owned brain/<id> containing a nested directory symlink without deleting the outside target', async () => {
-    const userHome = await makeTempDir('orca-avatar-nested-link-')
-    const outside = await makeTempDir('orca-avatar-outside-dir-')
+    const userHome = await makeTempDir('loom-avatar-nested-link-')
+    const outside = await makeTempDir('loom-avatar-outside-dir-')
     const agyHome = join(userHome, '.gemini', 'antigravity-cli')
     const newId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
 
@@ -253,8 +253,8 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
   })
 
   it('rejects symlinked image files and symlinked db files escaping antigravity-cli without deleting outside targets', async (ctx) => {
-    const userHome = await makeTempDir('orca-avatar-symlink-file-')
-    const outside = await makeTempDir('orca-avatar-outside-file-')
+    const userHome = await makeTempDir('loom-avatar-symlink-file-')
+    const outside = await makeTempDir('loom-avatar-outside-file-')
     const agyHome = join(userHome, '.gemini', 'antigravity-cli')
     const newId = 'd1d1d1d1-d1d1-4d1d-8d1d-d1d1d1d1d1d1'
 
@@ -298,8 +298,8 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
 
   it('rejects a symlinked brain root and a mid-run swap of ~/.gemini', async () => {
     // 1. Pre-existing symlinked brain root pointing outside
-    const userHome1 = await makeTempDir('orca-avatar-linked-brain-')
-    const outside1 = await makeTempDir('orca-avatar-outside-brain-')
+    const userHome1 = await makeTempDir('loom-avatar-linked-brain-')
+    const outside1 = await makeTempDir('loom-avatar-outside-brain-')
     const agyHome1 = join(userHome1, '.gemini', 'antigravity-cli')
     const id1 = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
     await mkdir(agyHome1, { recursive: true })
@@ -327,8 +327,8 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
     expect(existsSync(join(outside1, id1))).toBe(false)
 
     // 2. Mid-run swap of ~/.gemini to another directory containing a pre-existing victim conversation
-    const userHome2 = await makeTempDir('orca-avatar-swap-gemini-')
-    const victimGemini = await makeTempDir('orca-avatar-victim-gemini-')
+    const userHome2 = await makeTempDir('loom-avatar-swap-gemini-')
+    const victimGemini = await makeTempDir('loom-avatar-victim-gemini-')
     const backupGemini = join(userHome2, '.gemini-original')
     const id2 = 'ffffffff-ffff-4fff-8fff-ffffffffffff'
     await mkdir(join(userHome2, '.gemini', 'antigravity-cli', 'brain'), { recursive: true })
@@ -355,8 +355,8 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
   })
 
   it('reads and cleans up a legitimate newly-created conversation while preserving pre-existing conversations (including under a symlinked ~/.gemini)', async () => {
-    const userHome = await makeTempDir('orca-avatar-legit-')
-    const realGemini = await makeTempDir('orca-avatar-real-gemini-')
+    const userHome = await makeTempDir('loom-avatar-legit-')
+    const realGemini = await makeTempDir('loom-avatar-real-gemini-')
     await symlink(realGemini, join(userHome, '.gemini'), DIR_LINK_TYPE)
     const agyHome = join(realGemini, 'antigravity-cli')
 
@@ -376,7 +376,7 @@ describe('runAvatarImageAgent Antigravity containment and ownership', () => {
       )
     )
     // A symlinked annotations folder must not break avatar generation since annotations is never touched.
-    const externalAnnotations = await makeTempDir('orca-avatar-annotations-')
+    const externalAnnotations = await makeTempDir('loom-avatar-annotations-')
     await symlink(externalAnnotations, join(agyHome, 'annotations'), DIR_LINK_TYPE)
 
     nextRunAction = async () => {

@@ -8,7 +8,7 @@ import {
   nonBlankPromptRows
 } from './antigravity-permission-prompt-context'
 
-// Why String.raw: the orcad bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
+// Why String.raw: the loomd bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
 const OPTION_LINE_RE = new RegExp(String.raw`^([>\u276F]\s+)?([1-9])\.\s+(.+)$`)
 const FOOTER_HINT_RE = new RegExp(String.raw`\u2191\/\u2193|esc to cancel|enter\s+confirm`, 'i')
 const IDLE_COMPOSER_HINT_RE = /^\? for shortcuts|^>$/i
@@ -209,7 +209,7 @@ export function parseAntigravityPermissionPrompt(
     questionIndex,
     rowMeta
   )
-  // Allowing a request Orca cannot show whole is a person's call, in the worker's terminal.
+  // Allowing a request Loom cannot show whole is a person's call, in the worker's terminal.
   const allow =
     startUnsure || ELEVATION_QUESTION_RE.test(title)
       ? null

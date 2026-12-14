@@ -1,5 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@loom/process-host'
 import { connect } from 'node:net'
 import { StringDecoder } from 'node:string_decoder'
 import { createSshOperationAbortError } from '../../connection/ssh-exec-options'
@@ -37,7 +37,7 @@ export function spawnSystemSshPortForward(
     )
   }
   const args = buildSystemSshPortForwardArgs(target, localPort, remoteHost, remotePort, options)
-  // No Orca credential prompts are wired here; forward authentication belongs to OpenSSH.
+  // No Loom credential prompts are wired here; forward authentication belongs to OpenSSH.
   return spawnProcess({
     program: sshPath,
     args,

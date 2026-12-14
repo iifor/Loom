@@ -1,12 +1,12 @@
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/orca-profiles/orca-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/orca-profiles/orca-profiles'
+import { LOOM_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/loom-profiles/loom-cloud-capabilities'
+import { createDefaultLocalLoomProfile } from '../../shared/loom-profiles/loom-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../loom-profiles/cloud-auth/active-team-capabilities'
 import { larkConnectorOn, onLarkConnectorSwitched } from './lark-switch'
 
 const identity = {
@@ -15,11 +15,11 @@ const identity = {
   email: 'tester@example.test',
   linkedAt: 1
 }
-const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+const profile = { ...createDefaultLocalLoomProfile(1), cloud: identity }
 
 function makeSession(flagValue?: boolean) {
   const flags: Record<string, boolean> =
-    flagValue === undefined ? {} : { [ORCA_CLOUD_LARK_CONNECTOR_FLAG]: flagValue }
+    flagValue === undefined ? {} : { [LOOM_CLOUD_LARK_CONNECTOR_FLAG]: flagValue }
   return {
     accessToken: 'access',
     refreshToken: 'refresh',
@@ -34,7 +34,7 @@ function makeSession(flagValue?: boolean) {
 
 async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
   observeActiveTeamSession(
-    '/orca',
+    '/loom',
     profile.id,
     flagValue === null ? undefined : makeSession(flagValue)
   )
@@ -45,17 +45,17 @@ describe('lark-switch', () => {
   let savedEnv: string | undefined
 
   beforeEach(() => {
-    savedEnv = process.env.ORCA_TEST_LARK_CONNECTOR
-    delete process.env.ORCA_TEST_LARK_CONNECTOR
-    initializeActiveTeamProfile('/orca', profile)
+    savedEnv = process.env.LOOM_TEST_LARK_CONNECTOR
+    delete process.env.LOOM_TEST_LARK_CONNECTOR
+    initializeActiveTeamProfile('/loom', profile)
   })
 
   afterEach(async () => {
     await setFlag(null)
     if (savedEnv !== undefined) {
-      process.env.ORCA_TEST_LARK_CONNECTOR = savedEnv
+      process.env.LOOM_TEST_LARK_CONNECTOR = savedEnv
     } else {
-      delete process.env.ORCA_TEST_LARK_CONNECTOR
+      delete process.env.LOOM_TEST_LARK_CONNECTOR
     }
   })
 
@@ -90,9 +90,9 @@ describe('lark-switch', () => {
   })
 
   it('never enables via the test switch in a packaged build', () => {
-    const slot = Symbol.for('orca.host.appEnvironment')
+    const slot = Symbol.for('loom.host.appEnvironment')
     const before = Object.getOwnPropertyDescriptor(globalThis, slot)
-    process.env.ORCA_TEST_LARK_CONNECTOR = '1'
+    process.env.LOOM_TEST_LARK_CONNECTOR = '1'
     try {
       expect(larkConnectorOn()).toBe(true)
       setAppEnvironment({
@@ -111,7 +111,7 @@ describe('lark-switch', () => {
         slot,
         before ?? { value: undefined, writable: true, configurable: true }
       )
-      delete process.env.ORCA_TEST_LARK_CONNECTOR
+      delete process.env.LOOM_TEST_LARK_CONNECTOR
     }
   })
 })

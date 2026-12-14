@@ -8,7 +8,7 @@ import {
 } from './antigravity-chat-sign-in'
 
 const agy = vi.hoisted((): { spawned: unknown } => ({ spawned: undefined }))
-vi.mock('@orca/process-host', () => ({ spawnProcess: () => agy.spawned }))
+vi.mock('@loom/process-host', () => ({ spawnProcess: () => agy.spawned }))
 
 afterEach(() => {
   vi.restoreAllMocks()

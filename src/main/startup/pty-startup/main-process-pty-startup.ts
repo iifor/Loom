@@ -180,7 +180,7 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       state.core.codexRuntimeHome?.reconcileLegacySharedHomeForRetainedPanes()
       logStartupMilestone('startup-service-done', { service: 'daemon-pty-provider' })
     },
-    // Restored PTYs need live ORCA_AGENT_HOOK_* endpoint state before reconnecting.
+    // Restored PTYs need live LOOM_AGENT_HOOK_* endpoint state before reconnecting.
     startAgentHookServer: async () => {
       const settings = state.store?.getSettings()
       logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })
@@ -191,7 +191,7 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       await agentHookServer.start({
         statusHooksEnabled: isAgentStatusHooksEnabled(settings),
         env: app.isPackaged ? 'production' : 'development',
-        // Hooks read this file at invocation to reach the new process after restart; namespace dev worktrees sharing orca-dev.
+        // Hooks read this file at invocation to reach the new process after restart; namespace dev worktrees sharing loom-dev.
         userDataPath: app.getPath('userData'),
         endpointNamespace: state.devAgentHookEndpointNamespace
       })
@@ -296,7 +296,7 @@ export function bindTerminalRuntimeStartupServices(
       },
       appVersion: app.getVersion(),
       idleStopMs: () => nativeChatIdleStopMs(state.store?.getSettings()),
-      heldByNewerOrca: (instance) => newerDaemonUnreachable(instance)
+      heldByNewerLoom: (instance) => newerDaemonUnreachable(instance)
     })
     // Bots' tool grants kept by the daemon for agents that outlive the app; deleted bots' are dropped.
     configureKeptToolGrants({ bots: () => state.store?.getBots() ?? null })

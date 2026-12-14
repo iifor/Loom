@@ -277,7 +277,7 @@ export async function completeRuntimeGitMerge(
         success: false,
         error: translate(
           'auto.runtime.runtimeGitSyncClient.completeMergeNeedsNewerHost',
-          'Completing a merge needs a newer Orca on this host. Update Orca on that host.'
+          'Completing a merge needs a newer Loom on this host. Update Loom on that host.'
         )
       }
     }

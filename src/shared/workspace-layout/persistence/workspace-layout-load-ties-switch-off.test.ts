@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../loom-profiles/constants'
 import type { WorkspaceSessionState } from '../../workspace-session/workspace-session-state-types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { cachedSessionRefsForSession, tieWorkspaces } from './workspace-layout-load-ties'
 
 const WS_A = 'repo-a::/tmp/ws-a'
@@ -56,11 +56,11 @@ function makeSession(): WorkspaceSessionState {
   }
 }
 
-describe.skipIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+describe.skipIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'switch-off parity: pane-admission session-refs stay uncached',
   () => {
     it('recomputes fresh refs on every tieWorkspaces call instead of reusing a module cache', () => {
-      expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+      expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
       const session = makeSession()
 
       const first = tieWorkspaces([session], [WS_A], [])

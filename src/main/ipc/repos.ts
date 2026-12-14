@@ -6,7 +6,7 @@ import { registerRepoCatalogHandlers } from './repos/repo-catalog-handlers'
 import { registerProjectWorkspaceHandlers } from './repos/project-workspace-handlers'
 import { registerProjectGroupHandlers } from './repos/project-group-handlers'
 import { registerFolderWorkspaceHandlers } from './repos/folder-workspace-handlers'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 
 const PROJECT_HOST_SETUP_CHANNELS = [
   'projectHostSetups:create',
@@ -42,7 +42,7 @@ const BASE_REF_QUERY_CHANNELS = [
 export function registerRepoHandlers(
   mainWindow: BrowserWindow,
   store: Store,
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
 ): void {
   // macOS window recreation re-registers these handlers.
   ipcMain.removeHandler('repos:list')

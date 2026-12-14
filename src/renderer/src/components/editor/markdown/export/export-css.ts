@@ -13,56 +13,56 @@ html, body {
   line-height: 1.6;
 }
 
-.orca-export-root {
+.loom-export-root {
   padding: 0;
   max-width: 100%;
 }
 
-.orca-export-root h1,
-.orca-export-root h2,
-.orca-export-root h3,
-.orca-export-root h4,
-.orca-export-root h5,
-.orca-export-root h6 {
+.loom-export-root h1,
+.loom-export-root h2,
+.loom-export-root h3,
+.loom-export-root h4,
+.loom-export-root h5,
+.loom-export-root h6 {
   font-weight: 600;
   line-height: 1.25;
   margin-top: 1.5em;
   margin-bottom: 0.5em;
 }
 
-.orca-export-root h1 { font-size: 1.9em; }
-.orca-export-root h2 { font-size: 1.5em; }
-.orca-export-root h3 { font-size: 1.25em; }
-.orca-export-root h4 { font-size: 1em; }
+.loom-export-root h1 { font-size: 1.9em; }
+.loom-export-root h2 { font-size: 1.5em; }
+.loom-export-root h3 { font-size: 1.25em; }
+.loom-export-root h4 { font-size: 1em; }
 
-.orca-export-root p,
-.orca-export-root blockquote,
-.orca-export-root ul,
-.orca-export-root ol,
-.orca-export-root pre,
-.orca-export-root table {
+.loom-export-root p,
+.loom-export-root blockquote,
+.loom-export-root ul,
+.loom-export-root ol,
+.loom-export-root pre,
+.loom-export-root table {
   margin-top: 0;
   margin-bottom: 1em;
 }
 
-.orca-export-root a {
+.loom-export-root a {
   color: #0969da;
   text-decoration: underline;
 }
 
-.orca-export-root blockquote {
+.loom-export-root blockquote {
   padding: 0 1em;
   color: #57606a;
   border-left: 0.25em solid #d0d7de;
 }
 
-.orca-export-root [data-callout] {
+.loom-export-root [data-callout] {
   margin: 0 0 1em;
   padding: 0 1em;
   border-left: 0.25em solid var(--callout);
 }
 
-.orca-export-root [data-callout] > :first-child {
+.loom-export-root [data-callout] > :first-child {
   display: flex;
   align-items: center;
   gap: 0.4em;
@@ -71,27 +71,27 @@ html, body {
   font-weight: 600;
 }
 
-.orca-export-root [data-callout] > :first-child svg { width: 1em; height: 1em; }
+.loom-export-root [data-callout] > :first-child svg { width: 1em; height: 1em; }
 
-.orca-export-root [data-callout="note"] { --callout: #0969da; }
-.orca-export-root [data-callout="tip"] { --callout: #1a7f37; }
-.orca-export-root [data-callout="important"] { --callout: #8250df; }
-.orca-export-root [data-callout="warning"] { --callout: #9a6700; }
-.orca-export-root [data-callout="caution"] { --callout: #cf222e; }
+.loom-export-root [data-callout="note"] { --callout: #0969da; }
+.loom-export-root [data-callout="tip"] { --callout: #1a7f37; }
+.loom-export-root [data-callout="important"] { --callout: #8250df; }
+.loom-export-root [data-callout="warning"] { --callout: #9a6700; }
+.loom-export-root [data-callout="caution"] { --callout: #cf222e; }
 
-.orca-export-root code,
-.orca-export-root pre {
+.loom-export-root code,
+.loom-export-root pre {
   font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.9em;
 }
 
-.orca-export-root code {
+.loom-export-root code {
   background: #f6f8fa;
   padding: 0.2em 0.4em;
   border-radius: 4px;
 }
 
-.orca-export-root pre {
+.loom-export-root pre {
   background: #f6f8fa;
   padding: 12px 16px;
   border-radius: 6px;
@@ -100,43 +100,43 @@ html, body {
   word-break: break-word;
 }
 
-.orca-export-root pre code {
+.loom-export-root pre code {
   background: transparent;
   padding: 0;
   border-radius: 0;
   font-size: inherit;
 }
 
-.orca-export-root table {
+.loom-export-root table {
   border-collapse: collapse;
   width: 100%;
 }
 
-.orca-export-root th,
-.orca-export-root td {
+.loom-export-root th,
+.loom-export-root td {
   border: 1px solid #d0d7de;
   padding: 6px 12px;
   text-align: left;
 }
 
-.orca-export-root th { background: #f6f8fa; }
+.loom-export-root th { background: #f6f8fa; }
 
-.orca-export-root img,
-.orca-export-root svg {
+.loom-export-root img,
+.loom-export-root svg {
   max-width: 100%;
   height: auto;
 }
 
-.orca-export-root ul,
-.orca-export-root ol { padding-left: 2em; }
+.loom-export-root ul,
+.loom-export-root ol { padding-left: 2em; }
 
-.orca-export-root li { margin: 0.25em 0; }
+.loom-export-root li { margin: 0.25em 0; }
 
-.orca-export-root input[type="checkbox"] {
+.loom-export-root input[type="checkbox"] {
   margin-right: 0.4em;
 }
 
-.orca-export-root hr {
+.loom-export-root hr {
   border: 0;
   border-top: 1px solid #d0d7de;
   margin: 1.5em 0;
@@ -150,7 +150,7 @@ html, body {
 .markdown-preview-search,
 .markdown-annotation-controls,
 .rich-markdown-toolbar,
-[data-orca-export-hide] {
+[data-loom-export-hide] {
   display: none !important;
 }
 

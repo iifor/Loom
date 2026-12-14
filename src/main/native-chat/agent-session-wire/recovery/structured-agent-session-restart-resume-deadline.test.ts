@@ -74,7 +74,7 @@ async function createRestartHarness(input: {
   fastDispatchedTimeout?: true
   onPublishStatus?: (sessionId: string, phase: string | undefined) => void
 }) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-restart-deadline-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-restart-deadline-'))
   roots.push(root)
   let clock = BASE_TIME
   const now = () => {
@@ -462,7 +462,7 @@ describe('restart resume bounded post-handover deadline invariants', () => {
   })
 
   it('moves durable dispatchState pending -> unknown only when handedOverAt is set, leaving host-held sends untouched', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-restart-held-'))
+    const root = await mkdtemp(join(tmpdir(), 'loom-restart-held-'))
     roots.push(root)
     let clock = BASE_TIME
     const now = () => {

@@ -7,7 +7,7 @@ import {
 } from './browser-tab-live-row-fields'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 function guest(fields: { url: string; title?: string; crashed?: boolean; loading?: boolean }) {

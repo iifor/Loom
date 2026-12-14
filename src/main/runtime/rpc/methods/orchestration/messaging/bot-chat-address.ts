@@ -6,15 +6,15 @@ import {
   terminalWorkerTargetOfRef
 } from '../../../../../../shared/bots/bot-item-terminal-ref'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  parseOrcaSessionAddress,
-  type OrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+  formatLoomSessionAddress,
+  isLoomSessionId,
+  parseLoomSessionAddress,
+  type LoomSessionAddress
+} from '../../../../../../shared/agent-session/identity/loom-session-address'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botNotFound, isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import type { Bot } from '../../../../../../shared/bot-types'
 import { resolveItem } from '../../bots-items-write-support'
 import { botChatMailReach, botChatTakingMail } from '../../bots-chats'
@@ -44,7 +44,7 @@ export async function routeBotMail(
   context: Parameters<typeof sendToBot>[0],
   input: Omit<Parameters<typeof sendToBot>[1], 'newChat' | 'chatPicked'> & {
     params: { chat?: string; item?: string; files?: string[] }
-    /** From a paired Orca: files it uploaded to this Orca's store for the item's chat. */
+    /** From a paired Loom: files it uploaded to this Loom's store for the item's chat. */
     attachments?: readonly string[]
   }
 ): Promise<{ to: string; body?: string } | { receipt: unknown }> {
@@ -88,7 +88,7 @@ export async function routeBotMail(
 /** Drops a named chat to Home Chat only when that chat is confirmed closed, never on transient
  *  unverifiable lineage or missing records. */
 async function chatUnlessClosed(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   to: string,
   chat: string | undefined
 ): Promise<string | undefined> {
@@ -101,7 +101,7 @@ async function chatUnlessClosed(
     return chat
   }
   const id = chat.startsWith('chat:') ? chat.slice('chat:'.length) : chat
-  const sessionId = parseOrcaSessionAddress(id) ?? (isOrcaSessionId(id) ? id : null)
+  const sessionId = parseLoomSessionAddress(id) ?? (isLoomSessionId(id) ? id : null)
   if (!sessionId) {
     return chat
   }
@@ -111,7 +111,7 @@ async function chatUnlessClosed(
 /** `--item <n>` names the chat that owns item n while it takes mail, else the Home Chat, as the
  *  item's own change mail goes. */
 async function chatForItem(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   to: string,
   { chat, item }: { chat?: string; item?: string },
   /** A recorded status may name its sender's own item: it lands on that item, not in a chat. */
@@ -134,13 +134,13 @@ async function chatForItem(
   if (record.ownerBotId !== bot.id) {
     throw new OrchestrationError(
       'invalid_argument',
-      `Item ${record.number} is not ${bot.name}'s, so pick one that \`orca bot item list --bot "${bot.name}"\` lists.`
+      `Item ${record.number} is not ${bot.name}'s, so pick one that \`loom bot item list --bot "${bot.name}"\` lists.`
     )
   }
   return (await botChatTakingMail(runtime, bot, record.chatId)) ? record.chatId : undefined
 }
 
-function addressedBot(runtime: OrcaRuntimeService, to: string, flag: string, item?: string): Bot {
+function addressedBot(runtime: LoomRuntimeService, to: string, flag: string, item?: string): Bot {
   const name = parseBotAddress(to)
   if (name === null) {
     const terminal = flag === '--item' ? terminalWorkerTargetOfRef(to) : null
@@ -162,20 +162,20 @@ function addressedBot(runtime: OrcaRuntimeService, to: string, flag: string, ite
 
 /** `--to bot:<name> --chat <id>`: the address of that chat, refused unless it is one of that bot's. */
 export async function botChatAddress(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   to: string,
   chat: string
-): Promise<OrcaSessionAddress> {
+): Promise<LoomSessionAddress> {
   const bot = addressedBot(runtime, to, '--chat')
   await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
-  // `orca bot chats` prints `chat:<id>`; the bare id and a session address name it too.
+  // `loom bot chats` prints `chat:<id>`; the bare id and a session address name it too.
   const id = chat.startsWith('chat:') ? chat.slice('chat:'.length) : chat
-  const sessionId = parseOrcaSessionAddress(id) ?? (isOrcaSessionId(id) ? id : null)
+  const sessionId = parseLoomSessionAddress(id) ?? (isLoomSessionId(id) ? id : null)
   if (!sessionId || botOfSession(runtime.bots, sessionId)?.id !== bot.id) {
     return refuse({
       code: 'bot_chat_not_found',
-      message: `${bot.name} has no chat ${chat}, so pick one that \`orca bot chats --bot "${bot.name}"\` lists.`
+      message: `${bot.name} has no chat ${chat}, so pick one that \`loom bot chats --bot "${bot.name}"\` lists.`
     })
   }
-  return formatOrcaSessionAddress(sessionId)
+  return formatLoomSessionAddress(sessionId)
 }

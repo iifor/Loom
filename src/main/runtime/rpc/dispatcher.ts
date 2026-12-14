@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { afterRequestWrites } from '../../persistence/request-write-scope'
 import {
   isStreamingMethod,
@@ -12,7 +12,7 @@ import {
 import { guardedRpcCallContext, rpcCallContext } from './rpc-call-context'
 import { successResponse } from './responses/rpc-response'
 import { emulatorProbe, emulatorProbeError } from '../../emulator/emulator-probe'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { LoomRuntimeService } from '../loom-runtime'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationDispatchRouting } from './orchestration/orchestration-dispatch-routing'
 import type { RpcDispatchStreamingOptions } from './dispatch/dispatcher-stream-options'
@@ -22,11 +22,11 @@ import { recordRuntimeFeatureInteraction } from './dispatch/runtime-feature-inte
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import { runWithActiveRpcCaller } from './callers/active-call'
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
-import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/orcad-readiness'
+import { resolveLoomdFeatureRequirement, rpcMethodFeatureWait } from './startup/loomd-readiness'
 import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
 
 export type DispatcherOptions = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   methods: readonly RpcAnyMethodDeclaration[]
   /** Optional lazy method groups loaded on first dispatch of a matching method name. */
   lazyGroups?: readonly LazyRpcMethodGroup[]
@@ -42,7 +42,7 @@ type AdmittedUnaryCall = {
 }
 
 export class RpcDispatcher {
-  private readonly runtime: OrcaRuntimeService
+  private readonly runtime: LoomRuntimeService
   private readonly lazyLoader: LazyRpcMethodLoader
   private readonly orchestrationRouting: OrchestrationDispatchRouting
   private readonly pinnedCallerScope: RpcCallerScope | undefined
@@ -80,7 +80,7 @@ export class RpcDispatcher {
     }
     try {
       const featureWait = rpcMethodFeatureWait(
-        resolveOrcadFeatureRequirement(admission.method.requires, admission.params),
+        resolveLoomdFeatureRequirement(admission.method.requires, admission.params),
         [options?.signal, options?.connectionSignal]
       )
       if (featureWait) {
@@ -132,7 +132,7 @@ export class RpcDispatcher {
     }
     const { method, request, params, caller } = admission
     const featureWait = rpcMethodFeatureWait(
-      resolveOrcadFeatureRequirement(method.requires, params),
+      resolveLoomdFeatureRequirement(method.requires, params),
       [options?.signal, options?.connectionSignal]
     )
     if (featureWait) {
@@ -241,7 +241,7 @@ export class RpcDispatcher {
       return compatibility.result
     }
     const effectiveParams = compatibility.params ?? params
-    // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
+    // Before this Loom's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,
@@ -268,7 +268,7 @@ export class RpcDispatcher {
         // Switch point: with main owning the layout, no reply goes out before the writes its call queued commit.
         // A layout-write method's reply already waits, and names the frame after its writes.
         const answer = (call: () => unknown): unknown =>
-          ORCA_LAYOUT_OWNER_IS_MAIN && method.answersLayoutWrite !== true
+          LOOM_LAYOUT_OWNER_IS_MAIN && method.answersLayoutWrite !== true
             ? afterRequestWrites(async () => call())
             : call()
         return runWithActiveRpcCaller(

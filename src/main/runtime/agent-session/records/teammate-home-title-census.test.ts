@@ -11,17 +11,7 @@ function using(pattern: string): string[] {
   try {
     return execFileSync(
       'git',
-      [
-        'grep',
-        '-lE',
-        pattern,
-        '--',
-        'src',
-        'mobile/src',
-        ':!*.test.*',
-        ':!*.test-*',
-        ':!**/locales/**'
-      ],
+      ['grep', '-lE', pattern, '--', 'src', ':!*.test.*', ':!*.test-*', ':!**/locales/**'],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
     )
       .split('\n')

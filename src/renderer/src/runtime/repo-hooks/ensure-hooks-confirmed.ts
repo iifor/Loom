@@ -1,11 +1,10 @@
 import { findHookRepo, hookRepoOwnerHostId } from './hook-owner-resolution'
 import { projectGroupHookTrustKey } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { AppState } from '@/store/types'
-import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
-import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
-import { hashOrcaHookScript } from './orca-hook-trust'
-import type { OrcaHookTrustKind } from '../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/loom-hook-setup-config'
+import { hashLoomHookScript } from './loom-hook-trust'
+import type { LoomHookTrustKind } from '../../../../shared/workspace-setup/hooks/loom-hook-trust-entries'
 import { getVmRecipeTrustContent } from './vm-recipe-trust-content'
 import type { SetupHooksCreateSource } from '../../../../shared/worktree/setup-hooks-create-source'
 import { getIssueCommandTrustContent, isUserOwnedIssueCommand } from './issue-command-trust-content'
@@ -160,13 +159,13 @@ export function confirmCreatedWorktreeSetupContent(
     )
     // Repo-wide trust approves any content, but the host runs only content it can match.
     return approval.decision === 'run' && approval.approvedContentHash === undefined
-      ? { decision: 'run', approvedContentHash: await hashOrcaHookScript(scriptContent) }
+      ? { decision: 'run', approvedContentHash: await hashLoomHookScript(scriptContent) }
       : approval
   })
 }
 
-/** Prompt to review and approve a repo's orca.yaml script from a post-delete toast or settings. */
-export function reviewOrcaYamlApproval(
+/** Prompt to review and approve a repo's loom.yaml script from a post-delete toast or settings. */
+export function reviewLoomYamlApproval(
   getState: () => AppState,
   repoId: string,
   scriptKind: 'setup' | 'archive',
@@ -187,7 +186,7 @@ export function reviewOrcaYamlApproval(
       if (!findHookRepo(state, repoId, resolvedHostId)) {
         return skipHookApproval('inspection-failed')
       }
-      const trustKind: OrcaHookTrustKind = review === 'settings' ? 'archive' : scriptKind
+      const trustKind: LoomHookTrustKind = review === 'settings' ? 'archive' : scriptKind
       if (isDesktopHookRepoTrusted(state, repoId, 'workspace', trustKind, resolvedHostId)) {
         return RUN_ANY
       }
@@ -201,11 +200,11 @@ export function reviewOrcaYamlApproval(
       if (result === HOOK_TRUST_ABORTED || signal?.aborted) {
         return skipHookApproval('cancelled')
       }
-      // Why: malformed or empty orca.yaml returns status='ok' with hasHooks=true, hooks=null; fail closed on Approve.
+      // Why: malformed or empty loom.yaml returns status='ok' with hasHooks=true, hooks=null; fail closed on Approve.
       if (result.status === 'error' || (result.hasHooks && !result.hooks)) {
         return skipHookApproval('inspection-failed')
       }
-      const yamlHooks = (result.hooks as OrcaHooks | null) ?? null
+      const yamlHooks = result.hooks ?? null
       scriptContent =
         scriptKind === 'setup'
           ? getSetupTrustContent(yamlHooks)
@@ -234,12 +233,12 @@ export async function ensureHooksApproved(
   // Read current trust when dequeued so earlier prompts’ decisions apply.
   stateOrGetter: AppState | (() => AppState),
   repoId: string,
-  scriptKind: OrcaHookTrustKind,
+  scriptKind: LoomHookTrustKind,
   hostId?: ExecutionHostId,
   runtimeOwnerEnvironmentId?: string | null,
   isCancelled: () => boolean = NEVER_CANCEL_TRUST_CHECK,
   signal?: AbortSignal,
-  /** Setup for a create: read orca.yaml at the ref it checks out, not the project checkout. */
+  /** Setup for a create: read loom.yaml at the ref it checks out, not the project checkout. */
   createSource?: SetupHooksCreateSource,
   context: HookTrustContext = 'workspace'
 ): Promise<HookTrustApproval> {
@@ -297,7 +296,7 @@ export async function ensureHooksApproved(
         if (result.status === 'error') {
           return skipHookApproval('inspection-failed')
         }
-        const yamlHooks = (result.hooks as OrcaHooks | null) ?? null
+        const yamlHooks = result.hooks ?? null
         scriptContent =
           scriptKind === 'setup'
             ? getSetupTrustContent(yamlHooks)

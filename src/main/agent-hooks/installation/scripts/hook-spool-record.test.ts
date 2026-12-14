@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 
 import { buildPosixHookSpoolLines } from './hook-stdin-contract'
 import { readSpoolFile } from '../../../../shared/agent-hook-listener/transport/agent-hook-spool'
@@ -11,7 +11,7 @@ describe('POSIX hook spool record', () => {
   it.skipIf(process.platform === 'win32')(
     'writes one replayable line for line breaks, quotes and non-UTF-8 bytes in values and a multi-line payload',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-spool-record-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loom-spool-record-'))
       try {
         const endpoint = join(dir, 'endpoint.env')
         await writeFile(endpoint, '')
@@ -21,7 +21,7 @@ describe('POSIX hook spool record', () => {
           [
             'payload=$(cat)',
             // Shell-set, so the value can hold a byte that is not UTF-8.
-            `ORCA_TAB_ID=$(printf 't\\377"\\\\\\tx\\r')`,
+            `LOOM_TAB_ID=$(printf 't\\377"\\\\\\tx\\r')`,
             ...buildPosixHookSpoolLines('claude'),
             'spool_hook_event'
           ].join('\n')
@@ -32,9 +32,9 @@ describe('POSIX hook spool record', () => {
           env: {
             PATH: '/usr/bin:/bin',
             LC_ALL: 'en_US.UTF-8',
-            ORCA_PANE_KEY: 'tab1:pa\nne\r',
-            ORCA_WORKTREE_ID: 'w"\\x',
-            ORCA_AGENT_HOOK_ENDPOINT: endpoint
+            LOOM_PANE_KEY: 'tab1:pa\nne\r',
+            LOOM_WORKTREE_ID: 'w"\\x',
+            LOOM_AGENT_HOOK_ENDPOINT: endpoint
           },
           input: '{\n  "hook_event_name": "Stop",\n  "msg": "a\\nb"\n}\n',
           timeoutMs: 5000

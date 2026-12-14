@@ -153,7 +153,7 @@ describe('paired-server durable workspace botOwner forwarding', () => {
       await resolveRemoteOwnedWorktreeLinkage(
         mockRuntime,
         'new-child',
-        'orca_session_id:sess-nova',
+        'loom_session_id:sess-nova',
         undefined
       )
     ).toEqual({ crossStoreParent, botOwner: stamp })
@@ -166,7 +166,7 @@ describe('paired-server durable workspace botOwner forwarding', () => {
       await resolveRemoteOwnedWorktreeLinkage(
         mockRuntime,
         'new-top-level',
-        'orca_session_id:sess-nova',
+        'loom_session_id:sess-nova',
         undefined
       )
     ).toEqual({ botOwner: stamp })
@@ -183,7 +183,7 @@ describe('paired-server durable workspace botOwner forwarding', () => {
         }),
         stub({ runtime: {}, orchestrationCaller: undefined })
       )
-    ).rejects.toThrow(/Only the paired Orca/)
+    ).rejects.toThrow(/Only the paired Loom/)
 
     expect(
       await resolveWorkerWorktreeCreationTarget({

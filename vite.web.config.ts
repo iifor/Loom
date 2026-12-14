@@ -24,7 +24,7 @@ import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-
 export default defineConfig({
   root: resolve('src/renderer'),
   cacheDir: resolve('.cache/vite/web'),
-  // Resolve assets relatively for reverse-proxy pairing prefixes such as /orca/web-index.html.
+  // Resolve assets relatively for reverse-proxy pairing prefixes such as /loom/web-index.html.
   base: './',
   plugins: [
     ...layoutOwnerSwitchFoldPlugins(),
@@ -40,7 +40,7 @@ export default defineConfig({
     createViteCacheRetentionPlugin()
   ],
   define: {
-    ORCA_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
+    LOOM_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
     ...darkBuildDefinesWithFold()
   },
   resolve: {

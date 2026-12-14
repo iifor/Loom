@@ -10,8 +10,8 @@ import {
 } from './wsl-move-new-host-folders'
 
 const transports = vi.hoisted((): { options: unknown[] } => ({ options: [] }))
-vi.mock('../../wsl/orcad/wsl-orcad-host-transport', () => ({
-  createWslOrcadHostTransport: (options: unknown) => {
+vi.mock('../../wsl/loomd/wsl-loomd-host-transport', () => ({
+  createWslLoomdHostTransport: (options: unknown) => {
     transports.options.push(options)
     return { dispose: () => {} }
   }

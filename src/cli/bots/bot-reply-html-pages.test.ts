@@ -29,9 +29,9 @@ function dispatchReply(text: string, call: ReplyTransport) {
 }
 
 beforeEach(() => {
-  vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
-  vi.stubEnv('ORCA_PANE_KEY', undefined)
-  vi.stubEnv('ORCA_AGENT_PANE', undefined)
+  vi.stubEnv('LOOM_AGENT_SESSION_ID', SESSION_ID)
+  vi.stubEnv('LOOM_PANE_KEY', undefined)
+  vi.stubEnv('LOOM_AGENT_PANE', undefined)
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })
 

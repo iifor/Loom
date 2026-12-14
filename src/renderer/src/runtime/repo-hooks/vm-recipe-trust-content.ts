@@ -1,7 +1,7 @@
-import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { LoomHooks } from '../../../../shared/workspace-setup/loom-yaml-hook-types'
 
 /** The environment recipe commands a vmRecipe trust approval covers. */
-export function getVmRecipeTrustContent(yamlHooks: OrcaHooks | null): string {
+export function getVmRecipeTrustContent(yamlHooks: LoomHooks | null): string {
   return (yamlHooks?.environmentRecipes ?? [])
     .map((recipe) =>
       [

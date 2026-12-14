@@ -15,7 +15,7 @@ import {
   isUsageLimitResetToday
 } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { sayAgentSessionFailureTranslated } from '../messages/notices/agent-session-failure-words-text'
-import { useNativeChatOrcaStopView } from '../messages/notices/native-chat-orca-stop-context'
+import { useNativeChatLoomStopView } from '../messages/notices/native-chat-loom-stop-context'
 import { ProviderFrameRow } from '../messages/diagnostics/NativeChatProviderDetails'
 import { NativeChatInterruptedContinueButton } from './NativeChatInterruptedContinue'
 import { useNativeChatUsageLimitActions } from './native-chat-usage-limit-actions-context'
@@ -89,7 +89,7 @@ export function NativeChatUsageLimitCard({
   onSummary
 }: UsageLimitCardProps & { onSummary: (summary: string) => void }): React.JSX.Element {
   const t = useTranslate()
-  const view = useNativeChatOrcaStopView()
+  const view = useNativeChatLoomStopView()
   const actions = useNativeChatUsageLimitActions()
   const limit = failure.kind === 'usageLimitReached' ? failure.usageLimit : undefined
   const auto = view.usageLimitAutoContinue ?? null

@@ -5,7 +5,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import {
   LAYOUT_OWNER_ENV,
   LAYOUT_OWNER_GLOBAL,
@@ -74,11 +74,11 @@ describe('switch-off main frame stream isolation', () => {
     expect(methodNames).not.toContain('layout.reportView')
   })
 
-  it('never watches store writes or projects layouts from WorkspaceLayoutStream or OrcaRuntimeService when the switch is off', async () => {
+  it('never watches store writes or projects layouts from WorkspaceLayoutStream or LoomRuntimeService when the switch is off', async () => {
     setSwitchOff()
     const { WorkspaceLayoutStream } = await import('./workspace-layout-stream')
     const { startedMainTerminalSurfaces } = await import('./main-terminal-surfaces')
-    const { OrcaRuntimeService } = await import('../../orca-runtime')
+    const { LoomRuntimeService } = await import('../../loom-runtime')
 
     const onWorkspaceSessionWritten = vi.fn(() => () => {})
     const onWorkspaceSessionOperationEnded = vi.fn(() => () => {})
@@ -104,7 +104,7 @@ describe('switch-off main frame stream isolation', () => {
     expect(onWorkspaceSessionOperationEnded).not.toHaveBeenCalled()
     expect(getWorkspaceSession).not.toHaveBeenCalled()
 
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LoomRuntimeService(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal test store stub covering the methods read by constructor and syncWindowGraph.
       {
         getRepos: () => [],

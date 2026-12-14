@@ -5,7 +5,7 @@ import { botItemQuestionView } from '../../../../../shared/bots/bot-item-questio
 import { makeTestBotItem } from '../../../../../shared/bots/bot-item.test-fixture'
 import type { BotItemEvent } from '../../../../../shared/bots/bot-items'
 import { BotItemBody } from './BotItemView'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import { botRefKey } from '@/lib/bot-hosts'
 import { updateNativeChatComposerDraft } from '../../native-chat/drafts/native-chat-composer-draft-store'
 
@@ -176,7 +176,7 @@ export const shortPaneLongAnswer = defineFixture({
           { length: 6 },
           (_, index) => `Part ${index + 1}: a full sentence of answer.`
         ).join('\n\n'),
-        images: ['a', 'b', 'c'].map((id) => ({ id, path: `/home/me/.orca/attachments/${id}.png` }))
+        images: ['a', 'b', 'c'].map((id) => ({ id, path: `/home/me/.loom/attachments/${id}.png` }))
       },
       'immediate'
     ),

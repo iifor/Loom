@@ -3,7 +3,7 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import type { WorkspaceBotOwner } from '../../../../shared/worktree/types'
 import { readHostBotWorkspacePlace } from '../../../bots/bot-workspace-place'
 import { loadedBotGroupHomeFolderIds, groupHomeMemberBot } from '../../../bots/bot-group-runtime'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import {
   botCreatedLineage,
   resolveBotCaller,
@@ -39,13 +39,13 @@ export class BotWorktreeLineageController extends RuntimeWorktreeLineageControll
       ...deps,
       readBotWorkspacePlace: (id, host) =>
         readHostBotWorkspacePlace(deps.getStore(), id, host, () =>
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on OrcaRuntimeService.
-          loadedBotGroupHomeFolderIds(runtime as unknown as OrcaRuntimeService)
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on LoomRuntimeService.
+          loadedBotGroupHomeFolderIds(runtime as unknown as LoomRuntimeService)
         ),
       getSessionWorkspaceKey: (id) => readActingSessionWorkspaceKey(runtime, id, 'worktree.create'),
       groupHomeMemberBot: (key, sessionId) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on OrcaRuntimeService.
-        groupHomeMemberBot(runtime as unknown as OrcaRuntimeService, key, sessionId)
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on LoomRuntimeService.
+        groupHomeMemberBot(runtime as unknown as LoomRuntimeService, key, sessionId)
     })
   }
 

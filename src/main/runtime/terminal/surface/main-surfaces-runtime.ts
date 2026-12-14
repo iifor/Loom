@@ -1,9 +1,9 @@
 // Layout-owner builds: the runtime's main surfaces, which answer pane questions from main's layout
 // and write the session.tabs rows of the workspaces main owns.
 
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
-import type { OrcaRuntimeWithTouchMobileSessionTabsForWorktree as TouchMobileSessionTabsForWorktreeMethods } from '../../session-tabs/restoration/mobile-session-membership'
-import { OrcaRuntimeWithSyncWindowGraph } from '../../session-graph/session-window-graph'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import type { LoomRuntimeWithTouchMobileSessionTabsForWorktree as TouchMobileSessionTabsForWorktreeMethods } from '../../session-tabs/restoration/mobile-session-membership'
+import { LoomRuntimeWithSyncWindowGraph } from '../../session-graph/session-window-graph'
 import { mainTerminalSurfaces, startedMainTerminalSurfaces } from './main-terminal-surfaces'
 import { createMainRowExternalChangeReader } from './main-owned-session-rows'
 import { savedSessionTabsOf } from './terminal-surface-index'
@@ -18,7 +18,7 @@ import {
 } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { PaneStartStatuses } from './pane-start-statuses'
 import { isHeadlessBuiltPublication } from '../../session-tabs/publication/mobile-session-snapshot-equality'
-import type { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab as PublicationPreservationMethods } from '../../session-tabs/restoration/mobile-session-publication-preservation'
+import type { LoomRuntimeWithStoredMobileSnapshotHasStalePreservedTab as PublicationPreservationMethods } from '../../session-tabs/restoration/mobile-session-publication-preservation'
 import type { BrowserTabLiveRowFields } from '../../../browser/guest-lifecycle/manager/browser-tab-live-row-fields'
 import { getRuntimeBrowserPageRegistry } from '../../browser/client-pages/runtime-browser-page-registry'
 import { paneOfPty, type PtyPane, type PtyPaneSource, type PtyPaneOf } from './pty-pane-query'
@@ -33,7 +33,7 @@ const NO_LIVE_PAGE: BrowserTabLiveRowFields = { certificateFailure: null }
 
 const MAIN_REPUBLISH = { includeAgentSenders: false, republishedByMain: true } as const
 
-export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWindowGraph {
+export abstract class LoomRuntimeWithMainSurfaces extends LoomRuntimeWithSyncWindowGraph {
   abstract get workspaceLayoutReads(): WorkspaceLayoutReads
   declare protected readonly paneStartStatuses: PaneStartStatuses | null
 
@@ -42,7 +42,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
     windowId: number,
     graph: RuntimeSyncWindowGraph | RuntimeRendererSyncWindowGraph
   ): RuntimeSyncWindowGraph {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return graph
     }
     const ownedBefore = this.activeScopedTitleAuthority
@@ -70,14 +70,14 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
 
   // Main's index answers with or without a window's graph: each layout write is a new partition.
   protected paneOfPty(pty: PtyPaneSource | null | undefined): PtyPane {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return paneOfPty(pty, () => null)
     }
     return paneOfPty(pty, (ptyId) => this.mainSurfaces().findPaneForPty(ptyId))
   }
 
   protected captureTerminalPaneReader(): PtyPaneOf {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return (pty) => paneOfPty(pty, () => null)
     }
     const mainPane = this.mainSurfaces().capturePaneLookup()
@@ -85,11 +85,11 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   }
 
   protected mainWritesSessionRows(worktreeId: string): boolean {
-    return ORCA_LAYOUT_OWNER_IS_MAIN && this.mainSurfaces().writesRowsOf(worktreeId)
+    return LOOM_LAYOUT_OWNER_IS_MAIN && this.mainSurfaces().writesRowsOf(worktreeId)
   }
 
   protected captureMainOwnership(): (worktreeId: string) => boolean {
-    const owned = ORCA_LAYOUT_OWNER_IS_MAIN
+    const owned = LOOM_LAYOUT_OWNER_IS_MAIN
       ? startedMainTerminalSurfaces(this)?.ownedWorkspaces()
       : undefined
     return owned ? (worktreeId) => owned.has(worktreeId) : () => false
@@ -97,7 +97,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
 
   /** Main's rows of the workspaces it owns, after a window graph or a client's view report. */
   protected refreshMainOwnedRows(only?: Iterable<string>): void {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     this.mainSurfaces().refreshOwnedRows(only)
@@ -107,7 +107,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   private readExternalRowChanges: ReturnType<typeof createMainRowExternalChangeReader> | null = null
 
   private externalRowChanges(since: unknown) {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       throw new Error('layout_owner_disabled')
     }
     this.readExternalRowChanges ??= createMainRowExternalChangeReader({
@@ -122,7 +122,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
 
   /** The browser host's reader of a tab's live row fields (its pages' guests). */
   setBrowserTabLiveRowReader(reader: BrowserTabLiveRowReader): void {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     this.readBrowserTabLiveRow = reader
@@ -130,7 +130,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
 
   /** A window page's live row fields changed: main's rows of its workspace take them. */
   windowBrowserPageChanged(worktreeId: string): void {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     if (this.mainWritesSessionRows(worktreeId)) {
@@ -139,7 +139,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   }
 
   protected mainOwnedViewReported = (workspaces: Iterable<string>): void => {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     this.refreshMainOwnedRows(workspaces)
@@ -148,7 +148,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   /** A main-written workspace's live browser pages (client-hosted, offscreen), which its layout
    *  never lists. A workspace main holds no rows for starts from none, so its only pages still show. */
   protected refreshRuntimeBrowserPages(worktreeId: string): boolean {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return false
     }
     const instanceId = this.store?.getWorktreeMeta?.(worktreeId)?.instanceId
@@ -169,7 +169,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   /** The epoch main's rows go out under: the host window's generation, else a headless epoch
    *  (headless activation reads that prefix), kept while the publisher stays the same. */
   private mainRowsEpoch(previous: string | undefined): string {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return ''
     }
     const generation = this.hasHostWindow()
@@ -184,7 +184,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   }
 
   protected savedStructuredSessionTabOrder(worktreeId: string): MainSessionTabRows | undefined {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return (
         savedSessionTabsOf(
           worktreeId,
@@ -197,7 +197,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   }
 
   private mainSurfaces(): ReturnType<typeof mainTerminalSurfaces> {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       throw new Error('layout_owner_disabled')
     }
     const host = (): MainTerminalSurfacesHost => ({
@@ -257,7 +257,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
   }
 
   private runtimeBrowserPageIds(worktreeId: string): ReadonlySet<string> {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return new Set()
     }
     const ids = new Set(

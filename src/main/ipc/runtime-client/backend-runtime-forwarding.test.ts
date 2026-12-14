@@ -432,28 +432,28 @@ describe('createBackendRuntimeForwarder', () => {
 })
 
 describe('desktop Store guard when backend owns core', () => {
-  it('throws loudly if desktop main attempts to open the profile Store when ORCA_DESKTOP_CORE_OWNER=backend', async () => {
-    const previous = process.env.ORCA_DESKTOP_CORE_OWNER
-    process.env.ORCA_DESKTOP_CORE_OWNER = 'backend'
+  it('throws loudly if desktop main attempts to open the profile Store when LOOM_DESKTOP_CORE_OWNER=backend', async () => {
+    const previous = process.env.LOOM_DESKTOP_CORE_OWNER
+    process.env.LOOM_DESKTOP_CORE_OWNER = 'backend'
     try {
       vi.resetModules()
       const { createProfileStateStoreForStartup } =
         await import('../../persistence/profile-state/startup/profile-state-startup-authority')
       await expect(
         createProfileStateStoreForStartup({
-          userDataPath: '/tmp/orca-unused-guard-test',
-          dataFile: '/tmp/orca-unused-guard-test/data.json',
-          databaseFile: '/tmp/orca-unused-guard-test/profile-state.db',
+          userDataPath: '/tmp/loom-unused-guard-test',
+          dataFile: '/tmp/loom-unused-guard-test/data.json',
+          databaseFile: '/tmp/loom-unused-guard-test/profile-state.db',
           profileId: 'default',
           runtime: 'desktop',
           storageAuthority: 'desktop'
         })
-      ).rejects.toThrow('ORCA_DESKTOP_CORE_OWNER=backend')
+      ).rejects.toThrow('LOOM_DESKTOP_CORE_OWNER=backend')
     } finally {
       if (previous === undefined) {
-        delete process.env.ORCA_DESKTOP_CORE_OWNER
+        delete process.env.LOOM_DESKTOP_CORE_OWNER
       } else {
-        process.env.ORCA_DESKTOP_CORE_OWNER = previous
+        process.env.LOOM_DESKTOP_CORE_OWNER = previous
       }
       vi.resetModules()
     }

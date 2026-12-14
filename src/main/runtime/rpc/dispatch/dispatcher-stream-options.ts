@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import { captureStructuredAgentCliSource } from '../../../native-chat/conversation-adoption/structured-agent-cli-source'
 import type { OrchestrationEntryCaller } from '../../orchestration/addressing/orchestration-caller-identity'
 import { isRegistrationFencedUnsubscribe, type RpcContext, type RpcRequest } from '../core'
@@ -25,9 +25,7 @@ export type RpcDispatchStreamingOptions = Pick<
   | 'deviceSelf'
   | 'mobileRelayHosts'
   | 'peerDesktops'
-  | 'delegatedMobileDevices'
-  | 'delegatedPhoneServerOffers'
-  | 'pairedDesktopMobileOffers'
+  | 'delegatedRuntimeDevices'
   | 'sendBinary'
   | 'registerBinaryStreamHandler'
   | 'registerBinaryMessageHandler'
@@ -44,7 +42,7 @@ export type RpcDispatchStreamingOptions = Pick<
 }
 
 export function rpcContextFromTransport(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   request: RpcRequest,
   options: RpcDispatchStreamingOptions | undefined,
   orchestrationCaller: OrchestrationEntryCaller | undefined,
@@ -85,9 +83,7 @@ export function rpcContextFromTransport(
     deviceSelf: options?.deviceSelf,
     mobileRelayHosts: options?.mobileRelayHosts,
     peerDesktops: options?.peerDesktops,
-    delegatedMobileDevices: options?.delegatedMobileDevices,
-    delegatedPhoneServerOffers: options?.delegatedPhoneServerOffers,
-    pairedDesktopMobileOffers: options?.pairedDesktopMobileOffers,
+    delegatedRuntimeDevices: options?.delegatedRuntimeDevices,
     sendBinary: options?.sendBinary,
     registerBinaryStreamHandler: options?.registerBinaryStreamHandler,
     registerBinaryMessageHandler: options?.registerBinaryMessageHandler,

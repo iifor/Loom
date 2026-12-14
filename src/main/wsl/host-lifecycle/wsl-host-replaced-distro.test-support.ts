@@ -4,17 +4,17 @@ import {
   encodePairingOffer,
   parsePairingCode
 } from '../../../shared/remote-runtime/pairing/pairing'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import * as core from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-operations'
 import { resolveEnvironmentPairingOffer } from '../../../shared/remote-runtime/host-store/runtime-environment-store-operations'
-import type { OrcadHostTransport } from '../../managed-server/install/orcad-host-transport'
+import type { LoomdHostTransport } from '../../managed-server/install/loomd-host-transport'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { WslOrcadDeployOptions, WslOrcadLaunch } from '../orcad/wsl-orcad-launch-contract'
-import { WslOrcadConnectionManager } from '../orcad/wsl-orcad-connection'
+import type { WslLoomdDeployOptions, WslLoomdLaunch } from '../loomd/wsl-loomd-launch-contract'
+import { WslLoomdConnectionManager } from '../loomd/wsl-loomd-connection'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import type { WslHostConnectRequest } from './wsl-host-connect-request'
 import { connectWslHostForUser } from './wsl-host-user-connect'
-import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
+import { WslHostAccountChangedError } from '../loomd/wsl-loomd-account-facts'
 
 export const ENVIRONMENT_ID = 'wsl:ubuntu'
 export const OLD_GUID = '6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8'
@@ -34,7 +34,7 @@ export const offer = (publicKeyB64: string, port: number, deviceToken: string): 
  */
 export function serverLaunch(
   server: 'fresh' | 'restored'
-): Extract<WslOrcadLaunch, { outcome: 'ready' }> {
+): Extract<WslLoomdLaunch, { outcome: 'ready' }> {
   const readiness: ServeReadiness = {
     runtimeId: 'runtime-new',
     boundEndpoint: null,
@@ -49,8 +49,7 @@ export function serverLaunch(
             endpoint: 'ws://127.0.0.1:6800',
             deviceId: 'device',
             webClientUrl: null,
-            scope: 'runtime',
-            qr: null
+            scope: 'runtime'
           }
   }
   return {
@@ -108,10 +107,10 @@ export function replacedDistroConnectRig(userDataPath: string, rig: ReplacedDist
   const { server } = rig
   const identityChecks: string[] = []
   const serverKey = server === 'fresh' ? NEW_KEY : OLD_KEY
-  const deploys: WslOrcadDeployOptions[] = []
-  const manager = new WslOrcadConnectionManager({
+  const deploys: WslLoomdDeployOptions[] = []
+  const manager = new WslLoomdConnectionManager({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stubbed deploy and bridge never use it.
-    createTransport: () => ({}) as OrcadHostTransport,
+    createTransport: () => ({}) as LoomdHostTransport,
     deployAndLaunch: async (distro, options) => {
       deploys.push(options)
       if (rig.accountChanged && options.pairedOffer) {
@@ -146,10 +145,10 @@ export function replacedDistroConnectRig(userDataPath: string, rig: ReplacedDist
     forgetPairingFailures: () => {},
     get: (distro) => manager.get(distro),
     // The key the server in the distro holds now, as Add's SSH-conflict check reads it.
-    readOrcadPublicKey: async () => serverKey
+    readLoomdPublicKey: async () => serverKey
   } as Pick<
     WslHostConnector,
-    'connect' | 'forgetPairingFailures' | 'get' | 'readOrcadPublicKey'
+    'connect' | 'forgetPairingFailures' | 'get' | 'readLoomdPublicKey'
   > as WslHostConnector
   const pairingChanged: Mock<WslHostServiceDependencies['pairingChanged']> = vi.fn()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the user connect reads only these.

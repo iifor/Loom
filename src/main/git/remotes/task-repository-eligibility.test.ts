@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 async function repoWithRemotes(remotes: Record<string, string>): Promise<string> {
-  const repoPath = await mkdtemp(join(tmpdir(), 'orca-task-remote-'))
+  const repoPath = await mkdtemp(join(tmpdir(), 'loom-task-remote-'))
   onTestFinished(() => rm(repoPath, { recursive: true, force: true }))
   await gitExecFileAsync(['init', '--quiet'], { cwd: repoPath })
   for (const [name, url] of Object.entries(remotes)) {
@@ -98,7 +98,7 @@ it.each([
   {
     reason: 'a userless SSH alias that could not be expanded',
     origin: gitLabOrigin,
-    mirror: 'orca-fixture-unexpanded-alias:acme/widgets.git',
+    mirror: 'loom-fixture-unexpanded-alias:acme/widgets.git',
     authFailure: undefined
   },
   {

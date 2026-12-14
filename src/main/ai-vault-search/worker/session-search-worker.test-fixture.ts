@@ -24,9 +24,9 @@ vi.mock('./session-search-worker-client', async (importOriginal) => {
             spawnWorkerThread(
               `require(${JSON.stringify(loader)}); require(${JSON.stringify(entry)})`,
               {
-                name: 'orca-session-search',
+                name: 'loom-session-search',
                 eval: true,
-                execArgv: ['--conditions=orca-source']
+                execArgv: ['--conditions=loom-source']
               }
             ),
           holdWhenFull,

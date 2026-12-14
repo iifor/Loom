@@ -13,7 +13,7 @@ import {
   readPersistedState
 } from '../../persistence/persistence-test-harness'
 import { dropWorkspacesTheListingInvalidates } from '../../persistence/restoring-sessions/invalid-workspace-layout-purge'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { LoomRuntimeService } from '../loom-runtime'
 import type { RpcRequest } from '../rpc/core'
 import { RpcDispatcher } from '../rpc/dispatcher'
 import { FILE_METHODS } from '../rpc/methods/files/files'
@@ -23,13 +23,13 @@ import { WORKTREE_CATALOG_METHODS } from '../rpc/methods/workspaces/worktree-cat
 
 // Its runtime has no layout that binds the pane terminal.create starts, which only the window-owned path allows.
 vi.mock('../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 let sandbox: string
 
 beforeEach(async () => {
-  sandbox = await realpath(await mkdtemp(join(tmpdir(), 'orca-reopen-folder-')))
+  sandbox = await realpath(await mkdtemp(join(tmpdir(), 'loom-reopen-folder-')))
 })
 
 afterEach(async () => {
@@ -51,7 +51,7 @@ it.each(['desktop', 'runtime'])(
 
     const dataFile = join(sandbox, 'profile', 'data.json')
     const store = createSqliteTestStore(Store, { dataFile })
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoomRuntimeService(store)
     const dispatcher = new RpcDispatcher({
       runtime,
       methods: [...REPO_METHODS, ...FILE_METHODS, ...TERMINAL_METHODS, ...WORKTREE_CATALOG_METHODS]

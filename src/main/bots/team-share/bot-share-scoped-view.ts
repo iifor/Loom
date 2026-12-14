@@ -45,7 +45,7 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.agentChoices': (choices: HostBotAgentChoices) => Pick<HostBotAgentChoices, 'newChatAgents'>
   /** By session id: any chat of the shared agent. */
   'agentSession.subscribeStatus': (sessionId: string) => boolean
-  /** The protocol and capabilities a teammate's Orca checks; nothing of the owner's computer. */
+  /** The protocol and capabilities a teammate's Loom checks; nothing of the owner's computer. */
   'status.get': (status: RuntimeStatus) => RuntimeStatus
   /** The host account's Linear and GitHub links, without install links or other agents' ids. */
   'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState

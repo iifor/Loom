@@ -21,7 +21,7 @@ describe('RepoRefMaintenance pack-index admission', () => {
   })
 
   it('runs pack-index maintenance while agents are working, and defers pack-refs until idle', async () => {
-    tempDir = mkdtempSync(join(tmpdir(), 'orca-ref-maint-'))
+    tempDir = mkdtempSync(join(tmpdir(), 'loom-ref-maint-'))
     writeFileSync(join(tempDir, 'ref-a'), '0000000000000000000000000000000000000000\n')
     let agentsWorking = true
     let packIndexBusy = false
@@ -83,7 +83,7 @@ describe('RepoRefMaintenance pack-index admission', () => {
   })
 
   it('still runs pack-refs when the pack-index probe times out, and retries MIDX after the 30m failure cooldown', async () => {
-    tempDir = mkdtempSync(join(tmpdir(), 'orca-ref-maint-'))
+    tempDir = mkdtempSync(join(tmpdir(), 'loom-ref-maint-'))
     writeFileSync(join(tempDir, 'ref-a'), '0000000000000000000000000000000000000000\n')
     let packIndexCalls = 0
     let packRefsCalls = 0

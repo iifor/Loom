@@ -26,9 +26,9 @@ const file: OpenFile = {
 function setHost(stopped: boolean): void {
   useAppStore.setState({
     openFiles: [file],
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the hook reads only id and orcadDeployment.kind.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the hook reads only id and loomdDeployment.kind.
     runtimeEnvironments: [
-      { id: 'wsl-env', orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
+      { id: 'wsl-env', loomdDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
     ] as unknown as AppState['runtimeEnvironments'],
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the hook reads only state and distro.
     wslHostStatuses: (stopped

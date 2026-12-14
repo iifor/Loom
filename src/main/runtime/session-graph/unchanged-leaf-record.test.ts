@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../orca-runtime'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LoomRuntimeService } from '../loom-runtime'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimeSyncedLeaf } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeLeafRecord } from '../terminal/records/runtime-terminal-state-records'
 
@@ -16,17 +16,17 @@ const leafWith = (paneRuntimeId: number): RuntimeSyncedLeaf => ({
   ptyId: null
 })
 
-function installedLeaf(runtime: OrcaRuntimeService): RuntimeLeafRecord | undefined {
+function installedLeaf(runtime: LoomRuntimeService): RuntimeLeafRecord | undefined {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the runtime's installed records; no public seam lists them by key.
   const internals = runtime as unknown as { leaves: ReadonlyMap<string, RuntimeLeafRecord> }
   return internals.leaves.get(`${TAB_ID}::${LEAF_ID}`)
 }
 
 // Only the main-owned path keeps records across syncs.
-it.skipIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.skipIf(!LOOM_LAYOUT_OWNER_IS_MAIN)(
   'a record replaced under its key in a sync is never kept for the leaf it replaced',
   async () => {
-    const runtime = new OrcaRuntimeService()
+    const runtime = new LoomRuntimeService()
     runtime.attachWindow(1)
     const first = leafWith(1)
     const second = leafWith(2)

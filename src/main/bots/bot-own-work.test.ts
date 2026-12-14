@@ -24,7 +24,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-h
 const BOT = makeTestBot({ id: 'bot-1', folderWorkspaceId: 'home-1' })
 const alice: BotRequestAsker = {
   kind: 'person',
-  source: 'orca',
+  source: 'loom',
   userId: 'acct-alice',
   workspaceId: null,
   role: 'member'

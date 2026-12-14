@@ -6,8 +6,8 @@ import { collapseRepeatedReplyPrefixes } from '../../../orchestration/mailbox/re
 import type { AgentJournalRenderItem } from '../../journal/agent-session-journal-types'
 import {
   legacyAntigravityStepText,
-  stripAntigravityOrcaContextPrefix
-} from './antigravity-orca-context-prefix'
+  stripAntigravityLoomContextPrefix
+} from './antigravity-loom-context-prefix'
 
 const REQUEST_OPEN = '<USER_REQUEST>'
 const REQUEST_CLOSE = '</USER_REQUEST>'
@@ -27,7 +27,7 @@ const FOLLOW_UP =
   /^\[(?:Reply: |To give this worker more work: |Its follow-up .+ is running; to message it: |To start more work on .+: |To start a new worker: |To answer its sender: )/
 const ITEM_HINT = '[This worker was started for item '
 const PAYLOAD_PREFIX = '[Payload: '
-const TRUNCATION_MARKER = /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
+const TRUNCATION_MARKER = /\n\[Loom: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
 
 function trimBlankLines(lines: string[], start = 0, end = lines.length): string {
   while (start < end && !lines[start]!.trim()) {
@@ -43,7 +43,7 @@ const isNote = (line: string, prefix: string): boolean =>
   line.startsWith(prefix) && line.endsWith(']')
 
 const isMailPadding = (line: string): boolean =>
-  !line.trim() || isNote(line, '[Agent mail. ') || isNote(line, '[Orca: ')
+  !line.trim() || isNote(line, '[Agent mail. ') || isNote(line, '[Loom: ')
 
 const isMailBannerAt = (lines: string[], index: number): boolean =>
   Boolean(lines[index + 1]?.startsWith(SUBJECT_PREFIX)) && BANNER_HEADER.test(lines[index]!)
@@ -264,7 +264,7 @@ export function antigravityMailEchoDisplayText(
     return undefined
   }
   const afterOpen = normalized.slice(openIndex + REQUEST_OPEN.length).replace(/^(?:[ \t]*\n)+/, '')
-  const unwrapped = stripAntigravityOrcaContextPrefix(afterOpen)
+  const unwrapped = stripAntigravityLoomContextPrefix(afterOpen)
   const lines = unwrapped.split('\n')
   if (!isMailBannerAt(lines, 0)) {
     return undefined

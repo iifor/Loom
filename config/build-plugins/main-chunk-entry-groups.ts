@@ -18,7 +18,7 @@ export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
   'browser-extension-native-host-supervisor-entry',
   'computer-sidecar',
   'parcel-watcher-process-entry',
-  'orcad/orcad-local-serve-selection-entry'
+  'loomd/loomd-local-serve-selection-entry'
 ] as const
 
 export const UNPACKED_MAIN_ENTRY_NAMES = [
@@ -113,7 +113,7 @@ export const MAIN_LAZY_DOMAIN_RULES: readonly { chunk: string; pattern: RegExp }
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}remote`,
     pattern:
-      /\/src\/(?:main|shared)\/(?:ssh|wsl|orcad|managed-server|remote-runtime|mobile|ports|serve)\//
+      /\/src\/(?:main|shared)\/(?:ssh|wsl|loomd|managed-server|remote-runtime|mobile|ports|serve)\//
   },
   {
     chunk: `${PACKED_LAZY_CHUNK_PREFIX}workspace`,

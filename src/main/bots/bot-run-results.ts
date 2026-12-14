@@ -13,16 +13,16 @@ import {
 } from '../../shared/connectors/connector-cloud-contract'
 import { botTurnFor } from './bot-turn-for'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+  formatLoomSessionAddress,
+  isLoomSessionId
+} from '../../shared/agent-session/identity/loom-session-address'
 import { capAnswer } from '../connector-cloud/connector-snapshot'
 import type { ConnectorResult } from '../connector-cloud/connector-cloud-request'
 import type { ConnectorBotPostBody } from '../connector-cloud/connector-replies'
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
 import { missedItsThread, type AutomationLaunch } from '../automations/launch/automation-launch'
 import type { BotRunResults } from '../automations/bot-automation-launch'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import {
   alertBotCouldNotStart,
   BOT_COULD_NOT_FINISH_COPY,
@@ -40,7 +40,7 @@ import { ANSWERED_TOGETHER_NOTICE } from '../../shared/automations/history/autom
 import * as resultNote from './bot-run-result-note'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import { automationHome } from './bot-conversation-acts-for'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
+import { writeStructuredAgentSessionLoomNote } from '../native-chat/agent-session-wire/structured-agent-session-loom-note'
 import { resultPlaceValue } from '../automations/bot-automation-place-refs'
 import {
   botTurnStartFailureFlags,
@@ -48,32 +48,32 @@ import {
   type BotRunUnavailable,
   type BotTurnEnd
 } from './bot-run-turn-watch'
-import { orcaSignInServer } from './orca-sign-in-server'
+import { loomSignInServer } from './loom-sign-in-server'
 import {
   hostNotSignedIn,
-  orcaCloudNeedsSignIn,
+  loomCloudNeedsSignIn,
   serverSignInSteps,
-  type OrcaSignInServer
-} from '../../shared/bots/host-orca-sign-in'
+  type LoomSignInServer
+} from '../../shared/bots/host-loom-sign-in'
 
 export type BotRunCompletion = Awaited<NonNullable<AutomationLaunch['completion']>>
 
 export type BotRunDeliveryDependencies = BotOwnerNoticeDeps &
   resultNote.BotRunNoteDependencies & {
     sendToChat(bot: Bot, home: BotHomeOf, text: string, from: AgentMessageSource): Promise<unknown>
-    /** Null when Orca Cloud is not connected. */
+    /** Null when Loom Cloud is not connected. */
     postAsBot(
       bot: Bot,
       body: ConnectorBotPostBody
     ): Promise<ConnectorResult<ConnectorBotPostAnswer>> | null
-    /** This host is signed out of Orca, so nothing posts through Orca Cloud. */
+    /** This host is signed out of Loom, so nothing posts through Loom Cloud. */
     cloudSignedOut(): boolean
     /** This host's name when it is a headless server, whose signed-out note says how it signs in. */
-    signInServer?(): OrcaSignInServer
-    /** An Orca note in the run's own conversation, where its result shows. */
+    signInServer?(): LoomSignInServer
+    /** A Loom note in the run's own conversation, where its result shows. */
     noteToRun(sessionId: string, noteId: string, text: string): Promise<unknown>
     /** The bot's words in an event's thread through the run's own cloud conversation, linking no
-     *  chat; null when Orca Cloud is not connected. */
+     *  chat; null when Loom Cloud is not connected. */
     replyInThread(
       conversation: ConversationKey,
       replyId: string,
@@ -101,13 +101,13 @@ export type BotRunResult = {
 function runSender(sessionId: string, name: string): AgentMessageSource {
   return {
     kind: 'agent',
-    senders: isOrcaSessionId(sessionId)
+    senders: isLoomSessionId(sessionId)
       ? [
           {
             party: {
-              address: formatOrcaSessionAddress(sessionId),
+              address: formatLoomSessionAddress(sessionId),
               terminalHandle: null,
-              orcaSessionId: sessionId
+              loomSessionId: sessionId
             },
             name
           }
@@ -120,17 +120,17 @@ function runSender(sessionId: string, name: string): AgentMessageSource {
 const COPY = {
   failed: (outcome: string) => `The bot's turn ended without finishing (${outcome}).`,
   chatResult: (automation: string, message: string) => `Result of "${automation}":\n\n${message}`,
-  cloudOff: "Orca Cloud isn't connected, so the result wasn't posted.",
-  signedOut: (place: string, server: OrcaSignInServer, botName: string) => {
+  cloudOff: "Loom Cloud isn't connected, so the result wasn't posted.",
+  signedOut: (place: string, server: LoomSignInServer, botName: string) => {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
       ? `Not posted to ${place}. ${hostNotSignedIn(server)}. ${steps}`
-      : `Not posted to ${place}: this computer isn't signed in to Orca Cloud.`
+      : `Not posted to ${place}: this computer isn't signed in to Loom Cloud.`
   },
   postFailed: "The result couldn't be posted.",
   chatFailed: "The result couldn't be sent to the bot's Chat.",
   notInThread:
-    "Orca Cloud didn't link this event to a thread, so the result stayed in this run's conversation.",
+    "Loom Cloud didn't link this event to a thread, so the result stayed in this run's conversation.",
   backgroundTimedOut:
     'Background work did not finish within 30 minutes, so this run finished with its latest update.',
   unavailable: {
@@ -139,8 +139,8 @@ const COPY = {
     edited: "This run's message was edited in the Chat before it was sent, so no result was sent.",
     shared: ANSWERED_TOGETHER_NOTICE,
     unattributed:
-      "Orca couldn't tell which reply in the Chat was this run's, so no result was sent.",
-    unread: "Orca couldn't read how this run's turn ended, so no result was sent."
+      "Loom couldn't tell which reply in the Chat was this run's, so no result was sent.",
+    unread: "Loom couldn't read how this run's turn ended, so no result was sent."
   } satisfies Record<BotRunUnavailable, string>
 }
 
@@ -263,7 +263,7 @@ export async function deliverBotRunResult(
   return completed
 }
 
-// Why the result can't wake an Orca bot it mentions, said in the run where it shows.
+// Why the result can't wake a Loom bot it mentions, said in the run where it shows.
 async function noteNotices(
   deps: BotRunDeliveryDependencies,
   result: BotRunResult,
@@ -279,7 +279,7 @@ async function noteNotices(
     )
 }
 
-export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults {
+export function runtimeBotRunResults(runtime: LoomRuntimeService): BotRunResults {
   const chats = runtimeBotChats(runtime)
   return {
     watch: async () =>
@@ -304,10 +304,10 @@ export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults
           noteToChat: resultNote.runtimeNoteToChat(runtime, chats),
           homeOf: (bot, target) => automationHome(runtime, bot, target),
           postAsBot: (bot, body) => runtime.getConnectorCloud()?.postAsBot(bot.id, body) ?? null,
-          cloudSignedOut: () => orcaCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
-          signInServer: () => orcaSignInServer(runtime),
+          cloudSignedOut: () => loomCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
+          signInServer: () => loomSignInServer(runtime),
           noteToRun: async (sessionId, noteId, text) =>
-            writeStructuredAgentSessionOrcaNote(
+            writeStructuredAgentSessionLoomNote(
               await requireStructuredHost(runtime),
               sessionId,
               noteId,

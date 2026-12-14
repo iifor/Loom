@@ -28,7 +28,7 @@ const bashPath = resolvePosixTool('bash')
 const zshPath = resolvePosixTool('zsh')
 
 function runManagedLaunchCheck(shellPath: string, shellArgs: string[]): void {
-  const root = mkdtempSync(join(tmpdir(), 'orca-claude-shell-fn-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-claude-shell-fn-'))
   try {
     const binDir = join(root, 'bin')
     mkdirSync(binDir)
@@ -46,7 +46,7 @@ function runManagedLaunchCheck(shellPath: string, shellArgs: string[]): void {
         '#!/bin/sh',
         '{',
         '  printf "CONFIG=%s\\n" "${CLAUDE_CONFIG_DIR-<unset>}"',
-        '  printf "INJECTED=%s\\n" "${ORCA_CLAUDE_INJECTED_CONFIG_DIR-<unset>}"',
+        '  printf "INJECTED=%s\\n" "${LOOM_CLAUDE_INJECTED_CONFIG_DIR-<unset>}"',
         '  printf "OAUTH=%s\\n" "${CLAUDE_CODE_OAUTH_TOKEN-<unset>}"',
         '  printf "ARG=%s\\n" "$@"',
         `} > "${captureFile}"`,
@@ -80,7 +80,7 @@ function runManagedLaunchCheck(shellPath: string, shellArgs: string[]): void {
     ].join('\n')
 
     const run = spawnSync(shellPath, [...shellArgs, script], {
-      env: { HOME: root, PATH: binDir, ORCA_CLAUDE_PROFILE_POINTER: pointer },
+      env: { HOME: root, PATH: binDir, LOOM_CLAUDE_PROFILE_POINTER: pointer },
       encoding: 'utf8'
     })
     expect(run.status).toBe(0)
@@ -122,7 +122,7 @@ function runManagedLaunchCheck(shellPath: string, shellArgs: string[]): void {
         env: {
           HOME: root,
           PATH: binDir,
-          ORCA_CLAUDE_PROFILE_POINTER: pointer,
+          LOOM_CLAUDE_PROFILE_POINTER: pointer,
           CLAUDE_CODE_OAUTH_TOKEN: 'ambient-token'
         },
         encoding: 'utf8'

@@ -74,7 +74,7 @@ export function HostedReviewHeaderLink({
         aria-label={accessibleLabel}
         onClick={(e) => {
           e.stopPropagation()
-          // Keep review details in Orca’s Checks tab.
+          // Keep review details in Loom’s Checks tab.
           onOpenHostedReviewInChecks()
         }}
       >

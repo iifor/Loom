@@ -134,7 +134,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   Record<
     | (typeof ZOD_LIGHT_WORKER_ENTRY_NAMES)[number]
     | (typeof ZOD_ISOLATED_WORKER_ENTRY_NAMES)[number]
-    | 'orca-profiles/profile-index-store',
+    | 'loom-profiles/profile-index-store',
     number
   >
 > = {
@@ -143,7 +143,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   'foreign-sqlite-reader-entry': 1800 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
   'journal-sql-reader-entry': 2850 * 1024,
-  'orca-profiles/profile-index-store': 3000 * 1024
+  'loom-profiles/profile-index-store': 3000 * 1024
 }
 
 const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
@@ -164,7 +164,7 @@ const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export function createMainChunkBudgetGuardPlugin(): Plugin {
   return {
-    name: 'orca-main-chunk-budget-guard',
+    name: 'loom-main-chunk-budget-guard',
     buildStart(options: NormalizedInputOptions) {
       assertGuardedEntryNamesAreInputs(options.input)
     },

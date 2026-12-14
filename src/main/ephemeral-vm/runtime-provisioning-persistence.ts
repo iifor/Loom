@@ -41,7 +41,7 @@ export function beginEphemeralVmProvisioning(
   args: ProvisionEphemeralVmRuntimeArgs
 ): EphemeralVmWriteAhead {
   const writeAhead: EphemeralVmWriteAhead = {
-    instanceId: `orca-${randomUUID()}`,
+    instanceId: `loom-${randomUUID()}`,
     createdAt: args.now ?? Date.now(),
     launched: false
   }

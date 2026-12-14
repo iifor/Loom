@@ -8,7 +8,7 @@ import { registerMountedTerminalLeafCloser } from '@/components/terminal-pane/la
 
 // It reads tab writes back from the window store; with the switch on they go to main first.
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 const {
@@ -592,7 +592,7 @@ describe('executeAiVaultSessionDeleteWithTabClose', () => {
     expect(events).toEqual(['delete:1', 'close', 'wait', 'delete:2', 'close'])
   })
 
-  it('stops immediately on session-in-use when no open Orca surface owns the session', async () => {
+  it('stops immediately on session-in-use when no open Loom surface owns the session', async () => {
     const waitForRelease = vi.fn(async () => {})
     const requestDelete = vi.fn(async () => ({
       outcome: 'rejected' as const,

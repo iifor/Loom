@@ -9,7 +9,7 @@ import { DirectProviderChild } from './direct-provider-child'
 import { registerAgentProcess } from '../memory/agent-process-registry'
 import { noteRuntimeReleaseUser } from '../node-runtime/managed-runtime-release-users'
 import { spawnProviderProcess, type ProviderProcessSpawner } from './provider-process-spawn'
-import { RetryableProcessExitProof } from '@orca/process-host/retryable-process-exit-proof'
+import { RetryableProcessExitProof } from '@loom/process-host/retryable-process-exit-proof'
 import type { ProviderProcessLaunch } from './provider-process-launch'
 import { processEnvWithoutAgentSession } from '../../shared/agent-launch/startup/parent-agent-session-env'
 import {
@@ -197,7 +197,7 @@ export function spawnManagedProviderProcess(
   child.on('exit', onChildExit).on('error', onChildError).on('close', onChildClose)
   // Hosted launches publish their pid only once the agent host starts them.
   void awaitProviderChildSpawn(child).then(() => {
-    // A chat running Orca's copy holds that release until it exits.
+    // A chat running Loom's copy holds that release until it exits.
     void noteRuntimeReleaseUser([spec.command, ...spec.args], child.pid)
     if (child.pid !== undefined && !agentMemoryRetired && !child.numericIdentityRetired) {
       // A directly spawned owner keeps its pid until reaped, so its tree (what it still holds after the

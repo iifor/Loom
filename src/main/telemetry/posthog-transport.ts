@@ -5,7 +5,7 @@ import { getMainHttpClient } from '../network/http-client'
 import type { CommonProps, EventName } from '../../shared/telemetry/telemetry-event-classification'
 import { recordSharingAtLaunch, resolveConsent, type ConsentState } from './consent'
 import type { Store } from '../persistence/loading-store/store'
-import { onTeamCapabilitiesInvalidated } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { onTeamCapabilitiesInvalidated } from '../loom-profiles/cloud-auth/active-team-capabilities'
 
 const OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS = 1_000
 export const POSTHOG_FLUSH_AT = 20
@@ -24,7 +24,7 @@ export function buildCommonProps(
     os_release: osRelease(),
     install_id: installId,
     session_id: sid,
-    orca_channel: channel
+    loom_channel: channel
   }
 }
 

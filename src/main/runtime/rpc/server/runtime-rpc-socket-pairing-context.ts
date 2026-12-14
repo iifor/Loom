@@ -1,10 +1,10 @@
 import type { PairingRpcContext } from '../core'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
-import type { MobileRelayPairingProvider } from './runtime-rpc-pairing-types'
+import type { RelayPairingProvider } from './runtime-rpc-pairing-types'
 
 /** Relay pairing calls answer only for the socket that asked, so a phone can confirm only its own credential. */
 export function socketPairingRpcContext(
-  provider: MobileRelayPairingProvider | null,
+  provider: RelayPairingProvider | null,
   socket: AuthenticatedMobileSocket | undefined
 ): PairingRpcContext | undefined {
   if (!provider || !socket) {

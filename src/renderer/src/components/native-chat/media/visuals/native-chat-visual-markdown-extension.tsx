@@ -25,10 +25,10 @@ function placeholderAttributes(props: DivProps): {
   hook: unknown
 } {
   return {
-    nonce: 'data-orca-visual' in props ? props['data-orca-visual'] : undefined,
-    file: 'data-orca-visual-file' in props ? props['data-orca-visual-file'] : undefined,
-    title: 'data-orca-visual-title' in props ? props['data-orca-visual-title'] : undefined,
-    hook: 'data-orca-visual-hook' in props ? props['data-orca-visual-hook'] : undefined
+    nonce: 'data-loom-visual' in props ? props['data-loom-visual'] : undefined,
+    file: 'data-loom-visual-file' in props ? props['data-loom-visual-file'] : undefined,
+    title: 'data-loom-visual-title' in props ? props['data-loom-visual-title'] : undefined,
+    hook: 'data-loom-visual-hook' in props ? props['data-loom-visual-hook'] : undefined
   }
 }
 

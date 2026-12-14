@@ -8,14 +8,14 @@ import { botItemMakerCommentMail } from '../../../bots/bot-items-mail-text'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import type { BotItemCommentImage } from '../../../../shared/bots/bot-items'
 import type { RpcContext } from '../core'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import { sendItemRequest } from './bots-items-add'
 import type { BotItemWriter } from './bots-items-caller'
 import { botChatTakingMail } from './bots-chats'
 
 /** The item's original chat, required before a `--for` maker comments or admits files for it. */
 export async function requireMakerCommentChat(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   item: Pick<BotItemRecord, 'ownerBotId' | 'chatId' | 'number'>
 ): Promise<{ title: string | null; sessionId: string }> {
   const target = runtime.bots.list().find((bot) => bot.id === item.ownerBotId)
@@ -24,7 +24,7 @@ export async function requireMakerCommentChat(
     // Never another chat: the comment is about this one's work.
     throw new BotItemError(
       'item_closed',
-      `The chat item ${item.number} is in was closed, so nothing was sent. Ask ${target?.name ?? 'its bot'} with \`orca orchestration send --to bot:<name>\` instead.`
+      `The chat item ${item.number} is in was closed, so nothing was sent. Ask ${target?.name ?? 'its bot'} with \`loom orchestration send --to bot:<name>\` instead.`
     )
   }
   return chat
@@ -47,7 +47,7 @@ export async function commentAsMaker(
   const chat = validatedChat ?? (await requireMakerCommentChat(runtime, item))
   const sent = await sendItemRequest(context, {
     type: 'status',
-    to: `orca_session_id:${chat.sessionId}`,
+    to: `loom_session_id:${chat.sessionId}`,
     chatPicked: true,
     messageId: `msg_item_${randomUUID().replaceAll('-', '')}`,
     ...botItemMakerCommentMail(item, writer.bot.name, text, images)

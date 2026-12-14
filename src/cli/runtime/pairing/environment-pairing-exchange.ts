@@ -13,7 +13,7 @@ const STATUS_PROBE_TIMEOUT_MS = 5_000
 function pairingCodeRefused(): RuntimeClientError {
   return new RuntimeClientError(
     'unauthorized',
-    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orca pair`, or Settings → Remote Orca Servers in Orca) and run `orca environment add` again.'
+    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`loom pair`, or Settings → Remote Loom Servers in Loom) and run `loom environment add` again.'
   )
 }
 
@@ -26,13 +26,6 @@ export async function exchangeCliPairingCode(
   if (!offer) {
     // The store reports the invalid code.
     return pairingCode
-  }
-  // A phone's pairing is the phone app's alone; the host takes its calls as the person's.
-  if (offer.scope === 'mobile') {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      'This link grants mobile-only access. Generate a link for another Orca client.'
-    )
   }
   let status: RuntimeRpcResponse<RuntimeStatus>
   try {

@@ -387,7 +387,7 @@ describe('Antigravity in-turn background command handoff', () => {
           return { accepted: true as const }
         }
       },
-      sessionId: 'orca-session-1',
+      sessionId: 'loom-session-1',
       agent: 'antigravity',
       agentName: 'Antigravity',
       generation: 'gen-1',

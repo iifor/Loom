@@ -25,7 +25,7 @@ function canDenyReads(): boolean {
   if (process.platform !== 'win32') {
     return false
   }
-  const probeRoot = mkdtempSync(join(tmpdir(), 'orca-deny-probe-'))
+  const probeRoot = mkdtempSync(join(tmpdir(), 'loom-deny-probe-'))
   const probe = join(probeRoot, 'probe.json')
   try {
     writeFileSync(probe, '{}')
@@ -73,7 +73,7 @@ describeOnWindows('a secure store that exists but cannot be read', () => {
   let root: string
 
   beforeAll(() => {
-    root = mkdtempSync(join(tmpdir(), 'orca-unreadable-'))
+    root = mkdtempSync(join(tmpdir(), 'loom-unreadable-'))
   })
 
   afterAll(() => {
@@ -83,7 +83,7 @@ describeOnWindows('a secure store that exists but cannot be read', () => {
   it('does not regenerate the E2EE keypair, which would un-pair every device', async () => {
     const { loadOrCreateE2EEKeypair } = await import('./e2ee-keypair')
     const [, { E2EE_KEYPAIR_FILENAME }] = await Promise.all([
-      import('./mobile-pairing-files'),
+      import('./pairing-files'),
       import('../../../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file')
     ])
     const dir = join(root, 'e2ee')
@@ -105,7 +105,7 @@ describeOnWindows('a secure store that exists but cannot be read', () => {
 
   it('does not erase the device registry, which would revoke every paired token', async () => {
     const { DeviceRegistry } = await import('./device-registry')
-    const { DEVICE_REGISTRY_FILENAME } = await import('./mobile-pairing-files')
+    const { DEVICE_REGISTRY_FILENAME } = await import('./pairing-files')
     const dir = join(root, 'devices')
     mkdirSync(dir, { recursive: true })
     const filePath = join(dir, DEVICE_REGISTRY_FILENAME)

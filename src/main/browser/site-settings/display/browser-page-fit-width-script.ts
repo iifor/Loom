@@ -1,7 +1,7 @@
 import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from '../../../../shared/browser/site-settings/browser-site-permission'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
-// Clear of Electron's 999, extension worlds, and 1207-1209/1998/1999 already used in Orca.
+// Clear of Electron's 999, extension worlds, and 1207-1209/1998/1999 already used in Loom.
 const FIT_WIDTH_WORLD_ID = 1_210
 
 /**
@@ -10,7 +10,7 @@ const FIT_WIDTH_WORLD_ID = 1_210
  */
 function browserPageFitWidthScript(enabled: boolean, expectedSite: string | null): string {
   return `(() => {
-  const KEY = '__orcaFitWidth'
+  const KEY = '__loomFitWidth'
   if (${enabled}) {
     const p = location.protocol
     const site = p === 'file:' ? ${JSON.stringify(BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN)} : (p === 'http:' || p === 'https:') ? (location.hostname || null) : null

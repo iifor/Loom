@@ -13,7 +13,7 @@ import { dedupeTabOrder } from '../../../../../../shared/workspace-layout/tab-gr
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { emptySplitGroup, splitGroupEntries } from '../../../slices/tabs/tabs-group-actions'
 import { ownsGlobalSelection } from '../../../workspaces/selection/global-selection-owner'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   createSplitTerminalTabInLayoutOwner,
   recordCreatedTerminalTabInLayoutOwner,
@@ -237,7 +237,7 @@ export function createTerminalTabCreationActions(
           }
         })
         // Switch point: main writes the tab under these ids before any later command names it.
-        if (ORCA_LAYOUT_OWNER_IS_MAIN && recordInMain) {
+        if (LOOM_LAYOUT_OWNER_IS_MAIN && recordInMain) {
           recordCreatedTerminalTabInLayoutOwner(
             get(),
             terminalTabCreateCommand(get(), tab, resolvedAnchorId),
@@ -256,7 +256,7 @@ export function createTerminalTabCreationActions(
       }
       // Switch point: split-with-new-terminal waits for main's frame instead of drawing ahead.
       if (
-        ORCA_LAYOUT_OWNER_IS_MAIN &&
+        LOOM_LAYOUT_OWNER_IS_MAIN &&
         split &&
         splitGroupId &&
         canCreateSplitTabMainFirst(options)

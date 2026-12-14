@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { captureOrchestrationTerminalCandidates } from './orchestration-terminal-candidates'
 import {
   mintAgentStatusFleetEvidence,
@@ -6,7 +6,7 @@ import {
 } from '../../../ipc/agent-hooks/agent-status-ipc-boundary'
 import { readAgentOrchestrationProjectionRecords } from '../addressing/orchestration-fleet-agent-status-snapshot'
 import type { RuntimeAgentOrchestrationDependencies } from './runtime-agent-orchestration-projection'
-import { OrcaRuntimeWithPersonSessionTabWrites } from '../../session-tabs/person/person-session-tab-writes'
+import { LoomRuntimeWithPersonSessionTabWrites } from '../../session-tabs/person/person-session-tab-writes'
 import type { ForegroundShellProbe } from '../mailbox/routing/mailbox-delivery-target'
 import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type {
@@ -14,7 +14,7 @@ import type {
   TerminalIdentityReadContext
 } from '../../terminal/query/terminal-identity-read-context'
 
-export abstract class OrcaRuntimeWithAgentOrchestrationDependencies extends OrcaRuntimeWithPersonSessionTabWrites {
+export abstract class LoomRuntimeWithAgentOrchestrationDependencies extends LoomRuntimeWithPersonSessionTabWrites {
   abstract retrySleptMailboxWakes(): void
   /** Whether a shell, not the pane's agent, is in front; see OrchestrationMailboxDeliveryTarget. */
   protected abstract mailForegroundShellProbe(ptyId: string): ForegroundShellProbe | null
@@ -79,7 +79,7 @@ export abstract class OrcaRuntimeWithAgentOrchestrationDependencies extends Orca
           leafKey: (tab, leaf) => this.getLeafKey(tab, leaf),
           leavesForId: (id) => this.terminalIdentity.paneCandidates.leavesForId(id),
           capturePaneOf: () => this.captureTerminalPaneReader(),
-          ...(!ORCA_LAYOUT_OWNER_IS_MAIN
+          ...(!LOOM_LAYOUT_OWNER_IS_MAIN
             ? {
                 ptysForPane: (pane: string) =>
                   this.terminalIdentity.paneCandidates.ptysForPane(pane),

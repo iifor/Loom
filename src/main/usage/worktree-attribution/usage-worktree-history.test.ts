@@ -41,9 +41,9 @@ afterEach(() => {
 })
 
 function makeHistoryFile(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-worktree-history-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-worktree-history-'))
   roots.push(dir)
-  return join(dir, 'orca-usage-worktree-history.json')
+  return join(dir, 'loom-usage-worktree-history.json')
 }
 
 describe('UsageWorktreeHistory', () => {

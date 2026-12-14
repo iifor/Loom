@@ -3,9 +3,9 @@ import { normalizePersistedMobileClientTabSelections } from '../../../runtime/cl
 import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
-import { normalizeOrcadMigrationEvictedReceipts } from '../../../../shared/orcad-migration/orcad-migration-evicted-receipts'
-import { normalizeOrcadMigrationImportReceipts } from '../../../../shared/orcad-migration/orcad-migration-manifest-validation'
-import { normalizeOrcadMigrationStagedCatalogs } from '../../../../shared/orcad-migration/orcad-migration-staged-catalog-validation'
+import { normalizeLoomdMigrationEvictedReceipts } from '../../../../shared/loomd-migration/loomd-migration-evicted-receipts'
+import { normalizeLoomdMigrationImportReceipts } from '../../../../shared/loomd-migration/loomd-migration-manifest-validation'
+import { normalizeLoomdMigrationStagedCatalogs } from '../../../../shared/loomd-migration/loomd-migration-staged-catalog-validation'
 import { normalizeWorkspaceLineageByChildKey } from '../../applying-settings/ui-interaction-merge'
 import { dropInferredParentsOverFolderParents } from '../workspace-lineage/folder-parent-lineage-persistence'
 import { normalizeCrossStoreLineageByChildKey } from '../../../../shared/worktree/lineage/cross-store-lineage-records'
@@ -26,7 +26,7 @@ import {
   normalizeLegacyPaneKeyAliasEntries,
   normalizeMigrationUnsupportedPtyEntries
 } from '../../restoring-sessions/pane-alias-normalization'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loom-profiles/persisted-state-types'
 import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import type { PreparedLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeLoadedGlobalSettings } from './normalize-loaded-global-settings'
@@ -210,14 +210,14 @@ export function normalizeLoadedProfileState(
               }
             : {})
         }),
-    orcadMigrationImportReceipts: normalizeOrcadMigrationImportReceipts(
-      parsed.orcadMigrationImportReceipts
+    loomdMigrationImportReceipts: normalizeLoomdMigrationImportReceipts(
+      parsed.loomdMigrationImportReceipts
     ),
-    orcadMigrationEvictedReceipts: normalizeOrcadMigrationEvictedReceipts(
-      parsed.orcadMigrationEvictedReceipts
+    loomdMigrationEvictedReceipts: normalizeLoomdMigrationEvictedReceipts(
+      parsed.loomdMigrationEvictedReceipts
     ),
-    orcadMigrationStagedCatalogs: normalizeOrcadMigrationStagedCatalogs(
-      parsed.orcadMigrationStagedCatalogs
+    loomdMigrationStagedCatalogs: normalizeLoomdMigrationStagedCatalogs(
+      parsed.loomdMigrationStagedCatalogs
     ),
     onboarding: normalizedOnboarding
   }

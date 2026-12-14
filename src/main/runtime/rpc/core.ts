@@ -1,14 +1,9 @@
-import type {
-  DelegatedPhoneServerOfferParams,
-  DelegatedPhoneServerOfferResult
-} from '../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
-import type { PairedDesktopMobileOffersRpcContext } from '../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import type { DeclareOrcaAccountParams } from '../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
+import type { DeclareLoomAccountParams } from '../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 import type { RuntimeClientCapabilities } from './callers/runtime-client-capabilities'
 import type { ZodType } from 'zod'
 import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { TerminalStreamFrame } from '../../../shared/terminal/stream/terminal-stream-protocol'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { LoomRuntimeService } from '../loom-runtime'
 import type { RelayPhoneReader } from '../mobile-desktop-relay/mobile-relay-host-rows-announcer'
 import type { OrchestrationCompatibilityCallerAuthority } from '../orchestration/terminal-authority/orchestration-compatibility-authority'
 import type { StructuredAgentCliSourceEvidence } from '../../native-chat/conversation-adoption/structured-agent-cli-source'
@@ -26,18 +21,18 @@ import type {
   RelayHostWorktreesOptions
 } from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
 import type {
-  DelegatedPhone,
-  DelegatedMobileDeviceSyncResult
-} from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
+  DelegatedClient,
+  DelegatedRuntimeDeviceSyncResult
+} from '../../../shared/remote-runtime/pairing/delegated-runtime-device-contract'
 import type { OrchestrationCompatibilityEvidence } from '../../../shared/orchestration/orchestration-compatibility-evidence'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import type { RpcCallerIdentity } from './callers/rpc-caller-identity'
-import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
+import type { LoomdPeerDesktopsResult } from '../../../shared/remote-runtime/loomd-lifecycle/loomd-peer-desktops-contract'
 import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
 import type { RpcMethodShare } from '../../../shared/bots/bot-share-rpc-methods'
-import type { OrcadFeatureRequirement } from './startup/orcad-readiness'
+import type { LoomdFeatureRequirement } from './startup/loomd-readiness'
 import {
   runsOrchestrationAccessCheck,
   type OrchestrationMethodAccessDeclaration
@@ -63,13 +58,13 @@ import type {
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
-  /** A paired desktop's claimed Orca account; ignored for any other device. */
-  declareOrcaAccount(
-    account: DeclareOrcaAccountParams['account'],
-    clientInstanceId?: DeclareOrcaAccountParams['clientInstanceId']
+  /** A paired desktop's claimed Loom account; ignored for any other device. */
+  declareLoomAccount(
+    account: DeclareLoomAccountParams['account'],
+    clientInstanceId?: DeclareLoomAccountParams['clientInstanceId']
   ): void
   /** What this connection declared, so desktops sharing one paired row each name their own. */
-  orcaAccount(): DeclareOrcaAccountParams['account']
+  loomAccount(): DeclareLoomAccountParams['account']
   /** The desktop installation this connection declared, if any. */
   clientInstanceId(): string | undefined
 }
@@ -123,7 +118,7 @@ export type RpcRequest = {
   params?: unknown
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  // Untrusted wire input; only a paired Orca's runtime pairing admits it (orchestration-peer-caller).
+  // Untrusted wire input; only a paired Loom's runtime pairing admits it (orchestration-peer-caller).
   orchestrationPeerRun?: unknown
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
@@ -146,7 +141,7 @@ export type LegacyCoordinatorAuthorityProof = Readonly<{
 }>
 
 export type RpcContext = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   // Release long-poll handlers immediately when the client disconnects.
   signal?: AbortSignal
   // Cleanup is socket-scoped so sibling sockets sharing a device token survive.
@@ -201,7 +196,7 @@ export type RpcContext = {
   replayedMutationReceipt?: unknown
   // Compare declared Run handles against request attestation.
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
-  // Resolved once at dispatch from a session's environment or a paired Orca's pairing; it wins.
+  // Resolved once at dispatch from a session's environment or a paired Loom's pairing; it wins.
   orchestrationCaller?: OrchestrationEntryCaller
   // Only the trusted compatibility router sets this; params cannot bypass Run consumer binding.
   legacyCoordinatorRunId?: string
@@ -231,24 +226,18 @@ export type RpcContext = {
   }
   // Authenticated runtime devices see which other desktops share this server.
   peerDesktops?: {
-    list(callerClientInstanceId?: string): OrcadPeerDesktopsResult
+    list(callerClientInstanceId?: string): LoomdPeerDesktopsResult
     /** Tags this socket with the caller's installation until it closes. */
     declare(clientInstanceId: string): void
   }
   // Authenticated runtime devices manage the phones of the installation they name. A claim is enough:
   // the same device can already open a terminal here and revoke any device as this host's owner.
-  delegatedMobileDevices?: {
+  delegatedRuntimeDevices?: {
     sync(
-      phones: readonly DelegatedPhone[],
+      phones: readonly DelegatedClient[],
       clientInstanceId?: string
-    ): DelegatedMobileDeviceSyncResult
+    ): DelegatedRuntimeDeviceSyncResult
   }
-  // A desktop-relayed phone row only: a pairing of the phone's own with this host, chained to that row.
-  delegatedPhoneServerOffers?: {
-    create(params: DelegatedPhoneServerOfferParams): Promise<DelegatedPhoneServerOfferResult>
-  }
-  // A top-level runtime-paired desktop only: mint phone offers on this host and manage phones it added.
-  pairedDesktopMobileOffers?: PairedDesktopMobileOffersRpcContext
   // Binary terminal transport is absent on Unix and non-E2EE WebSocket paths.
   sendBinary?: RpcBinarySender
   // Register only handler-owned stream ids; binary frames arrive outside JSON-RPC.
@@ -275,8 +264,8 @@ export type RpcTypedMethod<TName extends string, TSchema extends ZodType | null,
   // And whether a shared agent's teammate may call it, and under which check.
   readonly share: RpcMethodShare
   readonly params: TSchema
-  // Startup phases this method needs; the dispatcher waits for them, bounded (orcad only).
-  readonly requires?: OrcadFeatureRequirement<RpcParsedParams<TSchema>>
+  // Startup phases this method needs; the dispatcher waits for them, bounded (loomd only).
+  readonly requires?: LoomdFeatureRequirement<RpcParsedParams<TSchema>>
   /** Set only by defineLayoutWriteMethod. */
   readonly answersLayoutWrite?: true
   readonly handler: (params: RpcParsedParams<TSchema>, ctx: RpcContext) => TResult
@@ -296,7 +285,7 @@ export type RpcTypedStreamingMethod<TName extends string, TSchema extends ZodTyp
   readonly permission: RpcMethodPermission
   readonly share: RpcMethodShare
   readonly params: TSchema
-  readonly requires?: OrcadFeatureRequirement<RpcParsedParams<TSchema>>
+  readonly requires?: LoomdFeatureRequirement<RpcParsedParams<TSchema>>
   readonly stream: true
   readonly handler: (
     params: RpcParsedParams<TSchema>,
@@ -316,7 +305,7 @@ type RpcMethodWithParams<P> = {
   readonly permission: RpcMethodPermission
   readonly share: RpcMethodShare
   readonly params: ZodType | null
-  readonly requires?: OrcadFeatureRequirement<P>
+  readonly requires?: LoomdFeatureRequirement<P>
   // Set only by defineOrchestrationMethod, whose checked handler the registry requires.
   readonly orchestrationAccess?: OrchestrationMethodAccessDeclaration
   readonly answersLayoutWrite?: true
@@ -328,7 +317,7 @@ type RpcStreamingMethodWithParams<P> = {
   readonly permission: RpcMethodPermission
   readonly share: RpcMethodShare
   readonly params: ZodType | null
-  readonly requires?: OrcadFeatureRequirement<P>
+  readonly requires?: LoomdFeatureRequirement<P>
   readonly orchestrationAccess?: OrchestrationMethodAccessDeclaration
   readonly stream: true
   readonly handler: (params: P, ctx: RpcContext, emit: (result: unknown) => void) => Promise<void>

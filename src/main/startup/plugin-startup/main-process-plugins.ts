@@ -40,8 +40,8 @@ import { PluginStatusBarState } from '../../plugins/status-bar/plugin-status-bar
 import { createDesktopPluginAppearance } from '../../plugins/appearance/desktop-plugin-appearance'
 import { bindPluginEditorTypography } from '../../plugins/appearance/plugin-editor-typography'
 import { bindDesktopPluginNotices } from './desktop-plugin-notices'
-import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/orca-profiles/orca-cloud-team-policy'
+import { getActiveTeamCapabilities } from '../../loom-profiles/cloud-auth/active-team-capabilities'
+import { LOOM_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/loom-profiles/loom-cloud-team-policy'
 import { watchTeamPluginPolicy } from './team-plugin-policy-reconciliation'
 import {
   findTeamPluginBlock,
@@ -68,7 +68,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
     isFetchAllowed: () =>
       store.getSettings().pluginSystemEnabled === true &&
-      (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
+      (app.isPackaged || process.env.LOOM_PLUGIN_INSTALL_STATS === '1')
   })
   core.pluginInstallStatsService.onChanged(() => {
     for (const window of BrowserWindow.getAllWindows()) {
@@ -123,7 +123,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     // plugin code path runs at all.
     isPluginSystemEnabled: () =>
       store.getSettings().pluginSystemEnabled === true &&
-      getActiveTeamCapabilities()?.flags[ORCA_CLOUD_TEAM_POLICY_FLAGS.plugins] !== false,
+      getActiveTeamCapabilities()?.flags[LOOM_CLOUD_TEAM_POLICY_FLAGS.plugins] !== false,
     getDisabledPlugins: () => normalizePluginIdList(store.getSettings().disabledPlugins),
     getRequiredPlugins: getRequiredTeamPlugins,
     getCatalogManagingTeams: (source) =>
@@ -160,7 +160,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   core.pluginAutoUpdater = pluginAutoUpdater
   core.pluginUpdateReviewNotices = { take: () => pluginAutoUpdater.takeReviewNotices() }
   // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-  const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
+  const autoUpdateScheduled = app.isPackaged || process.env.LOOM_PLUGIN_AUTO_UPDATE === '1'
   const syncPluginAutoUpdate = (runNow: boolean): void => {
     if (!autoUpdateScheduled) {
       return

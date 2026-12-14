@@ -7,7 +7,7 @@ export function paneEnv(team: AgentTeam, fakePaneId: string): Record<string, str
   return {
     ...team.baseEnv,
     TMUX_PANE: fakePaneId,
-    ORCA_AGENT_TEAMS_LEADER_PANE: team.leaderPane
+    LOOM_AGENT_TEAMS_LEADER_PANE: team.leaderPane
   }
 }
 
@@ -22,7 +22,7 @@ export function resolveSplitTarget(
       direction: 'horizontal'
     }
   }
-  // tmux -h means left/right; Orca names the vertical divider.
+  // tmux -h means left/right; Loom names the vertical divider.
   return { pane: targetPane, direction: horizontal ? 'vertical' : 'horizontal' }
 }
 

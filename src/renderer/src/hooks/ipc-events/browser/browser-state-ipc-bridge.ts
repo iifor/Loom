@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   acceptBrowserGuestMetadata,
   clearBrowserGuestMetadata
@@ -133,7 +133,7 @@ export function registerBrowserStateIpcBridge(
       const tabId = page?.workspaceId
       if (tabId && store.browserAudioMutedTabIds[tabId]) {
         void window.api.browser.setPageAudioMuted(
-          ORCA_LAYOUT_OWNER_IS_MAIN
+          LOOM_LAYOUT_OWNER_IS_MAIN
             ? {
                 browserPageId,
                 muted: true,
@@ -273,7 +273,7 @@ export function registerBrowserStateIpcBridge(
   )
   unsubs.push(
     // Why no runtime guard: only guests in this process ask, so SSH-routed pages in a server-owned workspace open here too.
-    window.api.browser.onOpenLinkInOrcaTab(({ browserPageId, url, activate }) => {
+    window.api.browser.onOpenLinkInLoomTab(({ browserPageId, url, activate }) => {
       const store = useAppStore.getState()
       const sourcePage = Object.values(store.browserPagesByWorkspace)
         .flat()

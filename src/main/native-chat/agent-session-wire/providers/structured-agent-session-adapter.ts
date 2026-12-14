@@ -86,7 +86,7 @@ export type StructuredAgentSessionCommandRun = {
   running: AgentJournalTurnItem
   /** Only agents declaring `compactInstructions` receive this. */
   instructions?: string
-  /** Orca compacts an idle chat on its own. */
+  /** Loom compacts an idle chat on its own. */
   idle?: true
 }
 
@@ -123,8 +123,8 @@ export type StructuredAgentSessionEndedEvent = {
   /** Absent means provider exit without extra detail; host faults retain their own classification. */
   failure?: SubmissionRejectionFact
   cause: 'unexpected-exit' | 'requested-close'
-  /** An unexpected exit Orca caused by stopping the agent after its own failure; log only. */
-  closedByOrca?: true
+  /** An unexpected exit Loom caused by stopping the agent after its own failure; log only. */
+  closedByLoom?: true
   deathEvidenceKind?: 'kill-delivered'
   /** Relay connection dropped before exit was observed; exit was not proven from the agent itself. */
   outcomeLost?: true

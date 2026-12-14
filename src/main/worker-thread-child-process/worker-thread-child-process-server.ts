@@ -2,9 +2,9 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import {
   nativeExecutableResolver,
   type NativeExecutableSelection
-} from '@orca/process-host/native-executable-resolution'
-import { createPosixGroupTermination } from '@orca/process-host/posix-group-termination'
-import { spawnProcess } from '@orca/process-host'
+} from '@loom/process-host/native-executable-resolution'
+import { createPosixGroupTermination } from '@loom/process-host/posix-group-termination'
+import { spawnProcess } from '@loom/process-host'
 import {
   isWindowsProcessStartTimeAvailable,
   readWindowsProcessCreationTime

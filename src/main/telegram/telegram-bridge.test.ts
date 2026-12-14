@@ -548,7 +548,7 @@ describe('TelegramBridge', () => {
     expect(onRetryAfter).toHaveBeenCalledWith(15_000)
   })
 
-  it('masks raisedBy=orca prompts in groups, enforces owner-only approvals, and delivers scheduled replies', async () => {
+  it('masks raisedBy=loom prompts in groups, enforces owner-only approvals, and delivers scheduled replies', async () => {
     const { fake, stateStore, client, bot, router } = await createHarness()
     let watchListener: ((e: ConversationEvent | ConversationSnapshot) => void) | null = null
     const answerSpy = vi.fn(async () => ({ outcome: 'accepted' as const }))
@@ -573,7 +573,7 @@ describe('TelegramBridge', () => {
     })
     bridge.startWatching()
 
-    // Group prompt raised by Orca masks sensitive tool/summary details.
+    // Group prompt raised by Loom masks sensitive tool/summary details.
     watchListener!({
       kind: 'prompt',
       conversation: { source: 'telegram', externalId: 'telegram:100001001:-100500:chain:1' },
@@ -581,17 +581,17 @@ describe('TelegramBridge', () => {
       paneKey: 'pane-1',
       prompt: {
         kind: 'approval',
-        promptId: 'prompt-orca',
+        promptId: 'prompt-loom',
         tool: 'bash',
         summary: 'SECRET_TOKEN_CMD',
-        raisedBy: 'orca',
+        raisedBy: 'loom',
         options: [{ id: 'allow', label: 'PRIVATE_PROJECT_NAME' }]
       }
     })
     await vi.waitFor(() => {
       expect(
         fake.recordedCalls.some(
-          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Orca.'
+          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Loom.'
         )
       ).toBe(true)
     })

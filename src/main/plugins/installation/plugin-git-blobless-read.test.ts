@@ -11,7 +11,7 @@ const SHIM = join(__dirname, '../catalog/plugin-private-marketplace-ssh-shim.cjs
 const ENV_KEYS = [
   'GIT_SSH_COMMAND',
   'GIT_SSH_VARIANT',
-  'ORCA_TEST_SSH_REPOSITORIES',
+  'LOOM_TEST_SSH_REPOSITORIES',
   'GIT_CONFIG_COUNT',
   'GIT_CONFIG_KEY_0',
   'GIT_CONFIG_VALUE_0'
@@ -21,17 +21,17 @@ let root: string
 let objects: { small: string; large: string }
 const savedEnv = new Map<string, string | undefined>()
 
-/** Serves a local repository over `ssh://orca.test/catalog.git`; the variant picks the protocol. */
+/** Serves a local repository over `ssh://loom.test/catalog.git`; the variant picks the protocol. */
 function serveOverSsh(variant: 'ssh' | 'simple'): void {
   const node = process.execPath.replaceAll('\\', '/')
   process.env.GIT_SSH_COMMAND = `"${node}" "${SHIM.replaceAll('\\', '/')}"`
   // Why: only the `ssh` variant forwards GIT_PROTOCOL, so `simple` leaves the server on protocol v0.
   process.env.GIT_SSH_VARIANT = variant
-  process.env.ORCA_TEST_SSH_REPOSITORIES = JSON.stringify({ '/catalog.git': join(root, 'server') })
+  process.env.LOOM_TEST_SSH_REPOSITORIES = JSON.stringify({ '/catalog.git': join(root, 'server') })
 }
 
 const BLOBLESS_INPUT = {
-  url: 'ssh://git@orca.test/catalog.git',
+  url: 'ssh://git@loom.test/catalog.git',
   ref: '',
   maxDownloadBytes: 64 * 1024 * 1024,
   blobless: true
@@ -60,7 +60,7 @@ describe('blobless plugin Git reads', () => {
     for (const key of ENV_KEYS) {
       savedEnv.set(key, process.env[key])
     }
-    root = await mkdtemp(join(tmpdir(), 'orca-blobless-read-'))
+    root = await mkdtemp(join(tmpdir(), 'loom-blobless-read-'))
     const server = join(root, 'server')
     const git = (...args: string[]): string =>
       execFileSync('git', ['-C', server, ...args], { encoding: 'utf8' }).trim()
@@ -177,12 +177,12 @@ describe('blobless plugin Git reads', () => {
   })
 
   it('reads blobless only when insteadOf leaves the URL on HTTPS', async () => {
-    const url = 'https://orca.test/catalog.git'
+    const url = 'https://loom.test/catalog.git'
     expect(await pluginGitUrlResolvesToHttps(url)).toBe(true)
 
     process.env.GIT_CONFIG_COUNT = '1'
-    process.env.GIT_CONFIG_KEY_0 = 'url.ssh://git@orca.test/.insteadOf'
-    process.env.GIT_CONFIG_VALUE_0 = 'https://orca.test/'
+    process.env.GIT_CONFIG_KEY_0 = 'url.ssh://git@loom.test/.insteadOf'
+    process.env.GIT_CONFIG_VALUE_0 = 'https://loom.test/'
 
     expect(await pluginGitUrlResolvesToHttps(url)).toBe(false)
   })

@@ -29,7 +29,7 @@ const attachments = new Map<string, Attach>()
 const privateNavigations = createKagiPrivateNavigationQueue()
 export const guestLoads = new WeakMap<Electron.WebContents, Promise<void>>()
 let generation = 0
-const MARKER = 'data:text/html,orca-browser-attach-'
+const MARKER = 'data:text/html,loom-browser-attach-'
 let admittedAttach: Attach | null = null
 
 export function prepareBrowserPageAttach(

@@ -8,7 +8,7 @@ import { dispatchReportMailbox } from '../../../../../orchestration/workers/repo
 import { reportFailedWorkerStart } from '../../../../../orchestration/workers/turn-stops/failed-worker-start-report'
 import { settleRestartCutStart } from '../../../../../orchestration/workers/turn-stops/awaiting-worker-start-report'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../loom-runtime'
 import { GitCommandTimeoutError } from '../../../../../../../shared/git/commands/git-command-timeout'
 import { failWorkerStartWithReceipt } from './worker-start-receipt'
 import { TerminalHostCapError } from '../../../../../../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
@@ -53,7 +53,7 @@ describe('a worker start cut before its agent ran', () => {
   }
 
   function failStart(dispatchId: string, taskId: string, error: unknown) {
-    const runtime = stub<OrcaRuntimeService>({
+    const runtime = stub<LoomRuntimeService>({
       notifyMessageArrived: () => {},
       reportUnconfirmedWorkerStart: async () => {}
     })
@@ -122,9 +122,9 @@ describe('a worker start cut before its agent ran', () => {
       state: 'failed',
       blockedReason: 'terminal_host_cap',
       lastError: expect.stringContaining(
-        "Orca refused the worker's terminal because this host is at its terminal limit (256 of 256 terminals in use)."
+        "Loom refused the worker's terminal because this host is at its terminal limit (256 of 256 terminals in use)."
       ),
-      nextCommands: ['orca orchestration worker-list --terminal-state reclaimable --json']
+      nextCommands: ['loom orchestration worker-list --terminal-state reclaimable --json']
     })
     const mailbox = dispatchReportMailbox(db, db.getDispatchContextById(dispatch.id)!)
     const told = db
@@ -132,7 +132,7 @@ describe('a worker start cut before its agent ran', () => {
       .find((message) => message.payload?.includes(dispatch.id))
     expect(told?.subject).toBe("Worker couldn't start")
     expect(told?.body).toContain(
-      `couldn't start task "work" (${dispatch.task_id}): Orca refused the worker's terminal because this host is at its terminal limit (256 of 256 terminals in use).`
+      `couldn't start task "work" (${dispatch.task_id}): Loom refused the worker's terminal because this host is at its terminal limit (256 of 256 terminals in use).`
     )
     expect(told?.body).toContain('`orchestration worker-release --dispatch <dispatch_id>`')
     expect(told?.body).not.toMatch(/lost|gone/)
@@ -201,7 +201,7 @@ describe('a worker start cut before its agent ran', () => {
     const failed = settleRestartCutStart(db, dispatch.id, runtime as never)
     expect(failed?.state).toBe('failed')
     expect(failed?.last_error).toBe(
-      'Orca restarted while its Setup was still running, so it never sent its brief.'
+      'Loom restarted while its Setup was still running, so it never sent its brief.'
     )
     await vi.waitFor(() => expect(closedChats).toEqual(['chat-session-1']))
   })

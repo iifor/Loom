@@ -8,7 +8,7 @@ import type {
 } from '../core'
 import { reportAgentShareFailure } from '../../../telemetry/agent-share-failure'
 import { errorResponse } from '../responses/rpc-response'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import { orchestrationMigrationFence } from '../orchestration/compatibility/orchestration-contract-fence'
 import { managedAuthRpcFence } from './managed-auth-rpc-fence'
 import { runtimeSourceFence } from './runtime-source-admission'
@@ -46,7 +46,7 @@ const HOST_WINDOW_REFUSAL =
   "A teammate's pages and navigation stay on their own computer, never on the host's window."
 
 type RpcRequestAdmissionDeps = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   registry: RpcRegistry
   meta: RpcEnvelopeMeta
   pinnedCallerScope?: RpcCallerScope

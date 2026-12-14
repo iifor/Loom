@@ -1,4 +1,4 @@
-// Perf contract (switch-on perf SP1): cold start with ORCA_LAYOUT_OWNER=main previously reloaded
+// Perf contract (switch-on perf SP1): cold start with LOOM_LAYOUT_OWNER=main previously reloaded
 // the full workspace layout (including saveWorkspaceLayout + diffStoredSession) once per chat tab
 // in agent-session-tab-layout.ts and once per workspace in TerminalSurfaceIndex.sessionTabsOf,
 // blocking main for 307-317 s at ~1,900 workspaces (chats x workspaces). Startup chat restore,
@@ -10,7 +10,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import type * as LoadModule from '../../../../shared/workspace-layout/persistence/workspace-layout-load'
 import type * as ReportModule from '../../../../shared/workspace-layout/persistence/workspace-layout-load-report'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -29,7 +29,7 @@ const counts = vi.hoisted(() => ({
 }))
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 vi.mock(

@@ -10,9 +10,9 @@ afterEach(() => {
 })
 
 async function runRmAgainstKeptHost(kept: RuntimeWorktreeRemoveResult, json: boolean) {
-  // Run outside any Orca terminal so the own-terminal refusal makes no lookups.
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', '')
-  vi.stubEnv('ORCA_PANE_KEY', '')
+  // Run outside any Loom terminal so the own-terminal refusal makes no lookups.
+  vi.stubEnv('LOOM_TERMINAL_HANDLE', '')
+  vi.stubEnv('LOOM_PANE_KEY', '')
   vi.spyOn(RuntimeClient.prototype, 'call').mockImplementation(async (method) => {
     const result =
       method === 'worktree.show'
@@ -48,5 +48,5 @@ it('says why worktree rm kept the workspace when Git could not be checked', asyn
   )
 
   expect(process.exitCode).toBe(1)
-  expect(output).toBe("removed: false\nCouldn't check with Git, so Orca kept the workspace.")
+  expect(output).toBe("removed: false\nCouldn't check with Git, so Loom kept the workspace.")
 })

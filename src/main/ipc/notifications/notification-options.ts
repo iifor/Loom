@@ -47,8 +47,8 @@ export function buildNotificationOptions(
 
   if (args.source === 'test') {
     return {
-      title: translate('notifications.test.title', 'Orca notifications are on'),
-      body: translate('notifications.test.body', 'This is a test notification from Orca.')
+      title: translate('notifications.test.title', 'Loom notifications are on'),
+      body: translate('notifications.test.body', 'This is a test notification from Loom.')
     }
   }
 
@@ -280,7 +280,7 @@ function agentFailureSentence(
   const hostName =
     (fact.kind === 'startFailed' || fact.kind === 'restartFailed') && fact.refusal
       ? args.executionHost
-        ? translate('components.native-chat.notices.orcaStopUnnamedServer', 'the remote server')
+        ? translate('components.native-chat.notices.loomStopUnnamedServer', 'the remote server')
         : translate('components.native-chat.receipt.thisComputer', 'this computer')
       : undefined
   const text = agentSessionFailureSentence(

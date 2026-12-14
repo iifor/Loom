@@ -2,7 +2,7 @@
 // held as where it sits beside saved groups, and placed again on load the way it was first placed.
 
 import { withGroupBeside } from '../commands/workspace-layout-empty-group-commands'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { removeGroupLayoutLeaf } from './tab-group-layout-tree'
 import type { TabGroupLayoutNode } from './tab-types'
 import type { NewGroupSplit } from '../workspace-layout-command-types'
@@ -16,7 +16,7 @@ export type HeldEmptyGroup = {
 
 /** The workspace's empty groups, in the order that places them again. */
 export function heldEmptyGroupsOf(workspace: WorkspaceLayout): readonly HeldEmptyGroup[] {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return []
   }
   const empty = workspace.groups.filter((group) => group.tabOrder.length === 0)
@@ -44,7 +44,7 @@ export function placeHeldEmptyGroups(
   workspace: WorkspaceLayout,
   held: readonly HeldEmptyGroup[] | undefined
 ): { workspace: WorkspaceLayout; kept: readonly HeldEmptyGroup[] } {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { workspace, kept: [] }
   }
   let next = workspace

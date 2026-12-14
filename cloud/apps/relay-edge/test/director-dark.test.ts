@@ -160,7 +160,7 @@ describe('on the director hostname', () => {
     const TOKEN = 't'.repeat(40)
     const lb = { INGRESS_TOKENS: TOKEN, INGRESS_ORIGINS: `https://${DIRECTOR_HOST}`, INGRESS_SOURCE_CIDRS: '34.96.0.0/20', RELAY_JWKS: signer.jwks }
     const h = harness({ ...DIRECTOR_VARS, ...lb })
-    const headers = { [INGRESS_HEADER]: `v1s lb https://${DIRECTOR_HOST} ${TOKEN}`, 'cf-connecting-ip': '34.96.3.9', 'x-orca-client-ip': '198.51.100.7', 'x-orca-client-country': 'CN' }
+    const headers = { [INGRESS_HEADER]: `v1s lb https://${DIRECTOR_HOST} ${TOKEN}`, 'cf-connecting-ip': '34.96.3.9', 'x-loom-client-ip': '198.51.100.7', 'x-loom-client-country': 'CN' }
     // The Worker's own hostname is the edge's; the client dialled the director.
     expect((await h.send(EDGE_HOST, '/v1/regions', { headers })).status).toBe(200)
     expect((await h.send(EDGE_HOST, '/v1/resolve', { method: 'POST', headers, body: '{}' })).status).toBe(400)

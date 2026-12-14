@@ -17,7 +17,7 @@ export const markdownImageCarouselExports = new WeakMap<
   { images: readonly MarkdownCarouselImage[]; imageContext: MarkdownCarouselImageContext }
 >()
 
-const IMAGE_CAROUSEL_SELECTOR = '[data-orca-image-carousel]'
+const IMAGE_CAROUSEL_SELECTOR = '[data-loom-image-carousel]'
 
 export async function expandMarkdownImageCarouselsForExport(
   subtree: Element,

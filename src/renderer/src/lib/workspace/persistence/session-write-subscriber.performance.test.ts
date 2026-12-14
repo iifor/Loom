@@ -12,7 +12,7 @@ import { subscribeWorkspaceSessionHostWrites } from './workspace-session-host-wr
 import { makeOpenFile } from '@/store/slices/editor/types/open-file.test-fixture'
 import { applyWorkspaceSessionEntriesPatch } from '../../../../../shared/workspace-session/workspace-session-entries-patch'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
-import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../../shared/loom-profiles/constants'
 
 // Perf contract (#45731): one background title change rebuilt and routed every workspace's saved tabs and layouts,
 // so the write walked and deep-compared the whole fleet. Counts deep compares and keys routed to a host.

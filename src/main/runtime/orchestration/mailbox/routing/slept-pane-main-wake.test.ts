@@ -2,7 +2,7 @@ import { rmSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   bindPaneFirst,
   closeTabFirst,
@@ -28,7 +28,7 @@ const WOKEN_PTY_ID = 'pty-woken'
 const SIBLING_LEAF_ID = '33333333-3333-4333-8333-333333333333'
 
 /** With the switch on, main owns the pane, so main starts every slept-pane wake itself. */
-describe.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)('main wakes a slept pane it owns', () => {
+describe.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)('main wakes a slept pane it owns', () => {
   afterEach(() => {
     for (const directory of temporaryDirectories.splice(0)) {
       rmSync(directory, { recursive: true, force: true })
@@ -207,7 +207,7 @@ async function agentSleptPane(
   fields: Partial<SleepingAgentSessionRecord> = {},
   { keepSleepRow = false } = {}
 ) {
-  const db = createDatabase('orca-slept-main-wake-')
+  const db = createDatabase('loom-slept-main-wake-')
   const rows: AgentStatusIpcPayload[] = []
   const { runtime } = await createRuntime(db, { getAgentStatusSnapshotForPane: () => rows })
   await driveToLiveIdle(runtime)

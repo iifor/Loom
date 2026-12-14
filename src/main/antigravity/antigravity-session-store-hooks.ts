@@ -9,7 +9,7 @@ import {
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
-import { antigravityOrcaHomeFolder } from './antigravity-agy-orca-home'
+import { antigravityLoomHomeFolder } from './antigravity-agy-loom-home'
 import { savedChatAuthOverridesAgyHost, savedChatAuthUsesAgyLogin } from './antigravity-chat-route'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { isSafeAntigravityConversationId } from './antigravity-brain-paths'
@@ -35,18 +35,18 @@ function resolveAgyStoreContext(
   antigravityChatAuth?: AntigravityChatAuthConfig
 ) {
   const userHome = antigravityUserHome(env)
-  const isOrcaOwnedHome = Boolean(accountHome && antigravityOrcaHomeFolder(accountHome))
+  const isLoomOwnedHome = Boolean(accountHome && antigravityLoomHomeFolder(accountHome))
   const geminiDir =
-    isOrcaOwnedHome && accountHome && isLegacyAgentSessionAccountHome(accountHome)
+    isLoomOwnedHome && accountHome && isLegacyAgentSessionAccountHome(accountHome)
       ? accountHome.path
       : join(userHome, '.gemini')
   return {
     userHome,
-    isOrcaOwnedHome,
+    isLoomOwnedHome,
     geminiDir,
-    canonicalAppDataDir: antigravityCanonicalAppDataDir(geminiDir, isOrcaOwnedHome),
+    canonicalAppDataDir: antigravityCanonicalAppDataDir(geminiDir, isLoomOwnedHome),
     isGoogleLogin: !antigravityChatAuth || savedChatAuthUsesAgyLogin(antigravityChatAuth),
-    clearOverrideAuthState: !isOrcaOwnedHome && !savedChatAuthOverridesAgyHost(antigravityChatAuth)
+    clearOverrideAuthState: !isLoomOwnedHome && !savedChatAuthOverridesAgyHost(antigravityChatAuth)
   }
 }
 
@@ -57,7 +57,7 @@ export async function prepareAntigravityCopySlot(input: {
   targetSessionId?: string
   providerSessionId: string
   geminiDir: string
-  isOrcaOwnedHome: boolean
+  isLoomOwnedHome: boolean
   userHome: string
   isGoogleLogin: boolean
   clearOverrideAuthState: boolean
@@ -70,7 +70,7 @@ export async function prepareAntigravityCopySlot(input: {
   cleanup: () => Promise<void>
 }> {
   const plat = input.platform ?? process.platform
-  const canonical = antigravityCanonicalAppDataDir(input.geminiDir, input.isOrcaOwnedHome)
+  const canonical = antigravityCanonicalAppDataDir(input.geminiDir, input.isLoomOwnedHome)
   const parentSlot = resolveAntigravitySessionSlot(
     input.dataDirectory,
     input.sourceSessionId,
@@ -151,7 +151,7 @@ export async function prepareAntigravityCopySlot(input: {
       sessionId: slotSessionId,
       geminiDir: input.geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: input.isOrcaOwnedHome,
+      isLoomOwnedHome: input.isLoomOwnedHome,
       userHome: input.userHome,
       isGoogleLogin: input.isGoogleLogin,
       clearOverrideAuthState: input.clearOverrideAuthState,

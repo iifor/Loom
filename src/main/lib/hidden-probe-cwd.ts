@@ -9,7 +9,7 @@ import { isRootLikePath } from '../providers/working-directory/path-safety'
 
 // Folder names predate the generic probe naming; keep them so existing dirs are reused.
 const HIDDEN_PROBE_CWD_DIR = 'rate-limit-pty-cwd'
-const WSL_HIDDEN_PROBE_CWD_DIR = 'orca-rate-limit-pty-cwd'
+const WSL_HIDDEN_PROBE_CWD_DIR = 'loom-rate-limit-pty-cwd'
 // Concurrent probes whose spawn failed right before a sibling recreated the folder still retry once.
 const CONCURRENT_RECOVERY_WINDOW_MS = 5_000
 
@@ -27,11 +27,11 @@ const inFlightRecoveries = new Map<string, Promise<string | null>>()
 
 // Never let hidden Claude discovery start at a filesystem root; bound cwd to userData or tmpdir (runaway-cpu-hidden-usage-pty-design.md).
 function resolveUserDataRoot(userDataPath?: string | null): string {
-  const root = userDataPath?.trim() || process.env.ORCA_USER_DATA_PATH?.trim()
+  const root = userDataPath?.trim() || process.env.LOOM_USER_DATA_PATH?.trim()
   if (root && !isRootLikePath(root)) {
     return root
   }
-  return join(tmpdir(), 'orca-rate-limit-pty')
+  return join(tmpdir(), 'loom-rate-limit-pty')
 }
 
 function targetHiddenProbeCwd(options?: { userDataPath?: string | null }): string {
@@ -206,8 +206,8 @@ export async function withHiddenProbeCwdRecovery<T>(
 
 export function getHiddenProbeWslCwdSetupCommands(): string[] {
   return [
-    `orca_rate_limit_cwd="\${TMPDIR:-/tmp}/${WSL_HIDDEN_PROBE_CWD_DIR}"`,
-    'mkdir -p "$orca_rate_limit_cwd"',
-    'cd "$orca_rate_limit_cwd"'
+    `loom_rate_limit_cwd="\${TMPDIR:-/tmp}/${WSL_HIDDEN_PROBE_CWD_DIR}"`,
+    'mkdir -p "$loom_rate_limit_cwd"',
+    'cd "$loom_rate_limit_cwd"'
   ]
 }

@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { LoomRuntimeService } from '../loom-runtime'
 import type { OrchestrationEntryCaller } from '../orchestration/addressing/orchestration-caller-identity'
 import type { RpcContext, RpcRequest } from './core'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
@@ -11,7 +11,7 @@ import { assertTeamAllowsBrowserRpc } from '../../browser/browser-team-policy'
 
 /** A call's context. Handlers see the scope admission checked, which a pinned dispatcher sets for every call. */
 export function rpcCallContext(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   request: RpcRequest,
   options: RpcDispatchStreamingOptions | undefined,
   pinned: RpcCallerScope | undefined,

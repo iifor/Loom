@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/loom-profiles/constants'
 import type { PersistedOpenFile } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { buildHeadlessMobileSessionEditorTabs } from './headless-editor-tabs'
 

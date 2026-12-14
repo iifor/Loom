@@ -44,7 +44,7 @@ function stub(slack: ConnectorBotSlackState): void {
 export const unfinishedSetup = defineFixture({
   width: 1100,
   store: {
-    orcaProfileAuthStatus: {
+    loomProfileAuthStatus: {
       activeProfileId: 'fixture',
       configured: true,
       state: 'connected',

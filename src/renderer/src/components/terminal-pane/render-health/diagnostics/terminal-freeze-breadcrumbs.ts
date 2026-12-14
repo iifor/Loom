@@ -59,10 +59,7 @@ setTerminalWebglDiagnosticRecorder((kind, detail) => {
 maybeStartTerminalRenderDesyncSentinel()
 
 // The patched WebGL atlas reports failed ctx.font assignments through this global; upstream coalescing bounds rasterization storms.
-type AtlasFontProbeMismatch = { desired?: string; actual?: string }
-;(globalThis as { __orcaAtlasFontProbe?: (mismatch: AtlasFontProbeMismatch) => void })[
-  '__orcaAtlasFontProbe'
-] = (mismatch) => {
+globalThis.__loomAtlasFontProbe = (mismatch) => {
   recordTerminalWebglDiagnostic(ATLAS_FONT_PROBE_MISMATCH, {
     desired: mismatch?.desired ?? null,
     actual: mismatch?.actual ?? null

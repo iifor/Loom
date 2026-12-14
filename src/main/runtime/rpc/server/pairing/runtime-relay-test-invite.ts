@@ -6,7 +6,7 @@ import { runtimeRelayPairingTestSwitchOn } from '../../../../../shared/remote-ru
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import {
   pairingUnavailable,
-  type MobileRelayPairingProvider,
+  type RelayPairingProvider,
   type PairingOfferUnavailable
 } from '../runtime-rpc-pairing-types'
 
@@ -17,7 +17,7 @@ import {
 export async function withTestRelayInvite<T extends { pairingUrl: string; deviceId: string }>(
   offer: T,
   host: {
-    provider: () => Promise<MobileRelayPairingProvider | null>
+    provider: () => Promise<RelayPairingProvider | null>
     bind: (deviceId: string, binding: RelayDeviceBinding) => Promise<boolean>
     retain: (deviceId: string, binding: RelayDeviceBinding) => void
   }
@@ -28,9 +28,9 @@ export async function withTestRelayInvite<T extends { pairingUrl: string; device
   const provider = await host.provider()
   const direct = parsePairingCode(offer.pairingUrl)
   if (!provider || !direct) {
-    return pairingUnavailable('relay_mint_failed', 'Orca Relay is not available on this host.')
+    return pairingUnavailable('relay_mint_failed', 'Loom Relay is not available on this host.')
   }
-  let minted: Awaited<ReturnType<MobileRelayPairingProvider['createPairingRelay']>>
+  let minted: Awaited<ReturnType<RelayPairingProvider['createPairingRelay']>>
   try {
     minted = await provider.createPairingRelay(offer.deviceId)
   } catch {

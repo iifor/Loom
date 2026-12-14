@@ -2,11 +2,11 @@ import { toWireWorkspaceId, windowOwns } from '../../session-tabs/person/person-
 import type { MobileSessionTabActivationOptions } from './mobile-session-tab-activation-options'
 import { findAddressedSessionTab } from '../../session-tabs/layout/addressed-session-tab'
 import type { RuntimeWorkspaceSelectors as WorkspaceSelectors } from '../../workspaces/workspace-selectors'
-import type { OrcaRuntimeWithApplyMobileSessionTabNavigation as MobileSessionNavigation } from './apply-mobile-session-tab-navigation'
-import type { OrcaRuntimeWithAgentSessionResumeOwnership as AgentSessionResume } from './agent-session-resume-ownership'
-import type { OrcaRuntimeWithStopTerminalsForWorktree as WorktreeTerminalStop } from '../../terminal/stop/worktree-terminal-stop'
-import { OrcaRuntimeWithRestoredPaneStart } from './restored-pane-materialize'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import type { LoomRuntimeWithApplyMobileSessionTabNavigation as MobileSessionNavigation } from './apply-mobile-session-tab-navigation'
+import type { LoomRuntimeWithAgentSessionResumeOwnership as AgentSessionResume } from './agent-session-resume-ownership'
+import type { LoomRuntimeWithStopTerminalsForWorktree as WorktreeTerminalStop } from '../../terminal/stop/worktree-terminal-stop'
+import { LoomRuntimeWithRestoredPaneStart } from './restored-pane-materialize'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { PtyControllerInventory } from '../../terminal/lifecycle/runtime-pty-controller-contract'
 import { isAgentLaunchRunningIn } from '../../../agent-launch/agent-launch-pane-attachment'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
@@ -27,7 +27,7 @@ import { sleptPaneAwaitsWake } from './slept-workspace-wake'
 import { paneHoldsSession } from '../../terminal/surface/main-terminal-surfaces'
 import { recordShownTerminalUserOpen } from '../../terminal/lifecycle/run-terminal-client-use'
 import { resolveChatTabActivation } from '../../session-tabs/chat/agent-session-tab-identity'
-export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh extends OrcaRuntimeWithRestoredPaneStart {
+export abstract class LoomRuntimeWithPerformMobileSessionPtyRecordsRefresh extends LoomRuntimeWithRestoredPaneStart {
   protected abstract toMobileSessionTabsResult(
     snapshot: RuntimeMobileSessionTabsSnapshot
   ): RuntimeMobileSessionTabsResult
@@ -169,7 +169,7 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
       // Serve-created/restored tabs may lack renderer adoption; materialize locally even when phone-only navigation suppresses desktop focus.
       const automatic = isAutomaticTabActivation(opts.intent)
       const pane = { worktreeId, tabId: tab.parentTabId, leafId: tab.leafId }
-      if (ORCA_LAYOUT_OWNER_IS_MAIN && !automatic) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN && !automatic) {
         // An open during a sleep waits it out, so main's record decides, not a terminal being stopped.
         await this.settleWorktreeTerminalSleep(worktreeId)
       }
@@ -177,7 +177,7 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
       const publicTab = this.toMobileSessionTabsResult(snapshot!).tabs.find(
         (candidate) => candidate.type === 'terminal' && candidate.id === tab.id
       )
-      const session = ORCA_LAYOUT_OWNER_IS_MAIN && this.getWorkspaceSessionForWorktree(worktreeId)
+      const session = LOOM_LAYOUT_OWNER_IS_MAIN && this.getWorkspaceSessionForWorktree(worktreeId)
       const shouldMaterializePendingTerminal =
         publicTab?.type === 'terminal' &&
         // A window may still list a slept pane's stopped terminal: main's own record decides.
@@ -207,7 +207,7 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
         }
         let startupCwdFallback: RuntimeMobileSessionTabActivationResult['startupCwdFallback']
         try {
-          if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+          if (LOOM_LAYOUT_OWNER_IS_MAIN) {
             const started = await this.ensureRestoredPaneStarted(pane, trigger)
             // An exited window-tab start stays exited: the phone opens the tab, nothing runs again.
             if (started === null && !this.paneStarter().isSpent(pane)) {

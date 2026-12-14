@@ -20,8 +20,8 @@ import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 
 import {
-  ORCA_HOOK_PROTOCOL_VERSION,
-  ORCA_HOOK_RAW_JSON_TRANSPORT
+  LOOM_HOOK_PROTOCOL_VERSION,
+  LOOM_HOOK_RAW_JSON_TRANSPORT
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
 import {
   clearAllListenerCaches,
@@ -190,9 +190,9 @@ export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
       port: this.port,
       token: this.token,
       env: this.env,
-      version: ORCA_HOOK_PROTOCOL_VERSION,
+      version: LOOM_HOOK_PROTOCOL_VERSION,
       openCodeTui: true,
-      transport: ORCA_HOOK_RAW_JSON_TRANSPORT
+      transport: LOOM_HOOK_RAW_JSON_TRANSPORT
     })
     return this.endpointFileWritten
   }

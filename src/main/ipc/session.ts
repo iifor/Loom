@@ -1,10 +1,10 @@
 import { ipcMain } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { parseTerminalSurfaceCloseTarget } from '../../shared/workspace-layout/terminal-surfaces/terminal-surface-close-target'
-import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
+import { isFrozenLoomdSourceSessionPartition } from '../persistence/migrating-loomd-catalog/source/catalog/loomd-source-visibility'
 import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
-import { visibleSessionHostIds } from '../persistence/migrating-orcad-catalog/retained-source/orcad-retained-source-session'
+import { visibleSessionHostIds } from '../persistence/migrating-loomd-catalog/retained-source/loomd-retained-source-session'
 import { markAgentLaunchesClosedByUser } from '../agent-launch/agent-launch-pane-attachment'
 import { windowViewPatchForMain, windowViewSaveForMain } from '../persistence/window-save-view'
 import { windowWrittenWorkspaces } from '../persistence/window-session-written-workspaces'
@@ -26,7 +26,7 @@ import type { WorkspaceSessionSetResult } from '../../shared/workspace-session/d
 import type { DesktopRelayHostWrite } from '../../shared/workspace-session/desktop-relay-ownership'
 import { isNoopWindowSessionPatch } from '../persistence/window-session-patch-noop'
 import { noteWindowSessionSaveUnchanged } from '../browser/extensions/tabs-and-windows/browser-extension-discarded-tabs'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId
@@ -41,19 +41,19 @@ import {
   type WorkspaceSessionEntriesPatch,
   type WorkspaceSessionEntriesPatchResult
 } from '../../shared/workspace-session/workspace-session-entries-patch'
-import { getDefaultWorkspaceSession } from '../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../shared/loom-profiles/constants'
 import {
   refusesWindowWrites,
   windowSessionWrite,
   withoutTeammateWindowView
 } from '../persistence/window-session-write'
 
-export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeService): void {
+export function registerSessionHandlers(store: Store, runtime: LoomRuntimeService): void {
   // Why: renderer saves would change a fenced host's frozen source partition, or write back what a
   // WSL move rewrote under this window before main reloads it.
   const isFenced = (hostId?: string | null): boolean =>
     refusesWindowWrites(hostId) ||
-    isFrozenOrcadSourceSessionPartition(store, hostId) ||
+    isFrozenLoomdSourceSessionPartition(store, hostId) ||
     isWslMoveWindowWriteHeld()
 
   // Optional hostId preserves local-partition behavior for older renderers.
@@ -120,7 +120,7 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
         return { status: 'skipped' }
       }
       const save = windowSaveKeepingRelayOwnership(stored, own, 'set', options)
-      const next = ORCA_LAYOUT_OWNER_IS_MAIN
+      const next = LOOM_LAYOUT_OWNER_IS_MAIN
         ? sessionForMain(
             save,
             hostId,
@@ -128,7 +128,7 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
           )
         : windowSaveKeepingMainSleepRecords(stored, save, 'set')
       // Main-owned layout recomputes relay ids itself; the window never sends them separately there.
-      const relays = ORCA_LAYOUT_OWNER_IS_MAIN
+      const relays = LOOM_LAYOUT_OWNER_IS_MAIN
         ? null
         : parseCarriedDesktopRelays(options?.carried, hostId)
       const relayHostId = normalizeExecutionHostId(hostId) ?? LOCAL_EXECUTION_HOST_ID
@@ -157,7 +157,7 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
       return { status: 'skipped' }
     }
     const args = windowSaveKeepingRelayOwnership(stored, own, 'patch')
-    const { save, written, unkept } = ORCA_LAYOUT_OWNER_IS_MAIN
+    const { save, written, unkept } = LOOM_LAYOUT_OWNER_IS_MAIN
       ? patchForMain(args, hostId, entries, withoutTeammateWindowView(view))
       : {
           save: windowSaveKeepingMainSleepRecords(stored, args, 'patch'),
@@ -167,13 +167,13 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
     // Main-owned layout recomputes relay ids itself; the window never sends them separately there.
     const relayHostId = normalizeExecutionHostId(hostId) ?? LOCAL_EXECUTION_HOST_ID
     const applied =
-      relays && !ORCA_LAYOUT_OWNER_IS_MAIN
+      relays && !LOOM_LAYOUT_OWNER_IS_MAIN
         ? relayApplier([relayHostId])(relayHostId, relays, { ...stored, ...save })
         : null
     const relayStatus = carriedRelayStatus(applied)
     const withRelays = relayStatus ? { relays: relayStatus } : {}
     if (
-      ORCA_LAYOUT_OWNER_IS_MAIN
+      LOOM_LAYOUT_OWNER_IS_MAIN
         ? Object.keys(save).length === 0
         : isNoopWindowSessionPatch(stored, save)
     ) {

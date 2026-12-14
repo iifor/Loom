@@ -1,4 +1,4 @@
-// What a bot chat's agent was given, as far as Orca knows: per session, in memory.
+// What a bot chat's agent was given, as far as Loom knows: per session, in memory.
 import { botContextNoteBody, type BotContextChange } from '../../shared/bots/bot-context-note'
 import type { BotMemoryTopics } from './bot-turn-memory-update'
 import {
@@ -41,8 +41,8 @@ export type BotTurnGiven = BotTurnSkills & {
   receiptAtStart: BotTurnMemorySnapshot | null
   /** The journal read through at the last turn end; null before the first. */
   scannedThrough: number | null
-  /** Orca's Tools and Rules: the host's now, and what the agent holds. */
-  orcaRules: BotTurnRules
+  /** Loom's Tools and Rules: the host's now, and what the agent holds. */
+  loomRules: BotTurnRules
 }
 
 /** What a launch gave its agent: the files when `delivered`, and nothing yet of memory/ or turns. */
@@ -53,7 +53,7 @@ export function launchedBotTurnGiven(launch: {
   delivered: boolean
   memoryRecord: number
   skillProjects: string | null
-  orcaRules: BotLaunchedRules
+  loomRules: BotLaunchedRules
   /** What the session's launch before this one left. */
   prior: BotTurnGiven | undefined
 }): BotTurnGiven {
@@ -78,7 +78,7 @@ export function launchedBotTurnGiven(launch: {
     skillsNow: null,
     skills: fingerprint(null),
     skillProjects: launch.skillProjects,
-    orcaRules: botLaunchedTurnRules(launch.orcaRules)
+    loomRules: botLaunchedTurnRules(launch.loomRules)
   }
 }
 

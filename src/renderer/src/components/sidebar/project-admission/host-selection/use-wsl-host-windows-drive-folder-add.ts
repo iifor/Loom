@@ -37,7 +37,7 @@ export function useWslHostWindowsDriveFolderAdd({
       ? s.runtimeEnvironments.find((entry) => entry.id === environmentId)
       : undefined
     return environment && isWslHostRuntimeEnvironment(environment)
-      ? environment.orcadDeployment.distro
+      ? environment.loomdDeployment.distro
       : null
   })
   const [busy, setBusy] = useState(false)

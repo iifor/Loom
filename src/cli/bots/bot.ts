@@ -14,7 +14,7 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { callerChat } from '../automations/automation-caller-chat'
 import { formatBotChats, type BotChatsResult } from './bot-chats-format'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+import { loomCloudNeedsSignIn } from '../../shared/bots/host-loom-sign-in'
 
 export function formatBot(bot: Bot): string {
   return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
@@ -29,8 +29,8 @@ export function callBots<TResult>(
   return params === undefined ? client.call<TResult>(method) : client.call<TResult>(method, params)
 }
 
-/** bots.list; webhooks says whether the host's Orca Cloud takes webhooks, absent without one;
- *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Orca Cloud. */
+/** bots.list; webhooks says whether the host's Loom Cloud takes webhooks, absent without one;
+ *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Loom Cloud. */
 export type BotsListResult = {
   bots: Bot[]
   webhooks?: boolean
@@ -39,11 +39,11 @@ export type BotsListResult = {
   githubWorkflows?: boolean
   githubCiFinished?: boolean
   connectorStatus?: string
-  /** The host's name when it is a headless Orca server; null with a window; absent from an older host. */
+  /** The host's name when it is a headless Loom server; null with a window; absent from an older host. */
   signInServer?: string | null
 }
 
-/** The bot, with what its host's Orca Cloud takes. */
+/** The bot, with what its host's Loom Cloud takes. */
 export type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -57,7 +57,7 @@ export type HostBot = Bot &
     threadReplies: boolean
   }
 
-/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Loom Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string
@@ -77,7 +77,7 @@ export async function findBot(
     githubEvents2: result.githubEvents2 === true,
     githubWorkflows: result.githubWorkflows === true,
     githubCiFinished: result.githubCiFinished === true,
-    cloudSignedOut: orcaCloudNeedsSignIn(result.connectorStatus),
+    cloudSignedOut: loomCloudNeedsSignIn(result.connectorStatus),
     ...(result.signInServer !== undefined ? { signInServer: result.signInServer } : {})
   }
 }
@@ -148,7 +148,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'bot list': async ({ client, json }) => {
-    const callerTerminalHandle = process.env.ORCA_TERMINAL_HANDLE?.trim() || undefined
+    const callerTerminalHandle = process.env.LOOM_TERMINAL_HANDLE?.trim() || undefined
     const result = await client.call<{
       bots: BotRosterEntry[]
       unreachable?: { name: string }[]
@@ -162,7 +162,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       const unreachable = (value.unreachable ?? []).map((server) =>
         formatUnreachableBotServer(server.name)
       )
-      // Computers paired to this Orca: a server's agents reach their bots with --on-client.
+      // Computers paired to this Loom: a server's agents reach their bots with --on-client.
       const clients = (value.clients ?? []).map(formatPairedClient)
       return value.bots.length === 0
         ? [

@@ -39,7 +39,7 @@ if (process.argv[2] === '--version') {
   process.stdout.write('1.18.30\\n')
   process.exit(0)
 }
-const pane = process.env.ORCA_PANE_KEY
+const pane = process.env.LOOM_PANE_KEY
 fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({
   pane,
   pid: process.pid,
@@ -63,7 +63,7 @@ export function writeExitingAgent(dir: string, log: string): string {
     agent,
     `#!/usr/bin/env node
 require('fs').appendFileSync(${JSON.stringify(log)}, JSON.stringify({
-  pane: process.env.ORCA_PANE_KEY,
+  pane: process.env.LOOM_PANE_KEY,
   pid: process.pid,
   cols: 0,
   rows: 0,
@@ -100,7 +100,7 @@ export function writeSlowReadyAgent(
     agent,
     `#!/usr/bin/env node
 const fs = require('fs')
-const pane = process.env.ORCA_PANE_KEY
+const pane = process.env.LOOM_PANE_KEY
 fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({
   pane,
   pid: process.pid,

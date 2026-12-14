@@ -14,10 +14,10 @@ import {
 const { rpc, readStatus, openHostPage, openPairedPage } = vi.hoisted(() => ({
   rpc: vi.fn(),
   readStatus: vi.fn(),
-  openHostPage: vi.fn(() => 'orca-browser'),
+  openHostPage: vi.fn(() => 'loom-browser'),
   openPairedPage: vi.fn((_host, _url, options) => {
     options.onBrowserOpenComplete({ pageId: 'page' })
-    return 'orca-browser'
+    return 'loom-browser'
   })
 }))
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: rpc }))

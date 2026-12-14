@@ -1,4 +1,4 @@
-import type { OrcaHooks } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { LoomHooks } from '../../../shared/workspace-setup/loom-yaml-hook-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { EphemeralVmRecipeDoctorResult } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import type { EphemeralVmRecipeResultWarning } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-diagnostics'
@@ -14,8 +14,8 @@ export type EphemeralVmApi = {
   listRecipes: (args: { repoId: string }) => Promise<{
     status: 'ok' | 'error'
     repoPath: string | null
-    recipes: OrcaHooks['environmentRecipes']
-    diagnostics: NonNullable<OrcaHooks['environmentRecipeDiagnostics']>
+    recipes: LoomHooks['environmentRecipes']
+    diagnostics: NonNullable<LoomHooks['environmentRecipeDiagnostics']>
     message?: string
     messageCode?: string
     messageParams?: Record<string, string | number>
@@ -25,11 +25,11 @@ export type EphemeralVmApi = {
       repoId: string
       repoName: string
       repoPath: string
-      recipes: NonNullable<OrcaHooks['environmentRecipes']>
-      diagnostics: NonNullable<OrcaHooks['environmentRecipeDiagnostics']>
+      recipes: NonNullable<LoomHooks['environmentRecipes']>
+      diagnostics: NonNullable<LoomHooks['environmentRecipeDiagnostics']>
     }[]
   >
-  /** Credential-like variable names (never values) recipe scripts would inherit from Orca. */
+  /** Credential-like variable names (never values) recipe scripts would inherit from Loom. */
   listCredentialEnvNames: () => Promise<string[]>
   doctor: (args: { repoId: string; recipeId: string }) => Promise<EphemeralVmRecipeDoctorResult>
   provision: (args: {
@@ -44,7 +44,7 @@ export type EphemeralVmApi = {
   }) => Promise<
     | {
         ok: true
-        connectionType: 'orca-server'
+        connectionType: 'loom-server'
         runtime: EphemeralVmProvisionedRuntimeRecord
         environment: PublicKnownRuntimeEnvironment
         stderr: string
@@ -55,7 +55,7 @@ export type EphemeralVmApi = {
         connectionType: 'ssh'
         runtime: EphemeralVmProvisionedRuntimeRecord
         sshTargetId: string
-        /** The managed Orca server the host runs; its workspace lives there. */
+        /** The managed Loom server the host runs; its workspace lives there. */
         environmentId?: string
         expectedRefHead?: string
         stderr: string

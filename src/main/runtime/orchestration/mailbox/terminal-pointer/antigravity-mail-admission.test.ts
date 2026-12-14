@@ -41,7 +41,7 @@ function composer(prompt = '>', footer = '? for shortcuts', title = 'Inspect que
 it('only admits an Antigravity ready screen without title status', async () => {
   for (const agent of ['claude', 'codex', 'antigravity'] as const) {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-mail-admission-')
+    const db = createDatabase('loom-agy-mail-admission-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: agent,
       foregroundProcess: agent === 'antigravity' ? 'agy' : agent,
@@ -75,7 +75,7 @@ it('only admits an Antigravity ready screen without title status', async () => {
 
 it('retries statusless agy mail until its own empty, quiet composer returns', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-mail-retry-')
+  const db = createDatabase('loom-agy-mail-retry-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',
@@ -115,7 +115,7 @@ it('retries statusless agy mail until its own empty, quiet composer returns', as
 
 it('keeps reserved mail out of agy readiness preparation', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-reserved-mail-')
+  const db = createDatabase('loom-agy-reserved-mail-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',
@@ -150,7 +150,7 @@ it('keeps reserved mail out of agy readiness preparation', async () => {
 
 it('does not admit a retained agy ready screen until its process repaints', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-mail-stale-screen-')
+  const db = createDatabase('loom-agy-mail-stale-screen-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',
@@ -180,7 +180,7 @@ it('does not admit a retained agy ready screen until its process repaints', asyn
 
 it('delivers queued mail to an idle agy terminal showing two background tasks without title status', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-mail-bg-tasks-')
+  const db = createDatabase('loom-agy-mail-bg-tasks-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',
@@ -214,7 +214,7 @@ it('delivers queued mail to an idle agy terminal showing two background tasks wi
 
 it('holds queued notices while the user types or leaves an unsent draft in an agy composer', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-mail-draft-hold-')
+  const db = createDatabase('loom-agy-mail-draft-hold-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',
@@ -281,7 +281,7 @@ it('detects drafts only on captured Antigravity draft fixtures', async () => {
 
 it('holds statusless agy mail behind an announcement banner until dismissed', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-mail-banner-hold-')
+  const db = createDatabase('loom-agy-mail-banner-hold-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',
@@ -315,7 +315,7 @@ it('holds statusless agy mail behind an announcement banner until dismissed', as
 it('discovers manually started agy in a shell while keeping plain shells unverified', async () => {
   for (const foregroundProcess of ['zsh', 'agy'] as const) {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-manual-shell-')
+    const db = createDatabase('loom-agy-manual-shell-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: null,
       foregroundProcess,
@@ -358,7 +358,7 @@ it('discovers manually started agy in a shell while keeping plain shells unverif
 it('retries inconclusive manual agy discovery and bounds plain-shell probes', async () => {
   vi.useFakeTimers()
   let agyReads = 0
-  const agyDb = createDatabase('orca-agy-discovery-retry-')
+  const agyDb = createDatabase('loom-agy-discovery-retry-')
   const agyHarness = await createRuntime(agyDb, {
     launchAgent: null,
     foregroundProcess: async () => {
@@ -399,7 +399,7 @@ it('retries inconclusive manual agy discovery and bounds plain-shell probes', as
   }
 
   let shellReads = 0
-  const shellDb = createDatabase('orca-agy-discovery-bound-')
+  const shellDb = createDatabase('loom-agy-discovery-bound-')
   const shellHarness = await createRuntime(shellDb, {
     launchAgent: null,
     foregroundProcess: async () => {
@@ -429,7 +429,7 @@ it('retries inconclusive manual agy discovery and bounds plain-shell probes', as
 it('preserves reserved mail across delayed rechecks after a draft clears', async () => {
   for (const mode of ['statusless', 'live-idle'] as const) {
     vi.useFakeTimers()
-    const db = createDatabase(`orca-agy-reserved-draft-${mode}-`)
+    const db = createDatabase(`loom-agy-reserved-draft-${mode}-`)
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -478,7 +478,7 @@ it('preserves reserved mail across delayed rechecks after a draft clears', async
 
 it('scopes delayed reservations to their own mailbox when one terminal coordinates two runs', async () => {
   vi.useFakeTimers()
-  const db = createDatabase('orca-agy-scoped-reservations-')
+  const db = createDatabase('loom-agy-scoped-reservations-')
   const { runtime, write } = await createRuntime(db, {
     launchAgent: 'antigravity',
     foregroundProcess: 'agy',

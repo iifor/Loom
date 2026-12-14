@@ -60,7 +60,7 @@ function buildToolHeavyJournal(
   toolsPerTurn: number,
   toolPadBytes = 200
 ): Database {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-history-window-perf-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loom-history-window-perf-'))
   directories.push(directory)
   const db = new Database(join(directory, 'journal.sqlite'))
   migrateJournalDomainSchema(db)

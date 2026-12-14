@@ -48,7 +48,7 @@ function markReadOnly(target: string): void {
 }
 
 function makeTempAppTree(): { root: string; mainDir: string; cacheDir: string } {
-  const root = mkdtempSync(join(tmpdir(), 'orca-compile-cache-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-compile-cache-'))
   tempDirs.push(root)
   const mainDir = join(root, 'app.asar', 'out', 'main')
   mkdirSync(join(mainDir, 'chunks'), { recursive: true })
@@ -245,13 +245,13 @@ describe('main-cjs-entry-shim compile cache banner', () => {
 })
 
 describe('pruneStaleMacMainCompileCaches', () => {
-  it('prunes only expired versions, preserves concurrent active versions, and never deletes outside Orca cache root', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-mac-compile-cache-'))
+  it('prunes only expired versions, preserves concurrent active versions, and never deletes outside Loom cache root', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'loom-mac-compile-cache-'))
     tempDirs.push(root)
     const homeDir = join(root, 'home')
     const cacheRoot = resolveMacMainCompileCacheRoot(homeDir)
     const outsideDir = join(root, 'outside-keep')
-    const siblingAppDir = join(homeDir, 'Library', 'Caches', 'com.stablyai.orca', 'ShipIt')
+    const siblingAppDir = join(homeDir, 'Library', 'Caches', 'com.stablyai.loom', 'ShipIt')
     mkdirSync(join(cacheRoot, '1.4.287'), { recursive: true })
     mkdirSync(join(cacheRoot, '1.4.288'), { recursive: true })
     mkdirSync(join(cacheRoot, '1.4.289'), { recursive: true })
@@ -296,10 +296,10 @@ describe('pruneStaleMacMainCompileCaches', () => {
     })
     expect(existsSync(join(cacheRoot, '1.4.288', 'cafebabe'))).toBe(true)
 
-    // Refuses to follow a symlinked cache root pointing outside Orca's cache folder.
+    // Refuses to follow a symlinked cache root pointing outside Loom's cache folder.
     if (process.platform !== 'win32') {
       const symlinkHome = join(root, 'symlink-home')
-      const symlinkAppDir = join(symlinkHome, 'Library', 'Caches', 'com.stablyai.orca')
+      const symlinkAppDir = join(symlinkHome, 'Library', 'Caches', 'com.stablyai.loom')
       mkdirSync(symlinkAppDir, { recursive: true })
       symlinkSync(outsideDir, join(symlinkAppDir, MAIN_COMPILE_CACHE_DIRNAME))
       await pruneStaleMacMainCompileCaches({
@@ -411,7 +411,7 @@ describe('generateMainCompileCache', () => {
 })
 
 describe('runMainCompileCacheGenerationPreflight', () => {
-  it('is inert unless packaged and ORCA_GENERATE_COMPILE_CACHE=1', () => {
+  it('is inert unless packaged and LOOM_GENERATE_COMPILE_CACHE=1', () => {
     const { mainDir } = makeTempAppTree()
     expect(runMainCompileCacheGenerationPreflight(mainDir, { env: {}, isPackaged: true })).toBe(
       false

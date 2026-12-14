@@ -20,7 +20,7 @@ import {
   QueuedMessageNotConsumableError,
   QueuedMessageNotOwedError
 } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
-import { refusingNewerOrcaJournal } from '../../agent-session-journal/replay/journal-open-failure'
+import { refusingNewerLoomJournal } from '../../agent-session-journal/replay/journal-open-failure'
 import {
   journalRowReceiptResult,
   type MutationPlan
@@ -87,7 +87,7 @@ export function mutateQueued<TValue>(
     context,
     caller,
     envelope,
-    { ...plan, run: (ctx) => refusingNewerOrcaJournal(plan.run(ctx)) },
+    { ...plan, run: (ctx) => refusingNewerLoomJournal(plan.run(ctx)) },
     openForWrite(context, envelope)
   )
 }
@@ -192,7 +192,7 @@ export async function sendQueuedStructuredAgentMessage(
               refusal: refuse(
                 'execution_owner_reconciling',
                 { reason: 'mailOwnerUnconfirmed' },
-                "Orca can't confirm this queued mail is still owed to this chat."
+                "Loom can't confirm this queued mail is still owed to this chat."
               )
             }
           }

@@ -1,9 +1,9 @@
-// The user's own agent CLI on this host, as a new chat finds it; never Orca's copy.
+// The user's own agent CLI on this host, as a new chat finds it; never Loom's copy.
 
 import { readFile, realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { delimiter, isAbsolute, join, win32 } from 'node:path'
-import { parseWindowsCmdShim } from '@orca/process-host/windows-cmd-shim-resolution'
+import { parseWindowsCmdShim } from '@loom/process-host/windows-cmd-shim-resolution'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { AgentCliUpdateAgent } from '../../shared/agent-launch/installation/agent-cli-update'
 import { hasExplicitTuiLaunchCommand } from '../../shared/agent-launch/startup/tui-agent-launch-command-override'
@@ -13,7 +13,7 @@ import {
   resolveHostStructuredAgentLaunchEnvironment,
   type LaunchEnvironmentSettings
 } from '../runtime/agent-session/launch/structured-agent-launch-support'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../loom-profiles/profile-storage-paths'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 
 export type AgentCliUpdateSettings = LaunchEnvironmentSettings &
@@ -74,7 +74,7 @@ export async function findOwnAgentCli(
     return null
   }
   const realPath = await installedFile(program)
-  // Orca's own copies live in its data folder and update without asking.
+  // Loom's own copies live in its data folder and update without asking.
   if (
     !realPath ||
     isPathInsideOrEqual(join(getProfileUserDataPath(), 'agent-runtimes'), realPath)

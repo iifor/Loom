@@ -59,7 +59,7 @@ export function createTerminalPredictiveEchoOverlay(
     }
     if (!layer) {
       const root = document.createElement('div')
-      root.className = 'orca-predictive-echo-layer'
+      root.className = 'loom-predictive-echo-layer'
       root.setAttribute('aria-hidden', 'true')
       // Sit above WebGL/DOM terminal rows but below xterm's `.xterm-helpers` (z-index: 5) for IME preedit.
       Object.assign(root.style, {
@@ -72,7 +72,7 @@ export function createTerminalPredictiveEchoOverlay(
         display: 'none'
       })
       const cursor = document.createElement('div')
-      cursor.className = 'orca-predictive-echo-cursor'
+      cursor.className = 'loom-predictive-echo-cursor'
       Object.assign(cursor.style, {
         position: 'absolute',
         pointerEvents: 'none',
@@ -82,7 +82,7 @@ export function createTerminalPredictiveEchoOverlay(
         opacity: '0.85',
         zIndex: '1'
       })
-      const mask = createOverlayCellElement('orca-predictive-echo-cursor-mask')
+      const mask = createOverlayCellElement('loom-predictive-echo-cursor-mask')
       mask.style.display = 'none'
       root.appendChild(mask)
       root.appendChild(cursor)
@@ -150,7 +150,7 @@ export function createTerminalPredictiveEchoOverlay(
     if (existing) {
       return existing
     }
-    const el = createOverlayCellElement('orca-predictive-echo-cell')
+    const el = createOverlayCellElement('loom-predictive-echo-cell')
     root.appendChild(el)
     cellPool.push(el)
     return el

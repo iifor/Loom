@@ -1,4 +1,4 @@
-import { test } from '../desktop/electron-fixtures/orca-app'
+import { test } from '../desktop/electron-fixtures/loom-app'
 import { expect } from '@stablyai/playwright-test'
 import {
   configureGoldenStubAgent,
@@ -15,23 +15,23 @@ import { getTerminalContent } from '../terminal/layout/terminal-pane-identity'
 
 test.use({ launchEnv: getGoldenStubAgentLaunchEnv() })
 
-test('launches an agent TUI with a live multiline composer', async ({ orcaPage }) => {
-  await waitForSessionReady(orcaPage)
-  await waitForActiveWorktree(orcaPage)
-  await ensureTerminalVisible(orcaPage)
-  await configureGoldenStubAgent(orcaPage)
-  await launchGoldenStubAgentFromNewTab(orcaPage)
+test('launches an agent TUI with a live multiline composer', async ({ loomPage }) => {
+  await waitForSessionReady(loomPage)
+  await waitForActiveWorktree(loomPage)
+  await ensureTerminalVisible(loomPage)
+  await configureGoldenStubAgent(loomPage)
+  await launchGoldenStubAgentFromNewTab(loomPage)
 
-  const activeTab = orcaPage.locator('[data-testid="sortable-tab"][data-active="true"]')
+  const activeTab = loomPage.locator('[data-testid="sortable-tab"][data-active="true"]')
   await expect(activeTab).toHaveAttribute('data-tab-title', /Codex|Golden Stub Agent/i)
 
-  await focusActiveTerminalInput(orcaPage)
-  await orcaPage.keyboard.type('hello from e2e')
-  await orcaPage.keyboard.press('Shift+Enter')
-  await orcaPage.keyboard.type('second line')
+  await focusActiveTerminalInput(loomPage)
+  await loomPage.keyboard.type('hello from e2e')
+  await loomPage.keyboard.press('Shift+Enter')
+  await loomPage.keyboard.type('second line')
 
   await expect
-    .poll(() => getTerminalContent(orcaPage), { timeout: 10_000 })
+    .poll(() => getTerminalContent(loomPage), { timeout: 10_000 })
     .toContain('> hello from e2e\r\n  second line')
-  expect(await getTerminalContent(orcaPage)).not.toContain('GOLDEN_STUB_AGENT_SUBMITTED')
+  expect(await getTerminalContent(loomPage)).not.toContain('GOLDEN_STUB_AGENT_SUBMITTED')
 })

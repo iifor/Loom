@@ -26,7 +26,7 @@ const historyFileSchema = lazyZodSchema(() =>
   })
 )
 
-/** Remembers every worktree Orca has had, so removing one keeps its sessions in the Orca usage scope. */
+/** Remembers every worktree Loom has had, so removing one keeps its sessions in the Loom usage scope. */
 export class UsageWorktreeHistory implements UsageWorktreeSource {
   private readonly displayNames = new Map<string, string>()
   private readonly writer: UsageCacheSnapshotWriter

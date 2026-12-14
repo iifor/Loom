@@ -50,7 +50,7 @@ const opener: NativeChatFileOpener = {
   open: () => {}
 }
 
-// A local workspace, so the HTML row offers the Orca Browser.
+// A local workspace, so the HTML row offers the Loom Browser.
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: seeds only the repo/worktree fields the browser-availability predicate reads.
 const localWorkspace = {
   repos: [{ id: 'repo', path: '/repo', displayName: 'repo', badgeColor: '#888', addedAt: 0 }],
@@ -127,7 +127,7 @@ export const attachments = defineFixture({
     <Chat>
       <div className="flex flex-col items-end gap-2">
         <NativeChatTextAttachments
-          content={`Please review @${ATTACHMENTS}/orca-perf-survey-prompt.md @${ATTACHMENTS}/orca-paste-1.txt`}
+          content={`Please review @${ATTACHMENTS}/loom-perf-survey-prompt.md @${ATTACHMENTS}/loom-paste-1.txt`}
           structured
           renderText={() => <p className="text-sm text-chat-foreground">Please review</p>}
         />

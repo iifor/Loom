@@ -17,8 +17,8 @@ import { markSystemSessionEnding } from '../crash-reporting/process-exits/expect
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { clearTrustedUIRendererWebContentsId, setTrustedUIRendererWebContentsId } from '../ipc/ui'
-import { flushUnsavedCloudSessions } from '../orca-profiles/cloud-session/profile-cloud-session-owner'
-import { isSignInRequiredByManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
+import { flushUnsavedCloudSessions } from '../loom-profiles/cloud-session/profile-cloud-session-owner'
+import { isSignInRequiredByManagedPolicy } from '../loom-profiles/managed-policy/managed-policy-state'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
 import { closeDashboardPopout } from './dashboard-popout-window'
 import { closeWorkspaceSpaceWindow } from './workspace-space-window'
@@ -165,7 +165,7 @@ export function createMainWindow(
       // Pass host identity at birth so the renderer has it before first snapshot, without waiting for IPC registration.
       additionalArguments: [
         formatBrowserClientHostIdArgument(getBrowserClientHostId()),
-        ...(isSignInRequiredByManagedPolicy() ? ['--orca-managed-device'] : []),
+        ...(isSignInRequiredByManagedPolicy() ? ['--loom-managed-device'] : []),
         ...(windowMaterial === 'off' ? [] : [formatWindowMaterialArgument(windowMaterial)]),
         ...(pumpHiddenFrames ? [formatHiddenWindowFramePumpArgument()] : []),
         ...sharedPreloadWindowArguments()
@@ -252,7 +252,7 @@ export function createMainWindow(
   })
 
   mainWindow.on('closed', () => {
-    // Why: macOS keeps Orca running with no renderer to keep the count current.
+    // Why: macOS keeps Loom running with no renderer to keep the count current.
     setUnreadDockBadgeCount(0)
     closeDashboardPopout()
     closeWorkspaceSpaceWindow()

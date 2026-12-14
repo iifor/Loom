@@ -15,7 +15,7 @@ import { writeSecureFileAsync } from '../../../../../shared/secure-storage/secur
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import { isMissingFileError, quarantineCorruptRegistry } from './device-registry-corruption'
 import { validRelayBinding } from './device-registry-row-validation'
-import { BOT_SHARE_DEVICES_FILENAME } from './mobile-pairing-files'
+import { BOT_SHARE_DEVICES_FILENAME } from './pairing-files'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 
 export type BotShareGrant = { botId: string; accountId: string }
@@ -31,7 +31,7 @@ export type BotShareDevice = BotShareGrant & {
   pairedAt: number
   relayBinding?: RelayDeviceBinding
   parentDeviceId?: string
-  /** A phone's: the share its credential was installed with Orca Cloud under, to remove it there. */
+  /** A phone's: the share its credential was installed with Loom Cloud under, to remove it there. */
   shareId?: string
 }
 

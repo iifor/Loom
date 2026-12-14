@@ -22,11 +22,11 @@ export function slackThreadPostCommand(place: string, cli: string): string | nul
 function postedIn(place: string, cli: string): string {
   const command = slackThreadPostCommand(place, cli)
   return command
-    ? ` (${command}; when Orca's note says your final message goes to that thread, write it there instead)`
+    ? ` (${command}; when Loom's note says your final message goes to that thread, write it there instead)`
     : ''
 }
 
-export function formatBotItemReportHint(item: BotItemReportFact, cli = 'orca'): string {
+export function formatBotItemReportHint(item: BotItemReportFact, cli = 'loom'): string {
   const doneMeans = item.doneMeans ? oneLine(item.doneMeans) : ''
   const status = botItemStatusName(item.status, (_key, fallback) => fallback)
   return [

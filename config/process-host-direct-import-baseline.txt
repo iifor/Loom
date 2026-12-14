@@ -1,5 +1,5 @@
 
-# Existing production source files importing child_process at runtime outside @orca/process-host.
+# Existing production source files importing child_process at runtime outside @loom/process-host.
 # Migration debt: this list may only shrink; new callers use the package public API.
 src/cli/runtime/commands/cli-lifecycle-handlers.ts
 src/cli/runtime/launch.ts
@@ -53,7 +53,6 @@ src/main/providers/working-directory/process-cwd.ts
 src/main/pty/process-retirement/pty-descendant-fresh-table.ts
 src/main/rate-limits/providers/gemini/gemini-cli-oauth-extractor.ts
 src/main/runtime/rpc/server/pairing/network/windows-default-route-interfaces.ts
-src/main/runtime/rpc/server/pairing/network/windows-mobile-firewall.ts
 src/main/ssh/system-transport/ssh-proxy-command.ts
 src/main/ssh/system-transport/system-ssh-command.ts
 src/main/ssh/system-transport/forwarding/system-ssh-dynamic-forward-process.ts

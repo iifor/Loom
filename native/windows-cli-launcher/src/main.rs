@@ -1,8 +1,8 @@
-//! Launches the Orca CLI by running the packaged Electron binary as Node.
+//! Launches the Loom CLI by running the packaged Electron binary as Node.
 //!
 //! Why a native binary rather than the `.cmd` alone: `cmd.exe` reparses `%*` and
 //! executes or truncates embedded newlines, so orchestration message bodies
-//! cannot survive it (#8374). `orca.cmd` refuses those subcommands and defers
+//! cannot survive it (#8374). `loom.cmd` refuses those subcommands and defers
 //! here.
 //!
 //! Why not a managed assembly: a small freshly-compiled MSIL image in a
@@ -10,15 +10,15 @@
 //! child process is the shape antivirus MSIL heuristics are trained on, and it
 //! was flagged as exactly that across several vendors (#23383).
 //!
-//! On a Windows server host, orcad copies this binary into its profile and
-//! writes `orca-launcher.cfg` beside it; that file selects the server mode.
+//! On a Windows server host, loomd copies this binary into its profile and
+//! writes `loom-launcher.cfg` beside it; that file selects the server mode.
 
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{exit, Command};
 
-const SERVER_CONFIG_FILENAME: &str = "orca-launcher.cfg";
+const SERVER_CONFIG_FILENAME: &str = "loom-launcher.cfg";
 
 #[cfg(windows)]
 mod administrator_status;
@@ -28,7 +28,7 @@ fn main() {
     administrator_status::run_if_requested();
     let launcher = match env::current_exe() {
         Ok(path) => path,
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the Loom CLI: {error}")),
     };
     if let Some(config) = launcher
         .parent()
@@ -40,21 +40,21 @@ fn main() {
 
     let Some(resources_directory) = launcher.parent().and_then(Path::parent) else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Loom.exe next to \"{}\"",
             launcher.display()
         ))
     };
     let Some(app_directory) = resources_directory.parent() else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Loom.exe next to \"{}\"",
             resources_directory.display()
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let electron_path = app_directory.join("Loom.exe");
     if !electron_path.is_file() {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Loom.exe next to \"{}\"",
             resources_directory.display()
         ));
     }
@@ -66,26 +66,26 @@ fn main() {
         .join("index.js");
     if !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate the Orca CLI entrypoint at \"{}\"",
+            "Unable to locate the Loom CLI entrypoint at \"{}\"",
             cli_path.display()
         ));
     }
 
     // Preserve duplicate PATH/Path entries by inheriting this process’s environment verbatim; an explicit map broke #12046.
-    move_environment_variable("NODE_OPTIONS", "ORCA_NODE_OPTIONS");
+    move_environment_variable("NODE_OPTIONS", "LOOM_NODE_OPTIONS");
     move_environment_variable(
         "NODE_REPL_EXTERNAL_MODULE",
-        "ORCA_NODE_REPL_EXTERNAL_MODULE",
+        "LOOM_NODE_REPL_EXTERNAL_MODULE",
     );
     env::set_var("ELECTRON_RUN_AS_NODE", "1");
-    env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
-    let requested_command = env::var("ORCA_CLI_COMMAND").unwrap_or_default();
+    env::set_var("LOOM_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
+    let requested_command = env::var("LOOM_CLI_COMMAND").unwrap_or_default();
     env::set_var(
-        "ORCA_CLI_COMMAND",
-        if requested_command == "orca-ide" {
-            "orca-ide"
+        "LOOM_CLI_COMMAND",
+        if requested_command == "loom-ide" {
+            "loom-ide"
         } else {
-            "orca"
+            "loom"
         },
     );
 
@@ -97,7 +97,7 @@ fn main() {
 fn run_server_cli(config_path: &Path) -> ! {
     let config = fs::read_to_string(config_path).unwrap_or_else(|error| {
         fail(&format!(
-            "Unable to read the Orca CLI configuration at \"{}\": {error}",
+            "Unable to read the Loom CLI configuration at \"{}\": {error}",
             config_path.display()
         ))
     });
@@ -107,25 +107,25 @@ fn run_server_cli(config_path: &Path) -> ! {
     let runtime_kind = optional_config_value(&config, "runtime");
     if !node_path.is_file() {
         fail(&format!(
-            "Unable to locate \"{}\"; reconnect to the Orca server to refresh the CLI",
+            "Unable to locate \"{}\"; reconnect to the Loom server to refresh the CLI",
             node_path.display()
         ));
     }
     if runtime_kind != Some("bun-aot") && !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate \"{}\"; reconnect to the Orca server to refresh the CLI",
+            "Unable to locate \"{}\"; reconnect to the Loom server to refresh the CLI",
             cli_path.display()
         ));
     }
-    env::set_var("ORCA_USER_DATA_PATH", user_data_path);
+    env::set_var("LOOM_USER_DATA_PATH", user_data_path);
     for name in [
         "BUN_OPTIONS",
         "NODE_OPTIONS",
         "NODE_REPL_EXTERNAL_MODULE",
         "ELECTRON_RUN_AS_NODE",
-        // A server started by the desktop's `orca serve` inherits this marker, which would make
-        // orchestration demand a bare `orca` resume command.
-        "ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER",
+        // A server started by the desktop's `loom serve` inherits this marker, which would make
+        // orchestration demand a bare `loom` resume command.
+        "LOOM_WINDOWS_PACKAGED_CLI_LAUNCHER",
     ] {
         env::remove_var(name);
     }
@@ -133,7 +133,7 @@ fn run_server_cli(config_path: &Path) -> ! {
         env::remove_var("BUN_BE_BUN");
         run_cli_with_prefix(
             &node_path,
-            &[std::ffi::OsString::from("--orca-internal-child")],
+            &[std::ffi::OsString::from("--loom-internal-child")],
             Path::new("cli"),
         )
     } else if runtime_kind == Some("bun-compiled") {
@@ -177,7 +177,7 @@ fn optional_config_value<'a>(config: &'a str, key: &str) -> Option<&'a str> {
 fn config_value<'a>(config: &'a str, key: &str, config_path: &Path) -> &'a str {
     optional_config_value(config, key).unwrap_or_else(|| {
         fail(&format!(
-            "The Orca CLI configuration at \"{}\" has no {key}",
+            "The Loom CLI configuration at \"{}\" has no {key}",
             config_path.display()
         ))
     })
@@ -198,7 +198,7 @@ fn run_cli_with_prefix(program: &Path, prefix_args: &[std::ffi::OsString], cli_p
 
     match command.status() {
         Ok(status) => exit(status.code().unwrap_or(1)),
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the Loom CLI: {error}")),
     }
 }
 

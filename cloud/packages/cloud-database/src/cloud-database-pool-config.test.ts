@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { postgresPoolConfig } from './cloud-database.js'
 
-const DATABASE_URL = 'postgres://user:pass@127.0.0.1:5432/orca_test'
+const DATABASE_URL = 'postgres://user:pass@127.0.0.1:5432/loom_test'
 
 describe('postgresPoolConfig', () => {
   it('gives the connector a 10 s connection wait while keeping default pool max at 10', () => {
     const config = postgresPoolConfig({
       service: 'connector',
       databaseUrl: DATABASE_URL,
-      applicationName: 'orca-connector'
+      applicationName: 'loom-connector'
     })
 
     expect(config).toMatchObject({
       connectionString: DATABASE_URL,
-      application_name: 'orca-connector',
+      application_name: 'loom-connector',
       max: 10,
       connectionTimeoutMillis: 10_000,
       statement_timeout: 5_000,
@@ -27,7 +27,7 @@ describe('postgresPoolConfig', () => {
       service: 'connector',
       databaseUrl: DATABASE_URL,
       poolMax: 1,
-      applicationName: 'orca-connector'
+      applicationName: 'loom-connector'
     })
     expect(hooksConfig.max).toBe(1)
     expect(hooksConfig.connectionTimeoutMillis).toBe(10_000)
@@ -47,7 +47,7 @@ describe('postgresPoolConfig', () => {
     const pushDefault = postgresPoolConfig({
       service: 'push',
       databaseUrl: DATABASE_URL,
-      applicationName: 'orca-push'
+      applicationName: 'loom-push'
     })
     expect(pushDefault.max).toBe(10)
     expect(pushDefault.connectionTimeoutMillis).toBe(2_000)

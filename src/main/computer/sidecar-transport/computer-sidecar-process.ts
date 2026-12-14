@@ -1,5 +1,5 @@
-import { spawnProcess } from '@orca/process-host'
-import { forkProcess } from '@orca/process-host/fork-process'
+import { spawnProcess } from '@loom/process-host'
+import { forkProcess } from '@loom/process-host/fork-process'
 import type { ChildProcess } from 'node:child_process'
 import { access } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -9,7 +9,7 @@ import {
 } from '../../../shared/runtime/bun-compiled-executable'
 import { deleteEnvKeys, nodeModeEnv } from '../../../shared/runtime/install-sibling-require'
 import { resolveDesktopBunAotRuntimePath } from '../../../shared/runtime/desktop-bun-aot-runtime'
-import { buildOrcaInternalChildArgs } from '../../../shared/runtime/orcad-internal-child'
+import { buildLoomInternalChildArgs } from '../../../shared/runtime/loomd-internal-child'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { RuntimeClientError } from '../runtime-client-error'
 import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from './computer-sidecar-dev-build-env'
@@ -54,7 +54,7 @@ const IDLE_SHUTDOWN_MS = 2 * 60_000
 function ignoreStaleChildError(): void {}
 
 export function computerSidecarMissingMessage(entryPath: string): string {
-  return `Computer use isn't available on this host: its Orca install has no computer-use sidecar (${entryPath}). On an Orca server installed before computer use shipped with it, update or reprovision the server.`
+  return `Computer use isn't available on this host: its Loom install has no computer-use sidecar (${entryPath}). On a Loom server installed before computer use shipped with it, update or reprovision the server.`
 }
 
 export class ComputerSidecarProcess {
@@ -169,14 +169,14 @@ export class ComputerSidecarProcess {
 
     const baseEnv = {
       ...process.env,
-      ORCA_COMPUTER_SIDECAR: '1',
+      LOOM_COMPUTER_SIDECAR: '1',
       [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0'
     }
     const child = internalRuntimeExec
       ? spawnProcess({
           program: internalRuntimeExec,
-          args: buildOrcaInternalChildArgs('computer-sidecar'),
+          args: buildLoomInternalChildArgs('computer-sidecar'),
           cwd: dirname(internalRuntimeExec),
           stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
           env: (() => {

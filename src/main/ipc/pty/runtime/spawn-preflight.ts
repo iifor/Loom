@@ -135,11 +135,11 @@ export async function prepareRuntimePtySpawn(
     }
   }
   ctx.env = ctx.claudeAuth ? { ...args.env, ...ctx.claudeAuth.envPatch } : args.env
-  ctx.requestedAgentTeamsPath = ctx.env?.ORCA_AGENT_TEAMS_TEAM_ID
+  ctx.requestedAgentTeamsPath = ctx.env?.LOOM_AGENT_TEAMS_TEAM_ID
     ? ctx.env[resolvePathEnvKey(ctx.env, process.platform)]
     : undefined
   if (args.preAllocatedHandle) {
-    ctx.env = { ...ctx.env, ORCA_TERMINAL_HANDLE: args.preAllocatedHandle }
+    ctx.env = { ...ctx.env, LOOM_TERMINAL_HANDLE: args.preAllocatedHandle }
   }
   if (ctx.env) {
     // Clone caller environment before injection; another split may reuse it.
@@ -198,7 +198,7 @@ export async function prepareRuntimePtySpawn(
   ctx.selectedCodexHomePath = hostEnv.selectedCodexHomePath
   ctx.codexResumeHomeSelected = hostEnv.codexResumeHomeSelected
   ctx.skipCodexHomeEnv = hostEnv.skipCodexHomeEnv
-  ctx.stripInheritedOrcaCodexHome = hostEnv.stripInheritedOrcaCodexHome
+  ctx.stripInheritedLoomCodexHome = hostEnv.stripInheritedLoomCodexHome
 
   return null
 }

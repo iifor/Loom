@@ -9,7 +9,7 @@ import type { PaneResumeHint } from '../../../../../../shared/agent-session/life
 
 vi.mock('@/store/index', () => ({ useAppStore: { getState: vi.fn() } }))
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 let subscriptionCallbacks: MultiplexSubscriptionCallbacks = null

@@ -19,7 +19,7 @@ import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { describeClientEnvironment, environmentLabel } from './workspace-address'
 import { attachCliErrorData } from './worktree-setup-decision-recovery'
 
-/** The Orca a parent lives in: `local` or a saved environment's id. */
+/** The Loom a parent lives in: `local` or a saved environment's id. */
 export type ParentEnvironment = { route: string; name: string }
 
 const LOCAL: ParentEnvironment = { route: LOCAL_ENVIRONMENT, name: LOCAL_ENVIRONMENT }
@@ -53,8 +53,8 @@ async function savedParentEnvironment(
       environment: value,
       knownEnvironments: saved.map(({ id, name }) => ({ id, name })),
       nextSteps: [
-        'Pass local, or the id or name of a saved environment from `orca environment list`.',
-        'Pair it first with `orca environment add --name <name> --pairing-code <code>`.'
+        'Pass local, or the id or name of a saved environment from `loom environment list`.',
+        'Pair it first with `loom environment add --name <name> --pairing-code <code>`.'
       ]
     }
   )
@@ -63,7 +63,7 @@ async function savedParentEnvironment(
 /**
  * Which environment `--parent-worktree` names, when that differs from the child's. Undefined keeps
  * same-environment parents. A caller-relative parent (active/current) is always on the caller's own
- * Orca, so against another environment it is implicitly `local`.
+ * Loom, so against another environment it is implicitly `local`.
  */
 export async function resolveParentEnvironment(
   flags: Map<string, string | boolean>,
@@ -90,11 +90,11 @@ export async function resolveParentEnvironment(
   if (isCallerRelative(parentSelector) && named && named.route !== LOCAL_ENVIRONMENT) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `--parent-worktree ${parentSelector} names the workspace containing this terminal or cwd, which is on this machine's own Orca, not ${named.name}.`,
+      `--parent-worktree ${parentSelector} names the workspace containing this terminal or cwd, which is on this machine's own Loom, not ${named.name}.`,
       {
         nextSteps: [
           `Drop --parent-environment, or pass --parent-environment local.`,
-          `For a workspace in ${named.name}, list it with \`orca worktree ps --environment ${quoteCliCommandArgument(named.route)} --json\` and pass its address.worktree as --parent-worktree.`
+          `For a workspace in ${named.name}, list it with \`loom worktree ps --environment ${quoteCliCommandArgument(named.route)} --json\` and pass its address.worktree as --parent-worktree.`
         ]
       }
     )
@@ -118,7 +118,7 @@ function parentEnvironmentClient(
   )
 }
 
-/** Refuses before any request: an older child Orca would apply the rest and drop the parent. */
+/** Refuses before any request: an older child Loom would apply the rest and drop the parent. */
 async function assertChildSavesCrossStoreParents(client: RuntimeClient): Promise<void> {
   const status = (await client.call<RuntimeStatus>('status.get')).result
   if (supportsCrossStoreLineage(status.capabilities)) {
@@ -127,7 +127,7 @@ async function assertChildSavesCrossStoreParents(client: RuntimeClient): Promise
   const environment = await describeClientEnvironment(client)
   throw new RuntimeClientError(
     'incompatible_runtime',
-    `Update Orca in ${environmentLabel(environment)} to nest workspaces under a parent in another environment. Nothing was changed.`,
+    `Update Loom in ${environmentLabel(environment)} to nest workspaces under a parent in another environment. Nothing was changed.`,
     { environment: environment.id, requires: WORKTREE_CROSS_STORE_LINEAGE_RUNTIME_CAPABILITY }
   )
 }
@@ -141,7 +141,7 @@ function unavailableError(error: unknown, environment: ParentEnvironment): unkno
     `${environment.name} didn't answer, so the parent couldn't be checked. Nothing was changed. (${error.message})`,
     {
       environment: environment.route,
-      nextSteps: [`orca status --environment ${quoteCliCommandArgument(environment.route)} --json`]
+      nextSteps: [`loom status --environment ${quoteCliCommandArgument(environment.route)} --json`]
     }
   )
 }
@@ -175,13 +175,13 @@ function searchedEnvironmentData(
   extraSteps: readonly string[] = []
 ): Record<string, unknown> {
   const list = environment.route
-    ? `orca worktree ps --environment ${quoteCliCommandArgument(environment.route)} --json`
+    ? `loom worktree ps --environment ${quoteCliCommandArgument(environment.route)} --json`
     : undefined
   const listStep = list
     ? code === 'LINEAGE_PARENT_AMBIGUOUS'
       ? `Compare the choices with \`${list}\`, then pass one as --parent-worktree.`
       : list
-    : 'This one-off connection has no listing route; save it with `orca environment add --name <name> --pairing-code <code>`, then run `orca worktree ps --environment <name> --json`.'
+    : 'This one-off connection has no listing route; save it with `loom environment add --name <name> --pairing-code <code>`, then run `loom worktree ps --environment <name> --json`.'
   return {
     ...(error.data && typeof error.data === 'object' ? error.data : {}),
     environment: environment.route,
@@ -237,7 +237,7 @@ export async function resolveCrossEnvironmentParent(
     if (!installationId) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        `Update Orca in ${environment.name} so workspaces in other environments can name it as a parent. Nothing was changed.`,
+        `Update Loom in ${environment.name} so workspaces in other environments can name it as a parent. Nothing was changed.`,
         {
           environment: environment.route,
           requires: WORKTREE_CROSS_STORE_LINEAGE_RUNTIME_CAPABILITY
@@ -247,7 +247,7 @@ export async function resolveCrossEnvironmentParent(
     if (!ref) {
       throw new RuntimeClientError(
         'invalid_argument',
-        "Couldn't confirm the parent's workspace identity. Refresh it in the Orca app and try again."
+        "Couldn't confirm the parent's workspace identity. Refresh it in the Loom app and try again."
       )
     }
     return parent.result.botOwned ? { ...ref, botOwned: true } : ref
@@ -293,7 +293,7 @@ export async function callNamingParentEnvironment<
         { route: environment.id, name: environmentLabel(environment) },
         code === 'LINEAGE_PARENT_NOT_FOUND'
           ? [
-              `Only ${environmentLabel(environment)} was searched for "${parentSelector}". For a parent in another environment, add --parent-environment <local|environment-id> (a row's address.environment from \`orca worktree ps --environment <id> --json\`).`
+              `Only ${environmentLabel(environment)} was searched for "${parentSelector}". For a parent in another environment, add --parent-environment <local|environment-id> (a row's address.environment from \`loom worktree ps --environment <id> --json\`).`
             ]
           : []
       )

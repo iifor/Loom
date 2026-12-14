@@ -8,7 +8,7 @@ import { PI_RPC_AGENT } from '../../rpc-agent-definition'
 import { createPiModelCatalogProbe } from './rpc-model-catalog-probe'
 
 it('re-stamps the Pi catalog when models, settings, or signed-in providers change', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-pi-catalog-stamp-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-pi-catalog-stamp-'))
   try {
     const executable = join(root, process.platform === 'win32' ? 'pi.cmd' : 'pi')
     await writeFile(executable, '', { mode: 0o755 })
@@ -75,7 +75,7 @@ it.each([
     noTools: false
   }
 ])('lists models with $name without starting MCP servers it can skip', async (input) => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-pi-catalog-tools-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-pi-catalog-tools-'))
   try {
     // A Command resolves its program on PATH, so it must find this one, not a host install.
     const executable = join(root, process.platform === 'win32' ? 'pi.cmd' : 'pi')

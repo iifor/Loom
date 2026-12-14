@@ -62,7 +62,7 @@ export function emptyCleanupTelemetry(
     nestedParents: 0,
     outOfScope: 0,
     agents: {
-      orcaChats: emptyAgentTotals(),
+      loomChats: emptyAgentTotals(),
       claude: emptyAgentTotals(),
       codex: emptyAgentTotals(),
       otherAgents: emptyAgentTotals()

@@ -19,7 +19,7 @@ afterEach(() => {
 })
 
 function makeTempOutMain() {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-worker-chunk-isolation-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-worker-chunk-isolation-'))
   tempDirs.push(dir)
   mkdirSync(join(dir, 'chunks'), { recursive: true })
   return dir

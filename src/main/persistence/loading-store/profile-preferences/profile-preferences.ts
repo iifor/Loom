@@ -7,7 +7,7 @@ import { retireAtRestCommandSettings } from '../../../native-chat/agent-session-
 import { createAgentModelCatalogSettingsExpiry } from '../../../native-chat/agent-model-catalog/agent-model-catalog-account-expiry'
 import { agentModelCatalogStore } from '../../../native-chat/agent-model-catalog/agent-model-catalog-store'
 import type { OnboardingChecklistState } from '../../../../shared/onboarding/onboarding-state-types'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loom-profiles/persisted-state-types'
 import { getDefaultOnboardingState } from '../../../../shared/onboarding/onboarding-defaults'
 import type { FeatureInteractionId } from '../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import {
@@ -53,7 +53,7 @@ type ProfilePreferencesRuntime = Pick<
 
 const profilePreferencesContext = Symbol('ProfilePreferences')
 const chatHistorySwitches = [
-  'deleteOrcaChatsWithWorkspace',
+  'deleteLoomChatsWithWorkspace',
   'deleteAgentTranscriptsWithWorkspace'
 ] as const
 type ProfilePreferencesContext = {
@@ -69,7 +69,7 @@ export class ProfilePreferences {
     this[profilePreferencesContext] = {
       runtime,
       scheduling,
-      chatHistoryWrites: { deleteOrcaChatsWithWorkspace: 0, deleteAgentTranscriptsWithWorkspace: 0 }
+      chatHistoryWrites: { deleteLoomChatsWithWorkspace: 0, deleteAgentTranscriptsWithWorkspace: 0 }
     }
   }
 
@@ -171,7 +171,7 @@ export class ProfilePreferences {
             // A concurrent settings write can change either part during the disk wait.
             restoredSettings.deleteChatHistoryWithWorkspace = chatHistoryDeletionUpdates(
               restoredSettings,
-              { deleteOrcaChatsWithWorkspace: restoredSettings.deleteOrcaChatsWithWorkspace }
+              { deleteLoomChatsWithWorkspace: restoredSettings.deleteLoomChatsWithWorkspace }
             ).deleteChatHistoryWithWorkspace
           }
           createAgentModelCatalogSettingsExpiry(agentModelCatalogStore, runtime.state.settings)(

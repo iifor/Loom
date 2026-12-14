@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { windowsLongPathGitArgs } from '../../../../shared/git/compatibility/windows-long-path-git-args'
 import type {
   DiscoveredGitRepoRoot,

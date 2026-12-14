@@ -2,7 +2,7 @@
 // agent's own CLI, under the account its next turn uses.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { setTimeout as delay } from 'node:timers/promises'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import type {
   BotInheritedTool,
   BotToolProblem,
@@ -130,9 +130,9 @@ export async function botToolProblems(
     return Object.fromEntries(own.map((server) => [server.name, { kind: 'failed', detail }]))
   }
   const scoped = own.filter((server) => !remote || 'url' in server)
-  // Codex runs the owner's stdio server of a taken name instead, even for a tool Orca signs in to.
+  // Codex runs the owner's stdio server of a taken name instead, even for a tool Loom signs in to.
   const ownerStdioNames = cli.agent === 'codex' ? await codexStdioToolNames(cli) : new Set<string>()
-  // A tool Orca signs in to has its state from Orca's own store; checking it would start it. One
+  // A tool Loom signs in to has its state from Loom's own store; checking it would start it. One
   // whose saved login is lost is known without a check, which would only meet the relay's refusal.
   signal?.throwIfAborted()
   const reader = await readBotToolCredentialsReader(cli.folder, scoped)

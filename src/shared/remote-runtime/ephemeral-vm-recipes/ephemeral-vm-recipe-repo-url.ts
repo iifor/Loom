@@ -1,8 +1,8 @@
 import { stripCredentialsFromMessage } from '../../git/remotes/git-remote-error'
-import type { OrcaVmRecipe } from '../../workspace-setup/orca-yaml-hook-types'
+import type { LoomVmRecipe } from '../../workspace-setup/loom-yaml-hook-types'
 
 export function getProvisionedRootRecipeRepoUrl(
-  checkoutMode: OrcaVmRecipe['checkoutMode'],
+  checkoutMode: LoomVmRecipe['checkoutMode'],
   remoteUrl: string | undefined
 ): string | undefined {
   if (checkoutMode !== 'provisioned-root' || !remoteUrl) {

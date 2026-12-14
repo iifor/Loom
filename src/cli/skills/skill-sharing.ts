@@ -9,12 +9,12 @@ type InstalledSkillSummary = Pick<
 >
 
 function rejectForwardedSkillFilesystem(ctx: HandlerContext, command: string): void {
-  if (!process.env.ORCA_CLI_CWD && !ctx.client.isRemote) {
+  if (!process.env.LOOM_CLI_CWD && !ctx.client.isRemote) {
     return
   }
   throw new RuntimeClientError(
     'invalid_environment',
-    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an Orca terminal on that machine.`
+    `loom skills ${command} must run on the machine whose installed skills you want to use. Run the command from a Loom terminal on that machine.`
   )
 }
 

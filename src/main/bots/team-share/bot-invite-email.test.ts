@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OrcaCloudRequestError } from '../../orca-profiles/cloud-auth/profile-cloud-client'
+import { LoomCloudRequestError } from '../../loom-profiles/cloud-auth/profile-cloud-client'
 import { postBotInvite } from './bot-invite-email'
 
 const invite = { to: 'alice@example.com', agentName: 'Ada' }
@@ -33,7 +33,7 @@ describe('invite email', () => {
   it('throws on a rejected token, so the session refreshes', async () => {
     await expect(
       postBotInvite('https://auth.example', 't', invite, answering(401))
-    ).rejects.toBeInstanceOf(OrcaCloudRequestError)
+    ).rejects.toBeInstanceOf(LoomCloudRequestError)
   })
 
   it('posts the email, agent name and a fresh request id with the token', async () => {

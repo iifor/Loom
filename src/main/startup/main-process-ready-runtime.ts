@@ -1,5 +1,5 @@
 import { readBrowserTabLiveRowFields } from '../browser/guest-lifecycle/manager/browser-tab-live-row-fields'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import { app, nativeTheme, shell, webContents } from 'electron'
 import { performance } from 'node:perf_hooks'
 import { initializeSharedCodexServerRollout } from '../codex/app-server/shared-servers/codex-shared-server-rollout'
@@ -114,7 +114,7 @@ function desktopCoreNative(store: Store): DesktopCoreNative {
     isQuitting: () => state.isQuitting,
     isNativeUpdateInstallUnderWay,
     isServeMode: () => state.isServeMode,
-    servedOrcaProfileId: () => state.activeOrcaProfile?.profile.id,
+    servedLoomProfileId: () => state.activeLoomProfile?.profile.id,
     openExternal: (url) => shell.openExternal(url),
     startObservers: () => initializeMainProcessObservers(store),
     getWorkingAgentCount: () => state.agentAwakeService?.getWorkingAgentCount() ?? 0,
@@ -132,7 +132,7 @@ function desktopCoreNative(store: Store): DesktopCoreNative {
         })
         // Main writes the rows of what it owns, so a window page's live fields reach them from here.
         browserManager.setWindowPageRowChangedListener(
-          ORCA_LAYOUT_OWNER_IS_MAIN
+          LOOM_LAYOUT_OWNER_IS_MAIN
             ? (worktreeId) => runtime.windowBrowserPageChanged(worktreeId)
             : null
         )

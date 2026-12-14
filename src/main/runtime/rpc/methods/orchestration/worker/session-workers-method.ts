@@ -20,7 +20,7 @@ import {
 import { structuredWorkerIdentities } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import {
   ensureSessionWorkerRecords,
   inspectSessionWorker
@@ -64,7 +64,7 @@ export const ORCHESTRATION_SESSION_WORKERS_METHODS = [
 ]
 
 export type SessionWorkersRuntime = Pick<
-  OrcaRuntimeService,
+  LoomRuntimeService,
   | 'getOrchestrationDb'
   | 'getOrchestrationFleetAgentStatusSnapshot'
   | 'ensureStructuredAgentSessionHost'

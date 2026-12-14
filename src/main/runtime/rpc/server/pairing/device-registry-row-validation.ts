@@ -1,6 +1,6 @@
 import type { DeviceScope } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { DeviceEntry, DeviceOrcaAccount } from './device-entry'
+import type { DeviceEntry, DeviceLoomAccount } from './device-entry'
 import { parseMobilePushRegistration } from '../../../../../shared/notifications/mobile-push-contract'
 import { isDevicePublicKeyB64 } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
 import { isExchangeDeviceToken } from '../../../../../shared/remote-runtime/pairing/ticket-exchange-contract'
@@ -49,7 +49,7 @@ function isTimestamp(value: unknown): value is number {
 }
 
 /** Null for a row without a usable identity; the caller must treat the registry as doubtful. */
-function validOrcaAccount(value: unknown): DeviceOrcaAccount | undefined {
+function validLoomAccount(value: unknown): DeviceLoomAccount | undefined {
   return typeof value === 'object' &&
     value !== null &&
     'id' in value &&
@@ -91,8 +91,6 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     scope: device.scope === 'runtime' ? 'runtime' : 'mobile',
     grants: validGrants(device.grants, device.scope === 'runtime' ? 'runtime' : 'mobile'),
     relayBinding: validRelayBinding(device.relayBinding, device.deviceId),
-    mobilePairingConnectionMode:
-      device.mobilePairingConnectionMode === 'local-only' ? 'local-only' : 'automatic',
     // Older grants reached the network; preserve all-interface binding on reconnect.
     pairingReach:
       device.pairingReach === 'this-computer' || device.pairingReach === 'relay'
@@ -103,8 +101,8 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     hasRegisteredOwnPush: device.hasRegisteredOwnPush === true ? true : undefined,
     parentDeviceId: typeof device.parentDeviceId === 'string' ? device.parentDeviceId : undefined,
     delegatedBrowser: device.delegatedBrowser === true ? true : undefined,
-    orcaAccount: validOrcaAccount(device.orcaAccount),
-    phoneKey: typeof device.phoneKey === 'string' ? device.phoneKey : undefined,
+    loomAccount: validLoomAccount(device.loomAccount),
+    clientKey: typeof device.clientKey === 'string' ? device.clientKey : undefined,
     credentialRevision:
       typeof device.credentialRevision === 'number' &&
       Number.isSafeInteger(device.credentialRevision) &&

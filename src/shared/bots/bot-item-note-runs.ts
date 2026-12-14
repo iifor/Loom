@@ -2,13 +2,13 @@
 // only links workers to items joins those workers' Started rows next to it, and every item note
 // that asks nothing leaves the chat (the item's Activity keeps comments and status moves).
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
-import { isNativeChatOrcaCard } from '../native-chat/native-chat-orca-card'
+import { isNativeChatLoomCard } from '../native-chat/native-chat-loom-card'
 import { nativeChatRowRendersContent } from '../native-chat/transcript/row-content/native-chat-row-content'
 import { nativeChatBotNoteAskedItems } from '../native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
 import { isBotItemMailSource } from './bot-item-owner'
 import type { BotItemNoteItem, BotItemNoteView } from './bot-item-note'
 
-/** Item mail ids: only Orca's item code mints one, as no send, ask or reply takes a caller's message id. */
+/** Item mail ids: only Loom's item code mints one, as no send, ask or reply takes a caller's message id. */
 export const BOT_ITEM_MAIL_ID_PREFIX = 'msg_item_'
 
 export function isBotItemMail(message: NativeChatMessage): boolean {
@@ -19,7 +19,7 @@ export function isBotItemMail(message: NativeChatMessage): boolean {
 export function rowDrawsNothing(message: NativeChatMessage): boolean {
   return (
     isBotItemMail(message) ||
-    (!isNativeChatOrcaCard(message) && !nativeChatRowRendersContent(message.blocks))
+    (!isNativeChatLoomCard(message) && !nativeChatRowRendersContent(message.blocks))
   )
 }
 

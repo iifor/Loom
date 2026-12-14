@@ -58,7 +58,7 @@ vi.mock('../../../agent-session/launch/structured-agent-launch-support', async (
 }))
 vi.mock('../../../../antigravity/native-file-credentials', async (original) => ({
   ...(await original<object>()),
-  // Orca's own environment by `login.shared`; a launch environment by agy's own SSH rule.
+  // Loom's own environment by `login.shared`; a launch environment by agy's own SSH rule.
   antigravityUsesFileStoreAsync: async (env: NodeJS.ProcessEnv) =>
     env === process.env ? !login.shared : (login.launchStore ?? Boolean(env.SSH_TTY))
 }))
@@ -108,17 +108,17 @@ async function accounts() {
   return { ...native, a: id('a'), b: id('b') }
 }
 
-it("selecting another host account lists the host agy catalog again and leaves Orca's homes fresh", async () => {
+it("selecting another host account lists the host agy catalog again and leaves Loom's homes fresh", async () => {
   const host = await accounts()
   agy.set('host', host.service)
   const [hostAgy] = antigravityHostCatalogFingerprints()
   saveCatalog(hostAgy!)
-  saveCatalog('orca-home')
+  saveCatalog('loom-home')
   if ('stream' in select) {
     throw new Error('select streams')
   }
   await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
-  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('orca-home')]).toEqual([true, false])
+  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('loom-home')]).toEqual([true, false])
 })
 
 it("selecting a WSL distro's account reads its agy login only as the switch needs", async () => {

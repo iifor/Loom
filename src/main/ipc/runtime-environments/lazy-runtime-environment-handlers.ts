@@ -20,11 +20,11 @@ function createLazyManagedServerActions(
   const load = (): Promise<ManagedServerActions> => {
     if (!cached) {
       cached = Promise.all([
-        import('./managed-orcad/managed-orcad-actions'),
-        import('./managed-orcad/runtime-environment-managed-tunnel')
+        import('./managed-loomd/managed-loomd-actions'),
+        import('./managed-loomd/runtime-environment-managed-tunnel')
       ])
-        .then(([{ createManagedOrcadActions }, { clearManagedServerNotes }]) =>
-          createManagedOrcadActions({
+        .then(([{ createManagedLoomdActions }, { clearManagedServerNotes }]) =>
+          createManagedLoomdActions({
             getUserDataPath: options.getUserDataPath,
             getActiveEnvironmentId: () => options.store.getSettings().activeRuntimeEnvironmentId,
             invalidateTransport: options.invalidateTransport,
@@ -100,65 +100,65 @@ export function registerLazyRuntimeEnvironmentHandlers(
   )
 
   registerLazyIpcHandleGroup(
-    ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
+    ['runtimeEnvironments:deployLoomd', 'runtimeEnvironments:getLoomdStatus'],
     async (ipc) => {
-      const { registerOrcadRuntimeLifecycleHandlers } =
-        await import('./managed-orcad/orcad-runtime-lifecycle-handlers')
-      registerOrcadRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
+      const { registerLoomdRuntimeLifecycleHandlers } =
+        await import('./managed-loomd/loomd-runtime-lifecycle-handlers')
+      registerLoomdRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
     }
   )
 
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:convertSshHostToManagedOrcad',
-      'runtimeEnvironments:listPendingOrcadMigrations'
+      'runtimeEnvironments:convertSshHostToManagedLoomd',
+      'runtimeEnvironments:listPendingLoomdMigrations'
     ],
     async (ipc) => {
-      const { registerOrcadRuntimeConversionHandlers } =
-        await import('./managed-orcad/orcad-runtime-conversion-handlers')
-      registerOrcadRuntimeConversionHandlers(getUserDataPath, ipc)
+      const { registerLoomdRuntimeConversionHandlers } =
+        await import('./managed-loomd/loomd-runtime-conversion-handlers')
+      registerLoomdRuntimeConversionHandlers(getUserDataPath, ipc)
     }
   )
 
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:previewOrcadDeltaMove',
-      'runtimeEnvironments:moveOrcadDelta',
-      'runtimeEnvironments:keepOrcadServerVersion'
+      'runtimeEnvironments:previewLoomdDeltaMove',
+      'runtimeEnvironments:moveLoomdDelta',
+      'runtimeEnvironments:keepLoomdServerVersion'
     ],
     async (ipc) => {
-      const { registerOrcadDeltaMoveHandlers } =
-        await import('./managed-orcad/orcad-delta-move-handlers')
-      registerOrcadDeltaMoveHandlers(getUserDataPath, ipc)
+      const { registerLoomdDeltaMoveHandlers } =
+        await import('./managed-loomd/loomd-delta-move-handlers')
+      registerLoomdDeltaMoveHandlers(getUserDataPath, ipc)
     }
   )
 
-  registerLazyIpcHandleGroup(['runtimeEnvironments:allowOrcadMoveLeavingBehind'], async (ipc) => {
-    const { registerOrcadLeaveBehindHandlers } =
-      await import('./managed-orcad/orcad-leave-behind-handlers')
-    registerOrcadLeaveBehindHandlers(ipc)
+  registerLazyIpcHandleGroup(['runtimeEnvironments:allowLoomdMoveLeavingBehind'], async (ipc) => {
+    const { registerLoomdLeaveBehindHandlers } =
+      await import('./managed-loomd/loomd-leave-behind-handlers')
+    registerLoomdLeaveBehindHandlers(ipc)
   })
 
   // CLI runtime RPC uses managedServer actions even before any desktop maintenance IPC fires.
   registerManagedServerActions(createLazyManagedServerActions(options))
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:updateOrcad',
-      'runtimeEnvironments:rollbackOrcad',
-      'runtimeEnvironments:recoverOrcad',
-      'runtimeEnvironments:restartOrcad',
-      'runtimeEnvironments:reclaimOrcadStaleLock',
-      'runtimeEnvironments:stopOrcad',
-      'runtimeEnvironments:cancelOrcadStop',
-      'runtimeEnvironments:forgetOrcad'
+      'runtimeEnvironments:updateLoomd',
+      'runtimeEnvironments:rollbackLoomd',
+      'runtimeEnvironments:recoverLoomd',
+      'runtimeEnvironments:restartLoomd',
+      'runtimeEnvironments:reclaimLoomdStaleLock',
+      'runtimeEnvironments:stopLoomd',
+      'runtimeEnvironments:cancelLoomdStop',
+      'runtimeEnvironments:forgetLoomd'
     ],
     async (ipc) => {
-      const [{ registerOrcadRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
+      const [{ registerLoomdRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
         await Promise.all([
-          import('./managed-orcad/orcad-runtime-maintenance-handlers'),
-          import('./managed-orcad/runtime-environment-managed-tunnel')
+          import('./managed-loomd/loomd-runtime-maintenance-handlers'),
+          import('./managed-loomd/runtime-environment-managed-tunnel')
         ])
-      registerOrcadRuntimeMaintenanceHandlers(
+      registerLoomdRuntimeMaintenanceHandlers(
         {
           getUserDataPath,
           getActiveEnvironmentId: () => store.getSettings().activeRuntimeEnvironmentId,

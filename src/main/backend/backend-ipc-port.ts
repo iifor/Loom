@@ -4,10 +4,10 @@ import process from 'node:process'
 import type { BackendNativePort } from './backend-message-port'
 
 type BackendIpcEnvelope =
-  | { __orcaBackendIpc: 'parent'; data: unknown; portIds: number[] }
-  | { __orcaBackendIpc: 'child'; data: unknown }
-  | { __orcaBackendIpc: 'port-msg'; portId: number; data: unknown }
-  | { __orcaBackendIpc: 'port-close'; portId: number }
+  | { __loomBackendIpc: 'parent'; data: unknown; portIds: number[] }
+  | { __loomBackendIpc: 'child'; data: unknown }
+  | { __loomBackendIpc: 'port-msg'; portId: number; data: unknown }
+  | { __loomBackendIpc: 'port-close'; portId: number }
 
 export type BackendParentChannel = {
   on(
@@ -21,7 +21,7 @@ function isBackendIpcEnvelope(value: unknown): value is BackendIpcEnvelope {
   return (
     typeof value === 'object' &&
     value !== null &&
-    typeof Object.getOwnPropertyDescriptor(value, '__orcaBackendIpc')?.value === 'string'
+    typeof Object.getOwnPropertyDescriptor(value, '__loomBackendIpc')?.value === 'string'
   )
 }
 
@@ -49,7 +49,7 @@ function createVirtualNativePort(
     queue.length = 0
     onClosed()
     if (notifyRemote) {
-      sendEnvelope({ __orcaBackendIpc: 'port-close', portId })
+      sendEnvelope({ __loomBackendIpc: 'port-close', portId })
     }
     emitter.emit('close')
   }
@@ -57,7 +57,7 @@ function createVirtualNativePort(
   const port: BackendNativePort = {
     postMessage(message: unknown): void {
       if (!closed) {
-        sendEnvelope({ __orcaBackendIpc: 'port-msg', portId, data: message })
+        sendEnvelope({ __loomBackendIpc: 'port-msg', portId, data: message })
       }
     },
     on(
@@ -122,7 +122,7 @@ export function createBackendChildIpcParent(): BackendParentChannel | undefined 
     if (!isBackendIpcEnvelope(raw)) {
       return
     }
-    if (raw.__orcaBackendIpc === 'parent') {
+    if (raw.__loomBackendIpc === 'parent') {
       const created: BackendNativePort[] = raw.portIds.map((portId) => {
         const entry = createVirtualNativePort(portId, sendEnvelope, () => {
           ports.delete(portId)
@@ -133,11 +133,11 @@ export function createBackendChildIpcParent(): BackendParentChannel | undefined 
       emitter.emit('message', { data: raw.data, ports: created })
       return
     }
-    if (raw.__orcaBackendIpc === 'port-msg') {
+    if (raw.__loomBackendIpc === 'port-msg') {
       ports.get(raw.portId)?.deliver(raw.data)
       return
     }
-    if (raw.__orcaBackendIpc === 'port-close') {
+    if (raw.__loomBackendIpc === 'port-close') {
       ports.get(raw.portId)?.closeRemote()
     }
   })
@@ -153,12 +153,12 @@ export function createBackendChildIpcParent(): BackendParentChannel | undefined 
       return emitter.on(event, listener)
     },
     postMessage(message: unknown) {
-      sendEnvelope({ __orcaBackendIpc: 'child', data: message })
+      sendEnvelope({ __loomBackendIpc: 'child', data: message })
     }
   }
 }
 
-/** Parent-side `UtilityProcess`-compatible bridge over a spawned `orca-runtime` IPC child. */
+/** Parent-side `UtilityProcess`-compatible bridge over a spawned `loom-runtime` IPC child. */
 export function createBackendParentIpcBridge(child: ChildProcess): {
   readonly pid: number | undefined
   readonly stdout: ChildProcess['stdout']
@@ -199,15 +199,15 @@ export function createBackendParentIpcBridge(child: ChildProcess): {
     if (!isBackendIpcEnvelope(raw)) {
       return
     }
-    if (raw.__orcaBackendIpc === 'child') {
+    if (raw.__loomBackendIpc === 'child') {
       emitter.emit('message', raw.data)
       return
     }
-    if (raw.__orcaBackendIpc === 'port-msg') {
+    if (raw.__loomBackendIpc === 'port-msg') {
       bridgedPorts.get(raw.portId)?.postMessage(raw.data)
       return
     }
-    if (raw.__orcaBackendIpc === 'port-close') {
+    if (raw.__loomBackendIpc === 'port-close') {
       const port = bridgedPorts.get(raw.portId)
       if (port) {
         bridgedPorts.delete(raw.portId)
@@ -250,16 +250,16 @@ export function createBackendParentIpcBridge(child: ChildProcess): {
         portIds.push(portId)
         bridgedPorts.set(portId, port)
         port.on('message', (event: { data: unknown }) => {
-          sendEnvelope({ __orcaBackendIpc: 'port-msg', portId, data: event.data })
+          sendEnvelope({ __loomBackendIpc: 'port-msg', portId, data: event.data })
         })
         port.on('close', () => {
           if (bridgedPorts.delete(portId)) {
-            sendEnvelope({ __orcaBackendIpc: 'port-close', portId })
+            sendEnvelope({ __loomBackendIpc: 'port-close', portId })
           }
         })
       }
       // Send the parent envelope before starting transferred ports so the child creates them first.
-      sendEnvelope({ __orcaBackendIpc: 'parent', data: message, portIds })
+      sendEnvelope({ __loomBackendIpc: 'parent', data: message, portIds })
       for (const port of transfer) {
         port.start()
       }

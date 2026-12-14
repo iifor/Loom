@@ -1,5 +1,5 @@
 import { expect } from '@stablyai/playwright-test'
-import { test } from '../electron-fixtures/orca-app'
+import { test } from '../electron-fixtures/loom-app'
 
 test('background network requests do not automatically select a client certificate', async ({
   electronApp

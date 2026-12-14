@@ -52,7 +52,7 @@ const WIRE = [
 let root = ''
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-kimi-journal-'))
+  root = await mkdtemp(join(tmpdir(), 'loom-kimi-journal-'))
 })
 
 afterEach(async () => rm(root, { recursive: true, force: true }))

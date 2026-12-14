@@ -1,5 +1,5 @@
-// General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
-// `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
+// General Loom CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
+// `loom mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
   findCommandSpec,
   isCommandGroup,
@@ -9,8 +9,10 @@ import {
   validateCommandAndFlags
 } from './arguments/args'
 import { specPaths } from './discovery/command-spec'
-import { readOrcaCliVersion } from './cli-version'
+import { readLoomCliVersion } from './cli-version'
 import { dispatch } from './dispatch/dispatch'
+import { ignoresRemoteSelection } from './dispatch/remote-selection-scope'
+import { getPresentNonBlankStringFlag } from './arguments/flags'
 import { reportCliError } from './output/cli-error'
 import { RuntimeClientError } from './runtime/connection/types'
 import { cliErrorExitCode } from './output/cli-exit-code'
@@ -40,9 +42,9 @@ export async function runCliMain(
 ): Promise<void> {
   // Why: version audits use the bundled launcher; Electron intercepts direct binary version flags.
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
-    const version = readOrcaCliVersion()
+    const version = readLoomCliVersion()
     if (!version) {
-      process.stderr.write('Could not determine the Orca version for this build.\n')
+      process.stderr.write('Could not determine the Loom version for this build.\n')
       process.exitCode = 1
       return
     }
@@ -62,7 +64,7 @@ export async function runCliMain(
     await runClaudeTeams(argv.slice(1), cwd)
     return
   }
-  // Why: tools that use orca as BROWSER run it with the URL as the only argument (#21956).
+  // Why: tools that use loom as BROWSER run it with the URL as the only argument (#21956).
   const commandArgv =
     argv.length === 1 && /^https?:\/\//i.test(argv[0]) ? ['open-url', '--url', argv[0]] : argv
   const parsed = normalizeCommandPositionals(
@@ -100,7 +102,7 @@ export async function runCliMain(
     validateCommandAndFlags(COMMAND_SPECS, parsed)
     if (isInertAntigravityMcpConnect(parsed.commandPath, parsed.flags, process.env)) {
       const { serveNoTools } = await import('../main/mcp-servers/agent-files/mcp-connect-bridge.js')
-      await serveNoTools(readOrcaCliVersion() ?? '0.0.0')
+      await serveNoTools(readLoomCliVersion() ?? '0.0.0')
       process.exitCode = 0
       return
     }
@@ -114,21 +116,33 @@ export async function runCliMain(
       )
     )
     // Every client below uses the default profile; a foreign pane handle must not reach it.
-    if (process.env.ORCA_TERMINAL_HANDLE) {
+    if (process.env.LOOM_TERMINAL_HANDLE) {
       const fence = await import('./runtime/connection/runtime-source-fence.js')
       fence.dropForeignTerminalHandle(process.env)
     }
     refuseConflictingSessionCallerFlags(commandSpec, parsed.flags)
     const environment = parsed.flags.get('environment')
     const host = parsed.flags.get('host')
+    const pairingCode = getPresentNonBlankStringFlag(parsed.flags, 'pairing-code')
     if (
-      parsed.flags.has('pairing-code') ||
+      pairingCode &&
+      (ignoresRemoteSelection(parsed.commandPath) ||
+        parsed.commandPath[0] === 'open' ||
+        environment !== undefined ||
+        host !== undefined)
+    ) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Use --pairing-code only for a runtime command without another host selector.'
+      )
+    }
+    if (
       parsed.flags.has('on') ||
       parsed.flags.has('parent-environment') ||
       (environment !== undefined && !isLocalEnvironmentSelector(environment)) ||
       (host !== undefined && !isLocalEnvironmentSelector(host))
     ) {
-      throw new RuntimeClientError('invalid_argument', 'Orca only runs on this computer.')
+      throw new RuntimeClientError('invalid_argument', 'Loom only runs on this computer.')
     }
     const RuntimeClientClass = await loadRuntimeClientClass()
     let client: RuntimeClient | undefined
@@ -139,7 +153,7 @@ export async function runCliMain(
         client ??= new RuntimeClientClass(
           undefined,
           undefined,
-          null,
+          pairingCode ?? null,
           null,
           resolveOrchestrationCliExecutable(),
           argv
@@ -169,7 +183,7 @@ export function runCliExecutable(argv: string[], cwd: string): Promise<void> {
 
 async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
   try {
-    // Forward Claude Code arguments verbatim so new flags work without Orca changes.
+    // Forward Claude Code arguments verbatim so new flags work without Loom changes.
     const client = new (await loadRuntimeClientClass())(undefined, undefined, null, null)
     await dispatch(['claude-teams'], {
       flags: new Map(),
@@ -192,8 +206,8 @@ async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
     }>(
       'agentTeams.tmuxCompat',
       {
-        teamId: process.env.ORCA_AGENT_TEAMS_TEAM_ID,
-        token: process.env.ORCA_AGENT_TEAMS_TOKEN,
+        teamId: process.env.LOOM_AGENT_TEAMS_TEAM_ID,
+        token: process.env.LOOM_AGENT_TEAMS_TOKEN,
         envPane: process.env.TMUX_PANE,
         cwd: process.cwd(),
         argv

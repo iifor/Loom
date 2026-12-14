@@ -24,7 +24,7 @@ import { LarkStateStore } from './lark-state-store'
 
 const APP_SCOUT = 'cli_a1b2c3d4e5f60001'
 const APP_PIP = 'cli_a1b2c3d4e5f60002'
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('loom.host.secretStore')
 
 type RecordedStart = {
   externalId: string
@@ -478,7 +478,7 @@ describe('LarkHostService + LarkBridge', () => {
       ).toBe(true)
     )
 
-    // Subsequent Orca-typed turn-ended must NOT post to Lark; flush with a sentinel DM so async handlers finish.
+    // Subsequent Loom-typed turn-ended must NOT post to Lark; flush with a sentinel DM so async handlers finish.
     fake.emit({
       kind: 'turn-ended',
       conversation: { source: 'lark', externalId },

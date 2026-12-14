@@ -17,7 +17,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
   })
 
   async function setupPreparedWorktree() {
-    const root = await mkdtemp(join(tmpdir(), 'orca-prep-identity-'))
+    const root = await mkdtemp(join(tmpdir(), 'loom-prep-identity-'))
     tempDirs.push(root)
     const repo = join(root, 'repo')
     await mkdir(repo)
@@ -30,10 +30,10 @@ describe('prepared checkout identity guard when .git is missing', () => {
 
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.loom-preparing',
       `${process.pid}-11111111-1111-4111-8111-111111111111`
     )
-    await mkdir(join(root, '.orca-preparing'), { recursive: true })
+    await mkdir(join(root, '.loom-preparing'), { recursive: true })
     execFileSync('git', ['worktree', 'add', '--detach', prepared], { cwd: repo })
     const reason = createWorktreePreparationLockReason('session-1')
     await lockWorktreePreparation(prepared, reason, {})

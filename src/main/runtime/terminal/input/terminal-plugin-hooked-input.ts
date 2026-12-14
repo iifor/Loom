@@ -6,7 +6,7 @@ import {
   pluginHookWanted
 } from '../../../plugins/hooks/plugin-hook-dispatch'
 import type { RuntimeTerminalWriteOptions } from './runtime-terminal-writer'
-import { OrcaRuntimeWithControllerKnowsPtyIsLive } from './terminal-input-dispatch'
+import { LoomRuntimeWithControllerKnowsPtyIsLive } from './terminal-input-dispatch'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 import {
   agentPromptHookApplies,
@@ -19,10 +19,10 @@ import {
 
 type TerminalSendAction = { text?: string; enter?: boolean; interrupt?: boolean }
 
-/** Text and prompts Orca writes to terminals pass plugin hooks first (`terminal.send`,
+/** Text and prompts Loom writes to terminals pass plugin hooks first (`terminal.send`,
  *  `agent.prompt.before`), in order per terminal; with no plugin listing one, a write adds no
  *  await. */
-export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRuntimeWithControllerKnowsPtyIsLive {
+export abstract class LoomRuntimeWithPluginHookedTerminalInput extends LoomRuntimeWithControllerKnowsPtyIsLive {
   protected readonly pluginHookOrder = new TerminalPluginHookOrder()
 
   async sendTerminal(

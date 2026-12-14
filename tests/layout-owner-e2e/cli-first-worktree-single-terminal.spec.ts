@@ -1,8 +1,8 @@
 // A CLI-created terminal in an unopened workspace must remain one tab on first visit and after relaunch (main-owned layout).
 
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { expect, test } from './helpers/loom-app'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { switchToWorktree, waitForSessionReady } from './helpers/store'
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 

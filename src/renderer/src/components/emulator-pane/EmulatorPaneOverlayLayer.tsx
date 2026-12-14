@@ -48,7 +48,7 @@ const SimulatorOverlaySlot = memo(function SimulatorOverlaySlot({
   return (
     <div
       style={style}
-      className="orca-emulator-overlay-slot flex min-h-0 min-w-0 flex-col overflow-hidden"
+      className="loom-emulator-overlay-slot flex min-h-0 min-w-0 flex-col overflow-hidden"
       data-unfocused-split-group={unfocusedSplitGroup ? '' : undefined}
       {...paneFrame}
       onPointerDownCapture={() => {

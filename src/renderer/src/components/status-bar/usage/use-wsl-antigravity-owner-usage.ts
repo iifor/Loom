@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { isLoomWindowForegroundFocused } from '@/attention/loom-window-foreground-focus'
 import {
   isWslAntigravitySwitchRetryPending,
   readWslAntigravityOwnerUsage,
@@ -101,7 +101,7 @@ export function useWslAntigravityOwnerUsage(
       return
     }
     lastLocalRef.current = local
-    if (distro && key && isOrcaWindowForegroundFocused()) {
+    if (distro && key && isLoomWindowForegroundFocused()) {
       void requestWslAntigravityOwnerUsage(distro)
     }
   }, [distro, key, local])
@@ -115,7 +115,7 @@ export function useWslAntigravityOwnerUsage(
     }
     const delay = Math.max(0, retryAt - Date.now()) + EXPIRY_SLACK_MS
     const reread = (): void => {
-      if (isOrcaWindowForegroundFocused()) {
+      if (isLoomWindowForegroundFocused()) {
         void requestWslAntigravityOwnerUsage(distro)
       }
     }

@@ -1,4 +1,4 @@
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../../../shared/loom-profiles/persisted-ui-state-types'
 import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 type ActiveViewUnloadState = {

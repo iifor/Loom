@@ -1,11 +1,11 @@
 import {
-  DELEGATED_MOBILE_DEVICES_RUNTIME_CAPABILITY,
+  DELEGATED_CLIENTS_RUNTIME_CAPABILITY,
   DELEGATED_RUNTIME_DEVICES_RUNTIME_CAPABILITY
-} from '../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
+} from '../../../shared/remote-runtime/pairing/delegated-runtime-device-contract'
 import { WORKTREE_ROWS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { describePairedServerHosts } from '../../../shared/remote-runtime/host-catalog/paired-server-hosts'
-import { getManagedOrcadSshTargetId } from '../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedLoomdSshTargetId } from '../../../shared/execution-host/managed-loomd-execution-host'
 import type {
   MobileRelayHost,
   MobileRelayHostRelay
@@ -71,7 +71,7 @@ export function describeRelayHostListing(
         ...(identity.stoppedOnDesktop ? { stoppedOnDesktop: true as const } : {}),
         ...(identity.unavailableOnDesktop ? { unavailableOnDesktop: true as const } : {}),
         ...(publishesRowChanges(answer) ? { rowChanges: true as const } : {}),
-        ...(getManagedOrcadSshTargetId(identity) ? { managedOverSsh: true as const } : {}),
+        ...(getManagedLoomdSshTargetId(identity) ? { managedOverSsh: true as const } : {}),
         ...(identity.wslDistro ? { wsl: relayedWslHostOf(identity.wslDistro, answer) } : {})
       }
     ]
@@ -131,7 +131,7 @@ function relayVerdict(
     return 'unavailable'
   }
   // Build capabilities remain valid offline; old servers still need an update.
-  if (!(answer.capabilities ?? []).includes(DELEGATED_MOBILE_DEVICES_RUNTIME_CAPABILITY)) {
+  if (!(answer.capabilities ?? []).includes(DELEGATED_CLIENTS_RUNTIME_CAPABILITY)) {
     return 'update-needed'
   }
   return health === 'available' ? 'ready' : 'unavailable'

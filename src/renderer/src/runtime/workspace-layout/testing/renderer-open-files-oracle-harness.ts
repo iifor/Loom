@@ -14,7 +14,7 @@ import {
   EMPTY_WORKSPACE_LAYOUT_CACHE,
   type WorkspaceLayoutCache
 } from '@/store/workspace-layout/workspace-layout-cache'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { WorkspaceLayoutChangeFrame } from '../../../../../shared/workspace-layout/published-layout/workspace-layout-stream-frames'
 import {
   diffJsonValues,
@@ -29,7 +29,7 @@ export function isRendererLayoutCacheOracleEnabled(): boolean {
   if (import.meta.env.MODE !== 'e2e' && import.meta.env.MODE !== 'test') {
     return false
   }
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   if (e2eConfig.layoutCacheOracle) {
@@ -46,8 +46,8 @@ export function failRendererLayoutCacheOracle(
   const message = formatOracleMismatch(check, context, diffs)
   console.error(message)
   if (typeof window !== 'undefined') {
-    window.__orcaLayoutCacheOracleErrors ??= []
-    window.__orcaLayoutCacheOracleErrors.push(message)
+    window.__loomLayoutCacheOracleErrors ??= []
+    window.__loomLayoutCacheOracleErrors.push(message)
   }
   throw new LayoutCacheOracleError(message)
 }

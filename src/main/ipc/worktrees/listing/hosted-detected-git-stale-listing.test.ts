@@ -88,7 +88,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
 
   beforeEach(async () => {
     setWorktreeCatalogRouteResolver(null)
-    scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-hosted-stale-listing-')))
+    scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loom-hosted-stale-listing-')))
     repoPath = join(scratchDir, 'repo')
     await mkdir(repoPath, { recursive: true })
     await git(['init', '-q', '-b', 'main'], repoPath)
@@ -388,13 +388,13 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     expect(externalRow?.visible).toBe(true)
   })
 
-  it('avoids fallback on unrelated comment/pin or setting writes when duplicates collapse (N and 10N), while falling back when duplicate existence, strong-Orca flags, or listing settings change', async () => {
+  it('avoids fallback on unrelated comment/pin or setting writes when duplicates collapse (N and 10N), while falling back when duplicate existence, strong-Loom flags, or listing settings change', async () => {
     const runCase = async (
       worktreeCount: number,
       mutation:
         | 'unrelated-comment-and-theme'
         | 'duplicate-existence'
-        | 'strong-orca'
+        | 'strong-loom'
         | 'workspace-dir'
     ) => {
       let releaseReply!: () => void
@@ -520,10 +520,10 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
         for (const listener of stateListeners) {
           listener(['worktreeMeta'])
         }
-      } else if (mutation === 'strong-orca') {
+      } else if (mutation === 'strong-loom') {
         metaByHost['repo-narrow::/tmp/repo-narrow'] = {
           ...metaByHost['repo-narrow::/tmp/repo-narrow'],
-          orcaCreatedAt: 1234
+          loomCreatedAt: 1234
         }
         for (const listener of stateListeners) {
           listener(['worktreeMeta'])
@@ -553,8 +553,8 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     expect(dupExists.fallbackCalls).toBe(1)
     expect(dupExists.result?.some((w) => w.path === '/tmp/repo-narrow/dup/')).toBe(true)
 
-    const strongOrca = await runCase(10, 'strong-orca')
-    expect(strongOrca.fallbackCalls).toBe(1)
+    const strongLoom = await runCase(10, 'strong-loom')
+    expect(strongLoom.fallbackCalls).toBe(1)
 
     const wsDir = await runCase(10, 'workspace-dir')
     expect(wsDir.fallbackCalls).toBe(1)

@@ -1,8 +1,8 @@
 import { prepareRendererForAppRestart } from '../../../../shared/app-lifecycle/shutdown/renderer-restart-preparation'
-import { ORCA_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
+import { LOOM_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
 import {
-  ORCA_APP_RESTART_ABORTED_EVENT,
-  ORCA_APP_RESTART_STARTED_EVENT
+  LOOM_APP_RESTART_ABORTED_EVENT,
+  LOOM_APP_RESTART_STARTED_EVENT
 } from '../../../../shared/updater/updater-renderer-events'
 
 // Bare reloads are vetoed by dirty tabs; restart preparation backs them up first.
@@ -36,7 +36,7 @@ function waitForRefusedNavigation(win: Window): RefusedNavigationWait {
       clearTimeout(graceTimer)
       graceTimer = undefined
     }
-    win.removeEventListener(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT, onUnloadPrevented)
+    win.removeEventListener(LOOM_RENDERER_UNLOAD_PREVENTED_EVENT, onUnloadPrevented)
   }
   const outcome = new Promise<'unload-vetoed' | 'never-landed'>((resolve) => {
     const settle = (result: 'unload-vetoed' | 'never-landed'): void => {
@@ -44,7 +44,7 @@ function waitForRefusedNavigation(win: Window): RefusedNavigationWait {
       resolve(result)
     }
     onUnloadPrevented = () => settle('unload-vetoed')
-    win.addEventListener(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT, onUnloadPrevented)
+    win.addEventListener(LOOM_RENDERER_UNLOAD_PREVENTED_EVENT, onUnloadPrevented)
     graceTimer = setTimeout(() => settle('never-landed'), RELOAD_SETTLE_GRACE_MS)
   })
   return { outcome, cancel }
@@ -110,8 +110,8 @@ export async function requestLazyChunkRecoveryReload(
   }
   try {
     await prepareRendererForAppRestart(win, {
-      startedEventName: ORCA_APP_RESTART_STARTED_EVENT,
-      abortedEventName: ORCA_APP_RESTART_ABORTED_EVENT,
+      startedEventName: LOOM_APP_RESTART_STARTED_EVENT,
+      abortedEventName: LOOM_APP_RESTART_ABORTED_EVENT,
       awaitCheckpoint
     })
   } catch {
@@ -134,6 +134,6 @@ export async function requestLazyChunkRecoveryReload(
   } finally {
     cancelRefusalWait()
     // A surviving document must not retain the restart latch.
-    win.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
+    win.dispatchEvent(new Event(LOOM_APP_RESTART_ABORTED_EVENT))
   }
 }

@@ -6,14 +6,14 @@ import {
   encodeDeviceProofMessage,
   verifyDeviceProof
 } from '../remote-runtime/pairing/device-key-proof'
-import { PAIRING_RELAY_OFFER_FIELDS } from '../remote-runtime/pairing/mobile-relay-pairing-offer'
+import { PAIRING_RELAY_OFFER_FIELDS } from '../remote-runtime/pairing/relay-pairing-offer'
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../agent-session/agent-session-attachments'
 import {
   Identifier,
   SessionId
 } from '../rpc-contract/structured-agent-session/structured-agent-session-identifiers'
 
-// What Orca Cloud carries between a shared bot's host and a teammate's device, sealed with a fresh
+// What Loom Cloud carries between a shared bot's host and a teammate's device, sealed with a fresh
 // key so the cloud can't read it: the host's relay offer, and a held message. Platform crypto is
 // injected (desktop: Node, phone: Hermes), as the pairing handshake's is.
 

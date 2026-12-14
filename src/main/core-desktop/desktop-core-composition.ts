@@ -6,7 +6,7 @@ import type { DesktopCore } from './desktop-core'
 import type { Store } from '../persistence/loading-store/store'
 import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import type { RuntimeDesktopHostPorts } from '../backend/runtime-desktop-host-ports'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { BrowserClientPageAutomationRpc } from '../browser/client-pages/execution/browser-client-page-automation-runtime'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
@@ -39,7 +39,7 @@ import {
   WORKTREE_TRASH_SWEEP_FALLBACK_MS
 } from './desktop-core-deferred-maintenance'
 import { logStartupMilestone } from '../startup/diagnostics/startup-diagnostics'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import { repairDuplicatePtyPanesOnStart } from '../runtime/terminal/identity/moved-pane-owner-rekey'
 import { DEFAULT_RPC_DISPATCH_CONFIG } from '../runtime/rpc/methods/eager-rpc-method-registry'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
@@ -65,7 +65,7 @@ export type DesktopCoreNative = {
   isQuitting(): boolean
   isNativeUpdateInstallUnderWay(): boolean
   isServeMode(): boolean
-  servedOrcaProfileId(): string | undefined
+  servedLoomProfileId(): string | undefined
   openExternal(url: string): Promise<void>
   /** Power, presence, awake, telemetry and hang observers, started right after removal records load. */
   startObservers(): void
@@ -133,7 +133,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   feedPRRefreshStats(core.stats, () => store.getRepos())
   const usageWorktrees = new UsageWorktreeHistory(
     store,
-    join(getCanonicalUserDataPath(), 'orca-usage-worktree-history.json')
+    join(getCanonicalUserDataPath(), 'loom-usage-worktree-history.json')
   )
   core.usageWorktreeHistory = usageWorktrees
   const usage = native.startUsageBackend(usageWorktrees)
@@ -145,7 +145,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
   userDataPath: string,
   ensureBridge: () => Promise<AgentBrowserBridge | null>
 ): Promise<void> {
-  if (process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP === '1') {
+  if (process.env.LOOM_DISABLE_AGENT_BROWSER_SWEEP === '1') {
     return
   }
   const socketDir = getOwnedAgentBrowserSocketDirectory({
@@ -167,7 +167,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
 }
 
 function startBrowserAutomation(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   native: DesktopCoreNative,
   userDataPath: string
 ): void {
@@ -219,7 +219,7 @@ export async function composeDesktopCore(
     stats: core.stats!,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged,
-    servedOrcaProfileId: native.servedOrcaProfileId(),
+    servedLoomProfileId: native.servedLoomProfileId(),
     desktopHost: native.desktopHost,
     registerCleanup: deps.registerCleanup
   })
@@ -230,7 +230,7 @@ export async function composeDesktopCore(
   core.rendererCheckpoint = createRendererShutdownCheckpointService(
     store,
     (session) => runtime.quitResumeRecordsFor(session),
-    ORCA_LAYOUT_OWNER_IS_MAIN
+    LOOM_LAYOUT_OWNER_IS_MAIN
       ? (session, partition) => runtime.shutdownReconnectFactsFor(session, partition)
       : undefined
   )
@@ -263,12 +263,12 @@ export async function composeDesktopCore(
   scheduleDeferredMaintenance(runtime, store, deps, () => releaseProviderMaintenance())
   native.startThemeSync(WORKTREE_TRASH_SWEEP_FALLBACK_MS)
   void providerMaintenanceReady.then(async () => {
-    const [{ startCodexStateDbBackfillRecoveryInBackground }, { getOrcaManagedCodexHomePath }] =
+    const [{ startCodexStateDbBackfillRecoveryInBackground }, { getLoomManagedCodexHomePath }] =
       await Promise.all([
         import('../codex/history/index/codex-state-db-backfill-recovery'),
         import('../codex/configuration/homes/codex-home-paths')
       ])
-    startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
+    startCodexStateDbBackfillRecoveryInBackground(getLoomManagedCodexHomePath())
   })
   // Grok's, Cursor's and Droid's own MCP files follow the host list.
   void providerMaintenanceReady.then(async () => {
@@ -296,7 +296,7 @@ export async function composeDesktopCore(
   }
   native.startCrashObservers()
   // Await duplicate-pane repair behind queued writes; all later phases must read the repaired tree.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     await repairDuplicatePtyPanesOnStart(store, runtime)
   }
   logStartupMilestone('services-initialized')

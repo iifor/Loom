@@ -1,4 +1,4 @@
-/** Admit, refuse duplicate orcad ownership, connect (possibly booting), then persist the environment and WSL record. */
+/** Admit, refuse duplicate loomd ownership, connect (possibly booting), then persist the environment and WSL record. */
 import { errorMessage } from '../../../shared/errors/error-message'
 import { addWslHostEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import {
@@ -16,12 +16,12 @@ import {
 } from './wsl-host-add-admission'
 import { abandonWslHostAdd, connectForWslHostAdd } from './wsl-host-first-connect'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
-import { wslHostSshManagedRefusal } from './wsl-host-ssh-orcad-conflict'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
-import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-deploy'
+import { wslHostSshManagedRefusal } from './wsl-host-ssh-loomd-conflict'
+import type { WslLoomdConnection } from '../loomd/wsl-loomd-connection-types'
+import { defaultWslLoomdEnvironmentId } from '../loomd/wsl-loomd-deploy'
 import { readdPendingWslHost } from './wsl-host-removal'
 import type { WslHostDistroCandidate } from './wsl-host-distro-list'
-import { wslConnectingStatus } from '../orcad/wsl-orcad-connection-status'
+import { wslConnectingStatus } from '../loomd/wsl-loomd-connection-status'
 
 /** What registration reads from and reports to the service that owns the hosts. */
 export type WslHostRegistrationContext = {
@@ -36,7 +36,7 @@ export type WslHostRegistrationContext = {
   recordForEnvironment: (
     environmentId: string
   ) => WslHostDeploymentRecord | null | Promise<WslHostDeploymentRecord | null>
-  setReady: (record: WslHostDeploymentRecord, connection: WslOrcadConnection) => void
+  setReady: (record: WslHostDeploymentRecord, connection: WslLoomdConnection) => void
 }
 
 export async function registerWslHost(
@@ -72,13 +72,13 @@ export async function registerWslHost(
     return started
   }
   const sharing = await wslHostSshManagedRefusal(distro.name, userDataPath, (name) =>
-    context.wsl().readOrcadPublicKey(name)
+    context.wsl().readLoomdPublicKey(name)
   )
   if (sharing) {
     await abandonWslHostAdd(context.wsl(), distro.name)
     return sharing
   }
-  const environmentId = defaultWslOrcadEnvironmentId(distro.name)
+  const environmentId = defaultWslLoomdEnvironmentId(distro.name)
   const connected = await connectForWslHostAdd(context.wsl(), distro.name, () =>
     generation === context.disableGeneration()
       ? wslHostNewWorkRefusal(context.deps)
@@ -137,7 +137,7 @@ async function startColdDistroForAdd(
 }
 
 /** The account the Add's server runs as, pinned so a later default-user change keeps it (#49180). */
-function pinnedUser(connection: WslOrcadConnection): { linuxUser?: string } {
+function pinnedUser(connection: WslLoomdConnection): { linuxUser?: string } {
   const linuxUser = pinnableWslLinuxUser(connection.linuxUser)
   return linuxUser ? { linuxUser } : {}
 }

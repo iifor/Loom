@@ -118,7 +118,7 @@ export async function readCodexHistoryJournalView(
         },
         (itemId, _sequence, body, attribution, item) => {
           const identity = parseAgentJournalItemKey(itemId)
-          if (identity?.provider === 'orca' && body.kind === 'message') {
+          if (identity?.provider === 'loom' && body.kind === 'message') {
             positions.set(itemId, agentJournalItemPosition(item))
           }
           if (helperCards && body.kind === 'message') {
@@ -160,7 +160,7 @@ export async function readCodexHistoryJournalView(
           ) {
             hasLegacy = true
           }
-          if (identity?.provider === 'orca' && body.kind === 'message' && body.role === 'user') {
+          if (identity?.provider === 'loom' && body.kind === 'message' && body.role === 'user') {
             nativePromptKeys.add(itemId)
           }
           const turnId = codexTurnIdOfRow(itemId, body, threadId)
@@ -273,7 +273,7 @@ function codexTurnIdOfRow(
   if (!turn) {
     return null
   }
-  // Command rows use Orca turn IDs; their provider turn ID is stored separately.
+  // Command rows use Loom turn IDs; their provider turn ID is stored separately.
   if (body?.kind === 'turn' && body.providerTurnId) {
     return body.providerTurnId
   }

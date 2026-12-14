@@ -86,7 +86,7 @@ export function ConnectIntegrationsList(): React.JSX.Element {
           )}
           description={t(
             'auto.components.feature.wall.ConnectIntegrationsList.review_step_description',
-            'Connect a review provider so Orca can show PR or MR status, checks, and reviews.'
+            'Connect a review provider so Loom can show PR or MR status, checks, and reviews.'
           )}
           summary={
             <Trans
@@ -117,11 +117,11 @@ export function ConnectIntegrationsList(): React.JSX.Element {
           expanded={taskExpanded}
           title={t(
             'auto.components.feature.wall.ConnectIntegrationsList.task_step_title',
-            'Start agents on your tasks without leaving Orca'
+            'Start agents on your tasks without leaving Loom'
           )}
           description={t(
             'auto.components.feature.wall.ConnectIntegrationsList.33b650af52',
-            'Connect where your team tracks work. Orca starts workspaces with the issue title, link, and context already attached.'
+            'Connect where your team tracks work. Loom starts workspaces with the issue title, link, and context already attached.'
           )}
           summary={
             status.trackerProviderName ? (

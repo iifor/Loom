@@ -10,8 +10,8 @@ import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorHostOptions } from '../../connector-cloud/connector-host-install'
 import { FakeConnectorCloud } from '../../connector-cloud/fake-connector-cloud.test-fixture'
 import { fakeMachine, fakeSeam } from '../../connector-cloud/fake-connector-seam.test-fixture'
-import type * as ProfileIndex from '../../orca-profiles/profile-index-store'
-import type * as ProfilePaths from '../../orca-profiles/profile-storage-paths'
+import type * as ProfileIndex from '../../loom-profiles/profile-index-store'
+import type * as ProfilePaths from '../../loom-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RelayHostOptions } from '../../runtime/mobile-cloud-relay/relay-host-install'
 import { installMainWindowCloseLifecycle } from '../../window/main-window/main-window-close-lifecycle'
@@ -144,24 +144,24 @@ vi.mock('../../browser/guest-lifecycle/manager/browser-manager', () => ({
   }
 }))
 vi.mock('../../google/google-setup-host-watch', () => ({ installGoogleSetupHostWatch: vi.fn() }))
-vi.mock('../../orca-profiles/profile-storage-paths', async (importOriginal) => ({
+vi.mock('../../loom-profiles/profile-storage-paths', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfilePaths>()),
   getProfileUserDataPath: () => fixture.userDataPath
 }))
-vi.mock('../../orca-profiles/cloud-session/profile-cloud-session-owner', () => ({
+vi.mock('../../loom-profiles/cloud-session/profile-cloud-session-owner', () => ({
   flushUnsavedCloudSessions: () => {}
 }))
-vi.mock('../../orca-profiles/profile-index-store', async (importOriginal) => ({
+vi.mock('../../loom-profiles/profile-index-store', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfileIndex>()),
-  getOrcaProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
-  setActiveOrcaProfile: (profileId: string) => {
+  getLoomProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
+  setActiveLoomProfile: (profileId: string) => {
     fixture.account = profileId
   }
 }))
-vi.mock('../../orca-profiles/storage/profile-persistence-deadline', () => ({
+vi.mock('../../loom-profiles/storage/profile-persistence-deadline', () => ({
   flushActiveProfileBeforeRelaunch: async () => {}
 }))
-vi.mock('../../orca-profiles/managed-policy/managed-policy-state', () => ({
+vi.mock('../../loom-profiles/managed-policy/managed-policy-state', () => ({
   isSignInRequiredByManagedPolicy: () => false
 }))
 vi.mock('../quit/app-relaunch', () => ({ relaunchApp: () => {} }))
@@ -208,7 +208,7 @@ let seam: ReturnType<typeof fakeSeam>
 
 beforeEach(() => {
   vi.resetModules()
-  fixture.userDataPath = mkdtempSync(join(tmpdir(), 'orca-cloud-quit-'))
+  fixture.userDataPath = mkdtempSync(join(tmpdir(), 'loom-cloud-quit-'))
   fixture.account = 'ada'
   fixture.pollSignal = null
   fixture.sharesStopped = false
@@ -330,13 +330,13 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
 it('keeps a switched profile fenced when unload is vetoed after restart-committed', async () => {
   const { webContents, disposeClose, connector, probe, fenceMainProcessCloudOnQuit, state } =
     await install()
-  const { registerOrcaProfileActionHandlers } =
-    await import('../../ipc/profiles/orca-profile-action-handlers')
+  const { registerLoomProfileActionHandlers } =
+    await import('../../ipc/profiles/loom-profile-action-handlers')
   vi.useFakeTimers({ toFake: ['setTimeout'] })
   try {
     let profileAtPreservation: string | null = null
     let accountAtPreservation: string | null = 'ada'
-    registerOrcaProfileActionHandlers(
+    registerLoomProfileActionHandlers(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the switch only hands the store to the mocked persistence boundary.
       state.store as Store,
       {
@@ -352,7 +352,7 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only reads sender.isDestroyed and sender.send.
     const event = { sender: webContents } as unknown as IpcMainInvokeEvent
-    await fixture.handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })
+    await fixture.handlers.get('loomProfiles:switch')!(event, { profileId: 'next' })
     expect(profileAtPreservation).toBe('next')
     expect(accountAtPreservation).toBeNull()
     expect(webContents.send).toHaveBeenCalledWith('app:restart-committed')

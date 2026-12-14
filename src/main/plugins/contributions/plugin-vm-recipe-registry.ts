@@ -1,4 +1,4 @@
-import type { OrcaVmRecipe } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { LoomVmRecipe } from '../../../shared/workspace-setup/loom-yaml-hook-types'
 import { parsePluginVmRecipeArtifact } from '../../../shared/plugins/artifacts/plugin-vm-recipe-artifact'
 import { PLUGIN_VM_RECIPE_MAX_BYTES } from '../artifacts/plugin-artifact-validation'
 import { readContainedPluginArtifactText } from '../artifacts/plugin-contained-artifact'
@@ -14,7 +14,7 @@ const VM_RECIPE_LOAD_CONCURRENCY = 4
 
 export type PluginVmRecipeRegistration = {
   pluginKey: string
-  recipe: OrcaVmRecipe
+  recipe: LoomVmRecipe
 }
 
 type VmRecipeLoadResult =

@@ -87,13 +87,13 @@ const {
   assertPackagedWindowsRegistryAddon
 } = require('./scripts/native-build/windows/windows-registry-contract.cjs')
 const {
-  assertOrcadTemplateBuilt,
-  finalizePackagedOrcadTemplate,
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
-  orcadTemplateMacEntitlements,
-  orcadTemplateMacSignIgnore
-} = require('./scripts/orcad-distribution/template/packaged-orcad-template.cjs')
+  assertLoomdTemplateBuilt,
+  finalizePackagedLoomdTemplate,
+  loomdTemplateExtraResource,
+  loomdTemplateNodeModulesExtraResource,
+  loomdTemplateMacEntitlements,
+  loomdTemplateMacSignIgnore
+} = require('./scripts/loomd-distribution/template/packaged-loomd-template.cjs')
 const {
   verifySkillsCliRuntime
 } = require('./scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
@@ -139,46 +139,40 @@ const {
 const { generateNodeCompileCache } = require('./scripts/generate-node-compile-cache.cjs')
 
 // Dev channels need release bundle ID/signature/notarization so Squirrel.Mac accepts updates and macOS retains app identity.
-const isMacHourly = process.env.ORCA_MAC_HOURLY === '1'
-const isMacAdhoc = process.env.ORCA_MAC_ADHOC === '1'
+const isMacHourly = process.env.LOOM_MAC_HOURLY === '1'
+const isMacAdhoc = process.env.LOOM_MAC_ADHOC === '1'
 // Keep Windows/Linux dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable cert.
-const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
-const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
+const isWinHourly = process.env.LOOM_WIN_HOURLY === '1'
+const isWinAdhoc = process.env.LOOM_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinAdhoc
-const isLinuxHourly = process.env.ORCA_LINUX_HOURLY === '1'
-const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
+const isLinuxHourly = process.env.LOOM_LINUX_HOURLY === '1'
+const isLinuxAdhoc = process.env.LOOM_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
-const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
-const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+const isMacRelease = process.env.LOOM_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
+const isLinuxArm64Release = process.env.LOOM_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
     ? undefined
-    : process.env.ORCA_LOCAL_BUILD_VERSION
+    : process.env.LOOM_LOCAL_BUILD_VERSION
 const isHourlyChannel = isMacHourly || isWinHourly || isLinuxHourly
 const isAdhocChannel = isMacAdhoc || isWinAdhoc || isLinuxAdhoc
 const devChannelBuildVersion = isHourlyChannel
-  ? process.env.ORCA_HOURLY_BUILD_VERSION
+  ? process.env.LOOM_HOURLY_BUILD_VERSION
   : isAdhocChannel
-    ? process.env.ORCA_ADHOC_BUILD_VERSION
+    ? process.env.LOOM_ADHOC_BUILD_VERSION
     : undefined
 const rootPackageVersion = JSON.parse(
   readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
 ).version
 const isWindowsBuild = isWindowsElectronBuilderTarget()
-const isMacBuild =
-  isMacRelease ||
-  process.argv.some((arg) => ['--mac', '-m', '--macos'].includes(arg)) ||
-  (process.platform === 'darwin' &&
-    !isWindowsBuild &&
-    !process.argv.some((arg) => ['--linux', '-l'].includes(arg)))
 const appDisplayName = 'Loom'
 const extraMetadata = buildElectronBuilderExtraMetadata({
   versionOverride: devChannelBuildVersion ?? localBuildVersion,
   packageVersion: rootPackageVersion
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
-const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'com.stablyai.orca'
+const devChannelRepo = isHourlyChannel ? 'loom-hourly' : isAdhocChannel ? 'loom-adhoc' : null
+const appId = 'com.stablyai.loom'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -203,7 +197,7 @@ const bundledPluginResources = {
   from: 'resources/plugins/launch',
   to: 'plugins/launch'
 }
-// electron-builder always drops `*.d.ts` from app files, so `orca plugin types` reads these copies.
+// electron-builder always drops `*.d.ts` from app files, so `loom plugin types` reads these copies.
 const pluginAuthorTypingsResources = {
   from: 'resources/plugins',
   to: 'plugins',
@@ -217,20 +211,20 @@ const emojiShortcodeDatasetResource = {
 }
 // The native dependency rebuild runs after beforePack and replaces node-pty/build.
 const journalFileLockBuildDir = 'native/journal-file-lock/.build'
-const orcaSidecarBuildDir = 'native/orca-sidecar/.build'
-const orcaTerminalHostBuildDir = 'native/orca-terminal-host/.build'
+const loomSidecarBuildDir = 'native/loom-sidecar/.build'
+const loomTerminalHostBuildDir = 'native/loom-terminal-host/.build'
 function createPlatformRustHelperResources(platform) {
   const exe = platform === 'win32' ? '.exe' : ''
   return [
     {
-      from: `${orcaSidecarBuildDir}/${platform}-\${arch}`,
+      from: `${loomSidecarBuildDir}/${platform}-\${arch}`,
       to: 'bin',
-      filter: [`orca-sidecar${exe}`]
+      filter: [`loom-sidecar${exe}`]
     },
     {
-      from: `${orcaTerminalHostBuildDir}/${platform}-\${arch}`,
+      from: `${loomTerminalHostBuildDir}/${platform}-\${arch}`,
       to: 'bin',
-      filter: [`orca-terminal-host${exe}`]
+      filter: [`loom-terminal-host${exe}`]
     }
   ]
 }
@@ -241,8 +235,8 @@ const commonExtraResources = [
     to: 'bin',
     filter: ['journal-file-lock', 'journal-file-lock.exe']
   },
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
+  loomdTemplateExtraResource,
+  loomdTemplateNodeModulesExtraResource,
   ...bundledRipgrepExtraResources,
   bundledPluginResources,
   pluginAuthorTypingsResources,
@@ -252,7 +246,7 @@ const commonExtraResources = [
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
-// Electron's loader requirements alongside Orca's headless-host dependencies.
+// Electron's loader requirements alongside Loom's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
@@ -299,45 +293,45 @@ const windowsRuntimeResources = existsSync(
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
-    'Orca allows terminal-launched developer tools to automate local apps when you request it.',
+    'Loom allows terminal-launched developer tools to automate local apps when you request it.',
   NSBluetoothAlwaysUsageDescription:
-    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Loom allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSBluetoothPeripheralUsageDescription:
-    'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Loom allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSCalendarsUsageDescription:
-    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
+    'Loom allows terminal-launched developer tools to access your calendars when you request it.',
   NSCalendarsFullAccessUsageDescription:
-    'Orca allows terminal-launched developer tools to access your calendars when you request it.',
+    'Loom allows terminal-launched developer tools to access your calendars when you request it.',
   NSCameraUsageDescription: "Application requests access to the device's camera.",
   NSContactsUsageDescription:
-    'Orca allows terminal-launched developer tools to access your contacts when you request it.',
+    'Loom allows terminal-launched developer tools to access your contacts when you request it.',
   NSLocationUsageDescription:
-    'Orca allows terminal-launched developer tools to access location when you request it.',
+    'Loom allows terminal-launched developer tools to access location when you request it.',
   NSLocalNetworkUsageDescription:
-    'Orca allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
+    'Loom allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
   NSMicrophoneUsageDescription: "Application requests access to the device's microphone.",
   NSRemindersUsageDescription:
-    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
+    'Loom allows terminal-launched developer tools to access your reminders when you request it.',
   NSRemindersFullAccessUsageDescription:
-    'Orca allows terminal-launched developer tools to access your reminders when you request it.',
+    'Loom allows terminal-launched developer tools to access your reminders when you request it.',
   NSAudioCaptureUsageDescription:
-    'Orca allows terminal-launched developer tools to capture desktop audio when you request it.',
+    'Loom allows terminal-launched developer tools to capture desktop audio when you request it.',
   NSBonjourServices: ['_http._tcp', '_https._tcp'],
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
 // Developer ID team that signs every release-channel mac build.
-const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
+const LOOM_MAC_TEAM_ID = '6CX3WHS9HZ'
 
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
   // macOS uses the bundle name for existing Safe Storage credentials and helper lookup.
-  productName: isMacBuild ? 'Orca' : appDisplayName,
-  protocols: [{ name: appDisplayName, schemes: ['orca'] }],
+  productName: appDisplayName,
+  protocols: [{ name: appDisplayName, schemes: ['loom'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
-  // so Orca.exe stays byte-identical across patch releases and hits the signed PE cache.
+  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Loom.exe
+  // so Loom.exe stays byte-identical across patch releases and hits the signed PE cache.
   // Re-enable once Windows signing moves to Azure Artifact Signing.
   // electron-builder only accepts disableAsarIntegrity at top level, so scope it to Windows builds.
   ...(isWindowsBuild ? { disableAsarIntegrity: true } : {}),
@@ -349,11 +343,11 @@ module.exports = {
     '!**/.vscode/*',
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
-    '!out/orcad{,/**/*}',
-    // Never in app.asar: the template ships via orcadTemplateExtraResource; prebuilds are build inputs.
-    '!out/orcad-*{,/**/*}',
-    '!out/.orcad-*{,/**/*}',
-    // Why: the pinned Node a local orcad build references (~120 MB) and its download cache.
+    '!out/loomd{,/**/*}',
+    // Never in app.asar: the template ships via loomdTemplateExtraResource; prebuilds are build inputs.
+    '!out/loomd-*{,/**/*}',
+    '!out/.loomd-*{,/**/*}',
+    // Why: the pinned Node a local loomd build references (~120 MB) and its download cache.
     '!out/runtimes{,/**/*}',
     '!out/node-runtime-cache{,/**/*}',
     '!config{,/**/*}',
@@ -402,7 +396,7 @@ module.exports = {
     '!out/relay{,/**/*}',
     '!out/mobile-web{,/**/*}',
     '!electron.vite.config.{js,ts,mjs,cjs}',
-    '!{.oxlintrc.json,.oxfmtrc.json,components.json,opencode.json,orca.yaml,pnpm-workspace.yaml,vite.web.config.ts}',
+    '!{.oxlintrc.json,.oxfmtrc.json,components.json,opencode.json,loom.yaml,pnpm-workspace.yaml,vite.web.config.ts}',
     '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}',
     '!{.env,.env.*,.npmrc,pnpm-lock.yaml}',
     '!tsconfig.json',
@@ -414,7 +408,7 @@ module.exports = {
     '!resources/plugins/launch/**',
     // extraResources/afterPack copy pruned runtime deps to resources/node_modules; exclude node_modules from app.asar so CI does not duplicate unpruned deps.
     '!node_modules{,/**/*}',
-    // CLI shim belongs beside resources/bin/orca.exe; unpacking source creates a second .cmd without its executable (#7351).
+    // CLI shim belongs beside resources/bin/loom.exe; unpacking source creates a second .cmd without its executable (#7351).
     '!resources/win32{,/**/*}',
     // Platform CLI launchers/scripts and ripgrep licenses ship via extraResources, not app.asar.
     '!resources/darwin{,/**/*}',
@@ -449,7 +443,7 @@ module.exports = {
     'out/main/hermes/**',
     'out/main/filesystem/asar-transparent-fs.js',
     'out/main/filesystem/macos-tree-clone.js',
-    'out/main/orca-profiles/profile-index-store.js',
+    'out/main/loom-profiles/profile-index-store.js',
     'out/main/persistence/profile-state/**',
     'out/main/plugins/artifacts/plugin-artifact-validation.js',
     'out/main/plugins/artifacts/plugin-content-hash.js',
@@ -457,12 +451,12 @@ module.exports = {
     'out/main/plugins/catalog/plugin-catalog-release-entry.js',
     'out/main/environment-doctor/environment-doctor.js',
     'out/main/environment-doctor/environment-doctor-host.js',
-    // `orca plugin test` and `orca plugin check` load the runtime, kit and hooks in Node.
+    // `loom plugin test` and `loom plugin check` load the runtime, kit and hooks in Node.
     'resources/plugins/declarative/*.mjs',
     'out/main/skills/bundled-skill-install/bundled-skill-local-host.js',
     'out/main/skills/bundled-skill-install/bundled-skill-installation.js',
     'out/main/startup/network-compatibility/http1-compatibility-marker.js',
-    // `orca agent hooks` gives main hook code an app environment in the CLI process.
+    // `loom agent hooks` gives main hook code an app environment in the CLI process.
     'out/main/backend/node-service-environment.js',
     'out/main/mcp-servers/agent-files/mcp-connect-bridge.js',
     'out/main/daemon-entry.js',
@@ -480,10 +474,10 @@ module.exports = {
     'out/main/browser-extension-native-host-supervisor-entry.js',
     'out/main/computer-sidecar.js',
     'out/main/parcel-watcher-process-entry.js',
-    'out/main/orcad/orcad-local-serve-selection-entry.js',
-    'out/main/orcad/instance-lock/orcad-stale-lock-reclaim.js',
-    'out/main/orcad/profile-state/orcad-host-identity-reset.js',
-    'out/main/managed-server/orcad-serve-update-runtime.js',
+    'out/main/loomd/loomd-local-serve-selection-entry.js',
+    'out/main/loomd/instance-lock/loomd-stale-lock-reclaim.js',
+    'out/main/loomd/profile-state/loomd-host-identity-reset.js',
+    'out/main/managed-server/loomd-serve-update-runtime.js',
     // Unpack plain-Node/CLI/daemon shared chunks and non-JS ?asset&asarUnpack assets; desktop main JS chunks stay inside app.asar.
     'out/main/chunks/node-*.js',
     'out/main/chunks/!(*.js)',
@@ -501,15 +495,15 @@ module.exports = {
   beforePack: (
     context,
     ensureWaylandClipboard = ensureBundledWaylandClipboard,
-    orcadTemplateDir = join(__dirname, '..', orcadTemplateExtraResource.from),
+    loomdTemplateDir = join(__dirname, '..', loomdTemplateExtraResource.from),
     ensureProviderExec = ensureBundledProviderExec
   ) => {
     // The template is the server every SSH host gets, so a dark test template must never ship.
-    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), orcadTemplateDir])
+    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), loomdTemplateDir])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
     assertBundledRipgrepInstalled()
     assertProcessHostOutputBuilt()
-    assertOrcadTemplateBuilt()
+    assertLoomdTemplateBuilt()
     if (context.electronPlatformName === 'linux') {
       ensureWaylandClipboard(context.arch)
     }
@@ -531,15 +525,15 @@ module.exports = {
           )
         }
       ),
-      import('./scripts/native-build/build-orca-sidecar.mjs').then(({ buildOrcaSidecar }) => {
+      import('./scripts/native-build/build-loom-sidecar.mjs').then(({ buildLoomSidecar }) => {
         const sidecarName =
-          context.electronPlatformName === 'win32' ? 'orca-sidecar.exe' : 'orca-sidecar'
+          context.electronPlatformName === 'win32' ? 'loom-sidecar.exe' : 'loom-sidecar'
         const arch = normalizeElectronArchitecture(context.arch)
-        buildOrcaSidecar(
+        buildLoomSidecar(
           join(
             __dirname,
             '..',
-            orcaSidecarBuildDir,
+            loomSidecarBuildDir,
             `${context.electronPlatformName}-${arch}`,
             sidecarName
           ),
@@ -550,18 +544,18 @@ module.exports = {
           }
         )
       }),
-      import('./scripts/native-build/build-orca-terminal-host.mjs').then(
-        ({ buildOrcaTerminalHost }) => {
+      import('./scripts/native-build/build-loom-terminal-host.mjs').then(
+        ({ buildLoomTerminalHost }) => {
           const binName =
             context.electronPlatformName === 'win32'
-              ? 'orca-terminal-host.exe'
-              : 'orca-terminal-host'
+              ? 'loom-terminal-host.exe'
+              : 'loom-terminal-host'
           const arch = normalizeElectronArchitecture(context.arch)
-          buildOrcaTerminalHost(
+          buildLoomTerminalHost(
             join(
               __dirname,
               '..',
-              orcaTerminalHostBuildDir,
+              loomTerminalHostBuildDir,
               `${context.electronPlatformName}-${arch}`,
               binName
             ),
@@ -618,14 +612,14 @@ module.exports = {
         resourcesDir,
         architecture,
         'macos-menu-dead-key',
-        'orca_menu_dead_key.node'
+        'loom_menu_dead_key.node'
       )
       await signMacStandaloneHelper(menuDeadKeyAddon, 'Menu dead-key guard', context.packager)
       const historySwipeAddon = buildMacNativeAddon(
         resourcesDir,
         architecture,
         'macos-history-swipe',
-        'orca_history_swipe.node'
+        'loom_history_swipe.node'
       )
       await signMacStandaloneHelper(
         historySwipeAddon,
@@ -633,7 +627,7 @@ module.exports = {
         context.packager
       )
       const version = context.packager.appInfo.version
-      let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
+      let commit = process.env.LOOM_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {
         try {
           commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
@@ -652,13 +646,13 @@ module.exports = {
     // Platform-specific app icons: macOS uses -mac variants; Windows/Linux use the standard tile.
     if (context.electronPlatformName === 'darwin') {
       rmSync(
-        join(resourcesDir, 'app.asar.unpacked', 'resources', 'app-icons/orca-watercolor.png'),
+        join(resourcesDir, 'app.asar.unpacked', 'resources', 'app-icons/loom-watercolor.png'),
         {
           force: true
         }
       )
     } else {
-      for (const macIcon of ['app-icons/orca-watercolor-mac.png', 'icon-dev-mac.png']) {
+      for (const macIcon of ['app-icons/loom-watercolor-mac.png', 'icon-dev-mac.png']) {
         rmSync(join(resourcesDir, 'app.asar.unpacked', 'resources', macIcon), { force: true })
       }
     }
@@ -724,7 +718,7 @@ module.exports = {
     for (const filename of agentBrowserDrivers) {
       // Upstream executable bits vary (notably darwin-x64); restore them so packaged execFile works.
       chmodSync(join(resourcesDir, filename), 0o755)
-      // The orcad template hashes this exact file next, so app signing must not rewrite it later.
+      // The loomd template hashes this exact file next, so app signing must not rewrite it later.
       if (context.electronPlatformName === 'darwin') {
         await signMacStandaloneHelper(
           join(resourcesDir, filename),
@@ -734,20 +728,20 @@ module.exports = {
         )
       }
     }
-    const { signedDarwinRipgrep } = await finalizePackagedOrcadTemplate(resourcesDir, {
+    const { signedDarwinRipgrep } = await finalizePackagedLoomdTemplate(resourcesDir, {
       platform: context.electronPlatformName,
       signMacBinary: (path) =>
         signMacStandaloneHelper(
           path,
-          'orcad template binary',
+          'loomd template binary',
           context.packager,
-          orcadTemplateMacEntitlements(
+          loomdTemplateMacEntitlements(
             path,
             resolve(__dirname, '../resources/build/entitlements.mac.plist')
           )
         )
     })
-    // Local builds without an orcad template still need signed darwin ripgrep (ignored by outer app signIgnore).
+    // Local builds without an loomd template still need signed darwin ripgrep (ignored by outer app signIgnore).
     if (context.electronPlatformName === 'darwin' && !signedDarwinRipgrep) {
       for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
         const rgPath = join(resourcesDir, 'ripgrep', rgArch, 'rg')
@@ -760,7 +754,7 @@ module.exports = {
     const packagedTerminalHostBin = join(
       resourcesDir,
       'bin',
-      context.electronPlatformName === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
+      context.electronPlatformName === 'win32' ? 'loom-terminal-host.exe' : 'loom-terminal-host'
     )
     if (!existsSync(packagedTerminalHostBin)) {
       throw new Error(`Missing required packaged binary: ${packagedTerminalHostBin}`)
@@ -771,47 +765,47 @@ module.exports = {
         'journal file lock',
         context.packager
       )
-      const orcaSidecarBin = join(resourcesDir, 'bin', 'orca-sidecar')
-      if (existsSync(orcaSidecarBin)) {
-        await signMacStandaloneHelper(orcaSidecarBin, 'orca sidecar', context.packager)
+      const loomSidecarBin = join(resourcesDir, 'bin', 'loom-sidecar')
+      if (existsSync(loomSidecarBin)) {
+        await signMacStandaloneHelper(loomSidecarBin, 'loom sidecar', context.packager)
       }
-      await signMacStandaloneHelper(packagedTerminalHostBin, 'orca terminal host', context.packager)
+      await signMacStandaloneHelper(packagedTerminalHostBin, 'loom terminal host', context.packager)
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
       thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
-      await signMacComputerUseHelper(join(resourcesDir, 'Orca Computer Use.app'), context.packager)
-      const menuBarApp = join(resourcesDir, 'Orca Menu Bar.app')
-      if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'))) {
-        throw new Error('Missing Orca Menu Bar helper app')
+      await signMacComputerUseHelper(join(resourcesDir, 'Loom Computer Use.app'), context.packager)
+      const menuBarApp = join(resourcesDir, 'Loom Menu Bar.app')
+      if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'loom-menu-bar'))) {
+        throw new Error('Missing Loom Menu Bar helper app')
       }
       await signMacStandaloneHelper(
-        join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'),
-        'orca-menu-bar',
+        join(menuBarApp, 'Contents', 'MacOS', 'loom-menu-bar'),
+        'loom-menu-bar',
         context.packager
       )
-      await signMacStandaloneHelper(menuBarApp, 'Orca Menu Bar app', context.packager)
+      await signMacStandaloneHelper(menuBarApp, 'Loom Menu Bar app', context.packager)
       await signMacStandaloneHelper(
-        join(resourcesDir, '..', 'MacOS', 'orca-notification-status'),
-        'orca-notification-status',
-        context.packager
-      )
-      await signMacStandaloneHelper(
-        join(resourcesDir, '..', 'MacOS', 'orca-keyboard-layout'),
-        'orca-keyboard-layout',
+        join(resourcesDir, '..', 'MacOS', 'loom-notification-status'),
+        'loom-notification-status',
         context.packager
       )
       await signMacStandaloneHelper(
-        join(resourcesDir, '..', 'MacOS', 'orca-process-footprint'),
-        'orca-process-footprint',
+        join(resourcesDir, '..', 'MacOS', 'loom-keyboard-layout'),
+        'loom-keyboard-layout',
         context.packager
       )
       await signMacStandaloneHelper(
-        join(resourcesDir, '..', 'MacOS', 'orca-socket-owner'),
-        'orca-socket-owner',
+        join(resourcesDir, '..', 'MacOS', 'loom-process-footprint'),
+        'loom-process-footprint',
+        context.packager
+      )
+      await signMacStandaloneHelper(
+        join(resourcesDir, '..', 'MacOS', 'loom-socket-owner'),
+        'loom-socket-owner',
         context.packager
       )
       await signMacStandaloneHelper(
         finalizePackagedProviderExec(resourcesDir, 'darwin'),
-        'orca-provider-exec',
+        'loom-provider-exec',
         context.packager
       )
       await packageMacTerminalHost(join(resourcesDir, '..', '..'), context)
@@ -840,7 +834,7 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'Orca',
+    executableName: 'Loom',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
@@ -854,22 +848,22 @@ module.exports = {
       ...createPlatformRustHelperResources('win32'),
       ...windowsRuntimeResources,
       {
-        from: 'resources/win32/bin/orca.cmd',
-        to: 'bin/orca.cmd'
+        from: 'resources/win32/bin/loom.cmd',
+        to: 'bin/loom.cmd'
       },
       {
-        from: 'native/windows-cli-launcher/.build/orca.exe',
-        to: 'bin/orca.exe'
+        from: 'native/windows-cli-launcher/.build/loom.exe',
+        to: 'bin/loom.exe'
       },
       {
-        from: 'native/windows-cli-launcher/.build/orca-administrator-restart.exe',
-        to: 'bin/orca-administrator-restart.exe'
+        from: 'native/windows-cli-launcher/.build/loom-administrator-restart.exe',
+        to: 'bin/loom-administrator-restart.exe'
       },
       // Why resources/bin: SignPath signs every unsigned PE under win-unpacked, and the hook
-      // installer copies this signed file into ~/.orca/agent-hooks (#20913).
+      // installer copies this signed file into ~/.loom/agent-hooks (#20913).
       {
-        from: 'native/windows-agent-hook/.build/orca-agent-hook.exe',
-        to: 'bin/orca-agent-hook.exe'
+        from: 'native/windows-agent-hook/.build/loom-agent-hook.exe',
+        to: 'bin/loom-agent-hook.exe'
       },
       {
         from: 'node_modules/@agent-browser/cli-win32-x64-msvc/bin/agent-browser.exe',
@@ -889,7 +883,7 @@ module.exports = {
     createDesktopShortcut: 'always',
     // One NSIS include hosts update-guarded daemon cleanup and additive markdown Open With registration.
     // Avoid fileAssociations: it would steal default .md ownership; see the include’s header.
-    include: resolve(__dirname, 'nsis', 'orca-installer-hooks.nsh')
+    include: resolve(__dirname, 'nsis', 'loom-installer-hooks.nsh')
   },
   mac: {
     // Alternate rank preserves Finder’s default; one entry per extension because app-builder globs the value as a string.
@@ -918,14 +912,14 @@ module.exports = {
       : {}),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
-      ...orcadTemplateMacSignIgnore,
-      // afterPack signs it before the orcad template hashes it.
+      ...loomdTemplateMacSignIgnore,
+      // afterPack signs it before the loomd template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
-      '/Contents/Resources/Orca Menu Bar\\.app(?:/|$)',
+      '/Contents/Resources/Loom Menu Bar\\.app(?:/|$)',
       // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
-      '/Contents/Resources/Orca Computer Use\\.app(?:/|$)',
-      '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
+      '/Contents/Resources/Loom Computer Use\\.app(?:/|$)',
+      '/Contents/MacOS/loom-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
       ...macTerminalHostSignIgnore
     ],
     extendInfo: { ...macUsageDescriptions, CFBundleDisplayName: appDisplayName },
@@ -938,45 +932,45 @@ module.exports = {
       ...createPlatformRustHelperResources('darwin'),
       ...createPackagedRuntimeNodeModuleResources('darwin'),
       {
-        from: 'resources/darwin/bin/orca',
-        to: 'bin/orca'
+        from: 'resources/darwin/bin/loom',
+        to: 'bin/loom'
       },
       {
         from: 'node_modules/@agent-browser/cli-darwin-${arch}/bin/agent-browser',
         to: 'agent-browser-darwin-${arch}'
       },
       {
-        from: 'native/computer-use-macos/.build/release/Orca Computer Use.app',
-        to: 'Orca Computer Use.app'
+        from: 'native/computer-use-macos/.build/release/Loom Computer Use.app',
+        to: 'Loom Computer Use.app'
       },
       {
-        from: 'native/menu-bar-macos/.build/release/Orca Menu Bar.app',
-        to: 'Orca Menu Bar.app'
+        from: 'native/menu-bar-macos/.build/release/Loom Menu Bar.app',
+        to: 'Loom Menu Bar.app'
       },
       featureWallResources
     ],
     // macOS 26 UNUserNotificationCenter aborts helpers launched from Resources; execute from Contents/MacOS (#7929).
     extraFiles: [
       {
-        from: 'native/notification-status-macos/.build/release/orca-notification-status',
-        to: 'MacOS/orca-notification-status'
+        from: 'native/notification-status-macos/.build/release/loom-notification-status',
+        to: 'MacOS/loom-notification-status'
       },
       {
-        from: 'native/keyboard-layout-macos/.build/release/orca-keyboard-layout',
-        to: 'MacOS/orca-keyboard-layout'
+        from: 'native/keyboard-layout-macos/.build/release/loom-keyboard-layout',
+        to: 'MacOS/loom-keyboard-layout'
       },
       {
-        from: 'native/process-footprint-macos/.build/release/orca-process-footprint',
-        to: 'MacOS/orca-process-footprint'
+        from: 'native/process-footprint-macos/.build/release/loom-process-footprint',
+        to: 'MacOS/loom-process-footprint'
       },
       {
-        from: 'native/socket-owner-macos/.build/release/orca-socket-owner',
-        to: 'MacOS/orca-socket-owner'
+        from: 'native/socket-owner-macos/.build/release/loom-socket-owner',
+        to: 'MacOS/loom-socket-owner'
       },
       // Nested executables belong in Contents/MacOS, where afterPack signs them before the app.
       {
-        from: 'native/provider-exec/.build/darwin-${arch}/orca-provider-exec',
-        to: 'MacOS/orca-provider-exec'
+        from: 'native/provider-exec/.build/darwin-${arch}/loom-provider-exec',
+        to: 'MacOS/loom-provider-exec'
       }
     ],
     target: [
@@ -995,7 +989,7 @@ module.exports = {
   forceCodeSigning: isMacRelease,
   dmg: {
     title: appDisplayName,
-    artifactName: 'orca-macos-${arch}.${ext}',
+    artifactName: 'loom-macos-${arch}.${ext}',
     // LZFSE (macOS 10.11+, app requires 13.4+) is smaller and faster to mount than UDZO.
     format: 'ULFO'
   },
@@ -1003,16 +997,15 @@ module.exports = {
     // shared-mime-info already maps md/markdown: advertise handler only, leaving mimeapps.list defaults intact.
     // Omit mdx because Ubuntu 24.04 maps it to application/x-genesis-32x-rom; claiming it would need a glob override.
     mimeTypes: ['text/markdown', 'text/csv', 'text/tab-separated-values'],
-    // Avoid GNOME Orca’s orca package and /usr/bin/orca names.
-    executableName: 'orca-ide',
+    executableName: 'loom-ide',
     // Use icns to generate hicolor sizes; some Linux docks ignore a lone 1024px PNG.
     icon: 'resources/build/icon.icns',
     desktop: {
       entry: {
-        // Why: Electron reports WM_CLASS=orca for the visible Linux window;
-        // GNOME docks need an exact match to group it with orca-ide.desktop.
-        StartupWMClass: 'orca',
-        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Orca,
+        // Why: Electron reports WM_CLASS=loom for the visible Linux window;
+        // GNOME docks need an exact match to group it with loom-ide.desktop.
+        StartupWMClass: 'loom',
+        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Loom,
         // and the bare name collides with the GNOME screen reader.
         GenericName: 'IDE',
         Keywords: 'IDE;agent;agents;AI;coding;terminal;git;worktree;'
@@ -1023,16 +1016,16 @@ module.exports = {
       ...createPlatformRustHelperResources('linux'),
       ...createPackagedRuntimeNodeModuleResources('linux'),
       {
-        from: 'native/wayland-clipboard/.build/${arch}/orca-wayland-clipboard',
-        to: 'bin/orca-wayland-clipboard'
+        from: 'native/wayland-clipboard/.build/${arch}/loom-wayland-clipboard',
+        to: 'bin/loom-wayland-clipboard'
       },
       {
-        from: 'native/provider-exec/.build/linux-${arch}/orca-provider-exec',
-        to: 'bin/orca-provider-exec'
+        from: 'native/provider-exec/.build/linux-${arch}/loom-provider-exec',
+        to: 'bin/loom-provider-exec'
       },
       {
-        from: 'resources/linux/bin/orca-ide',
-        to: 'bin/orca-ide'
+        from: 'resources/linux/bin/loom-ide',
+        to: 'bin/loom-ide'
       },
       {
         from: 'node_modules/@agent-browser/cli-linux-${arch}-gnu/bin/agent-browser',
@@ -1050,12 +1043,12 @@ module.exports = {
     category: 'Development;IDE'
   },
   appImage: {
-    artifactName: isLinuxArm64Release ? 'orca-linux-arm64.${ext}' : 'orca-linux.${ext}'
+    artifactName: isLinuxArm64Release ? 'loom-linux-arm64.${ext}' : 'loom-linux.${ext}'
   },
   deb: {
-    packageName: 'orca-ide',
-    artifactName: 'orca-ide_${version}_${arch}.${ext}',
-    // Headless Chromium still needs display service; orca serve starts packaged Xvfb when available (ensure-virtual-display.ts).
+    packageName: 'loom-ide',
+    artifactName: 'loom-ide_${version}_${arch}.${ext}',
+    // Headless Chromium still needs display service; loom serve starts packaged Xvfb when available (ensure-virtual-display.ts).
     depends: [
       ...debElectronRuntimeDependencies,
       'python3',
@@ -1073,8 +1066,8 @@ module.exports = {
     fpm: appImageNodeRuntimeFpmArgs
   },
   rpm: {
-    packageName: 'orca-ide',
-    artifactName: 'orca-ide-${version}.${arch}.${ext}',
+    packageName: 'loom-ide',
+    artifactName: 'loom-ide-${version}.${arch}.${ext}',
     // Why: see deb depends. RPM distros ship Xvfb as xorg-x11-server-Xvfb (there
     // is no `xvfb` package), so the name differs from the deb here.
     depends: [
@@ -1099,8 +1092,8 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
+    owner: 'iifor',
+    repo: devChannelRepo ?? 'Loom',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
     releaseType: devChannelRepo ? 'prerelease' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()
@@ -1121,7 +1114,7 @@ function chmodUnixCliLaunchers(resourcesDir, electronPlatformName) {
   if (electronPlatformName === 'win32') {
     return
   }
-  for (const launcherName of ['orca', 'orca-ide']) {
+  for (const launcherName of ['loom', 'loom-ide']) {
     const launcherPath = join(resourcesDir, 'bin', launcherName)
     if (!existsSync(launcherPath)) {
       continue
@@ -1154,7 +1147,7 @@ function stripGroupWorldWritePermissions(rootDir) {
 async function signMacComputerUseHelper(helperAppPath, packager) {
   if (!existsSync(helperAppPath)) {
     if (isMacRelease) {
-      throw new Error(`Missing Orca Computer Use helper app at ${helperAppPath}`)
+      throw new Error(`Missing Loom Computer Use helper app at ${helperAppPath}`)
     }
     return
   }
@@ -1163,15 +1156,15 @@ async function signMacComputerUseHelper(helperAppPath, packager) {
       ? await packager.codeSigningInfo.value
       : null
   const identity =
-    process.env.ORCA_COMPUTER_MACOS_SIGN_IDENTITY ??
+    process.env.LOOM_COMPUTER_MACOS_SIGN_IDENTITY ??
     process.env.CSC_NAME ??
     findInstalledMacSigningIdentity(codeSigningInfo?.keychainFile) ??
     (isMacRelease ? null : '-')
   if (!identity) {
-    throw new Error('Missing signing identity for Orca Computer Use helper app')
+    throw new Error('Missing signing identity for Loom Computer Use helper app')
   }
   // Why: TCC grants attach to this nested app's code identity. Sign it before
-  // the outer Orca.app is sealed so production builds preserve that identity.
+  // the outer Loom.app is sealed so production builds preserve that identity.
   execFileSync('codesign', codesignArgs(identity, helperAppPath), { stdio: 'inherit' })
   execFileSync('codesign', ['--verify', '--deep', '--strict', helperAppPath], {
     stdio: 'inherit'
@@ -1208,7 +1201,7 @@ async function packageMacTerminalHost(appPath, context) {
     appPath,
     arch,
     usageDescriptions: macUsageDescriptions,
-    expectedTeamId: isMacRelease ? ORCA_MAC_TEAM_ID : null
+    expectedTeamId: isMacRelease ? LOOM_MAC_TEAM_ID : null
   })
 }
 

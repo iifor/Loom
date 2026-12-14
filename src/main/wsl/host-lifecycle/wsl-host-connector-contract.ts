@@ -6,11 +6,11 @@ import type {
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslHostDistroCandidate } from './wsl-host-distro-list'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslLoomdConnection } from '../loomd/wsl-loomd-connection-types'
 import type {
-  WslOrcadConnectIntent,
-  WslOrcadConnectionStatus
-} from '../orcad/wsl-orcad-connection-status'
+  WslLoomdConnectIntent,
+  WslLoomdConnectionStatus
+} from '../loomd/wsl-loomd-connection-status'
 
 /** `stopped` and `unreachable` rest on a confirmed running list; `unavailable` could not read it. */
 export type WslHostReachability = 'available' | 'unreachable' | 'stopped' | 'unavailable'
@@ -24,12 +24,12 @@ export type WslHostConnector = {
    */
   startForAdd(distro: string): Promise<void>
   /** Runs in the distro, so it boots a stopped one: only after the user chose to. */
-  readOrcadPublicKey(distro: string): Promise<string | null>
+  readLoomdPublicKey(distro: string): Promise<string | null>
   /** User-initiated; may boot the distro. An intent retries or forces a skipped update. */
-  connect(distro: string, options?: WslOrcadConnectIntent): Promise<WslOrcadConnection>
+  connect(distro: string, options?: WslLoomdConnectIntent): Promise<WslLoomdConnection>
   /** Explicit retry must clear pairing-repair failures and spent caps. */
   forgetPairingFailures?(environmentId: string): void
-  get(distro: string): WslOrcadConnection | null
+  get(distro: string): WslLoomdConnection | null
   /** Checks the paired server without starting a stopped or unconfirmed distro. */
   isReachable(distro: string, environmentId: string): Promise<boolean>
   /** The same check, telling a confirmed-stopped distro from an unconfirmed one. */
@@ -37,7 +37,7 @@ export type WslHostConnector = {
   /** Liveness is deciding whether the distro stopped; its running list may be stale. */
   isSettling(distro: string): boolean
   disconnect(distro: string): Promise<void>
-  /** Ends the host's terminals, orcad and its terminal daemon; never boots a stopped distro. */
+  /** Ends the host's terminals, loomd and its terminal daemon; never boots a stopped distro. */
   stopServer(distro: string, environmentId: string): Promise<WslHostServerStop>
   /** The current name by GUID (a rename) or name; false when gone, null when unreadable. Never boots. */
   resolveDistroName(distro: string, distroId?: string): Promise<string | false | null>
@@ -50,11 +50,11 @@ export type WslHostConnector = {
 export type WslHostServiceDependencies = {
   userDataPath: () => string
   isEnabled: () => boolean
-  /** Whether this build ships the orcad template a WSL host deploys from. */
+  /** Whether this build ships the loomd template a WSL host deploys from. */
   hasServerFiles: () => boolean
   publish: (status: WslHostStatus) => void
   /** Every connection change, for an Add dialog whose distro has no host status yet. */
-  publishAddProgress?: (distro: string, status: WslOrcadConnectionStatus) => void
+  publishAddProgress?: (distro: string, status: WslLoomdConnectionStatus) => void
   /** The environment's pairing changed: transports that authenticate with the old one retire. */
   pairingChanged: (environmentId: string) => void
   /** A connection came up: verify the server now rather than on the status owner's backoff. */

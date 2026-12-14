@@ -16,8 +16,8 @@ import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-c
 import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn
-} from '../orca-profiles/cloud-auth/loopback-callback'
-import { createOrcaCloudPkceSecrets } from '../orca-profiles/cloud-auth/profile-cloud-pkce'
+} from '../loom-profiles/cloud-auth/loopback-callback'
+import { createLoomCloudPkceSecrets } from '../loom-profiles/cloud-auth/profile-cloud-pkce'
 import { checkGoogleClientKey } from './google-client-check'
 import { exchangeFailureCategory, signInFailure } from './google-sign-in-failures'
 import { checkGoogleServices } from './google-readiness'
@@ -47,13 +47,13 @@ import {
 export const GOOGLE_SIGN_IN_TTL_MS = 5 * 60_000
 
 export const NO_GOOGLE_CLIENT =
-  'Add your team’s Google client first, in Orca, from its Desktop app client file.'
+  'Add your team’s Google client first, in Loom, from its Desktop app client file.'
 
 export type GoogleSignInDeps = {
   http: GoogleHttp
   now: () => number
   client: () => GoogleClientConfig | null | Promise<GoogleClientConfig | null>
-  /** Absent on a host with no browser of its own (orca serve). */
+  /** Absent on a host with no browser of its own (loom serve). */
   openBrowser?: (url: string) => Promise<void>
 }
 
@@ -138,7 +138,7 @@ export async function runGoogleSignIn(
     throw new Error(NO_GOOGLE_CLIENT)
   }
   channel.signal.throwIfAborted()
-  const { codeVerifier, codeChallenge, state } = createOrcaCloudPkceSecrets()
+  const { codeVerifier, codeChallenge, state } = createLoomCloudPkceSecrets()
   const expiresAt = deps.now() + GOOGLE_SIGN_IN_TTL_MS
   const expected: { current: GoogleSignInExpectation | null } = { current: null }
 
@@ -189,8 +189,8 @@ export async function runGoogleSignIn(
         errors: {
           timeout: GOOGLE_SIGN_IN_EXPIRED,
           cancelled: 'The Google sign-in was cancelled.',
-          unavailable: "Orca couldn't open a local port for Google to return to.",
-          failed: 'The Google sign-in failed. Start again in Orca.'
+          unavailable: "Loom couldn't open a local port for Google to return to.",
+          failed: 'The Google sign-in failed. Start again in Loom.'
         },
         // Probes and stale tabs leave the sign-in waiting; only this state's return counts.
         read: (url) => {
@@ -198,7 +198,7 @@ export async function runGoogleSignIn(
           if (!current || !isGoogleReturnFor(url, state)) {
             return {
               kind: 'stray',
-              message: 'This sign-in isn’t for this Orca. Return to Orca and try again.'
+              message: 'This sign-in isn’t for this Loom. Return to Loom and try again.'
             }
           }
           try {

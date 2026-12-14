@@ -146,8 +146,8 @@ export function resolveAntigravitySessionSlot(dataDir: string, sessionId: string
   return { appDataArg: join('sessions', hash), slotDir: join(resolvedGemini, 'sessions', hash) }
 }
 
-export const antigravityCanonicalAppDataDir = (geminiDir: string, isOrcaOwnedHome: boolean) =>
-  join(geminiDir, isOrcaOwnedHome ? ANTIGRAVITY_ACP_HOME : 'antigravity-cli')
+export const antigravityCanonicalAppDataDir = (geminiDir: string, isLoomOwnedHome: boolean) =>
+  join(geminiDir, isLoomOwnedHome ? ANTIGRAVITY_ACP_HOME : 'antigravity-cli')
 
 /** Removes uncommitted staged copies left by an earlier replaced or aborted migration. */
 async function sweepStaleAntigravityMigrations(
@@ -184,7 +184,7 @@ export function prepareAntigravitySessionStore(input: {
   sessionId: string
   geminiDir: string
   canonicalAppDataDir: string
-  isOrcaOwnedHome: boolean
+  isLoomOwnedHome: boolean
   userHome: string
   isGoogleLogin: boolean
   clearOverrideAuthState: boolean
@@ -212,7 +212,7 @@ export function prepareAntigravitySessionStore(input: {
     }
     const canon = input.canonicalAppDataDir
     const canonExists = (await statSafe(fs.stat(canon)))?.isDirectory() === true
-    if (input.isOrcaOwnedHome) {
+    if (input.isLoomOwnedHome) {
       await fs.mkdir(join(canon, 'plugin_data'), { recursive: true, mode: 0o700 })
     }
     for (const d of ['plugin_data', 'skills'] as const) {
@@ -233,7 +233,7 @@ export function prepareAntigravitySessionStore(input: {
       join(canon, mcp),
       join(slotDir, mcp),
       plat,
-      input.isOrcaOwnedHome,
+      input.isLoomOwnedHome,
       canonExists
     )
     await shareAntigravityInstallationId(canon, slotDir, (source, target) =>

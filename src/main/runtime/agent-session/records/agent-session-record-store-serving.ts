@@ -1,10 +1,10 @@
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { listenForPairedServerAsksIfWanted } from '../../orchestration/federation/paired-server-asks/paired-server-ask-listening'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 
 type ServingRuntime = Pick<
-  OrcaRuntimeService,
+  LoomRuntimeService,
   'openAgentSessionRecordStore' | 'startPullRequestWatches'
 > &
   Parameters<typeof listenForPairedServerAsksIfWanted>[0]

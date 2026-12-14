@@ -39,7 +39,7 @@ export type OrchestrationReads = {
   }
   dispatchesCreatedByAny: {
     args: {
-      creators: { orcaSessionIds: readonly string[]; paneKeys: readonly string[] }
+      creators: { loomSessionIds: readonly string[]; paneKeys: readonly string[] }
       recentLimit: number
     }
     value: CreatedDispatch[]

@@ -1,10 +1,10 @@
 /**
- * A switch-on desktop paired to a switch-on `orca serve` hands an editor tab it opened while it
+ * A switch-on desktop paired to a switch-on `loom serve` hands an editor tab it opened while it
  * mirrored a server workspace to the server's main before that server's frames draw the
  * workspace (H5d): the tab, its file and its unsaved draft stay, and the server's own layout lists
  * the tab under the desktop's id.
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   SKIP_BUILD=1 pnpm exec playwright test tests/e2e/paired-desktop-server-editor-handover.spec.ts \
  *     --config tests/playwright.config.ts --project electron-headless --workers=2
  */
@@ -15,7 +15,7 @@ import {
   toWebTerminalSurfaceTabId
 } from '../../src/shared/workspace-layout/terminal-surface-id'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import {
   launchPairedElectronClient,
@@ -100,7 +100,7 @@ async function openWhileMirrorDrawn(
 }
 
 test.describe('paired desktop hands its editor tabs to a switch-on server', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('a tab opened while mirror-drawn survives the server’s frames and is the server’s', async ({
     testRepoPath

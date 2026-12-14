@@ -1,9 +1,9 @@
 /**
- * A switch-on desktop paired to a switch-on `orca serve` reports the group it shows in each server
+ * A switch-on desktop paired to a switch-on `loom serve` reports the group it shows in each server
  * workspace its frames draw (`layout.reportView`), so a file the CLI opens on the server lands in
  * that group, whichever of the workspace's groups the server's saved view names (H5c-v).
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   pnpm exec playwright test tests/e2e/paired-desktop-server-file-open-group.spec.ts \
  *     --config tests/playwright.config.ts --project electron-headless --workers=2
  */
@@ -12,7 +12,7 @@ import path from 'node:path'
 import { HOST_TERMINAL_SURFACE_SEPARATOR } from '../../src/shared/workspace-layout/terminal-surface-id'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
 import type { PublishedWorkspaceLayout } from '../../src/shared/workspace-layout/published-layout/workspace-layout-published'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { readServerLayout } from './helpers/paired-desktop-server-layout'
 import {
   launchHeadlessPairedRuntimeHost,
@@ -118,7 +118,7 @@ async function showGroupOnDesktop(
 }
 
 test.describe('a file opened on a switch-on server lands in the group a paired desktop shows', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('each CLI open follows the group the desktop switched to', async ({
     testRepoPath

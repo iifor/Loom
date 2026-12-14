@@ -1,13 +1,13 @@
 // On-vs-off latency census for the layout owner: input-to-drawn time per layout action, main's
-// event-loop delay, and relaunch time, written as JSON. Manual: run it with ORCA_LAYOUT_OWNER=main and without,
-// in turn (ORCA_LAYOUT_LATENCY_CENSUS=1); the lane runs layout-latency-budget.spec.ts instead.
+// event-loop delay, and relaunch time, written as JSON. Manual: run it with LOOM_LAYOUT_OWNER=main and without,
+// in turn (LOOM_LAYOUT_LATENCY_CENSUS=1); the lane runs layout-latency-budget.spec.ts instead.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { loadavg } from 'node:os'
 import path from 'node:path'
 import type { CDPSession } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loom-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { waitForActiveTerminalManager, waitForPaneCount } from './helpers/terminal'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
@@ -18,18 +18,18 @@ import {
 } from './helpers/event-loop-delay-report'
 
 const env = process.env
-const OUT = env.ORCA_LAYOUT_LATENCY_OUT ?? path.resolve('layout-latency-census')
-const SAMPLES = Number(env.ORCA_LAYOUT_LATENCY_SAMPLES ?? 13)
+const OUT = env.LOOM_LAYOUT_LATENCY_OUT ?? path.resolve('layout-latency-census')
+const SAMPLES = Number(env.LOOM_LAYOUT_LATENCY_SAMPLES ?? 13)
 const WARMUP = 3
 /** Production by default: development turns on per-frame checks that release builds skip. */
-const NODE_ENV = env.ORCA_LAYOUT_LATENCY_NODE_ENV ?? 'production'
-const RELAUNCHES = Number(env.ORCA_LAYOUT_LATENCY_RELAUNCHES ?? 10)
+const NODE_ENV = env.LOOM_LAYOUT_LATENCY_NODE_ENV ?? 'production'
+const RELAUNCHES = Number(env.LOOM_LAYOUT_LATENCY_RELAUNCHES ?? 10)
 /** A repo with many git worktrees, for the long-used-profile case; each becomes a workspace. */
-const FLEET_REPO = env.ORCA_LAYOUT_LATENCY_FLEET_REPO
+const FLEET_REPO = env.LOOM_LAYOUT_LATENCY_FLEET_REPO
 /** How many workspaces get a saved terminal tab, as a long-used profile has. */
-const SEEDED_TAB_WORKSPACES = Number(env.ORCA_LAYOUT_LATENCY_TAB_WORKSPACES ?? 0)
+const SEEDED_TAB_WORKSPACES = Number(env.LOOM_LAYOUT_LATENCY_TAB_WORKSPACES ?? 0)
 
-test.skip(!env.ORCA_LAYOUT_LATENCY_CENSUS, 'manual census; set ORCA_LAYOUT_LATENCY_CENSUS=1')
+test.skip(!env.LOOM_LAYOUT_LATENCY_CENSUS, 'manual census; set LOOM_LAYOUT_LATENCY_CENSUS=1')
 
 test('layout latency per action', async (// oxlint-disable-next-line no-empty-pattern -- owns its launches
 {}, testInfo) => {
@@ -38,8 +38,8 @@ test('layout latency per action', async (// oxlint-disable-next-line no-empty-pa
   const session = createRestartSession(testInfo, {
     NODE_ENV,
     // The lane logs window-save drift and runs the cache oracle only on the main path; keep both paths doing the same work.
-    ORCA_LAYOUT_SAVE_DIVERGENCE_LOG: '',
-    ORCA_LAYOUT_CACHE_ORACLE: ''
+    LOOM_LAYOUT_SAVE_DIVERGENCE_LOG: '',
+    LOOM_LAYOUT_CACHE_ORACLE: ''
   })
   const layoutOwner = LAYOUT_OWNER_SWITCH_ON ? 'on' : 'off'
   const samples: Record<string, number[]> = {}
@@ -219,7 +219,7 @@ test('layout latency per action', async (// oxlint-disable-next-line no-empty-pa
     let rendererProfiler: CDPSession | null = null
     let loopFrom: number | null = null
     const startProfilers = async (): Promise<void> => {
-      if (env.ORCA_LAYOUT_LATENCY_PROFILE) {
+      if (env.LOOM_LAYOUT_LATENCY_PROFILE) {
         await launched.app.evaluate(async () => {
           const inspector = process.getBuiltinModule('node:inspector')
           const session = new inspector.Session()
@@ -248,7 +248,7 @@ test('layout latency per action', async (// oxlint-disable-next-line no-empty-pa
         })
         mainProfilerStarted = true
       }
-      if (env.ORCA_LAYOUT_LATENCY_RENDERER_PROFILE) {
+      if (env.LOOM_LAYOUT_LATENCY_RENDERER_PROFILE) {
         rendererProfiler = await page.context().newCDPSession(page)
         await rendererProfiler.send('Profiler.enable')
         await rendererProfiler.send('Profiler.start')
@@ -359,11 +359,11 @@ test('layout latency per action', async (// oxlint-disable-next-line no-empty-pa
       }
       if (loopFrom !== null) {
         const loopTo = Date.now()
-        await stopRendererProfiler(env.ORCA_LAYOUT_LATENCY_RENDERER_PROFILE)
+        await stopRendererProfiler(env.LOOM_LAYOUT_LATENCY_RENDERER_PROFILE)
         // Wait for the loopTo delay window to close before Profiler.stop blocks main.
         await waitForEventLoopDelayWindow(session.userDataDir, loopTo)
         loop = summarizeEventLoopDelay(session.userDataDir, 'main', loopFrom, loopTo)
-        await stopMainProfiler(env.ORCA_LAYOUT_LATENCY_PROFILE)
+        await stopMainProfiler(env.LOOM_LAYOUT_LATENCY_PROFILE)
       }
     } finally {
       await stopRendererProfiler().catch(() => {})
@@ -399,7 +399,7 @@ test('layout latency per action', async (// oxlint-disable-next-line no-empty-pa
     mkdirSync(OUT, { recursive: true })
     const file = path.join(
       OUT,
-      `${env.ORCA_LAYOUT_LATENCY_TAG ?? 'run'}-${layoutOwner}-${Date.now()}.json`
+      `${env.LOOM_LAYOUT_LATENCY_TAG ?? 'run'}-${layoutOwner}-${Date.now()}.json`
     )
     writeFileSync(
       file,

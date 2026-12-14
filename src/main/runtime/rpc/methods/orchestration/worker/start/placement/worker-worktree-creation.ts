@@ -4,7 +4,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
   formatUnattendedSetupSkipWarning,
@@ -37,7 +37,7 @@ export type WorkerWorktreeCreationTarget = {
 }
 
 export async function resolveWorkerWorktreeCreationTarget(args: {
-  runtime: Pick<OrcaRuntimeService, 'showManagedWorktree'>
+  runtime: Pick<LoomRuntimeService, 'showManagedWorktree'>
   requestedWorktree: string
   repo?: string
   callerWorktreeId: string
@@ -82,7 +82,7 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
       if (error instanceof Error && error.message === 'selector_not_found') {
         throw new OrchestrationError(
           'invalid_argument',
-          `The dispatching terminal's workspace could not be resolved to a git worktree Orca manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
+          `The dispatching terminal's workspace could not be resolved to a git worktree Loom manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
         )
       }
       throw error
@@ -127,10 +127,10 @@ export async function resolveWorkerWorktreeName(
   return { name: generated, nameWasGenerated: true }
 }
 
-const SESSION_ADDRESS = 'orca_session_id:'
+const SESSION_ADDRESS = 'loom_session_id:'
 
 export async function createWorkerWorktree(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   dispatchId: string
   requestedWorktree: string
@@ -155,7 +155,7 @@ export async function createWorkerWorktree(args: {
   onStartupPromptCarry?: (carried: boolean) => void
   effects: WorkerEffect[]
 }): Promise<{
-  worktree: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
+  worktree: Awaited<ReturnType<LoomRuntimeService['createManagedWorktree']>>['worktree']
   terminalHandle: string | undefined
   terminalCreation?: RuntimeTerminalCreate
   setupReceipt: WorkerSetupReceipt
@@ -308,7 +308,7 @@ export async function createWorkerWorktree(args: {
     terminalId: setupTerminalHandle ?? setupTerminal?.id
   })
   return {
-    worktree: created.worktree as Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>,
+    worktree: created.worktree,
     terminalHandle,
     terminalCreation,
     setupReceipt,

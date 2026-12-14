@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../layout/orca-runtime-layout-owner-start-fixture'
+} from '../layout/loom-runtime-layout-owner-start-fixture'
 import {
   bindPaneFirst,
   closeTabFirst,
@@ -16,7 +16,7 @@ const TAB_A = '11111111-1111-4111-8111-111111111111'
 const TAB_B = '33333333-3333-4333-8333-333333333333'
 
 // Main writes these rows only on the layout-owner path; the window writes them otherwise.
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   "keeps a window's reported recent tabs through the held-row write, and a resend changes nothing",
   async () => {
     const { runtime } = setupLayoutOwnerRuntime()
@@ -56,7 +56,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'writes a windowless host under a headless epoch, which headless tab activation reads',
   async () => {
     const { runtime } = setupLayoutOwnerRuntime()
@@ -73,7 +73,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'shows a client-hosted page in a workspace whose layout lists no row and holds none',
   async () => {
     const { runtime } = setupLayoutOwnerRuntime()
@@ -112,7 +112,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'restamps unchanged rows under a headless epoch when the host window closes',
   async () => {
     const { runtime } = setupLayoutOwnerRuntime()
@@ -132,7 +132,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'clears held rows of a removed workspace even when another workspace replaces it in the same flush',
   async () => {
     const WORKTREE_B = 'repo-1::/workspace-b'

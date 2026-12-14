@@ -5,16 +5,16 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import {
-  createOrcaSessionId,
-  type OrcaSessionId
-} from '../../../../../../../shared/agent-session/identity/orca-session-address'
+  createLoomSessionId,
+  type LoomSessionId
+} from '../../../../../../../shared/agent-session/identity/loom-session-address'
 import type { WorkerTerminalReleaseRuntime } from '../../../../../orchestration/terminal-authority/release/worker-terminal-release-runtime'
 import type { StructuredWorkerIdentity } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { stopStructuredWorkerForRelease } from './structured-worker-release-stop'
 import { reopenWorkerChat } from '../follow-up/worker-follow-up-placement'
 
-const BOT_CHAT = createOrcaSessionId(randomUUID)
-const USER_CHAT = createOrcaSessionId(randomUUID)
+const BOT_CHAT = createLoomSessionId(randomUUID)
+const USER_CHAT = createLoomSessionId(randomUUID)
 
 const mocks = vi.hoisted(() => {
   const state: { close: ReturnType<typeof vi.fn>; identity: unknown; host: unknown } = {
@@ -79,7 +79,7 @@ describe('releasing a bot chat worker sleeps the workspace made for it', () => {
   let lastDispatch = ''
 
   beforeEach(() => {
-    directory = mkdtempSync(join(tmpdir(), 'orca-chat-worker-sleep-'))
+    directory = mkdtempSync(join(tmpdir(), 'loom-chat-worker-sleep-'))
     db = new OrchestrationDb(join(directory, 'orchestration.db'))
     runId = db.createRun({
       objective: 'sleep',
@@ -142,14 +142,14 @@ describe('releasing a bot chat worker sleeps the workspace made for it', () => {
   })
 
   function startWorker(args: {
-    from: OrcaSessionId
+    from: LoomSessionId
     worktreeId: string
     createdIt: boolean
     followUpOf?: string
   }) {
     const task = db.createTask({ runId, spec: 'chat worker' })
     const { dispatch } = db.createStartingWorkerDispatch({
-      creator: { kind: 'session', orcaSessionId: args.from },
+      creator: { kind: 'session', loomSessionId: args.from },
       maxDepth: Number.MAX_SAFE_INTEGER,
       taskId: task.id,
       startOptions: {},
@@ -421,7 +421,7 @@ describe('reopening a released worker chat', () => {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the identity read that takes it is mocked.
   const db = {} as OrchestrationDb
 
-  it("keeps custody Orca's when its release left the chat asleep", async () => {
+  it("keeps custody Loom's when its release left the chat asleep", async () => {
     hostWith(true, Date.now())
     expect((await reopenWorkerChat(runtime, db, 'swk_1')).userOpened).toBe(false)
   })

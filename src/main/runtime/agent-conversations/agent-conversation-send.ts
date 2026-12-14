@@ -26,7 +26,7 @@ import { AgentConversationRefusal } from './agent-conversation-refusal'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 
-/** `orca agent send`: one message into the chat an Orca session ID names, on this host, answered
+/** `loom agent send`: one message into the chat a Loom session ID names, on this host, answered
  *  at admission with a receipt `agent wait` judges. Terminals are refused before any wake or write. */
 export async function sendToAgentConversation(
   ctx: RpcContext,
@@ -39,7 +39,7 @@ export async function sendToAgentConversation(
     // Without a request ID there is no receipt to wait on and no safe retry.
     throw new AgentConversationRefusal(
       CODES.sendUnkeyed,
-      'This client sent `agent send` without a request ID, so Orca did not send it. Use the Orca CLI. Nothing was sent.'
+      'This client sent `agent send` without a request ID, so Loom did not send it. Use the Loom CLI. Nothing was sent.'
     )
   }
   // A restart's pending send resumes its saved operation, so the chat replays it, never takes it twice.
@@ -112,7 +112,7 @@ export function agentSendCallerKey(callerFingerprint: string): string {
 function unknownOutcome(requestId: string): OrchestrationError {
   return new OrchestrationError(
     'operation_unknown',
-    `Agent send ${requestId} may already have reached the chat; it was not sent again. Retry with the same request ID, or check the chat with \`orca agent read\`.`,
+    `Agent send ${requestId} may already have reached the chat; it was not sent again. Retry with the same request ID, or check the chat with \`loom agent read\`.`,
     { requestId }
   )
 }
@@ -149,23 +149,23 @@ async function admitTarget(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.loomSessionId} is a terminal agent. This Loom host can't send to terminal agents by ID yet; message it with \`loom orchestration send\` to its terminal handle, which \`loom agent show\` lists. Nothing was sent.`
     )
   }
-  const { record, store, orcaSessionId } = resolved
+  const { record, store, loomSessionId } = resolved
   requireStructuredAgentAudience(ctx, record.provider)
   // The session that continues the conversation now; the receipt names it, never a later one.
   const running = resolveLineageRunningSession(store, record.sessionId)
   if (running.kind === 'other-host') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
+      `Agent ${loomSessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
     )
   }
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. Nothing was sent.`
+      `Loom can't verify agent ${loomSessionId}'s current conversation after /clear. Open the agent in Loom and try again. Nothing was sent.`
     )
   }
   const { sessionId } = running
@@ -173,7 +173,7 @@ async function admitTarget(
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
+      `Agent ${loomSessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
     )
   }
   const host = await requireInstalledStructuredHost(ctx, sessionId)
@@ -189,7 +189,7 @@ async function admitTarget(
     target: {
       v: 1,
       kind: 'chat',
-      orcaSessionId,
+      loomSessionId,
       chat: {
         sessionId,
         operationId,
@@ -211,7 +211,7 @@ function receiptOf(
   return {
     v: 1,
     kind: 'chat',
-    orcaSessionId: target.orcaSessionId,
+    loomSessionId: target.loomSessionId,
     requestId,
     delivery,
     chat: { ...target.chat, commandFingerprint }

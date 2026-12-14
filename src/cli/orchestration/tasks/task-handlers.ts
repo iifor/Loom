@@ -150,7 +150,7 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
       ) {
         throw new RuntimeClientError(
           'unsupported_capability',
-          "This Orca doesn't support task-update --note yet."
+          "This Loom doesn't support task-update --note yet."
         )
       }
     }
@@ -160,7 +160,7 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
     const senderPaneKey =
       !hasNote || callerTerminalHandle === undefined || readInjectedAgentSessionId()
         ? undefined
-        : process.env.ORCA_PANE_KEY || undefined
+        : process.env.LOOM_PANE_KEY || undefined
     const dispatchCapability = getOptionalStringFlag(flags, 'dispatch-capability')
     const result = await callOrchestrationMutation<TaskReceiptResult>(
       client,

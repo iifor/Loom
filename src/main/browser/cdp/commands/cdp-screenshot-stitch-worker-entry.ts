@@ -7,7 +7,7 @@ import type {
   ScreenshotStitchWorkerResponse
 } from './cdp-screenshot-stitch-worker-protocol'
 
-installWorkerSendLedger('orca-screenshot-stitch')
+installWorkerSendLedger('loom-screenshot-stitch')
 
 if (!parentPort) {
   throw new Error('Screenshot stitch worker requires a parent port.')

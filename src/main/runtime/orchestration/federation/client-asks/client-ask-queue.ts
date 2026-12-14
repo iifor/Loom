@@ -1,7 +1,7 @@
-// Asks and replies this Orca's agents send agents on a paired computer wait in the relay queue
-// (`to_worker` on this Orca's home conversation) until that computer pulls them; it acknowledges
+// Asks and replies this Loom's agents send agents on a paired computer wait in the relay queue
+// (`to_worker` on this Loom's home conversation) until that computer pulls them; it acknowledges
 // what it took. When the pairing they were sent under ends, their askers are told once.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { forgetPeerQuestionOut, tellUnpairedPeerQuestions } from '../peer-mail/peer-questions-out'
 import { notifyPeerMailQueued } from '../peer-mail/peer-mail-waiters'
@@ -41,7 +41,7 @@ function dropQueuedClientItems(
 }
 
 function endClientPairings(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   environmentIds: readonly string[],
   /** Who is told why; null tells no one. */
   told: { serverName: string; reason: string } | null,
@@ -65,7 +65,7 @@ function endClientPairings(
  *  lost with that pairing. Only the conversations of that fingerprint and installation are touched,
  *  so two computers sharing a copied installation id never end each other's. */
 export function settleReplacedClientPairing(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   params: {
     previousPairing: string
     currentFingerprint: string
@@ -98,7 +98,7 @@ export function settleReplacedClientPairing(
  *  share's device (`name` null) stops listening and loses what it hadn't taken, but tells no one: its
  *  askers see what they saw before. A failure is logged, never thrown: the revoke already happened. */
 export function settleRemovedPairedClient(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   device: { deviceId: string; name: string | null }
 ): void {
   try {
@@ -109,7 +109,7 @@ export function settleRemovedPairedClient(
 }
 
 function settleRemovedClientDevice(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   device: { deviceId: string; name: string | null }
 ): void {
   forgetClientAskDevice(runtime, device.deviceId)
@@ -128,7 +128,7 @@ function settleRemovedClientDevice(
       ? null
       : {
           serverName: device.name,
-          reason: `${device.name} was removed from this Orca's paired computers.`
+          reason: `${device.name} was removed from this Loom's paired computers.`
         }
   )
 }
@@ -136,7 +136,7 @@ function settleRemovedClientDevice(
 /** A chat that asked agents on paired computers was deleted: asks not taken yet are dropped, and
  *  each one taken is withdrawn there, so a card waiting for a person goes. Its questions are
  *  forgotten, since no one is left to tell. A failure is logged, never thrown: the chat is gone. */
-export function withdrawClientAsksOf(runtime: OrcaRuntimeService, askers: readonly string[]): void {
+export function withdrawClientAsksOf(runtime: LoomRuntimeService, askers: readonly string[]): void {
   try {
     const db = runtime.getOrchestrationDb()
     for (const asker of askers) {

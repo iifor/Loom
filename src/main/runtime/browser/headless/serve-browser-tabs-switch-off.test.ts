@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { withOpenedServeBrowserTab } from './serve-browser-tab-layout'
 import { ServeBrowserTabs } from './serve-browser-tabs'
@@ -54,7 +54,7 @@ function makeServeBrowserTabs(withBackend: boolean) {
   }
 }
 
-describe.skipIf(ORCA_LAYOUT_OWNER_IS_MAIN)('ServeBrowserTabs.write with switch off', () => {
+describe.skipIf(LOOM_LAYOUT_OWNER_IS_MAIN)('ServeBrowserTabs.write with switch off', () => {
   it('does not save or close layout when windowless without an offscreen backend', () => {
     const host = makeServeBrowserTabs(false)
 

@@ -1,5 +1,5 @@
-// An admin's device removal on the host (or the pairing CLI's add) lands in the file while orcad
-// runs; a later save from orcad's memory must never resurrect a removed device.
+// An admin's device removal on the host (or the pairing CLI's add) lands in the file while loomd
+// runs; a later save from loomd's memory must never resurrect a removed device.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,12 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { removeTreeSync } from '../../../../../shared/file-write/windows-transient-lock-removal'
 import { DeviceRegistry } from './device-registry'
-import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
+import { DEVICE_REGISTRY_FILENAME } from './pairing-files'
 
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-registry-edit-'))
+  dir = mkdtempSync(join(tmpdir(), 'loom-device-registry-edit-'))
 })
 
 afterEach(() => {
@@ -28,7 +28,7 @@ function fileIds(): string[] {
   return rows.map((row) => row.deviceId)
 }
 
-/** What an admin does on the host: drop one row from the file, outside orcad. */
+/** What an admin does on the host: drop one row from the file, outside loomd. */
 function removeOnDisk(deviceId: string): void {
   const path = join(dir, DEVICE_REGISTRY_FILENAME)
   const rows: { deviceId: string }[] = JSON.parse(readFileSync(path, 'utf8'))
@@ -50,9 +50,9 @@ describe('device registry saves over an externally edited file', () => {
     const registry = new DeviceRegistry(dir)
     const notify = vi.fn()
     registry.setOnPairedDevicesChanged(notify)
-    new DeviceRegistry(dir).addDevice('Remote Orca', 'runtime')
+    new DeviceRegistry(dir).addDevice('Remote Loom', 'runtime')
 
-    expect(registry.listDevices({ fresh: true }).map(({ name }) => name)).toEqual(['Remote Orca'])
+    expect(registry.listDevices({ fresh: true }).map(({ name }) => name)).toEqual(['Remote Loom'])
     expect(notify).toHaveBeenCalled()
   })
 
@@ -80,7 +80,7 @@ describe('device registry saves over an externally edited file', () => {
     expect(registry.getDevice(added.deviceId)).not.toBeNull()
   })
 
-  // Review of #35483: a stale writer (an old orcad's flush during an upgrade overlap) puts back a
+  // Review of #35483: a stale writer (an old loomd's flush during an upgrade overlap) puts back a
   // device this process revoked; the next save must not adopt it.
   it('never re-adopts a device this process removed when a stale writer puts it back', () => {
     const { registry, desktop, phone } = pairedRegistry()
@@ -102,15 +102,17 @@ describe('device registry saves over an externally edited file', () => {
     ['renamed', 'Pixel 9']
   ])('mints a fresh delegated child for one removed on disk (%s)', (_case, name) => {
     const { registry, desktop } = pairedRegistry()
-    const [child] = registry.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const [child] = registry.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
     if (!child) {
       throw new Error('expected a delegated child')
     }
 
     removeOnDisk(child.deviceId)
-    const returned = registry.upsertDelegatedMobileDevices(desktop, [{ phoneKey: 'phone-1', name }])
+    const returned = registry.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name, scope: 'runtime' }
+    ])
 
     expect(returned).toHaveLength(1)
     expect(returned[0]?.deviceId).not.toBe(child.deviceId)
@@ -123,8 +125,8 @@ describe('device registry saves over an externally edited file', () => {
     const { registry, desktop } = pairedRegistry()
 
     removeOnDisk(desktop.deviceId)
-    const returned = registry.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const returned = registry.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
 
     expect(returned).toEqual([])

@@ -19,11 +19,11 @@ import type { NativeChatBlock, NativeChatRole } from '../../native-chat/native-c
 import type { AgentMessageSource } from './agent-session-message-source'
 import type { AgentSessionExecutionOptions } from '../options/protocol/agent-session-execution-options'
 import type { StructuredAgentSessionTargetSelection } from '../requests/structured-agent-session-send-mutation'
-import type { AgentJournalOrcaCardItem } from '../../agent-journal-orca-card-items'
+import type { AgentJournalLoomCardItem } from '../../agent-journal-loom-card-items'
 export type {
   AgentJournalAgentHandoffItem,
   AgentJournalAgentStartItem
-} from '../../agent-journal-orca-card-items'
+} from '../../agent-journal-loom-card-items'
 
 /** Bump only alongside a read-time upcaster in `journal-row-schema.ts`. */
 /** v3 introduced turn items; other rows stay v2. The first v3 row stops older hosts writing (read-only on released builds, failed load here) rather than allowing truncation. */
@@ -76,12 +76,12 @@ export type AgentJournalMessageItem = {
   sentAs?: AgentJournalMessageSendMode
   /** Present on a conversation command the user sent, such as `/compact`. The text is what the
    *  user typed; this names the command and its instructions so no reader parses it. Open like
-   *  `sentAs`. `idle`: Orca sent it itself to compact an idle chat. */
+   *  `sentAs`. `idle`: Loom sent it itself to compact an idle chat. */
   command?: { name: string; instructions?: string; idle?: true }
   /** The skills the user picked from the menu for this message, by the file the agent selects
    *  each by. The text still carries each `$name`; agents that select by name ignore this. */
   skills?: AgentJournalSkillRef[]
-  /** Present on a message another agent sent through Orca; absent, the person's. Host-written,
+  /** Present on a message another agent sent through Loom; absent, the person's. Host-written,
    *  outside every fingerprint, never sent to the provider. */
   from?: AgentMessageSource
   /** Where a sent message was typed, from its transport; host-written like `from`. */
@@ -285,7 +285,7 @@ export type AgentJournalStatusItem =
 export type AgentJournalTurnItem = { kind: 'turn' } & AgentJournalTurnLifecycle
 
 export type AgentJournalItemBody =
-  | AgentJournalOrcaCardItem
+  | AgentJournalLoomCardItem
   | AgentJournalMessageItem
   | AgentJournalToolCallItem
   | AgentJournalDiffItem
@@ -348,7 +348,7 @@ export type AgentJournalRenderItem = AgentJournalProducerLinkage & {
 // ─── Submissions ────────────────────────────────────────────────────────────
 
 /** The turn a send was answered into: its record's item id, and how the send joined it. `start`:
- *  the provider answered the send's start request with that turn; `steer`: Orca steered it into
+ *  the provider answered the send's start request with that turn; `steer`: Loom steered it into
  *  that running turn. Known limit: a start the provider silently folds into a running turn reads
  *  as `start`, including into a turn no user entry opened. A newer host may name another way,
  *  which a reader leaves unclaimed. */
@@ -412,7 +412,7 @@ export type AgentJournalSubmission = {
   /** The queued draft this submission hands off; absent for a direct send. Read this, never
    *  a draft id compared with `clientMessageId`. */
   queuedMessageId?: string
-  /** Host-only: who asked for this turn — a person over the client send RPC, or Orca itself.
+  /** Host-only: who asked for this turn — a person over the client send RPC, or Loom itself.
    *  A restart or a close keeps only a person's Send cut short as a card. The snapshot still
    *  carries it; no released client reads it. */
   origin?: 'client' | 'host'

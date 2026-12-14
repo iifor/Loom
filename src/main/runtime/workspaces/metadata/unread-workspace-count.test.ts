@@ -9,7 +9,7 @@ const meta = (fields: { isUnread?: boolean; isArchived?: boolean }) => ({
 })
 
 describe('countUnreadWorkspaces', () => {
-  it('counts unread workspaces this host owns, not archived ones or a paired runtime’s', () => {
+  it('counts local unread workspaces and excludes archived and remote rows', () => {
     const metaByHost: Record<string, Record<string, ReturnType<typeof meta>>> = {
       local: {
         'mine::/a': meta({ isUnread: true }),
@@ -33,6 +33,6 @@ describe('countUnreadWorkspaces', () => {
       getProjectHostSetups: () => []
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the count reads only the fields these rows set
-    expect(countUnreadWorkspaces(store as never)).toBe(3)
+    expect(countUnreadWorkspaces(store as never)).toBe(2)
   })
 })

@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { parseWslDistros } from '../discovery/wsl-distro-list-output'
 import { runWslExe, wslExeStdout } from './wsl-exe-process'
 
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
+vi.mock('@loom/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
 
 const listed = (bytes: Buffer): string[] =>
   parseWslDistros(

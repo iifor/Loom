@@ -17,8 +17,8 @@ export type DiagnosticsStatusPayload = {
   readonly traceFamilySize: number
   readonly disabledReason?:
     | 'do_not_track'
-    | 'orca_telemetry_disabled'
-    | 'orca_diagnostics_disabled'
+    | 'loom_telemetry_disabled'
+    | 'loom_diagnostics_disabled'
     | 'ci'
 }
 export type DiagnosticsBundlePayload = {

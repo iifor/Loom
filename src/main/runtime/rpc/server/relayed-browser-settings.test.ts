@@ -14,7 +14,7 @@ import {
   closeTestStores,
   createSqliteTestStore
 } from '../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { CLIENT_UI_METHODS } from '../methods/client-state/client-ui'
 import { callerScopeOf } from './pairing/device-principal'
@@ -33,7 +33,7 @@ vi.mock('../../../claude/agent-view/agent-view-service', () => ({
 
 let directory: string
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-relayed-browser-settings-'))
+  directory = mkdtempSync(join(tmpdir(), 'loom-relayed-browser-settings-'))
 })
 afterEach(async () => {
   await closeTestStores()
@@ -67,16 +67,16 @@ it('refuses a relayed browser’s desktop-only settings on the host, and lets th
     [...PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS].toSorted()
   )
   const entries = syncedEntries()
-  expect(entries.map((entry) => [entry.phoneKey.startsWith('browser:'), entry.browser])).toEqual([
+  expect(entries.map((entry) => [entry.clientKey.startsWith('browser:'), entry.browser])).toEqual([
     [true, true],
     [false, undefined]
   ])
 
   const host = new DeviceRegistry(mkdtempSync(join(directory, 'host-')))
   const windows = host.addDevice('Windows desktop', 'runtime')
-  const [browserChild, appChild] = host.upsertDelegatedMobileDevices(windows, entries)
+  const [browserChild, appChild] = host.upsertDelegatedRuntimeDevices(windows, entries)
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LoomRuntimeService(store)
   runtime.setArtifactService(new ArtifactCloudService(directory, () => true))
   runtime.setSkillCloudService(new SkillCloudService(directory))
   const dispatcher = new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS })

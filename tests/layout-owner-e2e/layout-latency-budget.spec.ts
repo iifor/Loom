@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import type { TestInfo } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loom-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { waitForActiveTerminalManager, waitForPaneCount } from './helpers/terminal'
 import { waitForSessionReady } from './helpers/store'
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
@@ -37,10 +37,10 @@ async function measure(testInfo: TestInfo, owner: Owner, into: Samples): Promise
   // Production: development turns on per-frame layout checks that release builds skip.
   const session = createRestartSession(testInfo, {
     NODE_ENV: 'production',
-    ORCA_LAYOUT_OWNER: owner,
+    LOOM_LAYOUT_OWNER: owner,
     // The lane logs window-save drift and runs the cache oracle only on the main path; keep both paths doing the same work.
-    ORCA_LAYOUT_SAVE_DIVERGENCE_LOG: '',
-    ORCA_LAYOUT_CACHE_ORACLE: ''
+    LOOM_LAYOUT_SAVE_DIVERGENCE_LOG: '',
+    LOOM_LAYOUT_CACHE_ORACLE: ''
   })
   const { app, page } = await session.launch()
   try {

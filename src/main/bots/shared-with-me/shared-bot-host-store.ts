@@ -1,4 +1,4 @@
-// The agents other people shared with this Orca account, one entry per share: this device's keys for it,
+// The agents other people shared with this Loom account, one entry per share: this device's keys for it,
 // the host's offer and the relay resume credential. Kept apart from the paired-server registry, which
 // older builds read and would dial as a paired server. It holds each share's keys, so a save keeps
 // every field and entry this build can't read, as written.
@@ -56,17 +56,6 @@ const KeptStatus = lazyZodSchema(() =>
 )
 export type SharedBotKeptStatus = z.infer<typeof KeptStatus>
 
-// A phone of this computer's that the host gave a key of its own: `removed` once the phone was unpaired
-// here, until the host has ended that key.
-const SharedBotPhone = lazyZodSchema(() =>
-  z.looseObject({
-    phoneDeviceId: Text,
-    hostDeviceId: Text,
-    removed: z.literal(true).optional()
-  })
-)
-export type SharedBotPhone = z.infer<typeof SharedBotPhone>
-
 const SharedBotHostEntry = lazyZodSchema(() =>
   z.looseObject({
     shareId: BotShareIdSchema,
@@ -96,9 +85,7 @@ const SharedBotHostEntry = lazyZodSchema(() =>
     // The home an older build kept on this computer; removed at startup (shared-bot-home-cleanup.ts).
     homeWorkspaceId: Text.optional(),
     status: KeptStatus.optional(),
-    held: z.array(SharedBotHeldMessage),
-    // Absent in a store from before phones reached shared agents.
-    phones: z.array(SharedBotPhone).default([])
+    held: z.array(SharedBotHeldMessage)
   })
 )
 export type SharedBotHostEntry = z.infer<typeof SharedBotHostEntry>
@@ -121,8 +108,7 @@ export function newSharedBotHostEntry(share: {
     ownerName: share.ownerName,
     deviceKey: { publicKeyB64: b64(device.publicKey), secretKeyB64: b64(device.secretKey) },
     sealKey: { publicKeyB64: b64(seal.publicKey), secretKeyB64: b64(seal.secretKey) },
-    held: [],
-    phones: []
+    held: []
   }
 }
 
@@ -276,7 +262,7 @@ export class SharedBotHostStore {
 
   put(entry: SharedBotHostEntry): void {
     if (this.hasUnread(entry.shareId)) {
-      console.warn('[shared-agents] not keeping a second entry for a share this Orca cannot read')
+      console.warn('[shared-agents] not keeping a second entry for a share this Loom cannot read')
       return
     }
     this.removed.delete(entry.environmentId)
@@ -344,7 +330,7 @@ export class SharedBotHostStore {
   private write(entries: SharedBotHostEntry[]): void {
     // Memory follows only what the file keeps: an unsaved entry would pair with keys nothing keeps.
     if (this.unreadable) {
-      console.warn('[shared-agents] not saving shared agents over a file this Orca cannot read')
+      console.warn('[shared-agents] not saving shared agents over a file this Loom cannot read')
       return
     }
     this.entries = entries

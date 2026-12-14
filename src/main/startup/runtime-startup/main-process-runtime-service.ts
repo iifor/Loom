@@ -7,12 +7,12 @@ import {
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { sessionSearchScopeCatalogFromStore } from '../../ai-vault-search/scope/session-search-store-scope-catalog'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { clearProviderPtyState } from '../../ipc/pty/provider/state-cleanup'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { toAgentStatusIpcPayload } from '../../agent-hooks/server/server-status-identity'
 import { loadAgentSessionClaimSigner } from '../../runtime/agent-session/ownership/agent-session-claim-identity'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loom-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import type { StatsCollector } from '../../stats/collector'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
@@ -23,13 +23,13 @@ import { recordObservedAgentStatusPaneIdentity } from '../../runtime/terminal/id
 import { bindTerminalPaneStatusLifecycle } from '../../ipc/pty/pane/terminal-pane-status-lifecycle'
 import { startAgentStateRulesLiveUpdates } from '../../runtime/agent-state-rules/agent-state-rules-live-update'
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { installLegacyJournalRetirementReporting } from '../../native-chat/agent-session-journal/journal-legacy-retirement-reporting'
 import type { RuntimeDesktopHostPorts } from '../../backend/runtime-desktop-host-ports'
 import {
   attachSharedRuntimeHostPorts,
   bindSharedRuntimeAgentHooks,
-  createSharedOrcaRuntime
+  createSharedLoomRuntime
 } from '../../backend/shared-runtime-construction'
 
 export type DesktopRuntimeServiceDeps = {
@@ -37,7 +37,7 @@ export type DesktopRuntimeServiceDeps = {
   stats: StatsCollector
   userDataPath: string
   isPackaged: boolean
-  servedOrcaProfileId: string | undefined
+  servedLoomProfileId: string | undefined
   desktopHost: RuntimeDesktopHostPorts
   registerCleanup: (cleanup: () => void) => void
 }
@@ -45,12 +45,12 @@ export type DesktopRuntimeServiceDeps = {
 export function initializeMainProcessRuntime(
   core: DesktopCore,
   deps: DesktopRuntimeServiceDeps
-): OrcaRuntimeService {
+): LoomRuntimeService {
   const { store, stats } = deps
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
   installLegacyJournalRetirementReporting()
   // Process-scope subscription covers desktop, headless serve and fleet status.
-  const { runtime, observedPaneIdentities } = createSharedOrcaRuntime({
+  const { runtime, observedPaneIdentities } = createSharedLoomRuntime({
     store,
     stats,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(
@@ -59,7 +59,7 @@ export function initializeMainProcessRuntime(
     ),
     agentHookServer,
     attestAgentHookCompatibilityAuthority: true,
-    servedOrcaProfileId: deps.servedOrcaProfileId,
+    servedLoomProfileId: deps.servedLoomProfileId,
     skillTransactionRecovery: core.skillTransactionRecovery,
     // Paired/local settings writes must reconcile the scanner child through the same path.
     applySessionSearchSettings: applySessionSearchSettingsChange,
@@ -122,7 +122,7 @@ export function initializeMainProcessRuntime(
   )
   bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
   // Main records pane resume state from accepted status.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     agentHookServer.subscribeEnrichedStatus((enriched) =>
       runtime.recordHookStatusResume(toAgentStatusIpcPayload(enriched))
     )
@@ -131,7 +131,7 @@ export function initializeMainProcessRuntime(
   }
   attachSharedRuntimeHostPorts(runtime, {
     desktopHost: deps.desktopHost,
-    followSystemAppearance: ORCA_LAYOUT_OWNER_IS_MAIN
+    followSystemAppearance: LOOM_LAYOUT_OWNER_IS_MAIN
   })
   runtime.startupWorkerAuthority.begin()
   return runtime
@@ -139,7 +139,7 @@ export function initializeMainProcessRuntime(
 
 export function configureRuntimeServices(
   core: DesktopCore,
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   { store, userDataPath }: Pick<DesktopRuntimeServiceDeps, 'store' | 'userDataPath'>
 ): void {
   const claudeAccounts = core.claudeAccounts

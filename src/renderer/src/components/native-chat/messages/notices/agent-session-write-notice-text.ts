@@ -72,17 +72,17 @@ const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
     translate('components.native-chat.writeNotice.freeDiskSpace', COPY.freeDiskSpace),
   savedInOtherFolder: () =>
     translate('components.native-chat.writeNotice.savedInOtherFolder', COPY.savedInOtherFolder),
-  savedByNewerOrca: () =>
-    translate('components.native-chat.writeNotice.savedByNewerOrca', COPY.savedByNewerOrca),
-  updateOrcaToKeepUsing: () =>
+  savedByNewerLoom: () =>
+    translate('components.native-chat.writeNotice.savedByNewerLoom', COPY.savedByNewerLoom),
+  updateLoomToKeepUsing: () =>
     translate(
-      'components.native-chat.writeNotice.updateOrcaToKeepUsing',
-      COPY.updateOrcaToKeepUsing
+      'components.native-chat.writeNotice.updateLoomToKeepUsing',
+      COPY.updateLoomToKeepUsing
     ),
-  chatSavedByNewerOrca: () =>
-    translate('components.native-chat.writeNotice.chatSavedByNewerOrca', COPY.chatSavedByNewerOrca),
-  updateOrcaToOpenChat: () =>
-    translate('components.native-chat.writeNotice.updateOrcaToOpenChat', COPY.updateOrcaToOpenChat),
+  chatSavedByNewerLoom: () =>
+    translate('components.native-chat.writeNotice.chatSavedByNewerLoom', COPY.chatSavedByNewerLoom),
+  updateLoomToOpenChat: () =>
+    translate('components.native-chat.writeNotice.updateLoomToOpenChat', COPY.updateLoomToOpenChat),
   unsupported: () => translate('components.native-chat.writeNotice.unsupported', COPY.unsupported),
   notAvailable: () =>
     translate('components.native-chat.writeNotice.notAvailable', COPY.notAvailable),

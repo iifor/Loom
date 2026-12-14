@@ -35,7 +35,7 @@ vi.mock('../startup/quit/installed-bundle-replacement', () => ({
 }))
 vi.mock('./renderer-requests/app-restart-request', () => ({
   routeAppRestartRequest: () => 'handled-here',
-  isOrcaAppWindowRenderer: () => true
+  isLoomAppWindowRenderer: () => true
 }))
 vi.mock('../windows/windows-administrator-restart', () => ({
   prepareWindowsAdministratorRestart: () => ({ args: [] })

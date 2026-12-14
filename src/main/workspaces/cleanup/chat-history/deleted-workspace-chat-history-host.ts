@@ -26,7 +26,7 @@ import {
 export function deleteChatHistoryOfDeletedWorkspaces(
   store: RuntimeStore,
   signal: AbortSignal,
-  onlyOrcaChats?: ReadonlySet<string>,
+  onlyLoomChats?: ReadonlySet<string>,
   options?: ChatHistorySweepOptions
 ): Promise<ChatHistorySweepParts> {
   const references = createCodexRolloutHistoryReferencesClient(signal)
@@ -40,7 +40,7 @@ export function deleteChatHistoryOfDeletedWorkspaces(
     now,
     signal,
     ...options,
-    nativeBudgetEndsAt: onlyOrcaChats ? options?.budgetEndsAt : undefined,
+    nativeBudgetEndsAt: onlyLoomChats ? options?.budgetEndsAt : undefined,
     codexKept,
     prepareTargets: (targets) =>
       prepareCodexRolloutWriterLocks(writerLocks, targets, listCodexHomes, signal),
@@ -67,14 +67,14 @@ export function deleteChatHistoryOfDeletedWorkspaces(
           : empty
       return buildSplitTranscriptResult(others.length, swept, codex.length, rollouts)
     },
-    listNativeChats: onlyOrcaChats
-      ? () => listHostNativeChats().filter((chat) => onlyOrcaChats.has(chat.sessionId))
+    listNativeChats: onlyLoomChats
+      ? () => listHostNativeChats().filter((chat) => onlyLoomChats.has(chat.sessionId))
       : listHostNativeChats,
     forgetNativeChats: (chats, shouldForget) =>
-      forgetHostNativeChats(chats, shouldForget, options?.orcaChatDeletion),
+      forgetHostNativeChats(chats, shouldForget, options?.loomChatDeletion),
     isEnabled: () =>
-      !onlyOrcaChats && store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
-    isOrcaChatsEnabled: () => store.getSettings().deleteOrcaChatsWithWorkspace === true
+      !onlyLoomChats && store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
+    isLoomChatsEnabled: () => store.getSettings().deleteLoomChatsWithWorkspace === true
   }).finally(async () => {
     try {
       await references.save()

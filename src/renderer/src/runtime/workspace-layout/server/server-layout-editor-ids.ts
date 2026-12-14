@@ -6,7 +6,7 @@ import type {
   PublishedEditorFile,
   PublishedWorkspaceLayout
 } from '../../../../../shared/workspace-layout/published-layout/workspace-layout-published'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { ownedEditorFileId } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
 
 /** A server editor tab names its file by path or by owned id; the desktop always uses the owned id. */
@@ -15,7 +15,7 @@ export function desktopEditorEntityId(
   layout: PublishedWorkspaceLayout,
   environmentId: string
 ): string {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return entityId
   }
   const filePath =
@@ -33,7 +33,7 @@ export function desktopEditorEntityId(
 
 /** A desktop editor view's file as its server knows it: owned by no environment. */
 export function serverEditorViewFile(file: LayoutEditorView['file']): LayoutEditorView['file'] {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return file
   }
   const { runtimeEnvironmentId: _desktopOwner, ...serverFile } = file
@@ -44,7 +44,7 @@ export function desktopEditorFile(
   file: PublishedEditorFile,
   environmentId: string
 ): PublishedEditorFile {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return file
   }
   // The server's SSH target names a host of the server's, never one of this desktop's.
@@ -56,7 +56,7 @@ export function desktopEditorViewFile(
   file: LayoutEditorView['file'],
   environmentId: string
 ): LayoutEditorView['file'] {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return file
   }
   const { externalSshTargetId: _serverTarget, ...rest } = file
@@ -70,7 +70,7 @@ export function serverEditorFileId(
   worktreeId: string,
   files: readonly Pick<PublishedEditorFile, 'filePath' | 'runtimeEnvironmentId'>[]
 ): string {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return fileId
   }
   const file = files.find(
@@ -81,7 +81,7 @@ export function serverEditorFileId(
 }
 
 export function serverEditorEntityId(entityId: string, layout: PublishedWorkspaceLayout): string {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return entityId
   }
   return serverEditorFileId(entityId, layout.worktreeId, layout.editorFiles)

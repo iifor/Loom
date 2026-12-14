@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
 import { app, powerMonitor, session, webFrameMain } from 'electron'
-import { ORCA_BROWSER_PARTITION } from '../../../shared/browser/browser-session-partition'
+import { LOOM_BROWSER_PARTITION } from '../../../shared/browser/browser-session-partition'
 import { DOC_PREVIEW_PARTITION } from '../../../shared/document-preview/doc-preview-scheme'
 import {
   initializeBrowserProcessUserAgent,
@@ -45,8 +45,8 @@ vi.mock('electron', async () => {
     isPackaged: true,
     isReady: () => false,
     userAgentFallback:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Orca/1.0.0 Chrome/134.0.0.0 Electron/45.4.1 Safari/537.36',
-    getPath: () => '/tmp/orca-test-userdata'
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Loom/1.0.0 Chrome/134.0.0.0 Electron/45.4.1 Safari/537.36',
+    getPath: () => '/tmp/loom-test-userdata'
   })
   const ipcMain = new Emitter()
   const nativeTheme = new Emitter()
@@ -211,20 +211,20 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     for (const cleanup of cleanups.splice(0)) {
       cleanup()
     }
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     localSession.setProxyMock.mockReset().mockResolvedValue(undefined)
     localSession.resolveProxyMock.mockReset().mockResolvedValue('DIRECT')
     await applyProxySettingsToSession(localSession, {}, { env: {} }).catch(() => {})
   })
 
   it('keeps local browser profile guests fail-closed before proxy resolution settles as direct', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
     // Before proxy resolution has settled on the session, stay fail-closed.
-    const unverifiedGuest = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
-    const unverifiedPopup = host.createPopupWindow(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const unverifiedGuest = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
+    const unverifiedPopup = host.createPopupWindow(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(
       () => unverifiedGuest.close(),
       () => unverifiedPopup.close()
@@ -239,7 +239,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
       expect(unverifiedPopup.getWebRTCIPHandlingPolicy()).toBe('default')
     })
 
-    const localGuest = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const localGuest = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(() => localGuest.close())
 
     expect(host.mainWebContents.getWebRTCIPHandlingPolicy()).toBe('disable_non_proxied_udp')
@@ -255,7 +255,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('keeps local profile tabs and popups fenced when app, env, system, or failed proxy is active', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
@@ -265,8 +265,8 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
       { httpProxyUrl: 'http://proxy.example:8080' },
       { env: {} }
     )
-    const settingsGuest = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
-    const settingsPopup = host.createPopupWindow(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const settingsGuest = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
+    const settingsPopup = host.createPopupWindow(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(
       () => settingsGuest.close(),
       () => settingsPopup.close()
@@ -280,14 +280,14 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
       {},
       { env: { HTTPS_PROXY: 'http://env-proxy.example:3128' } }
     )
-    const envGuest = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const envGuest = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(() => envGuest.close())
     expect(envGuest.getWebRTCIPHandlingPolicy()).toBe('disable_non_proxied_udp')
 
     // 3. System proxy
     localSession.resolveProxyMock.mockResolvedValue('PROXY sys-proxy.example:8080')
     await applyProxySettingsToSession(localSession, {}, { env: {} })
-    const systemGuest = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const systemGuest = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(() => systemGuest.close())
     expect(systemGuest.getWebRTCIPHandlingPolicy()).toBe('disable_non_proxied_udp')
 
@@ -302,20 +302,20 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
       )
     ).rejects.toThrow('setProxy failed')
     localSession.setProxyMock.mockResolvedValue(undefined)
-    const failedGuest = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const failedGuest = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(() => failedGuest.close())
     expect(failedGuest.getWebRTCIPHandlingPolicy()).toBe('disable_non_proxied_udp')
   })
 
   it('re-fences open local profile tabs and popups on live proxy transitions and post-startup system proxy changes', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const tab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
-    const popup = host.createPopupWindow(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const tab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
+    const popup = host.createPopupWindow(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(
       () => tab.close(),
       () => popup.close()
@@ -388,7 +388,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
 
     // Turning it off again restores default on the next attach.
     localSession.resolveProxyMock.mockResolvedValue('DIRECT')
-    const laterTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://example.com')
+    const laterTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://example.com')
     cleanups.push(() => laterTab.close())
     expect(laterTab.getWebRTCIPHandlingPolicy()).toBe('disable_non_proxied_udp')
     await vi.waitFor(() => {
@@ -399,10 +399,10 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('keeps disable_non_proxied_udp for route, doc preview, and unrecognized non-profile guests', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
-    const routePartition = `persist:orca-browser-v1-${'a'.repeat(64)}`
+    const routePartition = `persist:loom-browser-v1-${'a'.repeat(64)}`
     const routeSession = session.fromPartition(routePartition)
     vi.spyOn(browserRouteSessionRegistry, 'getPartitionForSession').mockImplementation(
       (candidate) => (candidate === routeSession ? routePartition : null)
@@ -414,7 +414,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     const routeGuest = host.attachGuest(routePartition, 'about:blank')
     const docPreviewGuest = host.attachGuest(
       DOC_PREVIEW_PARTITION,
-      'orca-preview://grant/index.html'
+      'loom-preview://grant/index.html'
     )
     const unknownGuest = host.attachGuest('persist:unrecognized-partition', 'https://example.com')
     cleanups.push(
@@ -429,7 +429,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('enforces per-origin proxy resolution under selective OS PAC, redirects, subframes, and non-http(s) URLs', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     // Selective PAC: baseline probe URL and direct.example.com are DIRECT, meet.example.com is proxied.
     localSession.resolveProxyMock.mockImplementation(async (url: string) => {
       if (url === PROXY_PROBE_URL || url.startsWith('https://direct.example.com/')) {
@@ -448,10 +448,10 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const proxiedTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://meet.example.com/room/1')
-    const directTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/call')
-    const blankTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'about:blank')
-    const fileTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'file:///tmp/local.html')
+    const proxiedTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://meet.example.com/room/1')
+    const directTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/call')
+    const blankTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'about:blank')
+    const fileTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'file:///tmp/local.html')
     cleanups.push(
       () => proxiedTab.close(),
       () => directTab.close(),
@@ -531,14 +531,14 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('keeps sibling tabs unfenced during guest-scoped navigation unless the OS proxy turns on', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const callTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/call')
-    const browseTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/browse')
+    const callTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/call')
+    const browseTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/browse')
     cleanups.push(
       () => callTab.close(),
       () => browseTab.close()
@@ -575,14 +575,14 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('re-fences already-open local browser guests when an OS proxy turns on mid-session across focus, wake, unlock, and online signals', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const tab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/meeting')
-    const popup = host.createPopupWindow(ORCA_BROWSER_PARTITION, 'https://direct.example.com/pop')
+    const tab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/meeting')
+    const popup = host.createPopupWindow(LOOM_BROWSER_PARTITION, 'https://direct.example.com/pop')
     cleanups.push(
       () => tab.close(),
       () => popup.close()
@@ -592,7 +592,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
       expect(popup.getWebRTCIPHandlingPolicy()).toBe('default')
     })
 
-    // 1. OS proxy turns on while user is in another app, then returns to Orca window (browser-window-focus).
+    // 1. OS proxy turns on while user is in another app, then returns to Loom window (browser-window-focus).
     localSession.resolveProxyMock.mockClear()
     localSession.resolveProxyMock.mockResolvedValue('PROXY os-proxy.example:8080')
     app.emit('browser-window-focus')
@@ -634,13 +634,13 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('fences all tracked guests while a recheck is in flight and discards stale probe answers', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const openTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/open')
+    const openTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/open')
     cleanups.push(() => openTab.close())
     await vi.waitFor(() => expect(openTab.getWebRTCIPHandlingPolicy()).toBe('default'))
 
@@ -653,7 +653,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
         })
     )
 
-    const secondTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/second')
+    const secondTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/second')
     cleanups.push(() => secondTab.close())
 
     // Attaching a new tab fences only the new tab while its probe is in flight; already-direct siblings stay default.
@@ -682,7 +682,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('re-probes HTTP same-document path changes while skipping unchanged HTTPS/fragment pushState', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     localSession.resolveProxyMock.mockImplementation(async (url: string) => {
       if (url === 'http://app.local/proxied?x=1') {
         return 'PROXY path-pac.example:8080'
@@ -694,8 +694,8 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const httpTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'http://app.local/direct')
-    const httpsTab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/a')
+    const httpTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'http://app.local/direct')
+    const httpsTab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/a')
     cleanups.push(
       () => httpTab.close(),
       () => httpsTab.close()
@@ -733,13 +733,13 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('fences data: and opaque about:blank child frames while preserving same-origin about:blank iframes', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     await applyProxySettingsToSession(localSession, {}, { env: {} })
 
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const tab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/call')
+    const tab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/call')
     cleanups.push(() => tab.close())
 
     // Same-origin about:blank (including fragment/query) inherits verified https origin.
@@ -782,7 +782,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('holds subframe overflow fence until did-stop-loading and reconciles non-committing navigations', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     localSession.resolveProxyMock.mockImplementation(async (url: string) =>
       url.startsWith('https://proxied.example.com/') ? 'PROXY corp.example:8080' : 'DIRECT'
     )
@@ -791,7 +791,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     const host = createWindowWithWebviewSecurity()
     cleanups.push(() => host.dispose())
 
-    const tab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/app')
+    const tab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/app')
     cleanups.push(() => tab.close())
     await vi.waitFor(() => expect(tab.getWebRTCIPHandlingPolicy()).toBe('default'))
 
@@ -845,7 +845,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
   })
 
   it('keeps about:blank popups fenced until commit and recovers when a proxied child iframe commits a direct URL', async () => {
-    const localSession = getFakeSession(ORCA_BROWSER_PARTITION)
+    const localSession = getFakeSession(LOOM_BROWSER_PARTITION)
     localSession.resolveProxyMock.mockImplementation(async (url: string) =>
       url.startsWith('https://proxied-frame.example.com/') ? 'PROXY corp.example:8080' : 'DIRECT'
     )
@@ -855,7 +855,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     cleanups.push(() => host.dispose())
 
     // 1. An about:blank popup starting a direct navigation stays fenced until did-navigate commits.
-    const blankPopup = host.createPopupWindow(ORCA_BROWSER_PARTITION, 'about:blank')
+    const blankPopup = host.createPopupWindow(LOOM_BROWSER_PARTITION, 'about:blank')
     cleanups.push(() => blankPopup.close())
     expect(blankPopup.getWebRTCIPHandlingPolicy()).toBe('disable_non_proxied_udp')
 
@@ -872,7 +872,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
     await vi.waitFor(() => expect(blankPopup.getWebRTCIPHandlingPolicy()).toBe('default'))
 
     // 2. Replacing a committed proxied child frame with a direct URL stays fenced until commit, then recovers.
-    const tab = host.attachGuest(ORCA_BROWSER_PARTITION, 'https://direct.example.com/host')
+    const tab = host.attachGuest(LOOM_BROWSER_PARTITION, 'https://direct.example.com/host')
     cleanups.push(() => tab.close())
     tab.mainFrame.framesInSubtree = [
       tab.mainFrame,

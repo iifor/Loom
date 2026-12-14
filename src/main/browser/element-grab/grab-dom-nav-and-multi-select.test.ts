@@ -8,7 +8,7 @@ import { attachGrabExecutionTransport } from './testing/grab-execution-transport
 
 afterEach(() => {
   document.body.replaceChildren()
-  for (const host of document.querySelectorAll('#__orca-grab-host')) {
+  for (const host of document.querySelectorAll('#__loom-grab-host')) {
     host.remove()
   }
 })
@@ -119,15 +119,15 @@ describe('guest grab overlay DOM navigation and additive multi-select', () => {
     })
     await vi.waitFor(() => {
       expect(
-        document.querySelector('#__orca-grab-host')?.getAttribute('data-orca-grab-awaiting')
+        document.querySelector('#__loom-grab-host')?.getAttribute('data-loom-grab-awaiting')
       ).toBe('1')
     })
     window.dispatchEvent(
       trustedEvent(new MouseEvent('click', { clientX: 10, clientY: 10, shiftKey: true, detail: 1 }))
     )
     const firstPick = await firstPickPromise
-    expect(firstPick).toMatchObject({ ok: true, value: { __orcaAdditive: true } })
-    expect(document.querySelector('#__orca-grab-host')).not.toBeNull()
+    expect(firstPick).toMatchObject({ ok: true, value: { __loomAdditive: true } })
+    expect(document.querySelector('#__loom-grab-host')).not.toBeNull()
 
     // Second Shift+click on a different element immediately works without re-arming.
     underPointer = second
@@ -138,7 +138,7 @@ describe('guest grab overlay DOM navigation and additive multi-select', () => {
     })
     await vi.waitFor(() => {
       expect(
-        document.querySelector('#__orca-grab-host')?.getAttribute('data-orca-grab-awaiting')
+        document.querySelector('#__loom-grab-host')?.getAttribute('data-loom-grab-awaiting')
       ).toBe('2')
     })
     window.dispatchEvent(
@@ -168,7 +168,7 @@ describe('guest grab overlay DOM navigation and additive multi-select', () => {
     })
     expect(thirdPick).toMatchObject({
       ok: true,
-      value: { __orcaAdditive: true, payload: { target: { textSnippet: 'Third' } } }
+      value: { __loomAdditive: true, payload: { target: { textSnippet: 'Third' } } }
     })
 
     await expect(executeGrabScript(guest, '', { clean: true })).resolves.toBe(true)

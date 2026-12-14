@@ -11,7 +11,7 @@ import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-run
 import { notifyPeerMailQueued } from '../../federation/peer-mail/peer-mail-waiters'
 import { ORCHESTRATION_UNBOUND_RUN_ID as UNBOUND_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import { MESSAGE_COLUMN_LIST } from '../row-column-lists'
-import { callerMailProvenance, type OrcaAuthoredMail } from './message-orca-provenance'
+import { callerMailProvenance, type LoomAuthoredMail } from './message-loom-provenance'
 import { recordMessageSenderDispatch } from './message-sender-dispatch'
 import { recordWorkerDockDelegation } from '../../dock/worker-dock-delegations'
 import { workerDockDelegationWake } from '../../dock/worker-dock-delegation-wake'
@@ -38,8 +38,8 @@ export type MessageInsert = {
   deliveryContract?: MessageDeliveryContract
   /** The Dispatch whose worker sent this, as the sender's own check found it; names it on every card. */
   senderDispatchId?: string
-  /** Orca wrote this mail itself, so its payload (and for item mail its sender) stands. */
-  orcaAuthored?: OrcaAuthoredMail
+  /** Loom wrote this mail itself, so its payload (and for item mail its sender) stands. */
+  loomAuthored?: LoomAuthoredMail
   /** The chat the sender addressed (bare session id), before routing rewrote `to` to its mailbox. */
   addressedSession?: string
   /** False for a group send's fan-out: it never records a handoff to one chat. */

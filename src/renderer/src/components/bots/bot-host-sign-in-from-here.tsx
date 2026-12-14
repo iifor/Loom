@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import {
-  refreshBotHostOrcaAccount,
-  useBotHostOrcaAccount,
-  useBotHostOrcaAccountSettled
-} from '@/lib/bot-host-orca-account'
+  refreshBotHostLoomAccount,
+  useBotHostLoomAccount,
+  useBotHostLoomAccountSettled
+} from '@/lib/bot-host-loom-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/orca-account-runtime-capabilities'
+import { LOOM_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/loom-account-runtime-capabilities'
 
 /**
  * Whether Sign in on <server> can start here: 'start' only for a verified server that takes an
@@ -27,9 +27,9 @@ export type BotHostSignInFromHere =
 
 export function useBotHostSignInFromHere(hostId: ExecutionHostId): BotHostSignInFromHere {
   const verified = useBotHostVerified(hostId)
-  const approves = useBotHostHas(hostId, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
-  const account = useBotHostOrcaAccount(hostId)
-  const settled = useBotHostOrcaAccountSettled(hostId)
+  const approves = useBotHostHas(hostId, LOOM_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
+  const account = useBotHostLoomAccount(hostId)
+  const settled = useBotHostLoomAccountSettled(hostId)
   if (!verified) {
     return null
   }
@@ -69,7 +69,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.signIn.unconfigured',
-          'Orca on {{host}} was built without Orca Cloud sign-in. Install Orca’s release build there to sign it in.',
+          'Loom on {{host}} was built without Loom Cloud sign-in. Install Loom’s release build there to sign it in.',
           { host }
         )}
       </p>
@@ -78,12 +78,12 @@ export function BotHostSignInBlocked({
   if (why === 'unread') {
     return (
       <div className="flex flex-col gap-1">
-        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Orca sign-in.', { host })}</p>
+        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Loom sign-in.', { host })}</p>
         <Button
           variant="outline"
           size="xs"
           className="self-start"
-          onClick={() => void refreshBotHostOrcaAccount(hostId)}
+          onClick={() => void refreshBotHostLoomAccount(hostId)}
         >
           {t('bots.host.signIn.readAgain', 'Try again')}
         </Button>
@@ -93,7 +93,7 @@ export function BotHostSignInBlocked({
   return (
     <>
       <p>
-        {t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+        {t('bots.host.notice.cantSave', '{{host}} can’t save a Loom sign-in: {{reason}}', {
           host,
           reason: why.cantSave
         })}
@@ -101,7 +101,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.notice.cantSaveNext',
-          'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
+          'Unlock or set up a keychain on {{host}} and restart Loom there, then sign it in here.',
           { host }
         )}
       </p>
@@ -113,7 +113,7 @@ export function BotHostSignInBlocked({
 export function signInUpdateFirst(host: string): string {
   return translate(
     'bots.host.signIn.updateFirst',
-    'Update Orca on {{host}}, then sign it in from here.',
+    'Update Loom on {{host}}, then sign it in from here.',
     { host }
   )
 }

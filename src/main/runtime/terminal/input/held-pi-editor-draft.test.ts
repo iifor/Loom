@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 import {
   AGENT_PROMPT_BRACKETED_PASTE_END,
@@ -30,7 +30,7 @@ type PiPaneOptions = {
 
 /** A live Pi pane: it paints `pi-1-8-composer-draft.txt` once a paste lands. */
 async function startPiPane(options: PiPaneOptions) {
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LoomRuntimeService()
   const writes: string[] = []
   let now = 10_000
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: matches runtime PTY test harness internals.

@@ -31,7 +31,7 @@ type RemoteServerUpdaterAdapter = {
 let configuredInstallMode: RemoteServerUpdateInstallMode = 'unsupported-headless-serve'
 
 const unavailableSnapshot = (runtimeId: string): RemoteServerUpdaterSnapshot => ({
-  appVersion: process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
+  appVersion: process.env.LOOM_APP_VERSION ?? '0.0.0-dev',
   runtimeId,
   support: {
     installMode: configuredInstallMode,
@@ -80,7 +80,7 @@ export function isRemoteServerUpdaterConfigured(): boolean {
 }
 
 function currentHostAppVersion(): string {
-  return process.env.ORCA_APP_VERSION ?? '0.0.0-dev'
+  return process.env.LOOM_APP_VERSION ?? '0.0.0-dev'
 }
 
 // Why: status.get and updater.getStatus await this; an updater that fails to load (#53031) must degrade to unavailable, not fail them.

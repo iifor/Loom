@@ -1,6 +1,6 @@
 import { withSpan } from '../../../../observability/tracer'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { SESSION_TAB_CLOSE_INTENT_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import {
@@ -168,7 +168,7 @@ export const SESSION_TAB_CLOSE_METHODS = [
     }
   }),
   // Main-owned workspaces only; switch-off builds do not register or expose this method.
-  ...(ORCA_LAYOUT_OWNER_IS_MAIN
+  ...(LOOM_LAYOUT_OWNER_IS_MAIN
     ? [
         defineLayoutWriteMethod({
           name: 'session.tabs.reopenClosed',

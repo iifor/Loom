@@ -1,4 +1,4 @@
-// The connector's routes on Orca Cloud (mirror of cloud/packages/connector-contract).
+// The connector's routes on Loom Cloud (mirror of cloud/packages/connector-contract).
 // Every route is POST except hello (PUT), a bot's Slack state and members (GET) and the DELETEs, and
 // takes `Authorization: Bearer <connector token>`.
 export const CONNECTOR_PATHS = {
@@ -30,7 +30,7 @@ export const CONNECTOR_PATHS = {
   // DELETE `…/guilds/<id>` disconnects.
   discord: '/v1/connector/discord',
   // GET lists pending access requests; POST `…/redeem` {v:1, token} opens one from
-  // orca://bot/access-request?t=<token>; POST `…/<request id>/decision` {v:1, decision} closes one.
+  // loom://bot/access-request?t=<token>; POST `…/<request id>/decision` {v:1, decision} closes one.
   accessRequests: '/v1/connector/access-requests',
   // GET lists the account's linked Slack, GitHub and Linear people; DELETE `…/<source>/<workspace id>/<user id>`.
   links: '/v1/connector/links',

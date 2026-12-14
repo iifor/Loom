@@ -14,7 +14,7 @@ export function useWslHostIdForDistro(distro: string | null): ExecutionHostId | 
       ? s.runtimeEnvironments.find(
           (environment) =>
             isWslHostRuntimeEnvironment(environment) &&
-            environment.orcadDeployment.distro.toLowerCase() === wanted
+            environment.loomdDeployment.distro.toLowerCase() === wanted
         )
       : undefined
     return host ? toRuntimeExecutionHostId(host.id) : null

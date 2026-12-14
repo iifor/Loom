@@ -5,7 +5,7 @@ import { promisify } from 'node:util'
 import type { Page } from '@stablyai/playwright-test'
 import { RuntimeClient } from '../../src/cli/runtime/client'
 import type { RuntimeTerminalListResult } from '../../src/shared/terminal/runtime/runtime-terminal-contracts'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { waitForActiveTerminalManager } from './helpers/terminal'
 import { parkHiddenTabBehindDecoy } from './helpers/terminal-hidden-parking'
 import { ensureTerminalVisible, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
@@ -15,7 +15,7 @@ const execFileAsync = promisify(execFile)
 const PARKING_DELAY_MS = 500
 
 test.use({
-  orcaAppExtraEnv: { ORCA_E2E_TERMINAL_PARKING_DELAY_MS: String(PARKING_DELAY_MS) }
+  loomAppExtraEnv: { LOOM_E2E_TERMINAL_PARKING_DELAY_MS: String(PARKING_DELAY_MS) }
 })
 
 type SplitOutcome = { ok: true } | { ok: false; error: string }
@@ -30,7 +30,7 @@ async function runCliSplit(
     await execFileAsync(
       process.execPath,
       [
-        path.join(repoRoot, 'config', 'scripts', 'development', 'launch', 'orca-dev.mjs'),
+        path.join(repoRoot, 'config', 'scripts', 'development', 'launch', 'loom-dev.mjs'),
         'terminal',
         'split',
         '--terminal',
@@ -41,7 +41,7 @@ async function runCliSplit(
       ],
       {
         cwd: repoRoot,
-        env: { ...process.env, ORCA_DEV_USER_DATA_PATH: userDataDir },
+        env: { ...process.env, LOOM_DEV_USER_DATA_PATH: userDataDir },
         timeout: 30_000
       }
     )
@@ -120,20 +120,20 @@ function windowLeafIdsOf(page: Page, tabId: string): Promise<string[]> {
 // command runs, and the window shows the pane from main's layout once it is free.
 test('a CLI split runs its command while the window is stalled, and the window shows the pane', async ({
   electronApp,
-  orcaPage
+  loomPage
 }, testInfo) => {
   test.skip(!LAYOUT_OWNER_SWITCH_ON, 'layout-owner path only')
   test.setTimeout(180_000)
-  await waitForSessionReady(orcaPage)
-  const worktreeId = await waitForActiveWorktree(orcaPage)
-  await ensureTerminalVisible(orcaPage)
-  await waitForActiveTerminalManager(orcaPage, 30_000)
+  await waitForSessionReady(loomPage)
+  const worktreeId = await waitForActiveWorktree(loomPage)
+  await ensureTerminalVisible(loomPage)
+  await waitForActiveTerminalManager(loomPage, 30_000)
   const userDataDir = await electronApp.evaluate(({ app }) => app.getPath('userData'))
   const client = new RuntimeClient(userDataDir, 30_000)
-  const tabId = await createActiveTab(orcaPage, worktreeId)
+  const tabId = await createActiveTab(loomPage, worktreeId)
   const source = await handleFor(client, worktreeId, tabId)
-  await parkHiddenTabBehindDecoy(orcaPage, worktreeId, tabId, { parkDelayMs: PARKING_DELAY_MS })
-  await stallRenderer(orcaPage, 11_000)
+  await parkHiddenTabBehindDecoy(loomPage, worktreeId, tabId, { parkDelayMs: PARKING_DELAY_MS })
+  await stallRenderer(loomPage, 11_000)
   const marker = testInfo.outputPath(`split-ran-${Date.now()}`)
   mkdirSync(path.dirname(marker), { recursive: true })
   const outcome = await runCliSplit(userDataDir, source, `touch '${marker}'`)
@@ -155,6 +155,6 @@ test('a CLI split runs its command while the window is stalled, and the window s
     .toBe(2)
   // Past the stall, the window holds both panes main has.
   await expect
-    .poll(async () => (await windowLeafIdsOf(orcaPage, tabId)).sort(), { timeout: 30_000 })
+    .poll(async () => (await windowLeafIdsOf(loomPage, tabId)).sort(), { timeout: 30_000 })
     .toEqual(tabLeafIds)
 })

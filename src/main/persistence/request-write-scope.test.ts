@@ -4,7 +4,7 @@ import { WorkspaceLifecycleQueue } from '../runtime/workspaces/lifecycle/workspa
 import { afterRequestWrites, noteRequestWrite } from './request-write-scope'
 
 vi.mock('../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 function deferred() {

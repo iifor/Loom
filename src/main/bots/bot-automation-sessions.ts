@@ -10,7 +10,7 @@ import {
 import { AutomationRetryableStartError } from '../automations/launch/automation-launch'
 import type { BotAutomationSessions } from '../automations/bot-automation-launch'
 import type { BotRunSend } from './bot-run-turn-watch'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import type { StructuredSessionTurnOutcome } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { runtimeBotChats, startBotSession, type botChatSessions } from './bot-chat-session'
 import { botMessageBody, type BotRunFields } from './bot-run-message-body'
@@ -30,11 +30,11 @@ import { botHomeRootOf } from './bot-home-chat-name'
 const MAX_TRACKED_AUTOMATIONS = 512
 const MAX_TRACKED_FAILED_RUNS_PER_AUTOMATION = 32
 const limitedBackgroundRunsByRuntime = new WeakMap<
-  OrcaRuntimeService,
+  LoomRuntimeService,
   Map<string, Map<string, number>>
 >()
 
-function getTrackedLimitedRuns(runtime: OrcaRuntimeService): Map<string, Map<string, number>> {
+function getTrackedLimitedRuns(runtime: LoomRuntimeService): Map<string, Map<string, number>> {
   let byAutomation = limitedBackgroundRunsByRuntime.get(runtime)
   if (!byAutomation) {
     byAutomation = new Map()
@@ -156,7 +156,7 @@ export function botAutomationSessions(
 /** `refuseDuringShutdown`: its new conversations cancel instead of installing the chat host once
  *  the app or server is shutting down (Tidy-up's). */
 export function runtimeBotAutomationSessions(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   options: { refuseDuringShutdown?: true } = {}
 ): BotAutomationSessions {
   const sessions = botAutomationSessions({
@@ -193,7 +193,7 @@ export function runtimeBotAutomationSessions(
 }
 
 async function reconcileLimitedBackgroundRuns(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
   sessionId: string,
   {

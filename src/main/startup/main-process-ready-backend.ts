@@ -22,7 +22,7 @@ import { createBackendJiraImageReader } from '../jira/attachments/backend-image-
 import { handleElectronProxyLogin } from '../network/electron-proxy-credentials'
 import { installElectronProxyRequestGuard } from '../network/electron-proxy-request-guard'
 import { applyElectronProxySettings } from '../network/proxy-settings'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
+import { ensureActiveLoomProfile } from '../loom-profiles/profile-index-store'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import * as activation from '../window/activation/foreground-activation-policy'
 import { logStartupMilestone } from './diagnostics/startup-diagnostics'
@@ -33,7 +33,7 @@ import { installPreviewProtocolHandlers } from './preview-protocol-handlers'
 import type { MainProcessRuntimeLaunchOptions } from './runtime-startup/main-process-runtime-launch'
 
 /**
- * Starts desktop main when `ORCA_DESKTOP_CORE_OWNER=backend`: skips main's Store and runtime,
+ * Starts desktop main when `LOOM_DESKTOP_CORE_OWNER=backend`: skips main's Store and runtime,
  * boots the runtime backend supervisor, forwards runtime RPC, and opens the window without waiting.
  */
 export async function initializeBackendOwnedMainProcessReady(
@@ -85,8 +85,8 @@ export async function initializeBackendOwnedMainProcessReady(
     app.dock?.setBadge('')
   }
   updateGpuAccelerationAboutPanel()
-  const profile = ensureActiveOrcaProfile()
-  state.activeOrcaProfile = profile
+  const profile = ensureActiveLoomProfile()
+  state.activeLoomProfile = profile
   initializeBrowserClientHostId(profile.profileDirectory)
   const nativeSettings = createDetachedNativeSettingsProjection(app.getPath('home'))
   state.nativeSettings = nativeSettings

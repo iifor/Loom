@@ -102,17 +102,17 @@ function relayToHost(
 }
 
 describe('relay client authentication against the host', () => {
-  it('signs in with a device key and sends no token; a phone token still signs in and stamps it', async () => {
-    const registry = new DeviceRegistry(mkdtempSync(join(tmpdir(), 'orca-relay-client-')))
-    const phone = registry.addDevice('Phone', 'mobile')
+  it('signs in with a device key and sends no token; a desktop token still signs in and stamps it', async () => {
+    const registry = new DeviceRegistry(mkdtempSync(join(tmpdir(), 'loom-relay-client-')))
+    const desktopPeer = registry.addDevice('Desktop', 'runtime')
     const key = nacl.sign.keyPair()
     const keyed = registry.forkDeviceKey(
-      phone.deviceId,
+      desktopPeer.deviceId,
       Buffer.from(key.publicKey).toString('base64'),
       'Laptop'
     )
 
-    const shared = relayToHost(registry, phone.deviceId)
+    const shared = relayToHost(registry, desktopPeer.deviceId)
     const sharedClient = connectSharedHost({
       platform: shared.platform,
       connection: {
@@ -132,32 +132,32 @@ describe('relay client authentication against the host', () => {
     expect(shared.requests[0]).not.toHaveProperty('deviceToken')
     sharedClient.close()
 
-    const token = relayToHost(registry, phone.deviceId)
-    const phoneClient = connectRelayRpcClient({
+    const token = relayToHost(registry, desktopPeer.deviceId)
+    const desktopPeerClient = connectRelayRpcClient({
       platform: token.platform,
       endpoint: { cellUrl: 'https://cell.example', relayHostId: RELAY_HOST_ID },
       credential: 'invite',
       expectedCredentialKind: 'invite',
-      authCredential: { kind: 'token', deviceToken: phone.token! },
+      authCredential: { kind: 'token', deviceToken: desktopPeer.token! },
       desktopPublicKeyB64
     })
-    await expect(phoneClient.sendRequest('status.get')).resolves.toMatchObject({
+    await expect(desktopPeerClient.sendRequest('status.get')).resolves.toMatchObject({
       ok: true,
-      result: phone.deviceId
+      result: desktopPeer.deviceId
     })
-    expect(token.requests[0]).toMatchObject({ deviceToken: phone.token })
-    phoneClient.close()
+    expect(token.requests[0]).toMatchObject({ deviceToken: desktopPeer.token })
+    desktopPeerClient.close()
   })
   it('declares the shared-host client’s capabilities to the host, which gates every chat call on them', async () => {
-    const registry = new DeviceRegistry(mkdtempSync(join(tmpdir(), 'orca-relay-client-')))
-    const phone = registry.addDevice('Phone', 'mobile')
+    const registry = new DeviceRegistry(mkdtempSync(join(tmpdir(), 'loom-relay-client-')))
+    const desktopPeer = registry.addDevice('Desktop', 'runtime')
     const key = nacl.sign.keyPair()
     const keyed = registry.forkDeviceKey(
-      phone.deviceId,
+      desktopPeer.deviceId,
       Buffer.from(key.publicKey).toString('base64'),
       'Laptop'
     )
-    const shared = relayToHost(registry, phone.deviceId)
+    const shared = relayToHost(registry, desktopPeer.deviceId)
     const client = connectSharedHost({
       platform: shared.platform,
       connection: {
@@ -175,10 +175,14 @@ describe('relay client authentication against the host', () => {
     client.close()
   })
   it('never sends a request that timed out before the host authenticated', async () => {
-    const registry = new DeviceRegistry(mkdtempSync(join(tmpdir(), 'orca-relay-client-')))
-    const phone = registry.addDevice('Phone', 'mobile')
+    const registry = new DeviceRegistry(mkdtempSync(join(tmpdir(), 'loom-relay-client-')))
+    const desktopPeer = registry.addDevice('Desktop', 'runtime')
     let accept!: () => void
-    const cell = relayToHost(registry, phone.deviceId, new Promise((resolve) => (accept = resolve)))
+    const cell = relayToHost(
+      registry,
+      desktopPeer.deviceId,
+      new Promise((resolve) => (accept = resolve))
+    )
     let authenticated!: () => void
     const signedIn = new Promise<void>((resolve) => (authenticated = resolve))
     const client = connectRelayRpcClient(
@@ -187,7 +191,7 @@ describe('relay client authentication against the host', () => {
         endpoint: { cellUrl: 'https://cell.example', relayHostId: RELAY_HOST_ID },
         credential: 'invite',
         expectedCredentialKind: 'invite',
-        authCredential: { kind: 'token', deviceToken: phone.token! },
+        authCredential: { kind: 'token', deviceToken: desktopPeer.token! },
         desktopPublicKeyB64,
         requestTimeoutMs: 10
       },

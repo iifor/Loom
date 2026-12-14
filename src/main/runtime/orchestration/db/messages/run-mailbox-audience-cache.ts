@@ -21,7 +21,7 @@ export type RunMailboxAudienceCache = {
   typedScannedThrough: Map<MessageType, number>
   hasTypedAhead: boolean
   conversation: AudienceBucket
-  orca: AudienceBucket
+  loom: AudienceBucket
   pendingRoutedIds: Set<string>
 }
 
@@ -47,7 +47,7 @@ function createEmptyCache(mailboxHandle: string, generationKey: string): RunMail
     typedScannedThrough: new Map(),
     hasTypedAhead: false,
     conversation: createEmptyBucket(),
-    orca: createEmptyBucket(),
+    loom: createEmptyBucket(),
     pendingRoutedIds: new Set()
   }
 }
@@ -85,7 +85,7 @@ function untrackAllForCache(state: DbAudienceCacheState, cache: RunMailboxAudien
   for (const id of cache.conversation.entries.keys()) {
     untrackOwner(state, cache.mailboxHandle, id)
   }
-  for (const id of cache.orca.entries.keys()) {
+  for (const id of cache.loom.entries.keys()) {
     untrackOwner(state, cache.mailboxHandle, id)
   }
   for (const id of cache.pendingRoutedIds) {
@@ -154,7 +154,7 @@ export function resetRunMailboxAudienceCache(db: OrchestrationDb, mailboxHandle:
   cache.typedScannedThrough.clear()
   cache.hasTypedAhead = false
   cache.conversation = createEmptyBucket()
-  cache.orca = createEmptyBucket()
+  cache.loom = createEmptyBucket()
   cache.pendingRoutedIds.clear()
 }
 
@@ -184,7 +184,7 @@ export function deleteAudienceCacheEntry(
   if (
     state &&
     !cache.conversation.entries.has(id) &&
-    !cache.orca.entries.has(id) &&
+    !cache.loom.entries.has(id) &&
     !cache.pendingRoutedIds.has(id)
   ) {
     untrackOwner(state, cache.mailboxHandle, id)
@@ -217,7 +217,7 @@ export function pruneReadMessagesFromAudienceCache(
       }
       cache.pendingRoutedIds.delete(id)
       deleteAudienceCacheEntry(db, cache, cache.conversation, id)
-      deleteAudienceCacheEntry(db, cache, cache.orca, id)
+      deleteAudienceCacheEntry(db, cache, cache.loom, id)
       untrackOwner(state, mailboxHandle, id)
       touched.add(mailboxHandle)
     }
@@ -227,7 +227,7 @@ export function pruneReadMessagesFromAudienceCache(
     if (
       cache &&
       cache.conversation.entries.size === 0 &&
-      cache.orca.entries.size === 0 &&
+      cache.loom.entries.size === 0 &&
       cache.pendingRoutedIds.size === 0
     ) {
       state.byMailbox.delete(mailboxHandle)

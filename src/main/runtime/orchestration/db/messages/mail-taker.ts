@@ -1,7 +1,7 @@
 // Who took an agent question: the party whose read commit took it, recorded once on the question's own
 // row. A later read never moves it, so it names the actual taker even after mailboxes change hands.
 import type { OrchestrationDb } from '../orchestration-db'
-import { createChatOrcaSessionIdResolver } from '../../addressing/session-lineage/canonical-orca-session-id'
+import { createChatLoomSessionIdResolver } from '../../addressing/session-lineage/canonical-loom-session-id'
 import { noteQuestionEdge } from './question-edges'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 
@@ -14,14 +14,14 @@ export type MailTaker =
   | { kind: 'shell' }
   /** Read by answering it. */
   | { kind: 'reply' }
-  /** Read by Orca itself: answer mail, rejections, the Run scheduler. */
-  | { kind: 'orca' }
+  /** Read by Loom itself: answer mail, rejections, the Run scheduler. */
+  | { kind: 'loom' }
   /** Never read by its receiver: a person withdrew it, or it was dropped. */
   | { kind: 'dropped'; why: string }
 
 /** A chat taker, by its /clear lineage root, so a successor's later turns still name the same taker. */
 export function sessionMailTaker(sessionId: string): MailTaker {
-  return { kind: 'session', sessionId: createChatOrcaSessionIdResolver()(sessionId) }
+  return { kind: 'session', sessionId: createChatLoomSessionIdResolver()(sessionId) }
 }
 
 /** The party a consuming read hands its questions to: a terminal agent by its handle, a chat by its
@@ -29,13 +29,13 @@ export function sessionMailTaker(sessionId: string): MailTaker {
  *  as its chat, as its chat cards and its Dispatch do. */
 export function callerMailTaker(caller: {
   terminalHandle: string | null
-  orcaSessionId: string | null
+  loomSessionId: string | null
 }): MailTaker {
   if (
-    caller.orcaSessionId &&
+    caller.loomSessionId &&
     (!caller.terminalHandle || isStructuredWorkerHandle(caller.terminalHandle))
   ) {
-    return sessionMailTaker(caller.orcaSessionId)
+    return sessionMailTaker(caller.loomSessionId)
   }
   return caller.terminalHandle
     ? { kind: 'terminal', handle: caller.terminalHandle }
@@ -52,7 +52,7 @@ export function mailTakerKey(taker: MailTaker): string {
       return `dropped:${taker.why}`
     case 'shell':
     case 'reply':
-    case 'orca':
+    case 'loom':
       return taker.kind
   }
 }

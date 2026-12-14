@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithReadKittyFile } from '../../files/paths/orca-runtime-read-kitty-file'
+import { LoomRuntimeWithReadKittyFile } from '../../files/paths/loom-runtime-read-kitty-file'
 import type { RuntimeWorkspaceRepoScanRefresh } from './workspace-repo-scan-refresh'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
@@ -65,7 +65,7 @@ import {
 } from '../process-listing/agent-workspace-set'
 const RESOLVED_WORKTREE_CACHE_TTL_MS = 1000
 
-export abstract class RuntimeWorkspaceCatalog extends OrcaRuntimeWithReadKittyFile {
+export abstract class RuntimeWorkspaceCatalog extends LoomRuntimeWithReadKittyFile {
   private readonly worktreeRowMemo = new WorktreeRowProjectionMemo<RepoWorktreeRow>()
 
   protected abstract readRepoWorktreeCatalog(

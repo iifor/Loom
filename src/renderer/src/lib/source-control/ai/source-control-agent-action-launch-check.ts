@@ -19,7 +19,7 @@ export function checkSourceControlAgentActionLaunch(args: {
   agentArgs?: string | null
   platform?: NodeJS.Platform
   terminalWindowsShell?: string | null
-  // SSH installs the CLI shim as orca; never apply the local Linux orca-ide rename to remote launches.
+  // SSH installs the CLI shim as loom; never apply the local Linux loom-ide rename to remote launches.
   isRemote?: boolean
 }): SourceControlLaunchCheckResult {
   const agent = args.agent

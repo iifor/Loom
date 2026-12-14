@@ -139,7 +139,7 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
   }
 
   /**
-   * Answers a new-tab request as an Orca tab; false leaves opener-dependent requests to a child window.
+   * Answers a new-tab request as a Loom tab; false leaves opener-dependent requests to a child window.
    * Once Chromium has created the child, pass its `childOpener`: only a child without one becomes a tab.
    */
   openNewTabPopup(
@@ -170,7 +170,7 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
       if (this.isAwaitingDownloadFrom(guest.id, ownerContext.rootGuestWebContentsId)) {
         guest.downloadURL(url)
       } else if (
-        this.openLinkInOrcaTab(
+        this.openLinkInLoomTab(
           ownerContext.browserTabId,
           url,
           request.disposition !== 'background-tab',
@@ -179,7 +179,7 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
       ) {
         this.forwardOrQueuePopupEvent(guest.id, {
           origin: safeOrigin(url),
-          action: 'opened-in-orca'
+          action: 'opened-in-loom'
         })
       }
     }
@@ -304,7 +304,7 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
     const opened = Boolean(options.webContents || options.nativeWindow || options.loadInitialUrl)
     this.forwardOrQueuePopupEvent(openerGuest.id, {
       origin: safeOrigin(targetUrl),
-      action: opened ? 'opened-in-orca' : 'blocked'
+      action: opened ? 'opened-in-loom' : 'blocked'
     })
     const ownerTabId = this.resolveBrowserTabIdForGuestWebContentsId(openerGuest.id)
     if (opened && ownerTabId) {

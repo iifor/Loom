@@ -20,9 +20,9 @@ const NODE_RUNTIME_INCLUDE = [
   'src/renderer/src/components/terminal-pane/pty-transport/input/pty-input-write-queue.test.ts',
   // Stubs Node's tcp_wrap binding to fail a dial at once; Bun has no process.binding('tcp_wrap').
   'src/main/host/pinned-address-fetch.test.ts',
-  // Node ws honors options.agent (matching Electron main and orcad); Bun's built-in ws ignores agent.
+  // Node ws honors options.agent (matching Electron main and loomd); Bun's built-in ws ignores agent.
   'src/shared/network/websocket/env-proxy-websocket-agent.test.ts',
-  // Node https.request honors custom Agent.createConnection and tls.setDefaultCACertificates (matching orcad); Bun's does not.
+  // Node https.request honors custom Agent.createConnection and tls.setDefaultCACertificates (matching loomd); Bun's does not.
   'src/main/network/node-env-proxy-fetch.test.ts',
   'src/main/network/node-env-proxy-fetch.performance.test.ts',
   // Electron main's spawn finds a bare name in the cwd through an empty PATH entry; Bun's skips it.
@@ -31,7 +31,7 @@ const NODE_RUNTIME_INCLUDE = [
   'src/main/persistence/**/*.test.ts',
   'src/main/persistence*.test.ts',
   'src/main/sqlite/**/*.test.ts',
-  'src/main/orca-profiles/**/*.test.ts',
+  'src/main/loom-profiles/**/*.test.ts',
   'src/main/managed-data-accounts/**/*.test.ts',
   'src/**/*.node-pty.test.ts',
   'src/**/node-pty-*.test.ts',

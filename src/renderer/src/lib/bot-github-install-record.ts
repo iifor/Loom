@@ -42,7 +42,7 @@ export type GitHubInstallRecord = {
 // Every 3 s for 2 minutes, then every 30 s; at once, then every 1 s for a while, when the owner comes
 // back from GitHub (see followProviderReturn).
 export const GITHUB_INSTALL_FOLLOW: AwaitGitHubOptions = { slowAfterMs: 2 * 60_000 }
-const STORAGE_KEY = 'orca.bots.githubInstall.v1'
+const STORAGE_KEY = 'loom.bots.githubInstall.v1'
 
 let record: GitHubInstallRecord | null = null
 let wait: GitHubWait | null = null
@@ -107,7 +107,7 @@ function startWait(): void {
 }
 
 /** Only GitHub saving ends the record's waiting (or Close, ✕ and Turn on). A wait that stops for
- *  anything else (a failed read, the Orca account signing in after a restart) is followed again. */
+ *  anything else (a failed read, the Loom account signing in after a restart) is followed again. */
 function onGitHubRead(): void {
   if (!record?.waiting) {
     return
@@ -208,7 +208,7 @@ function signInToGitHub(
     bot,
     owner: gitHubSetupOwner(bot),
     onOpened: (destination) => {
-      if (destination === 'orca-browser') {
+      if (destination === 'loom-browser') {
         minimizeGitHubInstall()
       }
     }
@@ -228,7 +228,7 @@ export function expandGitHubInstall(): void {
   update({ surface: 'dialog' })
 }
 
-/** A trip to GitHub's install page: in Orca's browser the dialog minimizes so the page is free. */
+/** A trip to GitHub's install page: in Loom's browser the dialog minimizes so the page is free. */
 export function tripToGitHubInstall(
   destinationHost: ExecutionHostId,
   destination: HttpLinkDestination,
@@ -242,7 +242,7 @@ export function tripToGitHubInstall(
   update({
     before: before ?? record.before ?? [],
     inSystemBrowser: destination === 'system-browser',
-    ...(destination === 'orca-browser' ? { surface: 'pill' as const } : {})
+    ...(destination === 'loom-browser' ? { surface: 'pill' as const } : {})
   })
   own(started)
 }

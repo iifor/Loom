@@ -29,7 +29,7 @@ import { LAYOUT_APPLY_METHODS } from './methods/workspace-layout/workspace-layou
 import { ALL_RPC_METHODS } from './methods/rpc-method-registry'
 
 vi.mock('../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 const WS = WORKTREE_ID

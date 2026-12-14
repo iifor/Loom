@@ -32,7 +32,7 @@ describe('acpSpawnWindowKey', () => {
       'c:\\users\\alice\\.gemini'
     )
     expect(acpSpawnWindowKey(home('/home/alice/.gemini'), 'linux')).not.toBe(
-      acpSpawnWindowKey(home('/home/alice/orca-home'), 'linux')
+      acpSpawnWindowKey(home('/home/alice/loom-home'), 'linux')
     )
   })
 })
@@ -215,7 +215,7 @@ const acquireChat = (adapter: AcpStructuredSessionAdapter, sessionId: string) =>
 
 describe('ACP startup window across real session, listing, and command paths', () => {
   it('holds the startup window from chat acquire through open session/new against a concurrent model listing', async () => {
-    const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-acp-window-'))
+    const dataDirectory = await mkdtemp(join(tmpdir(), 'loom-acp-window-'))
     const accountPath = join(dataDirectory, '.gemini')
     dirs.push(dataDirectory)
 
@@ -328,7 +328,7 @@ describe('ACP startup window across real session, listing, and command paths', (
   })
 
   it('keeps a second chat waiting until a failed first chat closes its connection', async () => {
-    const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-acp-fail-'))
+    const dataDirectory = await mkdtemp(join(tmpdir(), 'loom-acp-fail-'))
     const accountPath = join(dataDirectory, '.gemini')
     dirs.push(dataDirectory)
 
@@ -497,7 +497,7 @@ describe('ACP startup window across real session, listing, and command paths', (
       let spawned = false
       const adapter = chatAdapter(
         spec,
-        '/tmp/orca-acp-copy-timeout',
+        '/tmp/loom-acp-copy-timeout',
         accountPath,
         (spawn, options) => {
           spawned = true

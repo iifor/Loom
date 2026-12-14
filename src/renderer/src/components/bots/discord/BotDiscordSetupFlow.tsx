@@ -39,7 +39,7 @@ import { useConfirmConnectorSignOut } from '../connector-sign-out-confirm'
 import { signedOutHere } from '../bot-host-copy'
 import { botErrorMessage } from '../bot-presentation'
 import type { useSetupStepAside } from '../connector-setup-surface'
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../orca-cloud-sign-in'
+import { LoomCloudSignInDialogBody, loomCloudSignInReason } from '../loom-cloud-sign-in'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 import {
@@ -261,9 +261,9 @@ export function BotDiscordSetupFlow({
 
   if (step.kind === 'failed' && signedOutHere(step, hostName)) {
     return (
-      <OrcaCloudSignInDialogBody
+      <LoomCloudSignInDialogBody
         title={title}
-        reason={orcaCloudSignInReason('discord')}
+        reason={loomCloudSignInReason('discord')}
         onCancel={onClose}
         onSignedIn={() => refreshBotDiscord(bot.hostId)}
       />

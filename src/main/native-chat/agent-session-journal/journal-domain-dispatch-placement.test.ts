@@ -38,7 +38,7 @@ const facts = {
 }
 
 function journal() {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-steer-placement-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loom-steer-placement-'))
   directories.push(directory)
   const db = new Database(join(directory, 'journal.sqlite'))
   migrateJournalDomainSchema(db)
@@ -102,7 +102,7 @@ function journal() {
           clientMessageId: id,
           fence: 1,
           state: 'accepted',
-          providerIdentity: { provider: 'orca', clientMessageId: id },
+          providerIdentity: { provider: 'loom', clientMessageId: id },
           answeredInTurn: { turn: codexTurnLifecycleIdentity('chat', turnId), via: 'steer' }
         }
       },
@@ -119,7 +119,7 @@ function journal() {
           clientMessageId: id,
           fence: 1,
           state: 'accepted',
-          providerIdentity: { provider: 'orca', clientMessageId: id },
+          providerIdentity: { provider: 'loom', clientMessageId: id },
           notAnswered: 'stop'
         }
       },

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import { UsageLimitAutoContinueTool } from './NativeChatUsageLimitRowControls'
 import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-limit-auto-continue-setting'
 
@@ -63,7 +63,7 @@ it('turns the setting on too when a cancelled cut is re-armed with the setting o
   expect(openSettingsPage).not.toHaveBeenCalled()
 })
 
-it('opens Settings for a cut Orca stopped retrying, which the chat cannot turn back on', () => {
+it('opens Settings for a cut Loom stopped retrying, which the chat cannot turn back on', () => {
   fireEvent.click(clock({ kind: 'cancelled' }))
 
   expect(openSettingsPage).toHaveBeenCalledTimes(1)

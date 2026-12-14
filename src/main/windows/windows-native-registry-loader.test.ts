@@ -29,7 +29,7 @@ function codeError(code: string): Error {
 
 // The package as the app ships it: inside this checkout.
 const PACKAGE_PATH = resolve(import.meta.dirname, '../../../native/windows-registry/index.js')
-const isPackage = (id: string) => id === '@orca/windows-registry' || id.endsWith('index.js')
+const isPackage = (id: string) => id === '@loom/windows-registry' || id.endsWith('index.js')
 
 /** The fake require: `staged` answers for the slot's binding, the package always loads. */
 function requireAnswers(staged: () => unknown, packagePath = PACKAGE_PATH): void {
@@ -80,8 +80,8 @@ describe('loading the Windows registry binding', () => {
     expect(packageCalls()).toHaveLength(0)
   })
 
-  it('fails closed in an orcad slot missing its binding, never searching parent node_modules', async () => {
-    vi.stubEnv('ORCA_ORCAD_SLOT_BUNDLE', '1')
+  it('fails closed in an loomd slot missing its binding, never searching parent node_modules', async () => {
+    vi.stubEnv('LOOM_LOOMD_SLOT_BUNDLE', '1')
     requireAnswers(() => {
       throw codeError('MODULE_NOT_FOUND')
     })
@@ -90,7 +90,7 @@ describe('loading the Windows registry binding', () => {
     expect(packageCalls()).toHaveLength(0)
   })
 
-  it('fails closed in a standalone Bun orcad, whose main exe has no bundle define', async () => {
+  it('fails closed in a standalone Bun loomd, whose main exe has no bundle define', async () => {
     bun.compiled = true
     requireAnswers(() => {
       throw codeError('MODULE_NOT_FOUND')

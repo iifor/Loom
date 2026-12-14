@@ -50,7 +50,7 @@ const git = promisify(execFile)
 installRealWorkerThreadChildProcesses()
 
 it('re-lists the repo and resyncs Files when a missing drive appears', async () => {
-  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'orca-volume-recovery-')))
+  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'loom-volume-recovery-')))
   const drive = join(scratch, 'drive')
   const offline = join(scratch, 'offline')
   const mountDirectory = join(scratch, 'mount-directory')
@@ -81,7 +81,7 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
       metadata[target.id] = next
       return next
     },
-    getSettings: () => ({ workspaceDir: join(scratch, 'orca-workspaces') })
+    getSettings: () => ({ workspaceDir: join(scratch, 'loom-workspaces') })
   })
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fixture provides the store reads and metadata writes used by this listing.
   const store = fixtureStore as unknown as Store

@@ -55,7 +55,7 @@ afterEach(() => {
 })
 
 function directory(): string {
-  const path = mkdtempSync(join(tmpdir(), 'orca-domain-database-'))
+  const path = mkdtempSync(join(tmpdir(), 'loom-domain-database-'))
   cleanup.push(() => rmSync(path, { recursive: true, force: true }))
   return path
 }
@@ -339,10 +339,10 @@ it('upgrades a minimal populated version-3 source read-only and converts its tra
   expect(
     destination.prepare('SELECT item_id,kind,revision FROM journal_items ORDER BY ordinal').all()
   ).toEqual([
-    { item_id: 'orca:command-turn%3Acompact', kind: 'turn', revision: 2 },
-    { item_id: 'orca:first', kind: 'message', revision: 0 },
-    { item_id: 'orca:retry', kind: 'message', revision: 0 },
-    { item_id: 'orca:send', kind: 'message', revision: 1 }
+    { item_id: 'loom:command-turn%3Acompact', kind: 'turn', revision: 2 },
+    { item_id: 'loom:first', kind: 'message', revision: 0 },
+    { item_id: 'loom:retry', kind: 'message', revision: 0 },
+    { item_id: 'loom:send', kind: 'message', revision: 1 }
   ])
   expect(hash(sourceFilename)).toBe(before)
 })

@@ -73,7 +73,7 @@ function runBackfill(
 }
 
 it('advances past 4096 rows, enforces writer backpressure, retries failed writes, and handles post-complete batches', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-ag-backfill-cursor-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-ag-backfill-cursor-'))
   try {
     const cursorRoot = join(root, 'cursor-root')
     const cursorHistory = join(cursorRoot, 'history.jsonl')
@@ -341,7 +341,7 @@ it('advances past 4096 rows, enforces writer backpressure, retries failed writes
 })
 
 it('retains forward cursor progress across metadata churn, skips completed rows before sorting, and bounds cache roots', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-ag-backfill-churn-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-ag-backfill-churn-'))
   try {
     const churnRoot = join(root, 'churn-root')
     const churnHistory = join(churnRoot, 'history.jsonl')

@@ -11,7 +11,7 @@ import { applySharedBotMine, sharedBotRequests } from './shared-bot-mine-apply'
 import type { MineShare } from './shared-bot-pairing'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 
-describe('the shared agents file a newer Orca wrote', () => {
+describe('the shared agents file a newer Loom wrote', () => {
   const dirs: string[] = []
   afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 
@@ -51,8 +51,7 @@ describe('the shared agents file a newer Orca wrote', () => {
           sentAt: 0,
           futureHeldField: 3
         }
-      ],
-      phones: [{ phoneDeviceId: 'p1', hostDeviceId: 'h1', futurePhoneField: 4 }]
+      ]
     }
     // A share this build can't read at all: its keys are still another build's to use.
     const unreadable = {

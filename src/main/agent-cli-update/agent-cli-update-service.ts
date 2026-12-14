@@ -287,7 +287,7 @@ async function updateAgentCli(
   if (current) {
     return { ok: true }
   }
-  // Names the copy Orca reads, so an update that landed in another install (e.g. one shadowed by an
+  // Names the copy Loom reads, so an update that landed in another install (e.g. one shadowed by an
   // earlier PATH entry) is visible in the failure view.
   const location =
     updated.realPath === updated.program
@@ -309,20 +309,20 @@ function versionReadNote(
   if (!version) {
     return translate(
       'agentCliUpdate.unreadAfterUpdate',
-      'Orca could not read the version of {{location}} after the update.',
+      'Loom could not read the version of {{location}} after the update.',
       { location }
     )
   }
   if (!latest) {
     return translate(
       'agentCliUpdate.readsVersion',
-      'Orca reads {{agent}} {{version}} from {{location}}.',
+      'Loom reads {{agent}} {{version}} from {{location}}.',
       { agent: product, version, location }
     )
   }
   return translate(
     'agentCliUpdate.readsBehindLatest',
-    'Orca reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}.',
+    'Loom reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}.',
     { agent: product, version, location, latest }
   )
 }

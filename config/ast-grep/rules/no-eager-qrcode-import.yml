@@ -1,9 +1,9 @@
-# Startup must not parse the qrcode bundle; only mobile pairing reaches it.
+# Startup must not parse the qrcode bundle.
 # The TSX document below mirrors the TypeScript one; keep them in sync.
 id: no-eager-qrcode-import
 language: typescript
 severity: error
-message: qrcode is only reachable from mobile pairing. Use `import type` plus `await import('qrcode')` so startup does not parse its bundle.
+message: Use `import type` plus `await import('qrcode')` so startup does not parse its bundle.
 rule:
   kind: import_statement
   has: { field: source, regex: '^.qrcode.$' }
@@ -19,7 +19,7 @@ rule:
 id: no-eager-qrcode-import-tsx
 language: tsx
 severity: error
-message: qrcode is only reachable from mobile pairing. Use `import type` plus `await import('qrcode')` so startup does not parse its bundle.
+message: Use `import type` plus `await import('qrcode')` so startup does not parse its bundle.
 rule:
   kind: import_statement
   has: { field: source, regex: '^.qrcode.$' }

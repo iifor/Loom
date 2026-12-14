@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { testLoomSessionId } from '../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
+import { formatLoomSessionAddress } from '../../../../../shared/agent-session/identity/loom-session-address'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,
@@ -40,11 +40,11 @@ vi.mock(
   })
 )
 
-const SESSION_W2 = testOrcaSessionId('9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d')
-const SESSION_ASKER = testOrcaSessionId('1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e')
-const SESSION_OTHER = testOrcaSessionId('2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f')
-const ADDRESS_ASKER = formatOrcaSessionAddress(SESSION_ASKER)
-const ADDRESS_OTHER = formatOrcaSessionAddress(SESSION_OTHER)
+const SESSION_W2 = testLoomSessionId('9a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d')
+const SESSION_ASKER = testLoomSessionId('1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e')
+const SESSION_OTHER = testLoomSessionId('2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f')
+const ADDRESS_ASKER = formatLoomSessionAddress(SESSION_ASKER)
+const ADDRESS_OTHER = formatLoomSessionAddress(SESSION_OTHER)
 const BOT_FOLDER_ID = 'bot-docs'
 const BOT_HOME_WORKSPACE = folderWorkspaceKey(BOT_FOLDER_ID)
 
@@ -114,7 +114,7 @@ describe('orchestration send --for <question>', () => {
     const { dispatch, task } = h.db.createStartingWorkerDispatch({
       taskSpec: `Earlier work ${workerIndex}`,
       taskRunId: runId,
-      creator: { kind: 'session', orcaSessionId: SESSION_X },
+      creator: { kind: 'session', loomSessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { agent: 'claude' },
       runtimeEpoch: h.runtime.getRuntimeId()
@@ -132,7 +132,7 @@ describe('orchestration send --for <question>', () => {
     })
     if (state === 'running') {
       h.db.db
-        .prepare('UPDATE dispatch_contexts SET assignee_orca_session_id = ? WHERE id = ?')
+        .prepare('UPDATE dispatch_contexts SET assignee_loom_session_id = ? WHERE id = ?')
         .run(sessionId, dispatch.id)
       h.db.markWorkerDispatchReady(dispatch.id)
       visible.add(sessionId)
@@ -332,13 +332,13 @@ describe('orchestration send --for <question>', () => {
         if (mailbox === `run:${runId}`) {
           return SESSION_X
         }
-        if (mailbox.startsWith('orca_session_id:')) {
-          const id = mailbox.slice('orca_session_id:'.length)
+        if (mailbox.startsWith('loom_session_id:')) {
+          const id = mailbox.slice('loom_session_id:'.length)
           return h.records.has(id) ? id : null
         }
         if (mailbox.startsWith('dispatch:')) {
           const id = mailbox.slice('dispatch:'.length)
-          return h.db.getDispatchContextById(id)?.assignee_orca_session_id ?? null
+          return h.db.getDispatchContextById(id)?.assignee_loom_session_id ?? null
         }
         return null
       },
@@ -464,7 +464,7 @@ describe('orchestration send --for <question>', () => {
     )
 
     // Worker-start's own reminder stays unchanged.
-    const nativeSession = testOrcaSessionId('3d4e5f6a-7b8c-4d9e-0f1a-2b3c4d5e6f7a')
+    const nativeSession = testLoomSessionId('3d4e5f6a-7b8c-4d9e-0f1a-2b3c4d5e6f7a')
     h.records.set(nativeSession, sessionRecord(nativeSession))
     visible.add(nativeSession)
     const started = resultOf(
@@ -475,7 +475,7 @@ describe('orchestration send --for <question>', () => {
             from: ADDRESS_X,
             run: runId,
             spec: 'Fresh worker without --for',
-            terminal: formatOrcaSessionAddress(nativeSession)
+            terminal: formatLoomSessionAddress(nativeSession)
           },
           { sessionId: SESSION_X }
         )
@@ -615,8 +615,8 @@ describe('orchestration send --for <question>', () => {
     const othersQuestion = admitAndTakeQuestion('others-q', SESSION_OTHER, ADDRESS_OTHER)
     await quiesce(reconciler)
 
-    const nativeClosed = testOrcaSessionId('4e5f6a7b-8c9d-4e0f-1a2b-3c4d5e6f7a8b')
-    const nativeOther = testOrcaSessionId('5f6a7b8c-9d0e-4f1a-2b3c-4d5e6f7a8b9c')
+    const nativeClosed = testLoomSessionId('4e5f6a7b-8c9d-4e0f-1a2b-3c4d5e6f7a8b')
+    const nativeOther = testLoomSessionId('5f6a7b8c-9d0e-4f1a-2b3c-4d5e6f7a8b9c')
     h.records.set(nativeClosed, sessionRecord(nativeClosed))
     h.records.set(nativeOther, sessionRecord(nativeOther))
     visible.add(nativeClosed)
@@ -631,7 +631,7 @@ describe('orchestration send --for <question>', () => {
             from: ADDRESS_X,
             run: runId,
             spec: 'Worker for closed question',
-            terminal: formatOrcaSessionAddress(nativeClosed),
+            terminal: formatLoomSessionAddress(nativeClosed),
             forQuestion: closedQuestion
           },
           { sessionId: SESSION_X }
@@ -646,7 +646,7 @@ describe('orchestration send --for <question>', () => {
             from: ADDRESS_X,
             run: runId,
             spec: 'Worker for someone elses question',
-            terminal: formatOrcaSessionAddress(nativeOther),
+            terminal: formatLoomSessionAddress(nativeOther),
             forQuestion: othersQuestion
           },
           { sessionId: SESSION_X }
@@ -763,7 +763,7 @@ describe('orchestration send --for <question>', () => {
         address: ADDRESS_X,
         terminalHandle: null,
         paneKey: null,
-        orcaSessionId: SESSION_X
+        loomSessionId: SESSION_X
       }
     } as unknown as RpcContext
     const routed = await routeRemoteOwnedCall(

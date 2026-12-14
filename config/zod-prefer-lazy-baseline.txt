@@ -8,7 +8,7 @@
 1 src/main/managed-data-accounts/service.ts
 23 src/main/native-chat/agent-session-journal/outcomes/journal-outcome-format-1.ts
 2 src/main/native-chat/agent-session-journal/outcomes/journal-state-schema.ts
-4 src/main/orcad/browser-providers/electron/electron-serve-browser-process.ts
+4 src/main/loomd/browser-providers/electron/electron-serve-browser-process.ts
 2 src/main/plugins/catalog/plugin-marketplace-store.ts
 1 src/main/plugins/workers/host-api/plugin-host-method-bindings.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/stop/worker-stop-remote-receipt.ts
@@ -41,7 +41,7 @@
 10 src/shared/plugins/workers/plugin-host-api.ts
 1 src/shared/remote-runtime/host-status/runtime-host-descriptor.ts
 1 src/shared/remote-runtime/host-store/runtime-environment-sidecar.ts
-1 src/shared/remote-runtime/orcad-distribution/orcad-profile-preflight.ts
+1 src/shared/remote-runtime/loomd-distribution/loomd-profile-preflight.ts
 2 src/shared/rpc-contract/artifacts/artifacts-params.ts
 1 src/shared/rpc-contract/bots-tools-params.ts
 1 src/shared/rpc-contract/browser/browser-observation-params.ts

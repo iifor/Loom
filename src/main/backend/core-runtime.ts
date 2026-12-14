@@ -1,9 +1,9 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { startOrcadWithHost } from '../orcad/host-lifecycle/orcad-lifecycle'
-import type { OrcadHandle, OrcadOptions } from '../orcad/serve-startup/orcad-start-contract'
+import { startLoomdWithHost } from '../loomd/host-lifecycle/loomd-lifecycle'
+import type { LoomdHandle, LoomdOptions } from '../loomd/serve-startup/loomd-start-contract'
 import type { AutomationService } from '../automations/automation-service'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import type { StatsCollector } from '../stats/collector'
 import { activateBackendServices } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
@@ -17,23 +17,23 @@ export type BackendExposedCoreServices = {
 export type BackendCoreHost = {
   userDataPath: string
   supervised: boolean
-  options: OrcadOptions
+  options: LoomdOptions
   prepareCliLauncher(): Promise<void>
   prepareSecrets(userDataPath: string): Promise<void>
   runQuitHandlers(): void
   onProgress?(stage: string): void
   exposeRuntime?(
-    runtime: OrcaRuntimeService,
+    runtime: LoomRuntimeService,
     store: Store,
     services: BackendExposedCoreServices
   ): void
 }
 
-export async function startBackendCore(host: BackendCoreHost): Promise<OrcadHandle> {
+export async function startBackendCore(host: BackendCoreHost): Promise<LoomdHandle> {
   const { userDataPath } = host
   let closeObservability = (): Promise<void> => Promise.resolve()
   const profileShutdown = new BackendCoreProfileShutdown()
-  const { readiness, instance, stop } = await startOrcadWithHost(
+  const { readiness, instance, stop } = await startLoomdWithHost(
     userDataPath,
     (registerCleanup) =>
       activateBackendServices({

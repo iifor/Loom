@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   collectLayoutLeafIdsInOrder,
   layoutContainsLeafId
@@ -73,12 +73,12 @@ export function resolveWindowPaneDetach(
   }
   const home = holders.find((holder) => holder.hostId === holderIds[0])
   // Main owns all shown panes; home determines last-pane status while stray copies move too.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN && home && home.panes < 2) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN && home && home.panes < 2) {
     return { code: 'last_pane' }
   }
   const bound = new Set(holders.flatMap(({ ptyId }) => (ptyId ? [ptyId] : [])))
   // Main's home binding wins when SSH respawn leaves different IDs in duplicate holders.
-  const ptyId = ORCA_LAYOUT_OWNER_IS_MAIN
+  const ptyId = LOOM_LAYOUT_OWNER_IS_MAIN
     ? bound.size === 1
       ? [...bound][0]!
       : (home?.ptyId ?? null)

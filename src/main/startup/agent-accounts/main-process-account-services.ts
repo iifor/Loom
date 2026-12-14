@@ -42,7 +42,7 @@ export async function initializeMainProcessAccountServices(
     codexAccountLifecycle: { onHostSystemDefaultSelected: core.codexSessionMigration.requestRun },
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),
-    readingsFilePath: join(getCanonicalUserDataPath(), 'orca-usage-readings.json')
+    readingsFilePath: join(getCanonicalUserDataPath(), 'loom-usage-readings.json')
   })
   core.rateLimits = services.rateLimits
   core.codexRuntimeHome = services.codexRuntimeHome

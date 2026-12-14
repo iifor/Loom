@@ -21,7 +21,7 @@ vi.mock('../main-process-state', () => ({ mainProcessState: { isQuitting: false,
 vi.mock('../cloud-startup/main-process-connector-startup', () => ({
   fenceMainProcessCloudOnQuit: vi.fn()
 }))
-vi.mock('../../orca-profiles/cloud-session/profile-cloud-session-owner', () => ({
+vi.mock('../../loom-profiles/cloud-session/profile-cloud-session-owner', () => ({
   flushUnsavedCloudSessions: vi.fn()
 }))
 vi.mock('../../browser/guest-lifecycle/manager/browser-manager', () => ({ browserManager: {} }))

@@ -1,4 +1,4 @@
-import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../pairing/relay-pairing-offer'
 import type { PersistedRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import { classifyRemotePairingHostname } from '../pairing/remote-pairing-address'
 import { RuntimeEnvironmentStoreError } from './runtime-environment-store-records'

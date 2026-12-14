@@ -1,9 +1,9 @@
-import type { OrcaVmRecipe } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { LoomVmRecipe } from '../../../shared/workspace-setup/loom-yaml-hook-types'
 import type { PluginService } from '../plugin-service'
 
 export async function getApprovedPluginVmRecipes(
   pluginService?: PluginService
-): Promise<OrcaVmRecipe[]> {
+): Promise<LoomVmRecipe[]> {
   if (!pluginService) {
     return []
   }

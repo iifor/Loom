@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { Info, Loader2, RotateCw } from 'lucide-react'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/orca-profiles/account-deletion'
+import { isLoomAccountSelfDeleteAvailable } from '../../../../../shared/loom-profiles/account-deletion'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
+import { useLoomProfileAuthStatusRefresh } from '@/components/loom-profiles/use-loom-profile-auth-status-refresh'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '../../ui/button'
 import { Label } from '../../ui/label'
@@ -16,7 +16,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStore } from '../../../store/index'
-import { OrcaUninstallSection } from './uninstall/OrcaUninstallSection'
+import { LoomUninstallSection } from './uninstall/LoomUninstallSection'
 import { DeleteAccountSection } from './account-deletion/DeleteAccountSection'
 
 type AdvancedPaneProps = {
@@ -27,9 +27,9 @@ type AdvancedPaneProps = {
 export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): React.JSX.Element {
   const t = useTranslate()
   const searchQuery = useAppStore((s) => s.settingsSearchQuery)
-  const authStatus = useAppStore((s) => s.orcaProfileAuthStatus)
-  const showAccountDeletion = !isWebClientLocation() && isOrcaAccountSelfDeleteAvailable(authStatus)
-  useOrcaProfileAuthStatusRefresh()
+  const authStatus = useAppStore((s) => s.loomProfileAuthStatus)
+  const showAccountDeletion = !isWebClientLocation() && isLoomAccountSelfDeleteAvailable(authStatus)
+  useLoomProfileAuthStatusRefresh()
   const mountedRef = useMountedRef()
   const http1CompatibilityInitialRef = useRef(Boolean(settings.electronHttp1CompatibilityMode))
   const [http1CompatibilityRelaunching, setHttp1CompatibilityRelaunching] = useState(false)
@@ -117,7 +117,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.AdvancedPane.87a2cb2ac8',
-                    'Orca applies this networking mode at startup.'
+                    'Loom applies this networking mode at startup.'
                   )}
                 </p>
               </div>
@@ -160,13 +160,13 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
             : 'hidden'
         }
       >
-        <OrcaUninstallSection />
+        <LoomUninstallSection />
       </SettingsGroup>
 
       {showAccountDeletion ? (
         <SettingsGroup
-          id="advanced-orca-account"
-          title={t('settings.deleteAccount.groupTitle', 'Orca account')}
+          id="advanced-loom-account"
+          title={t('settings.deleteAccount.groupTitle', 'Loom account')}
           className={
             matchesSettingsSearch(searchQuery, [getAdvancedSearchEntry().deleteAccount])
               ? undefined

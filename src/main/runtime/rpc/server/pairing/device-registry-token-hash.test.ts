@@ -8,14 +8,14 @@ import { classifyE2EEAuth } from '../../mobile/e2ee/mobile-e2ee-auth-validation'
 import { devicePrincipalOf, fingerprintAuthenticatedPairingCredential } from './device-principal'
 import { DeviceRegistry } from './device-registry'
 import { MAX_PAIRING_TOKEN_LENGTH } from './device-token-hash'
-import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
+import { DEVICE_REGISTRY_FILENAME } from './pairing-files'
 
 const REPLACEMENT_TOKEN = '1'.repeat(48)
 
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-token-hash-'))
+  dir = mkdtempSync(join(tmpdir(), 'loom-device-token-hash-'))
 })
 
 afterEach(() => {
@@ -27,7 +27,7 @@ function readRawRegistry(): string {
   return readFileSync(join(dir, DEVICE_REGISTRY_FILENAME), 'utf8')
 }
 
-describe('hashed bearer tokens in orca-devices.json', () => {
+describe('hashed bearer tokens in loom-devices.json', () => {
   it('stores only SHA-256 hashes on disk while authenticating across restarts', () => {
     const registry = new DeviceRegistry(dir)
     const paired = registry.addDevice('Phone', 'mobile')
@@ -118,11 +118,11 @@ describe('hashed bearer tokens in orca-devices.json', () => {
     const desktop = registry.addDevice('Desktop', 'runtime')
     registry.updateLastSeen(desktop.deviceId)
 
-    const [first] = registry.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const [first] = registry.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
-    const [second] = registry.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const [second] = registry.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
 
     expect(first?.token).toBeDefined()
@@ -134,8 +134,8 @@ describe('hashed bearer tokens in orca-devices.json', () => {
 
     // After a host restart, the delegated row rotates its token while preserving callerFingerprint.
     const afterFirstRestart = new DeviceRegistry(dir)
-    const [third] = afterFirstRestart.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const [third] = afterFirstRestart.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
     expect(third?.deviceId).toBe(first?.deviceId)
     expect(third?.token).not.toBe(first?.token)
@@ -145,8 +145,8 @@ describe('hashed bearer tokens in orca-devices.json', () => {
 
     // A second restart still preserves the exact original callerFingerprint.
     const afterSecondRestart = new DeviceRegistry(dir)
-    const [fourth] = afterSecondRestart.upsertDelegatedMobileDevices(desktop, [
-      { phoneKey: 'phone-1', name: 'Pixel' }
+    const [fourth] = afterSecondRestart.upsertDelegatedRuntimeDevices(desktop, [
+      { clientKey: 'phone-1', name: 'Pixel', scope: 'runtime' }
     ])
     expect(fourth?.deviceId).toBe(first?.deviceId)
     expect(fourth?.credentialRevision).toBe(2)
@@ -172,7 +172,7 @@ describe('hashed bearer tokens in orca-devices.json', () => {
     expect(thirdBoot.validateToken(offer3.token)?.deviceId).toBe(offer3.deviceId)
   })
 
-  it('keeps orca-devices.json intact when startup hash migration fails on a partially corrupt registry', () => {
+  it('keeps loom-devices.json intact when startup hash migration fails on a partially corrupt registry', () => {
     const legacyToken = 'legacy-paired-phone-token-0123456789abcdef'
     writeFileSync(
       join(dir, DEVICE_REGISTRY_FILENAME),

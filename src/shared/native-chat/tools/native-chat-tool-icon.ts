@@ -5,7 +5,7 @@ import { EDIT_TOOL_NAMES } from './native-chat-diff'
 import { isCommandToolName } from './native-chat-tool-activity'
 import { toolInputCommand } from './native-chat-tool-summary'
 import { nativeChatFullCommand } from './native-chat-tool-input-text'
-import { parseOrcaBrowserCommand } from '../../browser/automation/orca-browser-cli-commands'
+import { parseLoomBrowserCommand } from '../../browser/automation/loom-browser-cli-commands'
 
 export type NativeChatToolCategory =
   | 'read'
@@ -15,7 +15,7 @@ export type NativeChatToolCategory =
   | 'unknown'
   | 'fileChange'
   | 'webSearch'
-  /** A shell command that drove Orca's browser through its CLI. */
+  /** A shell command that drove Loom's browser through its CLI. */
   | 'browser'
   | 'mcpToolCall'
   | 'subAgentActivity'
@@ -111,14 +111,14 @@ export type NativeChatToolCategoryCall = {
 // A run's header, icon and rows all classify the same call on every render; parse it once.
 const browserCommandByInput = new WeakMap<object, boolean>()
 
-function runsOrcaBrowserCommand(input: unknown): boolean {
+function runsLoomBrowserCommand(input: unknown): boolean {
   const cached =
     input !== null && typeof input === 'object' ? browserCommandByInput.get(input) : undefined
   if (cached !== undefined) {
     return cached
   }
   const command = nativeChatFullCommand(input)
-  const runs = command !== null && parseOrcaBrowserCommand(command) !== null
+  const runs = command !== null && parseLoomBrowserCommand(command) !== null
   if (input !== null && typeof input === 'object') {
     browserCommandByInput.set(input, runs)
   }
@@ -138,7 +138,7 @@ export function nativeChatToolCategory(
   }
   // Commands can carry patches without applying them; command identity takes precedence over edit vocabulary.
   if (isCommandToolName(word)) {
-    return runsOrcaBrowserCommand(input) ? 'browser' : 'unknown'
+    return runsLoomBrowserCommand(input) ? 'browser' : 'unknown'
   }
   return CATEGORY_BY_ROW_WORD.get(word) ?? (EDIT_ROW_WORDS.has(word) ? 'fileChange' : null)
 }

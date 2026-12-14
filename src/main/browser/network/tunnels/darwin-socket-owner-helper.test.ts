@@ -3,7 +3,7 @@ import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@loom/process-host'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { setDarwinSocketOwnerHelperPathForTests } from './darwin-socket-owner-helper'
 import {
@@ -24,8 +24,8 @@ describe.skipIf(process.platform !== 'darwin')('the macOS connection owner check
   let dir = ''
   let helper = ''
   beforeAll(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'orca-socket-owner-'))
-    helper = join(dir, 'orca-socket-owner')
+    dir = await mkdtemp(join(tmpdir(), 'loom-socket-owner-'))
+    helper = join(dir, 'loom-socket-owner')
     const built = await runProcess({
       program: 'swiftc',
       args: [

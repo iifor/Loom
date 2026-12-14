@@ -5,8 +5,8 @@ import { useAppStore } from '@/store/index'
 import type { SlashCommandSuggestion } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
 import {
   NATIVE_CHAT_RESUME_COMMAND,
-  withNativeChatOrcaCommands
-} from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
+  withNativeChatLoomCommands
+} from '../../../../../../shared/native-chat/input/commands/native-chat-loom-commands'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { isAiVaultAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { selectAiVaultPanelWorkspace } from '@/components/right-sidebar/ai-vault/scope/ai-vault-panel-workspace'
@@ -25,14 +25,14 @@ import type { NativeChatStructuredComposerTransport } from '@/components/native-
 const FORK_DRAFT = /^\/fork(?:\s+([\s\S]*))?$/i
 const MCP_DRAFT = /^\/mcp\s*$/i
 
-/** Orca’s /resume, /usage and /fork rows in this app’s words. */
+/** Loom’s /resume, /usage and /fork rows in this app’s words. */
 export function withNativeChatResumeCommand(
   commands: readonly SlashCommandSuggestion[],
   accountUsage = false,
   fork = false,
   t: Translate = translate
 ): SlashCommandSuggestion[] {
-  return withNativeChatOrcaCommands(commands, {
+  return withNativeChatLoomCommands(commands, {
     resume: t('components.native-chat.resumeCommand.description', 'Open Agent Session History'),
     resumeArgumentHint: t('components.native-chat.resumeCommand.argumentHint', '[search]'),
     ...(accountUsage
@@ -65,9 +65,9 @@ export function parseNativeChatResumeDraft(draft: string): string | null {
 
 export type NativeChatResumeCommand = {
   matchesDraft: (draft: string) => boolean
-  /** Opens Session History for a `/resume` draft; false means the draft is not Orca's. */
+  /** Opens Session History for a `/resume` draft; false means the draft is not Loom's. */
   consume: (draft: string) => boolean
-  /** Choosing the draft-leading Orca row runs it; mid-prompt it stays an ordinary completion. */
+  /** Choosing the draft-leading Loom row runs it; mid-prompt it stays an ordinary completion. */
   interceptPick: <TItem extends NativeChatPickerItem>(
     pick: (item: TItem) => void
   ) => (item: TItem) => void
@@ -237,8 +237,8 @@ export function useNativeChatResumeCommand(args: {
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
       (item: TItem) => {
         const leading = autocomplete.mode === 'slash' && autocomplete.dispatchable
-        // An explicit Orca command pick overrides an earlier same-named skill pick.
-        if (leading && item.kind === 'command' && item.orcaOwned) {
+        // An explicit Loom command pick overrides an earlier same-named skill pick.
+        if (leading && item.kind === 'command' && item.loomOwned) {
           if (
             item.name !== 'resume' &&
             !(item.name === 'usage' && usage) &&

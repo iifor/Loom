@@ -2,7 +2,7 @@ import {
   leafIdsOf,
   locatePane
 } from '../../../../shared/workspace-layout/commands/workspace-layout-command-steps'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { layoutContainsLeafId } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import type {
   CommandOf,
@@ -24,7 +24,7 @@ export function heldTabAdmission(
   layout: WorkspaceLayoutModel,
   admission: CommandOf<'createTerminalTab'> & { tabId: string; leafId: string }
 ): 'exists' | LayoutRefusalCode | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   const tab = layout.workspaces[admission.workspace]?.tabs.find(
@@ -52,7 +52,7 @@ export function closedIds(
   layout: WorkspaceLayoutModel,
   command: LayoutCommand
 ): LayoutApplyOutcome | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   if (command.type === 'createTerminalTab') {
@@ -105,7 +105,7 @@ function takenTabId(
 
 /** Closed tab IDs cannot be reused; pane creates may still lift closed-pane fences. */
 function closedCreate(layout: WorkspaceLayoutModel, tabId: string): LayoutApplyOutcome | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   const closed = Object.values(layout.workspaces).some((entry) => entry.closedTerminalTabs?.[tabId])

@@ -23,7 +23,7 @@ export async function appendUsageLimitedTurn(
     userItemId?: string
   }
 ): Promise<void> {
-  const turn = { provider: 'orca' as const, clientMessageId: name }
+  const turn = { provider: 'loom' as const, clientMessageId: name }
   await journal.appendItem(
     turn,
     {
@@ -39,7 +39,7 @@ export async function appendUsageLimitedTurn(
     { fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
   await journal.appendItem(
-    { provider: 'orca', clientMessageId: `${name}-limit` },
+    { provider: 'loom', clientMessageId: `${name}-limit` },
     {
       kind: 'status',
       ...agentSessionFailureWords(

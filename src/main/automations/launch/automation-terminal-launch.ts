@@ -9,7 +9,7 @@ import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/run
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import { findReusableAutomationRun } from '../../../shared/automations/history/automation-session-reuse'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
 import { AutomationRunLaunchError, type AutomationLaunch } from './automation-launch'
 import { requireWorkspaceId, resolveLocalExistingWorkspace } from './automation-existing-workspace'
@@ -31,7 +31,7 @@ export type AutomationTerminalAgentLaunch = Omit<AutomationLaunch, 'completion'>
 }
 
 export async function launchAutomationTerminalAgent(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   request: {
     automation: Automation
     run: Pick<AutomationRun, 'id' | 'title' | 'scheduledFor' | 'trigger'>
@@ -198,7 +198,7 @@ export async function launchAutomationTerminalAgent(
             ? settled.reason.message
             : String(settled.reason)
           : settled.value.prompt?.outcome === 'not-delivered'
-            ? `${tuiAgentDisplayName(agent)} started, but Orca could not send this run's prompt.`
+            ? `${tuiAgentDisplayName(agent)} started, but Loom could not send this run's prompt.`
             : null
     }))
   }
@@ -221,7 +221,7 @@ function runTargetOf(
 }
 
 async function sendToReusableSession(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   request: {
     automation: Automation
     run: Pick<AutomationRun, 'id'>
@@ -290,7 +290,7 @@ async function sendToReusableSession(
 }
 
 export type RunOwnHandleRuntime = Pick<
-  OrcaRuntimeService,
+  LoomRuntimeService,
   'getTerminalHandleForPaneKey' | 'getTerminalPtyIdForHandle' | 'getPtyLivenessVerdict'
 >
 

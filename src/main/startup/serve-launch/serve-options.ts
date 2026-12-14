@@ -2,7 +2,7 @@ import {
   getServeFlagTypoError,
   getServeOptionValidationError
 } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
-import { resolveOrcadBindHost } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
+import { resolveLoomdBindHost } from '../../../shared/remote-runtime/loomd-lifecycle/loomd-bind-address'
 import { isCliSwitchValueOn } from '../../../shared/cli/cli-argument-boundary'
 
 export type ServeOptions = {
@@ -11,7 +11,6 @@ export type ServeOptions = {
   bind?: string
   pairingAddress: string | null
   noPairing: boolean
-  mobilePairing: boolean
   grantDesktopControl: boolean
   allowPublic: boolean
   refusePublic: boolean
@@ -113,7 +112,7 @@ export function getServeOptions(argv: readonly string[]): ServeOptions {
   }
 
   const rawBind = valueAfter(optionsArgv, ['--serve-bind', '--bind'], true, '--serve-bind')
-  const bind = rawBind === null ? undefined : resolveOrcadBindHost(rawBind)
+  const bind = rawBind === null ? undefined : resolveLoomdBindHost(rawBind)
 
   const options: ServeOptions = {
     // Read like the CLI's global switches, so `--json=false` is off.
@@ -127,7 +126,6 @@ export function getServeOptions(argv: readonly string[]): ServeOptions {
       '--serve-pairing-address'
     ),
     noPairing: lastBooleanValue(optionsArgv, ['--serve-no-pairing', '--no-pairing']),
-    mobilePairing: lastBooleanValue(optionsArgv, ['--serve-mobile-pairing', '--mobile-pairing']),
     grantDesktopControl: lastBooleanValue(optionsArgv, [
       '--serve-grant-desktop-control',
       '--grant-desktop-control'

@@ -9,7 +9,7 @@ import {
   type RuntimeTerminalFitHandlers
 } from '../ipc/runtime-terminal-fit-handlers'
 import { setRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 
 type PtyInvokeListener = Parameters<PtyIpcSurface['handle']>[1]
 type PtyOnListener = Parameters<PtyIpcSurface['on']>[1]
@@ -18,7 +18,7 @@ type PtyOnEvent = Parameters<PtyOnListener>[0]
 type SyntheticSender = PtyInvokeEvent['sender']
 
 export type BackendTerminalIpcHost = {
-  attachRuntime(runtime: OrcaRuntimeService): void
+  attachRuntime(runtime: LoomRuntimeService): void
   invoke(params: BackendRuntimeTerminalInvokeParams, signal: AbortSignal): Promise<unknown>
   notify(params: BackendRuntimeTerminalNotifyParams): void
   cleanupSender(senderId: number): void
@@ -109,7 +109,7 @@ export function createBackendTerminalIpcHost(): BackendTerminalIpcHost {
   }
 
   return {
-    attachRuntime(runtime: OrcaRuntimeService): void {
+    attachRuntime(runtime: LoomRuntimeService): void {
       terminalFitHandlers = createRuntimeTerminalFitHandlers(runtime)
     },
 

@@ -5,7 +5,7 @@ import type { AgentSessionStatusSummary } from '../../../../shared/agent-session
 import { heldStatusSummaries } from './structured-agent-session-status-summary'
 
 const ROOT = join(__dirname, '../../../../..')
-// The field explains a held chat to renderer display only; it must never steer main, plugins or mobile.
+// The field explains a held chat to renderer display only; it must never steer main, or plugins.
 const ALLOWED = new Set([
   'src/shared/agent-session/agent-session-wire.ts',
   'src/shared/agent-session/view/agent-session-status-snapshot-fold.ts',
@@ -29,7 +29,7 @@ function* sources(dir: string): Generator<string> {
 }
 
 it('keeps usageLimitSwitch out of every non-renderer reader', () => {
-  const readers = ['src/main', 'src/shared', 'src/cli', 'src/preload', 'src/packages', 'mobile']
+  const readers = ['src/main', 'src/shared', 'src/cli', 'src/preload', 'src/packages']
     .flatMap((dir) => [...sources(join(ROOT, dir))])
     .map((path) => relative(ROOT, path).replaceAll('\\', '/'))
     .filter((path) => !ALLOWED.has(path))
@@ -47,7 +47,7 @@ it('names the held cut to clients only while the switch is undecided, never on m
     latestPrompt: 'fix it',
     updatedAt: 1
   }
-  const cut = { turnItemId: 'orca:t1' }
+  const cut = { turnItemId: 'loom:t1' }
   const pending = heldStatusSummaries(failed, true, 'pending', cut)
   expect(pending.summary).toMatchObject({ status: 'working', usageLimitSwitch: cut })
   expect(pending.held.status).toBe('working')

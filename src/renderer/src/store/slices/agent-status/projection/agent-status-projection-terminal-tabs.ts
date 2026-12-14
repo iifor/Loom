@@ -1,5 +1,5 @@
 import type { AppState } from '../../../types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import { readTabMapChanges } from '../../../record-transitions/keyed-record-change-reads'
 import { collectOwnKeys, resolveRepeatedTabOwners } from './agent-status-projection-key-diff'
@@ -25,7 +25,7 @@ export function stageTerminalTabTopology(
       ? diff.workspaceIds
       : collectOwnKeys(previousTabsByWorktree, tabsByWorktree)
   let skippedUnchanged = false
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     for (const owner of owners) {
       const prevOwnerTabs = previousTabsByWorktree?.[owner]
       const nextOwnerTabs = tabsByWorktree[owner]

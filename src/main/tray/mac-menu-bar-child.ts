@@ -1,6 +1,6 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { dirname, join } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@loom/process-host'
 
 export function spawnMenuBarChild(
   spawn = spawnProcess,
@@ -14,10 +14,10 @@ export function spawnMenuBarChild(
         dirname(process.execPath),
         '..',
         'Resources',
-        'Orca Menu Bar.app',
+        'Loom Menu Bar.app',
         'Contents',
         'MacOS',
-        'orca-menu-bar'
+        'loom-menu-bar'
       ),
     args: qa ? ['--qa'] : [],
     stdio: 'pipe'

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import {
   buildHeadlessTabGroupMove,
   buildHeadlessTabGroupSplit,
@@ -7,12 +7,12 @@ import {
 } from './tab-group-moves'
 
 vi.mock('../layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 describe('switch-off parity: buildHeadlessTabGroupMove and buildHeadlessTabGroupSplit', () => {
   it('prunes pre-existing empty tab groups and their layout leaves on move and split with switch off', () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     const groups = [
       { id: 'g-source', tabOrder: ['tab-1', 'tab-2'] },
       { id: 'g-target', tabOrder: ['tab-3'] },

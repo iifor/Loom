@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  LOOM_SCRUB_SAFE_LAUNCH_ENV,
+  LOOM_SCRUB_SAFE_PANE_ENV
 } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  LOOM_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_SESSION_FILES,
   SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
-export const HERMES_PLUGIN_NAME = 'orca-status'
-export const HERMES_PLUGIN_MARKER = 'Managed by Orca. Do not edit; changes may be overwritten.'
+export const HERMES_PLUGIN_NAME = 'loom-status'
+export const HERMES_PLUGIN_MARKER = 'Managed by Loom. Do not edit; changes may be overwritten.'
 
 export const HERMES_EVENTS = [
   'on_session_start',
@@ -27,27 +27,27 @@ export const HERMES_EVENTS = [
 
 // Hermes' shared gateway binds only these client env names to a session; KEY/TOKEN names never travel.
 export const HERMES_CLIENT_ENV_PASSTHROUGH: readonly string[] = [
-  ORCA_SCRUB_SAFE_PANE_ENV,
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_HOOK_ENDPOINT',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION'
+  LOOM_SCRUB_SAFE_PANE_ENV,
+  LOOM_SCRUB_SAFE_LAUNCH_ENV,
+  'LOOM_TAB_ID',
+  'LOOM_WORKTREE_ID',
+  'LOOM_AGENT_HOOK_ENDPOINT',
+  'LOOM_AGENT_HOOK_ENV',
+  'LOOM_AGENT_HOOK_VERSION'
 ]
 
 // Hermes emits ~500 bytes of bash save/restore per registered session env name, which overflows
-// Windows Git Bash's ~8 KiB -c limit when all 14 ORCA_* names are registered (#51914).
-// Pass only the token and CLI launcher here; `orca` reads the rest from the session file.
+// Windows Git Bash's ~8 KiB -c limit when all 14 LOOM_* names are registered (#51914).
+// Pass only the token and CLI launcher here; `loom` reads the rest from the session file.
 export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  'ORCA_CLI_COMMAND'
+  LOOM_AGENT_SESSION_TOOL_TOKEN_ENV,
+  'LOOM_CLI_COMMAND'
 ]
 
-/** Where, under the profile's home, Orca writes each chat's tool environment, named
+/** Where, under the profile's home, Loom writes each chat's tool environment, named
  *  `<session id>.json`: outside the plugin, so removing the plugin never strips a running chat. */
 export const HERMES_SESSION_ENV_DIR = SHARED_TOOL_PROCESS_SESSION_FILES[0].dir
-/** The Hermes session ids Orca writes and the plugin reads as file names. */
+/** The Hermes session ids Loom writes and the plugin reads as file names. */
 export const HERMES_SESSION_ID_PATTERN = SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 
 export function getPluginManifest(): string {
@@ -55,8 +55,8 @@ export function getPluginManifest(): string {
     `# ${HERMES_PLUGIN_MARKER}`,
     `name: ${HERMES_PLUGIN_NAME}`,
     'version: 1.0.0',
-    'description: "Reports Hermes Agent lifecycle events to Orca and runs each Orca chat\'s tools as that chat."',
-    'author: "Orca"',
+    'description: "Reports Hermes Agent lifecycle events to Loom and runs each Loom chat\'s tools as that chat."',
+    'author: "Loom"',
     'kind: standalone',
     'provides_hooks:',
     ...HERMES_EVENTS.map((event) => `  - ${event}`),
@@ -66,7 +66,7 @@ export function getPluginManifest(): string {
 
 /** Each process the plugin loads in, with session env registered, writes `<prefix><pid>` here. */
 export const HERMES_PLUGIN_LOADED_PREFIX = '.loaded-'
-const GENERATION_PLACEHOLDER = '__ORCA_PLUGIN_GENERATION__'
+const GENERATION_PLACEHOLDER = '__LOOM_PLUGIN_GENERATION__'
 
 /** This build's plugin, by its source: a gateway marked with another one runs an older plugin. */
 export const HERMES_PLUGIN_GENERATION = createHash('sha256')
@@ -101,14 +101,14 @@ except ImportError:
     _bound_session_value = None
 
 EVENTS = ${JSON.stringify(HERMES_EVENTS)}
-# Why: the gateway runs every chat's tools, so its own environment names no chat. Orca writes each
+# Why: the gateway runs every chat's tools, so its own environment names no chat. Loom writes each
 # chat's here, by Hermes session id; only these names go through Hermes' bash wrapper (Windows'
-# bash -c caps at ~8 KiB), and \`orca\` loads the rest from the session file before connecting.
+# bash -c caps at ~8 KiB), and \`loom\` loads the rest from the session file before connecting.
 SESSION_ENV_NAMES = ${JSON.stringify(HERMES_SESSION_ENV_NAMES)}
-# <home>/plugins/orca-status/__init__.py -> <home>/<sessions dir>
+# <home>/plugins/loom-status/__init__.py -> <home>/<sessions dir>
 SESSION_ENV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "${HERMES_SESSION_ENV_DIR}")
 # Why: under \`plugins.isolation: host\` Hermes loads plugins in a child, so the mark name pairs the
-# served gateway pid with this writer's pid; Orca filters by served pid without reading other marks.
+# served gateway pid with this writer's pid; Loom filters by served pid without reading other marks.
 _LOADED_SUFFIX = (
     "%d-%d" % (os.getppid(), os.getpid())
     if os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1"
@@ -183,13 +183,13 @@ def _pane_env() -> Optional[dict[str, str]]:
     if client_env is None:
         return None
     env = dict(client_env)
-    env.setdefault("ORCA_PANE_KEY", env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
-    env.setdefault("ORCA_AGENT_LAUNCH_TOKEN", env.get("${ORCA_SCRUB_SAFE_LAUNCH_ENV}", ""))
+    env.setdefault("LOOM_PANE_KEY", env.get("${LOOM_SCRUB_SAFE_PANE_ENV}", ""))
+    env.setdefault("LOOM_AGENT_LAUNCH_TOKEN", env.get("${LOOM_SCRUB_SAFE_LAUNCH_ENV}", ""))
     return env
 
 
 def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
-    endpoint = env.get("ORCA_AGENT_HOOK_ENDPOINT", "")
+    endpoint = env.get("LOOM_AGENT_HOOK_ENDPOINT", "")
     if endpoint and os.path.isfile(endpoint):
         try:
             with open(endpoint, "r", encoding="utf-8") as f:
@@ -207,23 +207,23 @@ def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
     return env
 
 
-def _post_to_orca(payload: dict[str, Any]) -> None:
+def _post_to_loom(payload: dict[str, Any]) -> None:
     pane_env = _pane_env()
     if pane_env is None:
         return
     env = _endpoint_env(pane_env)
-    port = env.get("ORCA_AGENT_HOOK_PORT", "")
-    token = env.get("ORCA_AGENT_HOOK_TOKEN", "")
-    pane_key = env.get("ORCA_PANE_KEY", "")
+    port = env.get("LOOM_AGENT_HOOK_PORT", "")
+    token = env.get("LOOM_AGENT_HOOK_TOKEN", "")
+    pane_key = env.get("LOOM_PANE_KEY", "")
     if not port or not token or not pane_key:
         return
     body = {
         "paneKey": pane_key,
-        "launchToken": env.get("ORCA_AGENT_LAUNCH_TOKEN", ""),
-        "tabId": env.get("ORCA_TAB_ID", ""),
-        "worktreeId": env.get("ORCA_WORKTREE_ID", ""),
-        "env": env.get("ORCA_AGENT_HOOK_ENV", ""),
-        "version": env.get("ORCA_AGENT_HOOK_VERSION", ""),
+        "launchToken": env.get("LOOM_AGENT_LAUNCH_TOKEN", ""),
+        "tabId": env.get("LOOM_TAB_ID", ""),
+        "worktreeId": env.get("LOOM_WORKTREE_ID", ""),
+        "env": env.get("LOOM_AGENT_HOOK_ENV", ""),
+        "version": env.get("LOOM_AGENT_HOOK_VERSION", ""),
         "payload": payload,
     }
     data = json.dumps(body, separators=(",", ":")).encode("utf-8")
@@ -233,7 +233,7 @@ def _post_to_orca(payload: dict[str, Any]) -> None:
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "X-Orca-Agent-Hook-Token": token,
+            "X-Loom-Agent-Hook-Token": token,
         },
     )
     try:
@@ -292,13 +292,13 @@ def _session_env(session_id: str) -> dict[str, Any]:
         for name in SESSION_ENV_NAMES:
             if name in published:
                 env[name] = published[name]
-    env.setdefault("${ORCA_AGENT_SESSION_TOOL_TOKEN_ENV}", None)
+    env.setdefault("${LOOM_AGENT_SESSION_TOOL_TOKEN_ENV}", None)
     return env
 
 
 def _make_hook(event_name: str) -> Callable[..., None]:
     def _hook(**kwargs: Any) -> None:
-        _post_to_orca(_payload_for_event(event_name, kwargs))
+        _post_to_loom(_payload_for_event(event_name, kwargs))
 
     return _hook
 
@@ -306,10 +306,10 @@ def _make_hook(event_name: str) -> Callable[..., None]:
 def register(ctx: Any) -> None:
     for event_name in EVENTS:
         ctx.register_hook(event_name, _make_hook(event_name))
-    # Hermes before 0.23.1 has no per-session env: its chats' tools keep no Orca identity.
+    # Hermes before 0.23.1 has no per-session env: its chats' tools keep no Loom identity.
     if not hasattr(ctx, "register_session_env"):
         return
-    # Orca reads this process's mark to know its tools get this plugin's session env, so the mark
+    # Loom reads this process's mark to know its tools get this plugin's session env, so the mark
     # exists only while the env is registered: gone before a retry, and when Hermes unloads it.
     _unmark_loaded()
     try:

@@ -13,7 +13,7 @@ import {
   SERVER_LAYOUT_OWNER_ENV
 } from '../../src/shared/workspace-layout/layout-owner-startup'
 
-const MARKER = '/* orca: resolve layout owner */'
+const MARKER = '/* loom: resolve layout owner */'
 const SERVE_MODE_ARGV = resolve('src/main/startup/serve-launch/serve-mode-argv.ts')
 
 /** Preflight's own serve detection, bundled in so a CLI-form `serve` launch is a server here too. */
@@ -32,7 +32,7 @@ function serveModeArgvModule(): string {
   return outputFiles[0].text
 }
 
-/** Whether this build is the one the ORCA_LAYOUT_OWNER define turns on, by the dark-build rules. */
+/** Whether this build is the one the LOOM_LAYOUT_OWNER define turns on, by the dark-build rules. */
 function layoutOwnerBuildRequested(): boolean {
   const { turnedOnDarkBuildDefines } = createRequire(import.meta.url)('../dark-build-switches.cjs')
   return LAYOUT_OWNER_ENV in turnedOnDarkBuildDefines()
@@ -47,7 +47,7 @@ export function createLayoutOwnerBanner(buildEnabled = layoutOwnerBuildRequested
 ;(() => {
   const env = process.env
   ${serveModeArgvModule()}
-  const server = serveModeArgv.argvRequestsServeMode(process.argv) || env.ORCA_ORCAD_SIDECAR === '1'
+  const server = serveModeArgv.argvRequestsServeMode(process.argv) || env.LOOM_LOOMD_SIDECAR === '1'
   const name = server ? ${JSON.stringify(SERVER_LAYOUT_OWNER_ENV)} : ${JSON.stringify(LAYOUT_OWNER_ENV)}
   let raw = env[name] || undefined
   let source = name
@@ -63,8 +63,8 @@ export function createLayoutOwnerBanner(buildEnabled = layoutOwnerBuildRequested
         return path.win32.join(env.USERPROFILE, 'AppData', 'Roaming')
       }
       // The userData configureDevUserDataPath picks later, before Electron's own default.
-      let dir = env.ORCA_E2E_USER_DATA_DIR
-      if (!dir && !app.isPackaged) dir = env.ORCA_DEV_USER_DATA_PATH || path.join(appData(), 'orca-dev')
+      let dir = env.LOOM_E2E_USER_DATA_DIR
+      if (!dir && !app.isPackaged) dir = env.LOOM_DEV_USER_DATA_PATH || path.join(appData(), 'loom-dev')
       if (!dir) dir = process.platform === 'win32' ? path.win32.join(appData(), app.getName()) : app.getPath('userData')
       globalThis[${JSON.stringify(LAYOUT_OWNER_FLAG_DIR_KEY)}] = dir
       raw = require('node:fs').readFileSync(path.join(dir, source), 'utf8')
@@ -94,7 +94,7 @@ export function resolvesLayoutOwnerBeforeModules(code: string): boolean {
 
 export function createLayoutOwnerBannerGuardPlugin(): Plugin {
   return {
-    name: 'orca-layout-owner-banner-guard',
+    name: 'loom-layout-owner-banner-guard',
     generateBundle(_options, bundle) {
       if (!layoutOwnerBuildRequested()) {
         return

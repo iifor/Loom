@@ -1,5 +1,5 @@
 import type Database from '../../sqlite/sync-database'
-import { typedOnAnotherDevice } from '../../bots/bot-typed-in-orca'
+import { typedOnAnotherDevice } from '../../bots/bot-typed-in-loom'
 import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
 import {
   personTypistOf,

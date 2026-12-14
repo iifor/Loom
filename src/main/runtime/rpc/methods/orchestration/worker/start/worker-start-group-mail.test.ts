@@ -22,7 +22,7 @@ import {
 } from '../../../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { readTestHostJournal } from '../../../../../../native-chat/agent-session-journal/journal-observation.test-support'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testLoomSessionId } from '../../../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
 import type { OrchestrationSessionCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -30,8 +30,8 @@ import {
   agentJournalSubmissionKey
 } from '../../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 
-const COORD = testOrcaSessionId('bot-group-member-lead')
-const WORKER = testOrcaSessionId('engineer-home')
+const COORD = testLoomSessionId('bot-group-member-lead')
+const WORKER = testLoomSessionId('engineer-home')
 const OTHER = 'bot-group-member-other'
 const QUESTION = 'Should pretty output use four spaces?'
 const h = createOrchestrationRpcHarness()
@@ -47,8 +47,8 @@ afterEach(async () => {
 
 const caller = (sessionId: typeof COORD): OrchestrationSessionCaller => ({
   sessionId,
-  orcaSessionId: sessionId,
-  address: `orca_session_id:${sessionId}`,
+  loomSessionId: sessionId,
+  address: `loom_session_id:${sessionId}`,
   terminalHandle: null,
   paneKey: null,
   workspaceId: HOST_TEST_LOCATION.workspaceId
@@ -174,7 +174,7 @@ async function askFromRoomWorker(wakes: number, { directSend = false } = {}) {
     objective: 'Pretty output',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: COORD
+    coordinatorLoomSessionId: COORD
   })
   const task = db.createTask({ spec: 'Implement pretty output', runId: run.id })
   const questions = () =>
@@ -194,7 +194,7 @@ async function askFromRoomWorker(wakes: number, { directSend = false } = {}) {
       run: run.id,
       task: task.id,
       from: coordinator.address,
-      terminal: `orca_session_id:${WORKER}`,
+      terminal: `loom_session_id:${WORKER}`,
       keepOpen: true
     },
     { ...ctx, orchestrationCaller: coordinator }
@@ -205,7 +205,7 @@ async function askFromRoomWorker(wakes: number, { directSend = false } = {}) {
   await recordWorker.mock.results[0]?.value
   await h.call(
     'orchestration.ask',
-    { from: `orca_session_id:${WORKER}`, question: QUESTION, wait: false },
+    { from: `loom_session_id:${WORKER}`, question: QUESTION, wait: false },
     { ...ctx, orchestrationCaller: caller(WORKER) }
   )
   return { current, groups, questions, operationId }
@@ -270,7 +270,7 @@ const MAIL: AgentMessageSource = {
   orchestration: { message: 'mail-notice', mailbox: 'term_b', dispatchId: null, messages: [] }
 }
 
-/** The room's turn as deliverTurn sends it, then a turn Orca's continue after a usage limit opened
+/** The room's turn as deliverTurn sends it, then a turn Loom's continue after a usage limit opened
  *  (sent by the host, naming no sender), or with `person`, a send the room never made. */
 async function roomTurnThenContinue({ person = false } = {}) {
   const current = await createQueuedMessageTestRig({ sessionId: COORD })
@@ -316,7 +316,7 @@ const stopLead = (groups: ReturnType<typeof runtimeBotGroups>, sequence: number)
 }
 
 it.each([false, true])(
-  "continues the room request in Orca's continue turn after a usage limit (woken after it: %s)",
+  "continues the room request in Loom's continue turn after a usage limit (woken after it: %s)",
   async (woken) => {
     const { current, groups, owner, roomId, continueId, scope } = await roomTurnThenContinue()
     await writeLeadTurn(current, 'continue-turn', woken ? 'completed' : 'running', continueId)
@@ -364,9 +364,9 @@ async function mailTurnAfter(person: boolean) {
   return { ...opened, mailId }
 }
 
-it("scopes a peer send in a mail turn reading back to Orca's continue to its room request", async () => {
+it("scopes a peer send in a mail turn reading back to Loom's continue to its room request", async () => {
   const { groups, owner, mailId, scope } = await mailTurnAfter(false)
-  // A worker report is no request, so the mail turn's acting turn reads back to Orca's continue.
+  // A worker report is no request, so the mail turn's acting turn reads back to Loom's continue.
   await expect(scope()).resolves.toMatchObject({
     rootRequestId: owner.id,
     rootSequence: owner.sequence,
@@ -412,7 +412,7 @@ it.each([
   ['continue', 40],
   ['mail', 40]
 ] as const)(
-  "keeps a peer send from Orca's %s turn on its own room request after the seat moves on (%i turns later)",
+  "keeps a peer send from Loom's %s turn on its own room request after the seat moves on (%i turns later)",
   async (kind, laterTurns) => {
     const mail = kind === 'mail' ? await mailTurnAfter(false) : null
     const opened = mail ?? (await roomTurnThenContinue())

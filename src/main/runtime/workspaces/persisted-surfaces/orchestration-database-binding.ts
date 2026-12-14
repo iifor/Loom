@@ -1,6 +1,6 @@
 import { orchestrationDbFile } from '../../orchestration/db/orchestration-db-file'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { OrcaRuntimeWithPtyForegroundProcessReads } from '../../client/runtime-client-state'
+import { LoomRuntimeWithPtyForegroundProcessReads } from '../../client/runtime-client-state'
 import { getWorkerTerminalAutoReleaseScheduler } from '../../orchestration/terminal-authority/release/worker-terminal-auto-release-scheduler'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { AgentActivityOrchestrationResult } from '../../../../shared/rpc-contract/agent-activity/agent-activity-params'
@@ -11,7 +11,7 @@ import { retireStrandedWorkerMailMonitor } from '../../orchestration/workers/rep
 // Keyed by runtime, not a field: the database can open while the runtime is still constructing.
 const runtimesWatchingAutoReleaseSetting = new WeakSet<object>()
 
-export abstract class OrcaRuntimeWithOrchestrationDatabaseBinding extends OrcaRuntimeWithPtyForegroundProcessReads {
+export abstract class LoomRuntimeWithOrchestrationDatabaseBinding extends LoomRuntimeWithPtyForegroundProcessReads {
   protected orchestrationDbPath(): string {
     return orchestrationDbFile(getAppEnvironment().getPath('userData'))
   }
@@ -71,7 +71,7 @@ export abstract class OrcaRuntimeWithOrchestrationDatabaseBinding extends OrcaRu
       this.botFederatedWorkersChanged(dispatchIds)
       this.agentProjections.orchestrationReply.invalidate()
       const sessions = new Set(
-        dispatchIds.flatMap((id) => db.getDispatchContextById(id)?.creator_orca_session_id ?? [])
+        dispatchIds.flatMap((id) => db.getDispatchContextById(id)?.creator_loom_session_id ?? [])
       )
       for (const sessionId of sessions) {
         db.sessionWorkersListener?.(sessionId)

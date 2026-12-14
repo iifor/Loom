@@ -1,9 +1,9 @@
-# @orca/docs
+# @loom/docs
 
 This package contains the product documentation and public media intended to
-ship alongside Orca's source code.
+ship alongside Loom's source code.
 
-Open-source product documentation for [Orca](https://orca.dev), served at `/docs` (same URL shape as `https://orca.dev/docs`).
+Open-source product documentation for [Loom](https://orca.dev), served at `/docs` (same URL shape as `https://orca.dev/docs`).
 
 This package is a **self-contained Next.js app**. It is intentionally **not** a root monorepo workspace member, so installing Electron app dependencies does not pull Next/fumadocs.
 
@@ -66,7 +66,7 @@ pnpm start
 
 ## Media budget & large assets
 
-To prevent binary bloat in the public `stablyai/orca` repository, `pnpm check:media` (enforced in `.github/workflows/docs.yml`) enforces:
+To prevent binary bloat in the public `stablyai/loom` repository, `pnpm check:media` (enforced in `.github/workflows/docs.yml`) enforces:
 
 - **No video or GIF binaries in `docs/site/public/`** (`.gif`, `.mp4`, `.mov`, `.webm`, etc.). Animated demo clips resolve via `src/lib/demoMedia.mjs` from `NEXT_PUBLIC_DOCS_MEDIA_BASE` (defaulting to Cloudflare R2 at `https://media.orca.dev/docs`).
 - **250 KB max per static image** under `docs/site/public/` (prefer compressed WebP/AVIF screenshots) and **3 MB total budget** for `docs/site/public/`.
@@ -78,7 +78,7 @@ To prevent binary bloat in the public `stablyai/orca` repository, `pnpm check:me
 
 - Every page emits canonical `https://orca.dev/docs/...` URLs, `openGraph` / `twitter` metadata with per-page 1200×630 OG PNGs, `googleBot` large-preview directives, and JSON-LD structured data (`BreadcrumbList`, `TechArticle`, `SoftwareApplication` on `/docs`, and `FAQPage` on `/docs/troubleshooting`).
 - `src/app/robots.ts` returns `Disallow: /` on the standalone `*.vercel.app` deployment so search engines never duplicate-index the preview/origin host, while `https://orca.dev/robots.txt` (marketing zone) keeps `https://orca.dev/docs/*` fully indexable.
-- When cutting over `orca-marketing-website`, add `https://orca.dev/docs/sitemap.xml` to `orca-marketing-website/src/app/robots.ts` (or merge it in `sitemap.ts`) before deleting the old `content/docs/` directory.
+- When cutting over `loom-marketing-website`, add `https://orca.dev/docs/sitemap.xml` to `loom-marketing-website/src/app/robots.ts` (or merge it in `sitemap.ts`) before deleting the old `content/docs/` directory.
 
 ## Updating content
 

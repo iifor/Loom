@@ -47,7 +47,7 @@ import { readAntigravityTranscriptTurns } from './antigravity-transcript-turns'
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-agy-turns-'))
+  dir = await mkdtemp(join(tmpdir(), 'loom-agy-turns-'))
   vi.clearAllMocks()
   bytesReadByHandle = 0
 })

@@ -1,5 +1,5 @@
-import type { runProcess } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
+import type { runProcess } from '@loom/process-host'
+import type { ProcessResult } from '@loom/process-host/process-spec'
 import {
   localAccountRuntimeTargetKey,
   type LocalAccountRuntimeTarget

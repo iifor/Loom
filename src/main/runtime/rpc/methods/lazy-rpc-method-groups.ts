@@ -1,4 +1,4 @@
-import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import { LOOMD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/loomd-lifecycle/loomd-terminal-census'
 import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
 import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
 import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
@@ -85,8 +85,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['worktree.archive', 'worktree.restore'] }
   ),
   group(
-    ['orcad.migration.'],
-    async () => (await import('./orcad/orcad-migration')).ORCAD_MIGRATION_METHODS
+    ['loomd.migration.'],
+    async () => (await import('./loomd/loomd-migration')).LOOMD_MIGRATION_METHODS
   ),
   group(['files.'], async () => (await import('./files/files')).FILE_METHODS, {
     streamingNames: ['files.watch']
@@ -123,8 +123,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   group(
     [],
-    async () => (await import('./orcad/orcad-terminal-census')).ORCAD_TERMINAL_CENSUS_METHODS,
-    { exactNames: [ORCAD_TERMINAL_CENSUS_METHOD] }
+    async () => (await import('./loomd/loomd-terminal-census')).LOOMD_TERMINAL_CENSUS_METHODS,
+    { exactNames: [LOOMD_TERMINAL_CENSUS_METHOD] }
   ),
   group(
     [],

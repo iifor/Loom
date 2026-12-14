@@ -64,12 +64,12 @@ import {
   disconnectRuntimeEnvironmentForUser,
   liftSshUserDisconnectForEnvironment
 } from '../../ssh/ssh-host-user-disconnect'
-import { observeWslOrcadHostResponse } from '../../../wsl/orcad/wsl-orcad-host-environments'
+import { observeWslLoomdHostResponse } from '../../../wsl/loomd/wsl-loomd-host-environments'
 import {
   assertWslHostReachable,
   isGatedOffWslHost
 } from '../../../wsl/host-lifecycle/wsl-host-gate'
-import { getActiveTeamCapabilities } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveTeamCapabilities } from '../../../loom-profiles/cloud-auth/active-team-capabilities'
 import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
 
 let stopPairedTeammateViewSwitch: (() => void) | null = null
@@ -229,7 +229,7 @@ function registerPassiveStatusHandler(getUserDataPath: () => string): void {
         args.timeoutMs,
         { observeOnly: args.observeOnly, force: args.force }
       )
-      observeWslOrcadHostResponse(environment.id, 'status.get', response)
+      observeWslLoomdHostResponse(environment.id, 'status.get', response)
       if (isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
         return manuallyDisconnectedResponse(environment)
       }

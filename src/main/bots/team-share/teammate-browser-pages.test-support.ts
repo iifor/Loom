@@ -8,12 +8,12 @@ import {
   browserUnavailableError,
   setRuntimeBrowserCommandsFactory
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
-import { orcadClientPageCommand } from '../../orcad/browser-providers/orcad-client-page-commands'
+import { loomdClientPageCommand } from '../../loomd/browser-providers/loomd-client-page-commands'
 import type { rig } from './teammate-tabs.test-support'
 
 export type Rig = Awaited<ReturnType<typeof rig>>
 
-/** Pages as a headless host serves them (orcad's client-page commands, no engine of its own). Set
+/** Pages as a headless host serves them (loomd's client-page commands, no engine of its own). Set
  *  before the runtime starts, which reads it once. */
 export function servePagesHeadless() {
   const refuse = (): never => {
@@ -25,7 +25,7 @@ export function servePagesHeadless() {
         get: (_target, property) =>
           typeof property !== 'string' || property === 'then'
             ? undefined
-            : (orcadClientPageCommand(host, property, refuse, () => false) ?? refuse)
+            : (loomdClientPageCommand(host, property, refuse, () => false) ?? refuse)
       }),
     { headless: true, clientHostingWithoutEngine: true }
   )
@@ -76,7 +76,7 @@ export function servePagesWithEngine(home: () => string): () => string {
             return command(EngineTarget.parse(args[0] ?? {}))
           }
           return (
-            orcadClientPageCommand(host, property, forward, () => true) ??
+            loomdClientPageCommand(host, property, forward, () => true) ??
             ((...args: unknown[]) => forward(args))
           )
         }

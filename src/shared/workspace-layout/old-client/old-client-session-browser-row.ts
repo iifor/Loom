@@ -2,7 +2,7 @@
 
 import { redactBrowserMetadata } from '../../browser/browser-metadata-redaction'
 import { remoteTabFaviconUrl } from '../../browser/browser-favicon-url'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import type { RuntimeMobileSessionBrowserTab } from '../../remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import {
   BLANK_BROWSER_TAB_STATE,
@@ -23,7 +23,7 @@ export function browserRow(
 ): RuntimeMobileSessionBrowserTab | null {
   const record = scope.workspace.browserTabs?.find((entry) => entry.id === tab.entityId)
   const live = scope.facts.browserTabs[scope.key]?.[tab.entityId] ?? BLANK_BROWSER_TAB_STATE
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     if (live.docLocation) {
       return null
     }

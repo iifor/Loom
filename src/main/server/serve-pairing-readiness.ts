@@ -1,16 +1,15 @@
-import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import type { LoomRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
-import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
+import { assertServeProjectRoot } from './serve-pairing-output'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(
   options: {
     pairingAddress?: string | null
     noPairing?: boolean
-    mobilePairing?: boolean
     grantDesktopControl?: boolean
   },
-  rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
+  rpc: Pick<LoomRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
 ): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
   const boundEndpoint = rpc.getWebSocketEndpoint()
   const advertised = boundEndpoint
@@ -24,8 +23,8 @@ export async function buildServePairingReadiness(
       } as const)
     : rpc.createPairingOffer({
         address: options.pairingAddress,
-        name: `${options.mobilePairing ? 'Mobile' : 'CLI'} ${new Date().toLocaleDateString()}`,
-        scope: options.mobilePairing ? 'mobile' : 'runtime',
+        name: `CLI ${new Date().toLocaleDateString()}`,
+        scope: 'runtime',
         grants: options.grantDesktopControl ? ['desktop-control'] : []
       })
 
@@ -39,8 +38,7 @@ export async function buildServePairingReadiness(
           endpoint: offer.endpoint,
           deviceId: offer.deviceId,
           webClientUrl: offer.webClientUrl,
-          scope: options.mobilePairing ? 'mobile' : 'runtime',
-          qr: options.mobilePairing ? await renderServePairingQr(offer.pairingUrl) : null
+          scope: 'runtime'
         }
       : offer
   }

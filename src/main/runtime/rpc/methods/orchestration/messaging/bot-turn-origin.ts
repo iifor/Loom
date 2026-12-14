@@ -1,8 +1,8 @@
 // Where a bot's running turn's work started, read as cheaply as an optional answer allows: the newest
-// turn by index alone and Orca's request records by id, so a person's thread or a handed-over
+// turn by index alone and Loom's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotRequestAsker } from '../../../../../../shared/bots/bot-acts-for'
 import type { BotWakingPlace } from '../../../../../bots/bot-request-asker'
@@ -16,7 +16,7 @@ import { workspaceOf } from '../../../../../bots/bot-stamped-askers'
 /** The thread, issue or pull request the running turn's work started in; null when none, or when
  *  only reading the whole chat could tell (thrown as `JournalWindowNotIndexed`). */
 export async function readBotTurnOrigin(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   sessionId: string
 ): Promise<BotWakingPlace | null> {
@@ -27,7 +27,7 @@ export async function readBotTurnOrigin(
  *  newest turn (not only a worker's report), and `chatId`'s record existed or an automation's run
  *  opened it. Null otherwise, and with no `chatId`. */
 export async function readBotTurnStart(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   sessionId: string,
   /** The chat's /clear root, whose record the turn reads by id. */

@@ -233,7 +233,7 @@ export async function runWslMoveOrchestratorStep(
       }
     : undefined
   // The port asks this just before the driver claims the run: a kill switch that landed during
-  // the preview or the pane wait still stops Orca's own move there.
+  // the preview or the pane wait still stops Loom's own move there.
   const stillWanted = (): boolean =>
     !changedUnder(started) && (initiator === 'user' || ports.autoMovesBridgeProjects())
   const result = await settle(() =>

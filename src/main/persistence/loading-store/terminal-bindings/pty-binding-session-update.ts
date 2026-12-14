@@ -4,7 +4,7 @@ import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { cloneLayoutNode } from '../../restoring-sessions/terminal-layout-normalization'
 import { layoutContainsLeafId } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import { createMinimalPersistedTerminalTab } from '../../restoring-sessions/session-owner-fields'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { placedSplitRoot } from '../../terminal-topology/pane-admission/terminal-pane-placement-graft'
 import { tabRowPtyIdAfterLeafBinding } from './terminal-tab-pty-ownership'
 import type { PersistPtyBindingArgs } from './pty-binding-persistence'
@@ -41,7 +41,7 @@ export function applyPtyBinding(
   }
   // Unbind reused local IDs in the same commit that publishes the new incarnation.
   const unbound =
-    ORCA_LAYOUT_OWNER_IS_MAIN && args.incarnationId
+    LOOM_LAYOUT_OWNER_IS_MAIN && args.incarnationId
       ? reusedTerminalIdUnbinding(session, { ...args, incarnationId: args.incarnationId })
       : null
   const stamps =
@@ -131,7 +131,7 @@ export function applyPtyBinding(
       terminalMembershipChanged = true
       // Persist minimal split membership before renderer saves so crashes cannot strand the new binding.
       // With main-owned layout, preserve the split position supplied by the window.
-      layout.root = (ORCA_LAYOUT_OWNER_IS_MAIN &&
+      layout.root = (LOOM_LAYOUT_OWNER_IS_MAIN &&
         placedSplitRoot(layout.root, args.leafId, args.placement)) || {
         type: 'split',
         direction: 'vertical',
@@ -163,7 +163,7 @@ export function applyPtyBinding(
   session.terminalLayoutsByTabId = layoutsByTab
   advanceTopologyFence()
   const workspaces = new Set([bindingWorktreeId, ...(unbound?.workspaces ?? [])])
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     noteSlicedSessionPatch(previous, session, [...workspaces])
   }
   return { session, workspaces }

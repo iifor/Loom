@@ -1,9 +1,9 @@
 /**
- * A switch-on desktop paired to a switch-on `orca serve` sends its tab moves on a server workspace
+ * A switch-on desktop paired to a switch-on `loom serve` sends its tab moves on a server workspace
  * to the server's main (H5c-1): a tab drag and a move into a new split change the server's own
  * layout, and the desktop draws the result from the server's frames, never the session.tabs mirror.
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   SKIP_BUILD=1 pnpm exec playwright test tests/e2e/paired-desktop-server-layout-intents.spec.ts \
  *     --config tests/playwright.config.ts --project electron-headless --workers=2
  */
@@ -13,7 +13,7 @@ import {
   toWebTerminalSurfaceTabId
 } from '../../src/shared/workspace-layout/terminal-surface-id'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import {
   launchPairedElectronClient,
@@ -58,7 +58,7 @@ async function showWorkspace(client: PairedElectronClient, worktreeId: string, w
 }
 
 test.describe('paired desktop sends tab moves to a switch-on server’s main', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('a drag and a move into a split change the server’s layout, drawn from its frames', async ({
     testRepoPath

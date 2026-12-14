@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('file open-changed', () => {
   it('sends the old path only for staged renames', async () => {
-    const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+    const client = new RuntimeClient('/tmp/loom-unused', 1_000, null, null)
     const call = vi.spyOn(client, 'call').mockImplementation(async (method) => ({
       id: 'req-1',
       ok: true,

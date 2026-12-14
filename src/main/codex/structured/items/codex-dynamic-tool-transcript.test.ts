@@ -287,7 +287,7 @@ it('re-selects settled turns with pre-upgrade dynamicToolCall status diagnostics
   const threadId = 'thread-1'
   const turnId = 'turn-1'
   const turnKey = agentJournalItemKey({
-    provider: 'orca',
+    provider: 'loom',
     clientMessageId: `codex-turn:sess-1:${turnId}`
   })
   const turnRow: AgentJournalRenderItem = {

@@ -4,13 +4,13 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import * as eventLoopYield from '../../../../shared/concurrency/event-loop-yield'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { PtyControllerInventory } from '../../terminal/lifecycle/runtime-pty-controller-contract'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import {
   listSessionTabsInventory,
   subscribeSessionTabsInventory
 } from '../../rpc/methods/session-tabs/session-tabs-inventory'
 
-class SlicedCollectionRuntime extends OrcaRuntimeService {
+class SlicedCollectionRuntime extends LoomRuntimeService {
   projectedCount = 0
 
   protected override toMobileSessionTabsResult(snapshot: RuntimeMobileSessionTabsSnapshot) {

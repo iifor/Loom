@@ -121,14 +121,14 @@ const FILES_REPAIR_SQL =
     'cursor_metadata_title_files_version',
     `sessions.agent = 'cursor' AND sessions.title LIKE '<%'`
   ) +
-  // Orca journal FTS captures before the messageCount fix saved message_count = 0.
+  // Loom journal FTS captures before the messageCount fix saved message_count = 0.
   sessionFilesRepairSql(
-    'orca_journal_message_count_files_version',
+    'loom_journal_message_count_files_version',
     'sessions.message_count = 0',
-    '*#orca-journal:*'
+    '*#loom-journal:*'
   ) +
-  // Orca journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
-  sessionFilesRepairSql('orca_journal_context_clear_files_version', '1 = 1', '*#orca-journal:*') +
+  // Loom journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
+  sessionFilesRepairSql('loom_journal_context_clear_files_version', '1 = 1', '*#loom-journal:*') +
   // Codex titles that kept the context Codex puts before the typed request.
   sessionFilesRepairSql(
     'codex_request_context_files_version',

@@ -270,7 +270,7 @@ describe('shared Codex server isolation and telemetry', () => {
 
     const expected = [{ stage: 'spawn', error_class: 'executable_missing' }]
     if (process.platform !== 'win32') {
-      const temp = await mkdtemp(join(tmpdir(), 'orca-codex-spawn-'))
+      const temp = await mkdtemp(join(tmpdir(), 'loom-codex-spawn-'))
       try {
         const command = join(temp, 'codex')
         await writeFile(command, '#!/bin/sh\n', { mode: 0o600 })

@@ -68,7 +68,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     }
   }
 
-  // Pairing lives above this class in the server chain; RuntimeRpcMobilePairing provides it.
+  // Pairing lives above this class in the server chain; RuntimeRpcOwnerPairing provides it.
   protected ownerPairingAdmin(): PairingAdminRpcContext | undefined {
     return undefined
   }
@@ -198,7 +198,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
       },
       onReclaim: (previous) => {
         console.warn(
-          `[runtime] Reclaimed orca-runtime.json from a dead runtime (pid ${previous?.pid ?? 'none'}); republished pid ${this.pid}.`
+          `[runtime] Reclaimed loom-runtime.json from a dead runtime (pid ${previous?.pid ?? 'none'}); republished pid ${this.pid}.`
         )
       }
     })

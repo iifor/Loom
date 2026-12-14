@@ -1,7 +1,7 @@
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { inheritOmpLaunchEnvironment } from '../host-env/omp-launch-environment'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../../runtime/loom-runtime'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { isAgentStatusHooksEnabled } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { findWindowsPwshAsync } from '../../../providers/shell-launch/windows/powershell-launch-async'
@@ -9,9 +9,9 @@ import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provide
 import type { LocalPtyProviderOptions } from '../../../providers/local-pty/local-pty-provider-types'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
 import {
-  addOrcaWslInteropEnv,
+  addLoomWslInteropEnv,
   stampWslOrchestrationCompatibilityHost
-} from '../../../pty/shell-startup/wsl-orca-env'
+} from '../../../pty/shell-startup/wsl-loom-env'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { buildPtyHostEnv } from '../host-env/assembly'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
@@ -19,18 +19,18 @@ import { stampRuntimeSourceEnv } from '../../../../shared/remote-runtime/host-ca
 import { getRuntimeSourceStamp } from '../../../runtime/hosts/platform-probe/host-descriptor'
 import {
   getCompatibleSelectedCodexHomePath,
-  shouldStripInheritedOrcaCodexHome
+  shouldStripInheritedLoomCodexHome
 } from '../host-env/codex-home'
 import type { GetSelectedCodexHomePath } from '../host-env/types'
 import { isCurrentPtyExit, ptyOwnership } from './ownership-state'
 import { localProvider } from './registry'
 import { clearProviderPtyState } from './state-cleanup'
 import { visibleRendererPtys } from '../delivery/visibility-state'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { prepareAntigravityAccountForTerminalLaunch } from '../../../antigravity/native-account-launch'
 
 export function configureLocalPtyProvider(args: {
-  runtime?: OrcaRuntimeService
+  runtime?: LoomRuntimeService
   getSettings?: () => GlobalSettings
   getSelectedCodexHomePath?: GetSelectedCodexHomePath
   trustedTerminalHandleEnv: Set<string>
@@ -90,7 +90,7 @@ export function configureLocalPtyProvider(args: {
       userDataPath: getAppEnvironment().getPath('userData'),
       selectedCodexHomePath,
       skipCodexHomeEnv,
-      stripInheritedOrcaCodexHome: shouldStripInheritedOrcaCodexHome({
+      stripInheritedLoomCodexHome: shouldStripInheritedLoomCodexHome({
         target: codexSelectionTarget,
         selectedCodexHomePath,
         skipCodexHomeEnv,
@@ -109,16 +109,16 @@ export function configureLocalPtyProvider(args: {
       routeBrowserOpensToClient: runtime?.shouldRelayTerminalBrowserOpens?.()
     })
     // Supply terminal identity at process start so agents can address orchestration without another RPC.
-    const requestedHandle = baseEnv.ORCA_TERMINAL_HANDLE
+    const requestedHandle = baseEnv.LOOM_TERMINAL_HANDLE
     const preAllocatedHandle =
       requestedHandle && trustedTerminalHandleEnv.has(requestedHandle)
         ? requestedHandle
         : runtime?.preAllocateHandleForPty(id)
     if (requestedHandle && requestedHandle !== preAllocatedHandle) {
-      delete env.ORCA_TERMINAL_HANDLE
+      delete env.LOOM_TERMINAL_HANDLE
     }
     if (preAllocatedHandle) {
-      env.ORCA_TERMINAL_HANDLE = preAllocatedHandle
+      env.LOOM_TERMINAL_HANDLE = preAllocatedHandle
     }
     stampWslOrchestrationCompatibilityHost(
       env,
@@ -130,7 +130,7 @@ export function configureLocalPtyProvider(args: {
       getRuntimeSourceStamp(runtime, getAppEnvironment().getPath('userData'))
     )
     if (ctx?.isWsl === true) {
-      addOrcaWslInteropEnv(env)
+      addLoomWslInteropEnv(env)
     }
     return env
   }
@@ -156,7 +156,7 @@ export function configureLocalPtyProvider(args: {
       if (!isCurrentPtyExit({ id, incarnationId })) {
         return
       }
-      const viewShown = ORCA_LAYOUT_OWNER_IS_MAIN && visibleRendererPtys.has(id)
+      const viewShown = LOOM_LAYOUT_OWNER_IS_MAIN && visibleRendererPtys.has(id)
       // Flush any withheld hidden-drop marker before teardown wipes drop memory so kept panes still restore final output.
       args.invalidateHiddenRendererPtyTail?.(id)
       clearProviderPtyState(id, { exitProven: true })

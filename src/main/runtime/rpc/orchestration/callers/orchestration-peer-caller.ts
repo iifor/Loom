@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import type { RpcMethod, RpcRequest, RpcStreamingMethod } from '../../core'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
@@ -12,13 +12,13 @@ import {
 const NO_EFFECTS = { effectsApplied: false } as const
 
 /**
- * A call a paired Orca makes as the coordinator of one of its Runs here. Admitted from the
+ * A call a paired Loom makes as the coordinator of one of its Runs here. Admitted from the
  * authenticated runtime pairing, never from a param, and synchronously: its Run is written in the
  * frame's first turn, so a later frame of the same conversation (a cancel) always finds it.
  * The declared caller field then names the peer, as a session's names the session.
  */
 export function admitOrchestrationPeerCall(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   request: RpcRequest,
   method: RpcMethod | RpcStreamingMethod,
   options: RpcDispatchStreamingOptions | undefined

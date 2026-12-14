@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { PAIRING_ENDPOINT_MAX_CHARACTERS } from './mobile-pairing-protocol-limits'
+import { PAIRING_ENDPOINT_MAX_CHARACTERS } from './pairing-protocol-limits'
 
 // Older hosts refuse this method (forbidden or method_not_found); phones then keep their pairing-time endpoint.
 export const PAIRING_GET_DIRECT_ENDPOINTS_METHOD = 'pairing.getDirectEndpoints' as const

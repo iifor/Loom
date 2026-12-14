@@ -1,6 +1,6 @@
 import { defineMethod, notShared } from '../../core'
 import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
-import type { OrcadFeature } from '../../startup/orcad-readiness'
+import type { LoomdFeature } from '../../startup/loomd-readiness'
 import type { RateLimitService } from '../../../../rate-limits/service/rate-limit-service'
 import {
   AccountsUnsubscribeParams,
@@ -62,7 +62,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: HostAccountLaunchEnvParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind === 'mobile') {
-        throw new Error('Only the Orca desktop that owns this host can set its accounts.')
+        throw new Error('Only the Loom desktop that owns this host can set its accounts.')
       }
       runtime.setHostAccountLaunchEnv(params)
       return {}
@@ -110,5 +110,5 @@ const ACCOUNT_SERVICE_FREE_METHODS: ReadonlySet<string> = new Set([
 export const ACCOUNT_METHODS = ACCOUNT_METHOD_DEFINITIONS.map((method) =>
   ACCOUNT_SERVICE_FREE_METHODS.has(method.name)
     ? method
-    : { ...method, requires: ['accounts'] satisfies OrcadFeature[] }
+    : { ...method, requires: ['accounts'] satisfies LoomdFeature[] }
 )

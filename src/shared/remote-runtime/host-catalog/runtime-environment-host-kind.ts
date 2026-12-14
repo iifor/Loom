@@ -1,19 +1,19 @@
-import type { OrcadDeploymentLink, RuntimeSshTunnelLink } from './runtime-environments'
-import type { OrcadWslDeploymentLink } from './wsl-host-deployment-link'
+import type { LoomdDeploymentLink, RuntimeSshTunnelLink } from './runtime-environments'
+import type { LoomdWslDeploymentLink } from './wsl-host-deployment-link'
 
 /** Switch exhaustively on kind: ssh is reached through an SSH tunnel; wsl uses this computer’s wsl.exe bridge. */
 export type RuntimeEnvironmentHost<T> =
   | { kind: 'network'; environment: T }
   | { kind: 'ssh'; environment: T }
-  | { kind: 'wsl'; environment: T; deployment: OrcadWslDeploymentLink }
+  | { kind: 'wsl'; environment: T; deployment: LoomdWslDeploymentLink }
 
 export function classifyRuntimeEnvironmentHost<
   T extends {
-    orcadDeployment?: OrcadDeploymentLink | null
+    loomdDeployment?: LoomdDeploymentLink | null
     sshAccess?: RuntimeSshTunnelLink | null
   }
 >(environment: T): RuntimeEnvironmentHost<T> {
-  const deployment = environment.orcadDeployment
+  const deployment = environment.loomdDeployment
   if (!deployment) {
     return environment.sshAccess ? { kind: 'ssh', environment } : { kind: 'network', environment }
   }

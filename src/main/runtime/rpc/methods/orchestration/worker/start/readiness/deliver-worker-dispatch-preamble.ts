@@ -1,13 +1,13 @@
 import type { RuntimeTerminalSend } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../../loom-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
-} from '../../../../../../../../shared/agent-session/identity/orca-session-address'
-import { canonicalOrcaSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+  formatLoomSessionAddress,
+  isLoomSessionId
+} from '../../../../../../../../shared/agent-session/identity/loom-session-address'
+import { canonicalLoomSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-loom-session-id'
 import {
-  orcaSessionIdOrHandle,
+  loomSessionIdOrHandle,
   resolveDispatchAssigneeParty
 } from '../../../../../../orchestration/addressing/orchestration-party'
 import { buildDispatchPreamble } from '../../../../../../orchestration/workers/launch/worker-dispatch-preamble'
@@ -34,7 +34,7 @@ type StructuredSession = Awaited<ReturnType<typeof createStructuredWorkerSession
  * PTY writes return queued/accepted; structured turns may stay held while agents start. Unobserved starts remain unknown, never torn down.
  * Busy chat tasks queue as cards, like input waiting in busy terminals. */
 export async function deliverWorkerDispatchPreamble(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   structuredSession: StructuredSession
   terminalHandle: string
@@ -55,7 +55,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   structuredTurnStart?: WorkerTurnStartObservation
 }> {
   const { runtime, structuredSession, terminalHandle } = args
-  // A reused structured worker is a chat too, though its handle is not an Orca session ID.
+  // A reused structured worker is a chat too, though its handle is not a Loom session ID.
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
@@ -69,14 +69,14 @@ export async function deliverWorkerDispatchPreamble(args: {
     taskId: args.taskId,
     dispatchId: args.dispatchId,
     taskSpec: args.taskSpec,
-    coordinatorHandle: orcaSessionIdOrHandle(args.coordinatorHandle, args.db),
+    coordinatorHandle: loomSessionIdOrHandle(args.coordinatorHandle, args.db),
     coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
-    // Its mailbox stays keyed by the handle; its commands name its Orca session ID, which binds to it.
+    // Its mailbox stays keyed by the handle; its commands name its Loom session ID, which binds to it.
     workerHandle:
-      structuredSession && isOrcaSessionId(structuredSession.identity.sessionId)
-        ? formatOrcaSessionAddress(canonicalOrcaSessionId(structuredSession.identity.sessionId))
+      structuredSession && isLoomSessionId(structuredSession.identity.sessionId)
+        ? formatLoomSessionAddress(canonicalLoomSessionId(structuredSession.identity.sessionId))
         : chat
-          ? formatOrcaSessionAddress(chat)
+          ? formatLoomSessionAddress(chat)
           : terminalHandle,
     devMode: args.devMode,
     ...cliTarget,
@@ -116,9 +116,9 @@ export async function deliverWorkerDispatchPreamble(args: {
                 verdict: 'unobserved',
                 agentStarting: true,
                 reason:
-                  "The worker's agent hasn't finished starting. Orca holds the task and hands it " +
+                  "The worker's agent hasn't finished starting. Loom holds the task and hands it " +
                   `over once the agent is up. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, ` +
-                  'Orca sends an error report.'
+                  'Loom sends an error report.'
               }
             : {
                 verdict: 'unobserved',
@@ -183,7 +183,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   }
 }
 
-/** The startup ceiling after which Orca fails a structured agent's start, as a person reads it. */
+/** The startup ceiling after which Loom fails a structured agent's start, as a person reads it. */
 export function agentStartCeilingText(): string {
   const minutes = STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS / 60_000
   return Number.isInteger(minutes)
@@ -216,7 +216,7 @@ function chatTaskTurnStart(delivery: ChatTaskDelivery): WorkerTurnStartObservati
 
 /** Who the task is from, for a worker whose chat shows the sender. */
 function workerTaskSource(args: {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   db: OrchestrationDb
   dispatchId: string
   runId: string

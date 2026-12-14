@@ -121,7 +121,7 @@ function startPublisher(): Publisher {
 
 /** The window's threads as the store holds them now; null until the publisher runs. */
 export function readPublishedAgentPaneThreads(): readonly AgentPaneThread[] | null {
-  // Read fresh: a phone's clear must judge eligibility on the turn running now, not the last flush.
+  // Read fresh: a client's clear must judge eligibility on the turn running now, not the last flush.
   return publisher
     ? readActivityThreadSnapshot('all', getActivityThreadInputs('all')).allThreads
     : null
@@ -150,7 +150,7 @@ export default function AgentListVerdictPublisher(): null {
       if (publisher === started) {
         publisher = null
       }
-      // Unmounted with no phone paired: stale verdicts would hide new agents from a later pairing.
+      // Unmounted with no client paired: stale verdicts would hide new agents from a later pairing.
       window.api.agentStatus.publishListVerdicts?.(null)
     }
   }, [ready])

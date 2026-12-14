@@ -24,7 +24,7 @@ vi.mock('./reader-transport/session-scanner-opencode-sqlite-shared-client', asyn
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-opencode-shared-db-'))
+  root = await mkdtemp(join(tmpdir(), 'loom-opencode-shared-db-'))
 })
 
 afterEach(async () => {

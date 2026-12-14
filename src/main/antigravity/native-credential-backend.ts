@@ -82,7 +82,7 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
   async function refuseMarker() {
     if (await markerPresent(marker)) {
       throw new Error(
-        'Antigravity has a keyring fallback marker; Orca cannot verify which credential store agy will use.'
+        'Antigravity has a keyring fallback marker; Loom cannot verify which credential store agy will use.'
       )
     }
   }

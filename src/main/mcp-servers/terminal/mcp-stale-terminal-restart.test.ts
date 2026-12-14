@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { getDefaultWorkspaceSession } from '../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../shared/loom-profiles/constants'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { TerminalTab } from '../../../shared/workspace-layout/terminal-tab-types'
 import type {
@@ -11,7 +11,7 @@ import type {
   ClaudeRateLimitAccountsState
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
-import { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { LoomRuntimeService } from '../../runtime/loom-runtime'
 import {
   partialRuntimeStore,
   storeFolderWorkspace
@@ -24,7 +24,7 @@ import * as terminalMcpLaunch from './terminal-mcp-launch'
 
 // Its fixture registers terminals before any layout binds them, which only the window-owned path allows.
 vi.mock('../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 // The shared pane records save on a queue that outlives each test, into the userData folder its
@@ -94,7 +94,7 @@ afterEach(() => {
   }
 })
 
-class TestRuntime extends OrcaRuntimeService {
+class TestRuntime extends LoomRuntimeService {
   setPtyLaunchMeta(
     ptyId: string,
     agent: 'claude' | 'codex',

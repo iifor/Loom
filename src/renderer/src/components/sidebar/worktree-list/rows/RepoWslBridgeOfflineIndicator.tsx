@@ -5,7 +5,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { WslBridgeOfflineIndicator } from '@/components/wsl-move/WslBridgeOfflineIndicator'
 
-/** A repo header's offline bridge state: Move preselects this repo, Remove removes it from Orca. */
+/** A repo header's offline bridge state: Move preselects this repo, Remove removes it from Loom. */
 export function RepoWslBridgeOfflineIndicator({
   repo,
   distro
@@ -19,7 +19,7 @@ export function RepoWslBridgeOfflineIndicator({
       distro={distro}
       why={t(
         'wslMove.offline.why',
-        'Orca no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from Orca. Your files stay where they are.',
+        'Loom no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from Loom. Your files stay where they are.',
         { distro }
       )}
       only={() => ({ kind: 'repo', id: repo.id })}

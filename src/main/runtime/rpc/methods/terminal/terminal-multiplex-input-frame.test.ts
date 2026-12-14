@@ -3,7 +3,7 @@ import {
   encodeTerminalStreamText,
   TerminalStreamOpcode
 } from '../../../../../shared/terminal/stream/terminal-stream-protocol'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { LoomRuntimeService } from '../../../loom-runtime'
 import { RuntimeTerminalWriter } from '../../../terminal/input/runtime-terminal-writer'
 import { TerminalInputSequenceLedger } from './terminal-input-sequence-ledger'
 import type { TerminalMultiplexConnection } from './terminal-multiplex-connection'
@@ -118,7 +118,7 @@ describe('handleMultiplexInputFrame', () => {
 
   it('bounds queued frames by one endpoint re-attach wait and gives a frame queued before the loss the full wait', async () => {
     vi.useFakeTimers({ toFake: ['performance'] })
-    const runtime = new OrcaRuntimeService()
+    const runtime = new LoomRuntimeService()
     const writes: { data: string; reattached: boolean }[] = []
     let reattached = false
     let finishAttach = (_attached: boolean): void => {}
@@ -132,7 +132,7 @@ describe('handleMultiplexInputFrame', () => {
       attach: () => new Promise<boolean>((resolve) => (finishAttach = resolve))
     })
     runtime.registerPty('pty-1', 'wt-1')
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both protected members are declared on OrcaRuntimeService's inheritance chain.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both protected members are declared on LoomRuntimeService's inheritance chain.
     const internals = runtime as unknown as {
       issuePtyHandle: (pty: unknown) => string
       ptysById: Map<string, unknown>

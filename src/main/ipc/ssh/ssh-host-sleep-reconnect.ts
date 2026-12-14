@@ -1,4 +1,4 @@
-import { recoverOrcadManagedTunnelsAfterHostResume } from '../../managed-server/lifecycle/orcad-managed-tunnel'
+import { recoverLoomdManagedTunnelsAfterHostResume } from '../../managed-server/lifecycle/loomd-managed-tunnel'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'
@@ -21,12 +21,12 @@ export function retrySshConnectionsAfterNetworkReturn(): void {
     return
   }
   // Probe transports that still appear connected after wake; keepalive may not detect them yet.
-  void recoverOrcadManagedTunnelsAfterHostResume(getUserDataPath(), {
+  void recoverLoomdManagedTunnelsAfterHostResume(getUserDataPath(), {
     attempts: RESUME_PROBE_ATTEMPTS,
     timeoutMs: RESUME_PROBE_TIMEOUT_MS
   }).catch((err) => {
     console.warn(
-      `[ssh] Failed to recover a managed Orca tunnel after system resume: ${errorMessage(err)}`
+      `[ssh] Failed to recover a managed Loom tunnel after system resume: ${errorMessage(err)}`
     )
   })
 }

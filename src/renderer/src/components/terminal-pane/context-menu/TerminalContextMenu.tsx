@@ -41,7 +41,7 @@ import type { TerminalQuickCommandMenuHost } from '@/lib/terminal/quick-commands
 import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCommandsSubmenu'
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
-import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
+import { CopyLoomIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyLoomSessionIdMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -91,7 +91,7 @@ type TerminalContextMenuProps = {
   onCopyPaneId: () => void
   canCopyAgentSessionId: boolean
   onCopyAgentSessionId: () => void
-  /** Copies `orca_session_id:<id>` from the pane's host; absent where the menu has no agent. */
+  /** Copies `loom_session_id:<id>` from the pane's host; absent where the menu has no agent. */
   agentIdCopy?: TerminalPaneAgentIdCopy
   onRestoreTerminalFocus: () => void
 }
@@ -339,25 +339,25 @@ function TerminalContextMenuItems({
         </DropdownMenuItem>
       ) : null}
       {agentIdCopy ? (
-        <CopyOrcaIdMenuItem
-          resolveOrcaSessionId={agentIdCopy.resolve}
+        <CopyLoomIdMenuItem
+          resolveLoomSessionId={agentIdCopy.resolve}
           onSettled={agentIdCopy.focusPane}
           copy={{
             label: t(
-              'components.terminalPane.TerminalContextMenu.copyOrcaSessionId',
-              'Copy Orca Session ID'
+              'components.terminalPane.TerminalContextMenu.copyLoomSessionId',
+              'Copy Loom Session ID'
             ),
             tooltip: t(
-              'components.terminalPane.TerminalContextMenu.orcaSessionIdTooltip',
-              "Orca's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca."
+              'components.terminalPane.TerminalContextMenu.loomSessionIdTooltip',
+              "Loom's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Loom."
             ),
             copied: t(
-              'components.terminalPane.TerminalContextMenu.orcaSessionIdCopied',
-              'Orca session ID copied'
+              'components.terminalPane.TerminalContextMenu.loomSessionIdCopied',
+              'Loom session ID copied'
             ),
             failed: t(
-              'components.terminalPane.TerminalContextMenu.orcaSessionIdCopyFailed',
-              'Unable to copy Orca session ID'
+              'components.terminalPane.TerminalContextMenu.loomSessionIdCopyFailed',
+              'Unable to copy Loom session ID'
             )
           }}
         />

@@ -18,11 +18,11 @@ import { openDirectorySync } from '../../../../shared/open-directory'
 // Sync calls on purpose: this file runs only on its worker thread, and per-file async stats would
 // cost ~50x more and occupy the libuv pool Electron main shares.
 
-// `.orca-legacy-copy.<attempt>`: an old session copy's own bytes, kept once its name points at the source.
-const ROLLOUT_FILE = /^rollout-.*\.jsonl(?:\.zst|\.orca-legacy-copy\.\d+)?$/
-// Live, archived, twins set aside when history was shared, and `<folder>[.<ms>].orca-profile-merge` conflicts.
-const HISTORY_FOLDERS = ['sessions', 'archived_sessions', '.orca-set-aside-rollouts']
-const MERGE_PENDING_FOLDER = /\.orca-profile-merge$/
+// `.loom-legacy-copy.<attempt>`: an old session copy's own bytes, kept once its name points at the source.
+const ROLLOUT_FILE = /^rollout-.*\.jsonl(?:\.zst|\.loom-legacy-copy\.\d+)?$/
+// Live, archived, twins set aside when history was shared, and `<folder>[.<ms>].loom-profile-merge` conflicts.
+const HISTORY_FOLDERS = ['sessions', 'archived_sessions', '.loom-set-aside-rollouts']
+const MERGE_PENDING_FOLDER = /\.loom-profile-merge$/
 
 type Walk = { usage: CodexHistoryDiskUsage; entries: number; maxEntries: number; deadline: number }
 
@@ -209,7 +209,7 @@ export function measureCodexHistoryDiskUsage(
 // Imported without a parent port only by its test.
 const port = parentPort
 if (port) {
-  installWorkerSendLedger('orca-codex-history-disk-usage')
+  installWorkerSendLedger('loom-codex-history-disk-usage')
   port.on('message', (request: CodexHistoryDiskUsageWorkerRequest) => {
     let response: CodexHistoryDiskUsageWorkerResponse
     try {

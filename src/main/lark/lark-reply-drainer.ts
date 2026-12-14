@@ -1,4 +1,4 @@
-// Drains filled Feishu/Lark rows from Orca's shared journal reply outbox with bounded backoff retry.
+// Drains filled Feishu/Lark rows from Loom's shared journal reply outbox with bounded backoff retry.
 import type { JournalConnectorReplyRow } from '../../shared/agent-session/journal/journal-connector-reply'
 import { outcomeSentence } from '../connector-cloud/connector-reply-outcome-sentence'
 import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
@@ -164,7 +164,7 @@ export class LarkReplyDrainer {
       return
     }
     const markdown =
-      outcome === 'answered' && prose ? prose : outcomeSentence(outcome, 'Orca', toolsRan)
+      outcome === 'answered' && prose ? prose : outcomeSentence(outcome, 'Loom', toolsRan)
     const footerText =
       outcome === 'answered' && tookMs !== undefined
         ? `${target.botName} · Took ${Math.max(1, Math.round(tookMs / 1_000))}s`

@@ -17,7 +17,7 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import { status } from '@/components/sidebar/worktree-list/listing/host-status-test-fixtures'
 import { EMULATOR_SHARED_WORKSPACE_STREAM_CAPABILITY } from '../../../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/loom-profiles/constants'
 import TabBar from './TabBar'
 
 const SHARED_ENVIRONMENT = 'shared-ivy'
@@ -234,9 +234,9 @@ async function openMenu(
   }
 }
 
-const OWNER_ROW = ['terminal', 'browser', 'markdown', 'open-markdown', 'mobile-emulator']
+const OWNER_ROW = ['terminal', 'browser', 'markdown', 'open-markdown']
 
-it('offers a teammate the owner’s terminal, browser, markdown and emulator, run as the owner’s are', async () => {
+it('offers a teammate the owner’s terminal, browser, and markdown, run as the owner’s are', async () => {
   const menu = await openMenu(toRuntimeExecutionHostId(SHARED_ENVIRONMENT))
   expect(menu.rowIds).toEqual(OWNER_ROW)
   await menu.click('terminal')
@@ -247,8 +247,6 @@ it('offers a teammate the owner’s terminal, browser, markdown and emulator, ru
   expect(menu.onNewFileTab).toHaveBeenCalledTimes(1)
   await menu.click('open-markdown')
   expect(menu.onOpenFileTab).toHaveBeenCalledTimes(1)
-  await menu.click('mobile-emulator')
-  expect(menu.onNewSimulatorTab).toHaveBeenCalledTimes(1)
 })
 
 it('offers no emulator on a shared workspace whose host cannot stream it to a collaborator', async () => {

@@ -58,8 +58,8 @@ function addLedgerRecognizedHashes(
   }
 }
 
-/** Read Codex's recorded hashes only for matching Orca hook signatures. */
-export function readLedgerOrcaHashes(
+/** Read Codex's recorded hashes only for matching Loom hook signatures. */
+export function readLedgerLoomHashes(
   runtimeHomePath: string,
   command: string,
   timeoutSec: number

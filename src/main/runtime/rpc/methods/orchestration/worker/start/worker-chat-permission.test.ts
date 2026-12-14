@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
 import type { AgentChatPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { codexStructuredPermissionPolicy } from '../../../../../../../shared/agent-launch/permissions/codex-permission-policy'
-import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatLoomSessionAddress } from '../../../../../../../shared/agent-session/identity/loom-session-address'
+import { testLoomSessionId } from '../../../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
 import { refuse } from '../../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionConversationView } from '../../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import {
@@ -25,12 +25,12 @@ import { planWorkerFollowUp, startWorkerFollowUp } from '../../messaging/worker-
 import { createWorkerReleaseFixture, isStartReceipt } from '../release/worker-release.test-fixture'
 import { startWorker } from '../worker-start-method'
 
-const SESSION = testOrcaSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
-const ADDRESS = formatOrcaSessionAddress(SESSION)
+const SESSION = testLoomSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
+const ADDRESS = formatLoomSessionAddress(SESSION)
 const WORKSPACE = 'repo::worktree'
 const TEAMMATE: BotRequestAsker = {
   kind: 'person',
-  source: 'orca',
+  source: 'loom',
   userId: 'acct-teammate-1',
   name: 'Teammate',
   workspaceId: null,
@@ -207,14 +207,14 @@ it.each<Case>([
     switchAfterStart: true
   },
   {
-    name: 'a paired Orca outside a chat lineage',
+    name: 'a paired Loom outside a chat lineage',
     worker: 'codex',
     global: 'full-access',
     expected: 'full-access',
     caller: 'peer'
   },
   {
-    name: "a paired Orca's chat-lineage start from a saved full-access chat",
+    name: "a paired Loom's chat-lineage start from a saved full-access chat",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -222,7 +222,7 @@ it.each<Case>([
     caller: 'peer-lineage'
   },
   {
-    name: "a paired Orca's chat-lineage start under global Ask",
+    name: "a paired Loom's chat-lineage start under global Ask",
     saved: 'full-access',
     worker: 'codex',
     global: 'ask',
@@ -230,7 +230,7 @@ it.each<Case>([
     caller: 'peer-lineage'
   },
   {
-    name: "a paired Orca's retry of a chat-lineage worker without the lineage claim",
+    name: "a paired Loom's retry of a chat-lineage worker without the lineage claim",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -238,7 +238,7 @@ it.each<Case>([
     caller: 'peer-retry'
   },
   {
-    name: "a paired Orca's follow-up of a chat-lineage worker without the lineage claim",
+    name: "a paired Loom's follow-up of a chat-lineage worker without the lineage claim",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -293,7 +293,7 @@ it.each<Case>([
     address: ADDRESS,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: SESSION,
+    loomSessionId: SESSION,
     sessionId: SESSION,
     workspaceId: WORKSPACE
   }
@@ -363,7 +363,7 @@ it.each<Case>([
   const from = peer?.address ?? (scenario.caller === 'terminal' ? 'term_coord' : ADDRESS)
   // Only the first start of a paired lineage carries its claim; a retry or follow-up does not.
   const claimed = peer && scenario.caller !== 'peer' ? { chatLineage: true as const } : {}
-  // A paired Orca has no workspace here to call current; it names one.
+  // A paired Loom has no workspace here to call current; it names one.
   const placed = peer ? { worktree: `id:${WORKSPACE}` } : {}
   try {
     const started = startWorker({ from, spec: 'Do work', agent, ...claimed, ...placed }, ctx)

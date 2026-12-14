@@ -1,5 +1,5 @@
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { LOOMD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/loomd-distribution/loomd-artifacts'
 import { isBunCompiledExecutable } from '../../shared/runtime/bun-compiled-executable'
 import {
   installSiblingDir,
@@ -36,15 +36,15 @@ type RawWindowsRegistryBinding = {
   getKey?: (root: number, path: string) => (WindowsNativeRegistryValue & { name: string })[] | null
 }
 
-/** The package's own wrapper, for the raw binding an orcad slot stages beside its entry. */
+/** The package's own wrapper, for the raw binding an loomd slot stages beside its entry. */
 export function wrapStagedWindowsRegistry(
   raw: RawWindowsRegistryBinding
 ): WindowsNativeRegistryModule {
   const getKey = raw.getKey
   if (typeof getKey !== 'function' || raw.contractVersion !== WINDOWS_REGISTRY_CONTRACT_VERSION) {
     // A stale binding returns null for unreadable keys, which readers would take as absent.
-    throw Object.assign(new Error(`Stale staged ${ORCAD_WINDOWS_REGISTRY_FILENAME}: rebuild it`), {
-      code: 'ERR_ORCA_STALE_NATIVE_ADDON'
+    throw Object.assign(new Error(`Stale staged ${LOOMD_WINDOWS_REGISTRY_FILENAME}: rebuild it`), {
+      code: 'ERR_LOOM_STALE_NATIVE_ADDON'
     })
   }
   return {
@@ -73,8 +73,8 @@ function isModuleNotFound(error: unknown): boolean {
 function loadStagedWindowsRegistry(): WindowsNativeRegistryModule | null {
   if (staged === undefined) {
     try {
-      // An orcad slot ships the binding beside its entry, and no node_modules/@orca package.
-      const path = join(installSiblingDir(__dirname), ORCAD_WINDOWS_REGISTRY_FILENAME)
+      // An loomd slot ships the binding beside its entry, and no node_modules/@loom package.
+      const path = join(installSiblingDir(__dirname), LOOMD_WINDOWS_REGISTRY_FILENAME)
       staged = { registry: wrapStagedWindowsRegistry(requireFromMain(path)) }
     } catch (error) {
       staged = isModuleNotFound(error) ? { registry: null } : { error }
@@ -130,7 +130,7 @@ export function trustedWindowsRegistryPackagePath(
       return resolved
     }
   }
-  throw new Error(`refusing @orca/windows-registry outside the app: ${resolved}`)
+  throw new Error(`refusing @loom/windows-registry outside the app: ${resolved}`)
 }
 
 let packaged: WindowsNativeRegistryModule | undefined
@@ -140,16 +140,16 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
   if (registry) {
     return registry
   }
-  // Orcad's Node bundles define this, and a compiled Bun exe is only ever a standalone orcad. A slot
+  // Loomd's Node bundles define this, and a compiled Bun exe is only ever a standalone loomd. A slot
   // always ships the binding, and a bare package lookup from it would walk up to a C:\node_modules
   // another local user can create.
-  if (process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' || isBunCompiledExecutable()) {
-    throw new Error(`This orcad slot is missing ${ORCAD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
+  if (process.env.LOOM_LOOMD_SLOT_BUNDLE === '1' || isBunCompiledExecutable()) {
+    throw new Error(`This loomd slot is missing ${LOOMD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
   }
   // Non-Windows installs omit this optional dependency; resolve it only when called.
   if (!packaged) {
     const path = trustedWindowsRegistryPackagePath(
-      requireFromMain.resolve('@orca/windows-registry'),
+      requireFromMain.resolve('@loom/windows-registry'),
       appRoots()
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the package's index.d.ts is this shape.

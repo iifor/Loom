@@ -1,7 +1,7 @@
 // Main's terminal surfaces one workspace at a time, kept while the records they come from are the same objects, so a
 // layout write re-projects only the workspaces it replaced (a partition reload keeps untouched workspaces' objects).
 
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { markImmutableSyncedTab } from '../identity/synced-tab-equality'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -85,7 +85,7 @@ export function projectWorkspaceSurfaces(
   workspace: WorkspaceLayout,
   generatedTitlesEnabled: boolean
 ): WorkspaceSurfaces {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { worktreeId: workspace.worktreeId, tabs: [], leaves: [], paneFacts: [] }
   }
   const paneFacts = collectWorkspacePaneFacts(workspace)
@@ -184,7 +184,7 @@ export class WorkspaceSurfaceCache {
     shareIndexByKey: Map<string, number>
     tabOwnerByTabId: Map<string, string>
   } | null {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return null
     }
     const servers = hostIds.flatMap((hostId, at) =>

@@ -19,7 +19,7 @@ import { readRebaseIndexObservation } from './rebase-index-observation'
 import { resolveGitDir } from '../resolve-git-dir'
 import { readRebaseDirIdentity } from './operation-run-identity'
 import { AUTOSTASH_REAPPLY_CONFLICT, detectConflictOperation } from './git-conflict-operation'
-import { takeOrcaRebaseProvenance } from './orca-rebase-provenance'
+import { takeLoomRebaseProvenance } from './loom-rebase-provenance'
 import { joinGitOutput, readGitErrorOutput } from './git-command-output'
 
 // Git's own words for a pick the resolution left empty (apply backend; merge backend in older Git).
@@ -82,14 +82,14 @@ async function continueRebaseUnlocked(
   if ((await detectConflictOperation(worktreePath, options)) !== 'rebase') {
     return { outcome: 'not_rebasing' }
   }
-  // Why: picks open the commit-message editor and Orca has no TTY; this keeps Git's prepared message.
+  // Why: picks open the commit-message editor and Loom has no TTY; this keeps Git's prepared message.
   const env: NodeJS.ProcessEnv = { ...process.env, GIT_EDITOR: 'true' }
   if (process.platform === 'win32') {
     addWslEnvKeys(env, ['GIT_EDITOR'])
   }
   const branch = await readRebasingBranch(worktreePath, options)
-  // Contract: the token is re-read under the worktree lock immediately before the spawn, so no Orca
-  // action can move the rebase in between. A Git process outside Orca acting inside that window is
+  // Contract: the token is re-read under the worktree lock immediately before the spawn, so no Loom
+  // action can move the rebase in between. A Git process outside Loom acting inside that window is
   // out of scope: Git has no compare-and-swap on rebase state.
   const before = await readRebaseStopToken(worktreePath, options)
   if (!expected || !sameStop(expected, before)) {
@@ -115,7 +115,7 @@ async function continueRebaseUnlocked(
     if (!exitedCleanly) {
       return { outcome: 'failed', message: output, branch }
     }
-    const integratedUpstreamOid = takeOrcaRebaseProvenance(worktreePath, branch, before.incarnation)
+    const integratedUpstreamOid = takeLoomRebaseProvenance(worktreePath, branch, before.incarnation)
     return {
       outcome: AUTOSTASH_REAPPLY_CONFLICT.test(output)
         ? 'completed_autostash_conflict'

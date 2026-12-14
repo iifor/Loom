@@ -1,4 +1,4 @@
-// How `orca gmail|calendar|contacts` print their answers: Orca's own lines plain, everything a
+// How `loom gmail|calendar|contacts` print their answers: Loom's own lines plain, everything a
 // sender, organizer or author wrote fenced as content, the content capped, and paging lines after it.
 import type {
   CalendarEventSummary,
@@ -99,7 +99,7 @@ export function eventLine(event: CalendarEventSummary, timeZone: string): string
   ].join(' · ')
 }
 
-/** Fenced content, cut at the cap with Orca's note outside the fence. */
+/** Fenced content, cut at the cap with Loom's note outside the fence. */
 function cappedUntrusted(label: string, text: string, hint: string): string {
   if (text.length <= TOOL_OUTPUT_MAX_CHARS) {
     return untrustedContent(label, text)
@@ -124,7 +124,7 @@ export function formatGmailSearch(view: GmailSearchView, query: string): string 
   )
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
   return [
-    `${view.threads.length} thread${view.threads.length === 1 ? '' : 's'} for ${view.account}${about}, times in ${zone}; \`orca gmail read <ref>\` opens one.`,
+    `${view.threads.length} thread${view.threads.length === 1 ? '' : 's'} for ${view.account}${about}, times in ${zone}; \`loom gmail read <ref>\` opens one.`,
     cappedUntrusted(
       'senders, subjects and snippets as the mail has them',
       lines.join('\n'),
@@ -132,7 +132,7 @@ export function formatGmailSearch(view: GmailSearchView, query: string): string 
     ),
     ...(view.nextPageToken
       ? [
-          `Next page: orca gmail search ${quoteCliCommandArgument(query)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
+          `Next page: loom gmail search ${quoteCliCommandArgument(query)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
         ]
       : [])
   ].join('\n')
@@ -149,7 +149,7 @@ export function formatGmailRead(view: GmailReadView, ref: string): string {
     ]
     const part = message.part
       ? [
-          `[Orca: characters ${message.part.from}–${message.part.to} of ${message.part.of} in this message]`
+          `[Loom: characters ${message.part.from}–${message.part.to} of ${message.part.of} in this message]`
         ]
       : []
     return [
@@ -157,7 +157,7 @@ export function formatGmailRead(view: GmailReadView, ref: string): string {
       ...part,
       ...message.attachments.map(
         (file) =>
-          `[Orca: attachment ${file.ref}: ${inlineUntrusted(file.name, 120)}${file.type ? `, ${file.type}` : ''}${file.size === undefined ? '' : `, ${formatFileSize(file.size)}`}; --download ${file.ref} saves it]`
+          `[Loom: attachment ${file.ref}: ${inlineUntrusted(file.name, 120)}${file.type ? `, ${file.type}` : ''}${file.size === undefined ? '' : `, ${formatFileSize(file.size)}`}; --download ${file.ref} saves it]`
       )
     ].join('\n')
   })
@@ -167,7 +167,7 @@ export function formatGmailRead(view: GmailReadView, ref: string): string {
     ...messages,
     ...(view.nextOffset !== undefined
       ? [
-          `More: orca gmail read ${quoteCliCommandArgument(ref)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+          `More: loom gmail read ${quoteCliCommandArgument(ref)} --offset ${view.nextOffset}${accountFlag(view.account)}`
         ]
       : [])
   ].join('\n')
@@ -190,10 +190,10 @@ export function formatCalendarList(view: CalendarListView): string {
       view.events.map((event) => eventLine(event, view.timeZone)).join('\n'),
       'Pick a shorter window with --from/--to.'
     ),
-    '`orca calendar get <ref>` shows one in full.',
+    '`loom calendar get <ref>` shows one in full.',
     ...(view.nextPageToken
       ? [
-          `Next page: orca calendar list --calendar ${quoteCliCommandArgument(view.calendar.id)} --from ${quoteCliCommandArgument(view.from)} --to ${quoteCliCommandArgument(view.to)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
+          `Next page: loom calendar list --calendar ${quoteCliCommandArgument(view.calendar.id)} --from ${quoteCliCommandArgument(view.from)} --to ${quoteCliCommandArgument(view.to)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
         ]
       : [])
   ].join('\n')
@@ -246,7 +246,7 @@ export function formatCalendars(view: CalendarsView): string {
 export function formatContacts(view: ContactsFindView): string {
   const skipped = view.skipped.map(
     (entry) =>
-      `[Orca: ${SOURCE_NAMES[entry.source]} not searched: ${inlineUntrusted(entry.reason)}]`
+      `[Loom: ${SOURCE_NAMES[entry.source]} not searched: ${inlineUntrusted(entry.reason)}]`
   )
   if (view.people.length === 0) {
     return [`Nobody named ${JSON.stringify(view.query)} for ${view.account}.`, ...skipped].join(

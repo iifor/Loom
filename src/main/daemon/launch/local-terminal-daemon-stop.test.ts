@@ -25,7 +25,7 @@ vi.mock('../executable-host/macos/macos-daemon-job-state', () => ({
 }))
 
 describe('local-terminal-daemon-stop', () => {
-  const userDataPath = '/tmp/orca-profile'
+  const userDataPath = '/tmp/loom-profile'
   const primaryDir = daemonRuntimeDirFor(userDataPath)
   const relayDir = relayRuntimeDirFor(primaryDir)
 
@@ -63,7 +63,7 @@ describe('local-terminal-daemon-stop', () => {
       return { cleaned: true, killedCount: 0 }
     })
     listMacRelayDaemonJobLabels.mockResolvedValue([
-      `com.stablyai.orca.terminal.0123456789abcdef.v${PROTOCOL_VERSION}.relay`
+      `com.stablyai.loom.terminal.0123456789abcdef.v${PROTOCOL_VERSION}.relay`
     ])
 
     const { stopLocalTerminalDaemons } = await import('./local-terminal-daemon-stop')

@@ -12,11 +12,11 @@ import {
   type WorkerStartSelectorLabel
 } from '../worker-start-selector-refusal'
 import type { WorkerStartInput } from '../worker-start-input'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../../../loom-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 
 export async function probeWorkerOpenCodeModelLaunchSupport(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   params: { agent?: string; model?: string },
   target: { worktree?: string }
 ): Promise<boolean> {
@@ -33,7 +33,7 @@ export async function resolveLocalWorkerStartLaunch(args: {
   createsWorktree: boolean
   existingWorktree: string
   targetLabel: WorkerStartSelectorLabel
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   resolveTarget: () => Promise<{ repo?: string; worktree?: string }>
 }) {
   const { createsWorktree, existingWorktree, targetLabel, runtime, resolveTarget } = args

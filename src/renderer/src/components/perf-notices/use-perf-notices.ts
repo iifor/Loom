@@ -9,16 +9,16 @@ import {
 } from '@/attention/agent-auto-ack-presence'
 import { isResourceManagerOpen } from '../status-bar/resources/resource-manager-open-request'
 import {
-  isOrcaChatHistoryNoticeEligible,
+  isLoomChatHistoryNoticeEligible,
   isPerfNoticeOff,
   type PerfNoticeId
 } from '../../../../shared/perf-notices/perf-notice-settings'
 import { canShowPerfNotice } from './perf-notice-ledger'
 import { isDiskAlmostFull } from '../../../../shared/diagnostics/perf-notice-signals'
 import {
-  ORCA_CHAT_HISTORY_NOTICE_BYTES,
-  type OrcaChatHistoryDiskUsage
-} from '../../../../shared/workspace-cleanup/orca-chat-history-disk-usage'
+  LOOM_CHAT_HISTORY_NOTICE_BYTES,
+  type LoomChatHistoryDiskUsage
+} from '../../../../shared/workspace-cleanup/loom-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
 
@@ -41,8 +41,8 @@ function stillApplies(notice: PerfNotice): boolean {
   if (notice.id === 'hidden-browser-tabs') {
     return settings?.browserGuestWorktreeRetentionBudget === false
   }
-  if (notice.id === 'orca-chat-history') {
-    return isOrcaChatHistoryNoticeEligible(settings)
+  if (notice.id === 'loom-chat-history') {
+    return isLoomChatHistoryNoticeEligible(settings)
   }
   return true
 }
@@ -83,9 +83,9 @@ async function nextNotice(
     }
   }
   if (
-    !isOrcaChatHistoryNoticeEligible(useAppStore.getState().settings) ||
+    !isLoomChatHistoryNoticeEligible(useAppStore.getState().settings) ||
     now - tracking.chatHistoryCheckedAt < CHAT_HISTORY_RECHECK_MS ||
-    !mayShow('orca-chat-history', now)
+    !mayShow('loom-chat-history', now)
   ) {
     return null
   }
@@ -95,9 +95,9 @@ async function nextNotice(
     timeoutId = setTimeout(() => resolve(null), CHAT_HISTORY_TIMEOUT_MS)
   })
   const usage = await Promise.race([
-    callRuntimeRpc<OrcaChatHistoryDiskUsage>(
+    callRuntimeRpc<LoomChatHistoryDiskUsage>(
       runtimeTargetForOwnerEnvironment(null),
-      'workspaceCleanup.orcaChatHistoryDiskUsage',
+      'workspaceCleanup.loomChatHistoryDiskUsage',
       undefined,
       { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
     ),
@@ -107,9 +107,9 @@ async function nextNotice(
       clearTimeout(timeoutId)
     }
   })
-  return blocked() || !usage || usage.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES
+  return blocked() || !usage || usage.bytes < LOOM_CHAT_HISTORY_NOTICE_BYTES
     ? null
-    : { id: 'orca-chat-history', bytes: usage.bytes }
+    : { id: 'loom-chat-history', bytes: usage.bytes }
 }
 
 /** One read at a time, only while this window is focused and the user is present (shared presence

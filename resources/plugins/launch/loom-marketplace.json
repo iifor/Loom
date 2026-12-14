@@ -1,0 +1,16 @@
+{
+  "name": "Loom Official Plugins",
+  "owner": "stablyai",
+  "plugins": [
+    {
+      "id": "stablyai.loom-multipass-recipes",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/stablyai/loom-multipass-recipes.git",
+        "ref": "v1.0.0"
+      },
+      "description": "A reviewed starter lifecycle for disposable Multipass workspaces.",
+      "categories": ["vm-recipes", "official"]
+    }
+  ]
+}

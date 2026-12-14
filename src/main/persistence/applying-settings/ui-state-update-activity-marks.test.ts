@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
+import { getDefaultPersistedState } from '../../../shared/loom-profiles/constants'
 import { ActivityMarkRegistry } from '../../runtime/client/activity-marks/activity-mark-registry'
 import { updatePersistedUI } from './ui-state-update'
 

@@ -8,7 +8,7 @@ import {
 } from './terminal-launch-result'
 import { revealCreatedTerminal } from './terminal-create-reveal'
 import type { PaneSpawnOperation } from '../../../ipc/pty/pane/pane-spawn-operation'
-import { OrcaRuntimeWithTerminalCreateDeduplication } from './terminal-create-deduplication'
+import { LoomRuntimeWithTerminalCreateDeduplication } from './terminal-create-deduplication'
 import { type PaneStartArgsOf, spawnInAdmittedPane } from './runtime-pane-admission'
 import type { TerminalCreateOptions } from './terminal-create-options'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
@@ -26,7 +26,7 @@ import type { RuntimePtyController } from '../lifecycle/runtime-pty-controller-c
 import { SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
 import { mergeTerminalEnvDeletionKeys } from './runtime-agent-launch-resolution'
 import { terminalSpawnOptions } from './terminal-spawn-options'
-import { createDesktopTerminal } from './orca-runtime-create-terminal-desktop'
+import { createDesktopTerminal } from './loom-runtime-create-terminal-desktop'
 import { terminalCreateTeamAllocation } from './terminal-create-team-allocation'
 import { createIdempotentCallback } from './pty-spawn-commit-callback'
 import {
@@ -36,10 +36,10 @@ import {
 import { agentLaunchTokenFor, withAgentLaunchToken } from '../../../agent-launch/agent-launch-token'
 import { seedPtyLaunchTitle } from './pty-launch-title'
 import { migratedPaneRestoreHint } from '../recovery/migrated-pane-restore-cwd'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import * as dependenciesOwner1 from '../../../../shared/workspace-layout/stable-pane-id'
 
-export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTerminalCreateDeduplication {
+export abstract class LoomRuntimeWithCreateTerminal extends LoomRuntimeWithTerminalCreateDeduplication {
   protected abstract paneStartStatusArgs: PaneStartArgsOf
 
   async createTerminal(
@@ -85,7 +85,7 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
       let { tabId, leafId, paneKey } = allocateTerminalPaneIdentity(launchOpts)
       let preAllocatedHandle =
         launchOpts.preAllocatedHandle ??
-        (ORCA_LAYOUT_OWNER_IS_MAIN
+        (LOOM_LAYOUT_OWNER_IS_MAIN
           ? this.handleForPaneSpawn(paneKey)
           : this.createPreAllocatedTerminalHandle())
       const hint = migratedPaneRestoreHint(this.store, workspace, paneKey)

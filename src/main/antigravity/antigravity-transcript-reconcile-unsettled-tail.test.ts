@@ -283,7 +283,7 @@ it('preserves a failed final native turn with empty assistant text on assistant 
     turnIndex: 1
   })
   const failedUser = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'msg-failed' },
+    { provider: 'loom', clientMessageId: 'msg-failed' },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Apply migration' }] },
     { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
@@ -365,7 +365,7 @@ it('preserves a failed final native turn with empty assistant text on assistant 
   const cursorBefore = live.cursor()
   await live.close()
 
-  // Transcript recorded a reply for the failed turn while Orca recorded none -> strict no-op.
+  // Transcript recorded a reply for the failed turn while Loom recorded none -> strict no-op.
   await harness.writeTranscript(
     [
       agyUserLine(0, 'Check health', 1),
@@ -478,7 +478,7 @@ it.each([
     turnIndex: 1
   })
   const steer = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'steer' },
+    { provider: 'loom', clientMessageId: 'steer' },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Try again' }] },
     { fence: 1, turnScope: { kind: 'turn', turnItemId: running.turnItem.itemId } }
   )

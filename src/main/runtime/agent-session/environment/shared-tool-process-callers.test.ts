@@ -4,13 +4,13 @@ import { pinProviderRelayFront } from '../../../provider-relay/provider-relay-fr
 
 const SEALED = {
   PATH: '/usr/bin',
-  ORCA_AGENT_SESSION_ID: 'chat-a',
-  ORCA_TERMINAL_HANDLE: 'structworker_a',
-  ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret',
-  ORCA_STRUCTURED_SESSION: '1',
-  ORCA_USER_DATA_PATH: '/orca-data',
-  ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
-  ORCA_ENVIRONMENT: ''
+  LOOM_AGENT_SESSION_ID: 'chat-a',
+  LOOM_TERMINAL_HANDLE: 'structworker_a',
+  LOOM_BOT_TOOLS_TOKEN: 'bot-a-secret',
+  LOOM_STRUCTURED_SESSION: '1',
+  LOOM_USER_DATA_PATH: '/loom-data',
+  LOOM_CLI_COMMAND: '/loom-data/cli/bin/loom',
+  LOOM_ENVIRONMENT: ''
 }
 
 function launched(sealed = SEALED) {
@@ -39,21 +39,21 @@ describe('SharedToolProcessSession', () => {
     const tools = writes[0]
     // The shared process's own copy of any chat's identity is unset, and none reaches it.
     expect(tools).toMatchObject({
-      ORCA_AGENT_SESSION_ID: null,
-      ORCA_TERMINAL_HANDLE: null,
-      ORCA_BOT_TOOLS_TOKEN: null,
-      ORCA_STRUCTURED_SESSION: '1',
-      ORCA_USER_DATA_PATH: '/orca-data',
-      ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
-      ORCA_ENVIRONMENT: ''
+      LOOM_AGENT_SESSION_ID: null,
+      LOOM_TERMINAL_HANDLE: null,
+      LOOM_BOT_TOOLS_TOKEN: null,
+      LOOM_STRUCTURED_SESSION: '1',
+      LOOM_USER_DATA_PATH: '/loom-data',
+      LOOM_CLI_COMMAND: '/loom-data/cli/bin/loom',
+      LOOM_ENVIRONMENT: ''
     })
     expect(Object.values(tools)).not.toContain('bot-a-secret')
     expect(tools.PATH).toBeUndefined()
-    const token = tools.ORCA_AGENT_SESSION_TOOL_TOKEN!
+    const token = tools.LOOM_AGENT_SESSION_TOOL_TOKEN!
     expect(sharedToolProcessCaller(token)).toEqual({
-      ORCA_AGENT_SESSION_ID: 'chat-a',
-      ORCA_TERMINAL_HANDLE: 'structworker_a',
-      ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret'
+      LOOM_AGENT_SESSION_ID: 'chat-a',
+      LOOM_TERMINAL_HANDLE: 'structworker_a',
+      LOOM_BOT_TOOLS_TOKEN: 'bot-a-secret'
     })
     expect(sharedToolProcessCaller(`${token}x`)).toBeNull()
 
@@ -73,8 +73,8 @@ describe('SharedToolProcessSession', () => {
   })
 
   it('keeps an earlier overlapping launch caller until that launch ends', async () => {
-    const firstSealed = { ...SEALED, ORCA_AGENT_SESSION_SPAWN_TOKEN: 'spawn-1' }
-    const secondSealed = { ...SEALED, ORCA_AGENT_SESSION_SPAWN_TOKEN: 'spawn-2' }
+    const firstSealed = { ...SEALED, LOOM_AGENT_SESSION_SPAWN_TOKEN: 'spawn-1' }
+    const secondSealed = { ...SEALED, LOOM_AGENT_SESSION_SPAWN_TOKEN: 'spawn-2' }
     const first = launched(firstSealed)
     const second = launched(secondSealed)
     await first.session.publishFor({ link: { handle: { nativeId: 'first' } } })
@@ -85,9 +85,9 @@ describe('SharedToolProcessSession', () => {
     pinProviderRelayFront({ chatKey: 'chat-a', spawnToken: 'spawn-2' }, 'daemon-b')
     expect(second.session.keepWith('chat-a', 'owner')).toBe(true)
     second.session.started()
-    const firstToken = first.writes[0].ORCA_AGENT_SESSION_TOOL_TOKEN!
+    const firstToken = first.writes[0].LOOM_AGENT_SESSION_TOOL_TOKEN!
     expect(sharedToolProcessCaller(firstToken)).toMatchObject({
-      ORCA_AGENT_SESSION_ID: 'chat-a'
+      LOOM_AGENT_SESSION_ID: 'chat-a'
     })
     first.session.end()
     expect(sharedToolProcessCaller(firstToken)).toBeNull()

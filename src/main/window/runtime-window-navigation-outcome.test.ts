@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { setRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import { partialRuntimeStore } from '../runtime/construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { LoomRuntimeService } from '../runtime/loom-runtime'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import { TERMINAL_LIFECYCLE_METHODS } from '../runtime/rpc/methods/terminal/terminal-lifecycle-methods'
 import { WORKTREE_METHODS } from '../runtime/rpc/methods/workspaces/worktree'
@@ -21,8 +21,8 @@ const WINDOW_ID = 7
 const LEAF = { tabId: 'tab', worktreeId: WORKTREE_ID, leafId: 'leaf' }
 const openWindows: EventEmitter[] = []
 
-function navigationRuntime(): OrcaRuntimeService {
-  const runtime = new OrcaRuntimeService(
+function navigationRuntime(): LoomRuntimeService {
+  const runtime = new LoomRuntimeService(
     partialRuntimeStore({
       getRepos: () => [REPO],
       getRepo: (id) => (id === REPO.id ? REPO : undefined)
@@ -41,7 +41,7 @@ function navigationRuntime(): OrcaRuntimeService {
 }
 
 /** A window whose renderer frame accepts sends until `gone` is set. */
-function openWindow(runtime: OrcaRuntimeService) {
+function openWindow(runtime: LoomRuntimeService) {
   const state = { gone: false }
   const webContents = Object.assign(new EventEmitter(), {
     isDestroyed: () => false,
@@ -66,7 +66,7 @@ function openWindow(runtime: OrcaRuntimeService) {
   return state
 }
 
-function call(runtime: OrcaRuntimeService, method: string, params: Record<string, unknown>) {
+function call(runtime: LoomRuntimeService, method: string, params: Record<string, unknown>) {
   return new RpcDispatcher({
     runtime,
     methods: [...WORKTREE_METHODS, ...TERMINAL_LIFECYCLE_METHODS]
@@ -75,9 +75,9 @@ function call(runtime: OrcaRuntimeService, method: string, params: Record<string
     .then((response) => (response.ok ? response.result : response.error))
 }
 
-const activate = (runtime: OrcaRuntimeService) =>
+const activate = (runtime: LoomRuntimeService) =>
   call(runtime, 'worktree.activate', { worktree: `id:${WORKTREE_ID}`, navigation: 'host' })
-const focus = (runtime: OrcaRuntimeService) =>
+const focus = (runtime: LoomRuntimeService) =>
   call(runtime, 'terminal.focus', { terminal: 'term_scan', navigation: 'host' })
 
 beforeEach(() => {

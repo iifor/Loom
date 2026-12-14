@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { useOrcaCloudSignedOut } from '../orca-cloud-signed-out'
+import { useLoomCloudSignedOut } from '../loom-cloud-signed-out'
 import { botShareFlagPage } from './bot-share-flags'
 import {
   botShareFlagSpot,
@@ -41,7 +41,7 @@ export function BotShareFlow({
   shareId,
   ...props
 }: BotShareFlowProps & { link?: BotShareLink | null; shareId?: string }): React.JSX.Element {
-  const signedOut = useOrcaCloudSignedOut()
+  const signedOut = useLoomCloudSignedOut()
   const linkState = useBotShareLink(props.bot, link, signedOut, shareId)
   return <BotSharePreview {...props} linkState={linkState} />
 }
@@ -122,7 +122,7 @@ function ShareBody({
       if (openBotHomeFileAtLine(bot, spot.homePath, spot.flag.line)) {
         onClose()
       } else {
-        toast.error(t('bots.share.openFailed', 'Orca could not open this file.'))
+        toast.error(t('bots.share.openFailed', 'Loom could not open this file.'))
       }
     }
   }

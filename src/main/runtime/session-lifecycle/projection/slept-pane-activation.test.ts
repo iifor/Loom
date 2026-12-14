@@ -3,13 +3,13 @@ import type { SleepingAgentSessionRecord } from '../../../../shared/agent-sessio
 import {
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../../terminal/layout/orca-runtime-layout-owner-start-fixture'
+} from '../../terminal/layout/loom-runtime-layout-owner-start-fixture'
 import { committingSpawn } from '../../terminal/layout/bind-first-pane.test-fixture'
 import { sleptPaneAwaitsWake } from './slept-workspace-wake'
 
 const layoutOwner = vi.hoisted(() => ({ isMain: true }))
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  get ORCA_LAYOUT_OWNER_IS_MAIN() {
+  get LOOM_LAYOUT_OWNER_IS_MAIN() {
     return layoutOwner.isMain
   }
 }))
@@ -206,7 +206,7 @@ describe('tab activation with layout-owner switch off restores 1.4.287 behaviour
     expect((await server.runtime.listMobileSessionTabs(`id:${WORKTREE_ID}`)).tabs).toHaveLength(0)
   })
 
-  it('gates sleptPaneAwaitsWake behind ORCA_LAYOUT_OWNER_IS_MAIN', async () => {
+  it('gates sleptPaneAwaitsWake behind LOOM_LAYOUT_OWNER_IS_MAIN', async () => {
     const server = await headlessServerWithOnePane()
     const { paneKey, tabId } = server.created
     const leafId = paneKey.slice(tabId.length + 1)

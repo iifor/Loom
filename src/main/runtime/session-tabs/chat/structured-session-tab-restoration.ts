@@ -8,12 +8,12 @@ import {
   projectVisibleStructuredSessionTabsBatch,
   type VisibleStructuredSessionRow
 } from './structured-session-recovery-tab-projection'
-import { OrcaRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
+import { LoomRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { restoredChatTabChanges } from './restored-chat-tab-changes'
 import type { PersonChatTabPublication } from '../person/person-session-tab-writes'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimeRepoSearchRefs } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { RepoSearchRefSelectorForm } from '../../../git/refs/resolution/legacy-ref-selectors'
 import { REPO_SEARCH_REFS_DEFAULT_LIMIT as DEFAULT_REPO_SEARCH_REFS_LIMIT } from '../../../../shared/git/refs/repo-search-limits'
@@ -39,10 +39,10 @@ import { isReopenedChatTabId } from '../../../../shared/agent-session/view/struc
 import { windowOwns } from '../person/person-workspace-target'
 
 export type AgentLaunchScope = Parameters<
-  OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce['getAgentLaunchPlatformForWorkspace']
+  LoomRuntimeWithRestoreStructuredAgentSessionTabsOnce['getAgentLaunchPlatformForWorkspace']
 >[0]
 
-export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce extends OrcaRuntimeWithGetStructuredAgentSessionCreateSupport {
+export abstract class LoomRuntimeWithRestoreStructuredAgentSessionTabsOnce extends LoomRuntimeWithGetStructuredAgentSessionCreateSupport {
   protected abstract notifyMobileSessionTabSnapshots(): void
   protected abstract emitChangedMobileSessionTabWorktrees(
     worktreeIds: Iterable<string>,
@@ -110,7 +110,7 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
 
   private projectVisibleSessionRows(rows: Iterable<VisibleStructuredSessionRow>, repair = false) {
     return projectVisibleStructuredSessionTabsBatch(this, rows, {
-      readSavedOrder: ORCA_LAYOUT_OWNER_IS_MAIN || !this.hasAuthoritativeWindow(),
+      readSavedOrder: LOOM_LAYOUT_OWNER_IS_MAIN || !this.hasAuthoritativeWindow(),
       getLocalSession: () => this.store?.getWorkspaceSession?.(LOCAL_EXECUTION_HOST_ID),
       fallbackSavedOrder: (id) => this.savedStructuredSessionTabOrder(id),
       reopenClosedTabs: (ids) => this.clientSessionTabSelections.reopenManyForAllClients(ids),
@@ -158,10 +158,10 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
     let savedOrder: MainSessionTabRows | undefined
     // Window creates retain the window's own placement decision.
     if (
-      (ORCA_LAYOUT_OWNER_IS_MAIN ||
+      (LOOM_LAYOUT_OWNER_IS_MAIN ||
         !windowOwns(input.workspaceId) ||
         !this.hasAuthoritativeWindow()) &&
-      !(ORCA_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
+      !(LOOM_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
     ) {
       const saving = this.saveWindowlessAgentSessionTab(input.workspaceId, {
         ...input,
@@ -195,7 +195,7 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
       presentation: {
         raw: this.currentLocalStructuredSessionPresentation(input.sessionId),
         saved:
-          ORCA_LAYOUT_OWNER_IS_MAIN && input.placedByWindow
+          LOOM_LAYOUT_OWNER_IS_MAIN && input.placedByWindow
             ? []
             : [{ worktreeId: input.workspaceId, tabId }]
       }
@@ -208,10 +208,10 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
     const savedOrder =
       'savedOrder' in input
         ? input.savedOrder
-        : (ORCA_LAYOUT_OWNER_IS_MAIN ||
+        : (LOOM_LAYOUT_OWNER_IS_MAIN ||
               !windowOwns(input.workspaceId) ||
               !this.hasAuthoritativeWindow()) &&
-            !(ORCA_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
+            !(LOOM_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
           ? this.savedStructuredSessionTabOrder(input.workspaceId)
           : undefined
     projectStructuredSessionTab(this, { ...input, savedOrder }, (snapshot) =>

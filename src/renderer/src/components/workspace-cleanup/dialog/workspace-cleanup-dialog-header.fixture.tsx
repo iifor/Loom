@@ -133,14 +133,14 @@ function makeSeededCandidate(
   overrides: Partial<WorkspaceCleanupCandidate> = {}
 ): WorkspaceCleanupCandidate {
   return {
-    worktreeId: `orca::/Users/dev/code/orca/${name}`,
-    repoId: 'orca',
-    repoName: 'orca',
+    worktreeId: `loom::/Users/dev/code/loom/${name}`,
+    repoId: 'loom',
+    repoName: 'loom',
     connectionId: null,
     executionHostId: 'local',
     displayName: name,
     branch: name,
-    path: `/Users/dev/code/orca/${name}`,
+    path: `/Users/dev/code/loom/${name}`,
     reasons: [],
     blockers: [],
     lastActivityAt: NOW,
@@ -253,7 +253,7 @@ export const optionOneDialog = defineFixture({
 
 export const scanningSizes = defineFixture({
   width: 900,
-  render: () => <Top scanning query="orca" />
+  render: () => <Top scanning query="loom" />
 })
 
 export const sizesMeasured = defineFixture({ width: 900, render: () => <Top sizes={false} /> })

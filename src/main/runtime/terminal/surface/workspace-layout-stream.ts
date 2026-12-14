@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { afterRequestWrites } from '../../../persistence/request-write-scope'
 import { savedWorkspaceCatalog } from '../../../persistence/profile-save-domains'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { LoadedWorkspaceLayoutRead } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-types'
 import type { PublishedWorkspaceLayout } from '../../../../shared/workspace-layout/published-layout/workspace-layout-published'
 import type {
@@ -78,7 +78,7 @@ export class WorkspaceLayoutStream {
   /** Never reset: replies can retain positions across resubscriptions. */
   private seq = 0
   /** A different epoch tells readers they missed this process's frames. */
-  private readonly epoch = ORCA_LAYOUT_OWNER_IS_MAIN ? randomUUID() : undefined
+  private readonly epoch = LOOM_LAYOUT_OWNER_IS_MAIN ? randomUUID() : undefined
 
   constructor(
     private readonly deps: PaneStartStatuses.PaneFactSources & {
@@ -166,7 +166,7 @@ export class WorkspaceLayoutStream {
     request: () => Promise<T>
   ): Promise<T & { frameSeq: number }> {
     // Switch point: a window-owned build answers as before, without waiting on the request's writes.
-    const result = await (ORCA_LAYOUT_OWNER_IS_MAIN ? afterRequestWrites(request) : request())
+    const result = await (LOOM_LAYOUT_OWNER_IS_MAIN ? afterRequestWrites(request) : request())
     this.flush()
     if (this.projecting && !this.recheckAll) {
       notifyLayoutStreamState(this.shown, () => this.freshLayouts(), 'replyAfterCommit')
@@ -182,10 +182,10 @@ export class WorkspaceLayoutStream {
         this.markDirty(hostId, workspaces, refs)
       )
       // Switch point: a window-owned build publishes when the writes' task ends, as before.
-      const stopOperations = ORCA_LAYOUT_OWNER_IS_MAIN
+      const stopOperations = LOOM_LAYOUT_OWNER_IS_MAIN
         ? store?.onWorkspaceSessionOperationEnded?.(() => this.flush())
         : undefined
-      const stopState = ORCA_LAYOUT_OWNER_IS_MAIN
+      const stopState = LOOM_LAYOUT_OWNER_IS_MAIN
         ? store?.onStateWritten?.((domains) => {
             if (savedWorkspaceCatalog(domains)) {
               this.projection.invalidateRoutes()
@@ -292,7 +292,7 @@ export class WorkspaceLayoutStream {
       changedKeys: projected.changedKeys
     })
     // Switch point: a window-owned build sends each workspace whole, one frame each.
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN || !this.epoch) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN || !this.epoch) {
       this.deliverEach([
         ...removed.map((key): WorkspaceLayoutEvent => ({ type: 'removed', key })),
         ...[...changed].map(([key, { current }]): WorkspaceLayoutEvent => ({

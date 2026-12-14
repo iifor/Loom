@@ -226,7 +226,7 @@ export function applyWslMoveReleasedByUser(
     : keepingAnswer(record, state, now)
 }
 
-/** A user's decline or Not now is never pruned; a `stateLost` hold is Orca's guess, not theirs. */
+/** A user's decline or Not now is never pruned; a `stateLost` hold is Loom's guess, not theirs. */
 export function recordsUserChoice(record: WslMoveOrchestratorRecord): boolean {
   const { state } = record
   if (state.kind === 'parked' && state.stateLost === true) {

@@ -2,20 +2,20 @@ import { expect, test } from '@stablyai/playwright-test'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
 import {
   cliClient,
-  orcadNodeExecutable,
+  loomdNodeExecutable,
   startHeadlessOracleHost,
   type HeadlessHostKind
 } from './helpers/headless-layout-oracle-hosts'
 
 // What a desktop on the new layout path passes to every process it starts; an empty value is unset.
-const DESKTOP_ON_ENV = { ORCA_LAYOUT_OWNER: 'main', ORCA_LAYOUT_OWNER_RESOLVED: 'main' }
+const DESKTOP_ON_ENV = { LOOM_LAYOUT_OWNER: 'main', LOOM_LAYOUT_OWNER_RESOLVED: 'main' }
 
 async function advertisesLayoutIntents(
   kind: HeadlessHostKind,
   serverSetting: string
 ): Promise<boolean> {
   const host = await startHeadlessOracleHost(kind, {
-    extraEnv: { ...DESKTOP_ON_ENV, ORCA_SERVER_LAYOUT_OWNER: serverSetting }
+    extraEnv: { ...DESKTOP_ON_ENV, LOOM_SERVER_LAYOUT_OWNER: serverSetting }
   })
   try {
     const status = await cliClient(host).call<{ capabilities?: string[] }>('status.get')
@@ -27,11 +27,11 @@ async function advertisesLayoutIntents(
   }
 }
 
-for (const kind of ['orcad', 'electron'] as const) {
+for (const kind of ['loomd', 'electron'] as const) {
   test(`a desktop on the new layout path never flips the ${kind} server it starts`, async () => {
     test.skip(
-      kind === 'orcad' && !orcadNodeExecutable(),
-      'out/orcad is not built (pnpm build:orcad)'
+      kind === 'loomd' && !loomdNodeExecutable(),
+      'out/loomd is not built (pnpm build:loomd)'
     )
     test.setTimeout(240_000)
     expect(await advertisesLayoutIntents(kind, '')).toBe(false)

@@ -8,7 +8,7 @@ export {
 } from './runtime-environment-selection'
 import { randomUUID } from 'node:crypto'
 import { parsePairingCode } from '../pairing/pairing'
-import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../pairing/relay-pairing-offer'
 import { isProfileRuntimePublicKey } from './runtime-e2ee-keypair-file'
 import {
   createEnvironmentFromPairingOffer,
@@ -253,7 +253,7 @@ export function markEnvironmentUsed(
   }
   if (runtimeIdChanged || pairedDeviceIdChanged) {
     const current = resolveEnvironmentFromStore(readEnvironmentStore(userDataPath), environment.id)
-    // orcad mints a runtimeId per start; only a pending link must keep the runtime it verifies.
+    // loomd mints a runtimeId per start; only a pending link must keep the runtime it verifies.
     const intent = current.pendingSshAccessOperation
     if (intent?.operation === 'link' || (pairedDeviceIdChanged && (current.sshAccess || intent))) {
       throw new RuntimeEnvironmentStoreError(

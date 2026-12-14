@@ -1,5 +1,5 @@
 import {
-  OrcaRuntimeWithCreateMobileSessionTerminal,
+  LoomRuntimeWithCreateMobileSessionTerminal,
   type MobileTerminalCreateOptions,
   type OwnedMobileTerminalCreateOptions
 } from './mobile-terminal-create'
@@ -43,7 +43,7 @@ function resolveSavedChatForkAnchor(
   return group && tab ? { afterDesktopTabId: tab.id, targetGroupId: group.id } : {}
 }
 
-export abstract class OrcaRuntimeWithMobileChatForkCreate extends OrcaRuntimeWithCreateMobileSessionTerminal {
+export abstract class LoomRuntimeWithMobileChatForkCreate extends LoomRuntimeWithCreateMobileSessionTerminal {
   protected abstract captureReadyGraphEpoch(): number
   protected abstract assertStableReadyGraph(expectedGraphEpoch: number): void
   protected abstract createRuntimeOwnedMobileSessionTerminal(

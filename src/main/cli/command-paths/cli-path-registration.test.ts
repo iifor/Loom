@@ -7,22 +7,22 @@ import { CliInstaller } from '../cli-installer'
 
 describe('Windows CLI PATH registration with quoted entries', () => {
   it('recognizes, avoids duplicating, and removes quoted user PATH entries', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
+    const root = mkdtempSync(join(tmpdir(), 'loom-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'loom', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
-      writeFileSync(join(binDir, 'orca.exe'), 'stub')
+      writeFileSync(join(binDir, 'loom.exe'), 'stub')
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\loom\\resources\\bin\\";C:\\Tools`
       const written: string[] = []
       const installer = new CliInstaller({
         platform: 'win32',
         isPackaged: true,
         resourcesPath,
         userDataPath: join(root, 'userData'),
-        execPath: join(root, 'Orca.exe'),
+        execPath: join(root, 'Loom.exe'),
         appPath: root,
         homePath: root,
         localAppDataPath: localAppData,

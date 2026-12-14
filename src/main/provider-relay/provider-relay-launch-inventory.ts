@@ -124,7 +124,7 @@ export function keptProviderRelaySpawnToken(chatKey: string): string | null {
 }
 
 async function listOne(client: DaemonClient): Promise<boolean> {
-  // A newer Orca's daemon is asked only by the chats whose run names it, connecting it then.
+  // A newer Loom's daemon is asked only by the chats whose run names it, connecting it then.
   if (isNewerDaemonRelayClient(client) && !client.isConnected()) {
     return true
   }

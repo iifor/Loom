@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@loom/process-host'
 import { createHash, randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import net from 'node:net'
@@ -47,7 +47,7 @@ export function resolveDetachedRustPtyHostEndpoint(runtimeDir: string): RustPtyH
   if (process.platform === 'win32') {
     const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
     return {
-      socketPath: `\\\\.\\pipe\\orca-pty-host-v1-${suffix}`,
+      socketPath: `\\\\.\\pipe\\loom-pty-host-v1-${suffix}`,
       tokenPath: join(runtimeDir, 'pty-host-v1.token'),
       pidPath: join(runtimeDir, 'pty-host-v1.pid')
     }
@@ -97,7 +97,7 @@ function tryConnectSocket(socketPath: string, timeoutMs: number): Promise<net.So
       if (!settled) {
         settled = true
         socket.destroy()
-        reject(new Error(`Timed out connecting to detached orca-terminal-host (${socketPath})`))
+        reject(new Error(`Timed out connecting to detached loom-terminal-host (${socketPath})`))
       }
     }, timeoutMs)
     timer.unref?.()
@@ -177,11 +177,11 @@ export async function ensureDetachedRustPtyHostServer(
     }
     // Exit code 2 means another host won the race and already bound the endpoint.
     if (exitedCode !== null && exitedCode !== 2) {
-      throw new Error(`Detached orca-terminal-host exited early with code ${String(exitedCode)}`)
+      throw new Error(`Detached loom-terminal-host exited early with code ${String(exitedCode)}`)
     }
     await new Promise((resolve) => setTimeout(resolve, HOST_READY_POLL_MS))
   }
-  throw new Error(`Timed out waiting for detached orca-terminal-host at ${endpoint.socketPath}`)
+  throw new Error(`Timed out waiting for detached loom-terminal-host at ${endpoint.socketPath}`)
 }
 
 export async function connectDetachedRustPtySocket(

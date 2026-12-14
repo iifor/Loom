@@ -1,6 +1,6 @@
 import { app, type BrowserWindow } from 'electron'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { LoomRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import {
   bindTerminalRuntimeStartupServices,
@@ -24,8 +24,8 @@ export type MainProcessRuntimeLaunchOptions = {
   handleMacAppActivation: () => void
 }
 
-function installRuntimeRpc(runtime: RuntimeService): OrcaRuntimeRpcServer {
-  const runtimeRpc = new OrcaRuntimeRpcServer({
+function installRuntimeRpc(runtime: RuntimeService): LoomRuntimeRpcServer {
+  const runtimeRpc = new LoomRuntimeRpcServer({
     runtime,
     userDataPath: getCanonicalUserDataPath()
   })
@@ -35,7 +35,7 @@ function installRuntimeRpc(runtime: RuntimeService): OrcaRuntimeRpcServer {
 }
 
 async function launchDesktopMode(
-  runtimeRpc: OrcaRuntimeRpcServer,
+  runtimeRpc: LoomRuntimeRpcServer,
   shellPathReady: Promise<void>,
   desktopWindow: BrowserWindow | null,
   openMainWindow: MainProcessRuntimeLaunchOptions['openMainWindow']
@@ -94,7 +94,7 @@ export async function initializeMainProcessRuntimeLaunch(
     throw new Error('Runtime and shell-path services must be initialized before launch')
   }
   if (state.isServeMode) {
-    throw new Error('Orca server mode has been removed')
+    throw new Error('Loom server mode has been removed')
   }
   installCloudSessionShutdownFlush()
   const runtimeRpc = installRuntimeRpc(runtime)

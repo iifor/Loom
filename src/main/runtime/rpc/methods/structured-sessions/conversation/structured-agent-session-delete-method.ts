@@ -1,6 +1,6 @@
 import { defineLayoutWriteMethod } from '../../../layout-write-method'
 import { OptionsParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import { deleteOrcaChat } from '../../../../../native-chat/chat-deletion/orca-chat-delete'
+import { deleteLoomChat } from '../../../../../native-chat/chat-deletion/loom-chat-delete'
 import { ownerOnly } from '../../bots-caller-gates'
 import { requireStructuredCapability } from '../creation/structured-agent-session-gate'
 
@@ -12,7 +12,7 @@ export const STRUCTURED_AGENT_SESSION_DELETE_METHOD = defineLayoutWriteMethod({
   params: OptionsParams,
   handler: async (params, ctx) => {
     requireStructuredCapability(ctx)
-    ownerOnly(ctx, 'Only the owner deletes chats, in Orca.')
-    return deleteOrcaChat(ctx.runtime, params.sessionId)
+    ownerOnly(ctx, 'Only the owner deletes chats, in Loom.')
+    return deleteLoomChat(ctx.runtime, params.sessionId)
   }
 })

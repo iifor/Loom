@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { installPtyRuntimeController } from './controller'
 import type { PtyRuntimeControllerDeps } from './controller-deps'
 import type { RuntimePtyController } from '../../../runtime/terminal/lifecycle/runtime-pty-controller-contract'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 describe('switch-off parity: installPtyRuntimeController.adoptStablePane', () => {
   it('rejects immediately when signal is already aborted instead of waiting on localPtyStartupPromise', async () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     let releaseStartup!: () => void
     const pendingStartup = new Promise<void>((resolve) => {
       releaseStartup = resolve

@@ -2,16 +2,16 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LoomHooks,
   RepoHookSettings,
   SetupAgentStartupPolicy,
   SetupRunPolicy
-} from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../../shared/workspace-setup/loom-yaml-hook-types'
 import {
   isProjectGroupHookTrustKey,
   type WorkspaceHookOwner
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { isLoomHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/loom-hook-trust-entries'
 import { Button } from '@/components/ui/button'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -36,7 +36,7 @@ import {
   RepositorySetupAgentStartupSetting,
   RepositorySetupRunPolicySetting
 } from './RepositoryHookPolicySettings'
-import { OrcaYamlApprovalRow } from './OrcaYamlApprovalRow'
+import { LoomYamlApprovalRow } from './LoomYamlApprovalRow'
 import { RepositoryIssueCommandSetting } from './RepositoryIssueCommandSetting'
 import { useRepositoryHookSettingsDraft } from './use-repository-hook-settings-draft'
 import { useRepositoryIssueCommand } from './use-repository-issue-command'
@@ -48,7 +48,7 @@ type RepositoryHooksSectionProps = {
   showArchive?: boolean
   yamlPresentation?: HookYamlPresentation
   setupExample?: string
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoomHooks | null
   hasHooksFile: boolean
   hooksInspectionReady: boolean
   mayNeedUpdate: boolean
@@ -78,7 +78,7 @@ export function RepositoryHooksSection({
   const settingsSearchQuery = useAppStore((state) => state.settingsSearchQuery)
   const repos = useAppStore((state) => state.repos)
   const isRepoIdOnSeveralHosts = useMemo(
-    () => isOrcaHookRepoIdOnSeveralHosts(repos, repo.id),
+    () => isLoomHookRepoIdOnSeveralHosts(repos, repo.id),
     [repos, repo.id]
   )
   const selectedHostId = getRepoExecutionHostId(repo)
@@ -108,7 +108,7 @@ export function RepositoryHooksSection({
   const hasSharedSetupScript = Boolean(sharedSetupScript?.trim())
   const hasSharedArchiveScript = showArchive && Boolean(sharedArchiveScript?.trim())
   const hasSharedScript = hasSharedSetupScript || hasSharedArchiveScript
-  const showOrcaYamlApproval =
+  const showLoomYamlApproval =
     hasSharedScript && !isProjectGroupHookTrustKey(repo.id) && !isRepoIdOnSeveralHosts
   const hasLocalScript = Boolean(
     hookSettingsDraft.scripts.setup?.trim() ||
@@ -142,21 +142,21 @@ export function RepositoryHooksSection({
           !showArchive
             ? t(
                 'settings.groupHooks.description',
-                'Scripts that run in this folder when a workspace is created. Every workspace shares the folder. Local scripts are stored on this machine; `orca.yaml` scripts are shared with your team.'
+                'Scripts that run in this folder when a workspace is created. Every workspace shares the folder. Local scripts are stored on this machine; `loom.yaml` scripts are shared with your team.'
               )
             : isFolder
               ? t(
                   'components.settings.RepositoryHooksSection.folderDescription',
-                  'Scripts that run in this folder when a workspace is created or removed. Every workspace shares the folder. Local scripts are stored on this machine; `orca.yaml` scripts are shared with your team.'
+                  'Scripts that run in this folder when a workspace is created or removed. Every workspace shares the folder. Local scripts are stored on this machine; `loom.yaml` scripts are shared with your team.'
                 )
               : t(
                   'auto.components.settings.RepositoryHooksSection.8567127a40',
-                  'Scripts that run when worktrees are created or archived. Local scripts are stored on this machine; `orca.yaml` scripts are shared with your team.'
+                  'Scripts that run when worktrees are created or archived. Local scripts are stored on this machine; `loom.yaml` scripts are shared with your team.'
                 )
         }
       >
-        {showOrcaYamlApproval ? (
-          <OrcaYamlApprovalRow
+        {showLoomYamlApproval ? (
+          <LoomYamlApprovalRow
             repoId={repo.id}
             hostId={selectedHostId}
             hasSharedSetup={hasSharedSetupScript}
@@ -174,8 +174,8 @@ export function RepositoryHooksSection({
             'command',
             'local',
             'local settings scripts',
-            'orca.yaml',
-            'orca.yaml hooks',
+            'loom.yaml',
+            'loom.yaml hooks',
             'hook'
           ]}
         >
@@ -278,8 +278,8 @@ export function RepositoryHooksSection({
               'command',
               'local',
               'local settings scripts',
-              'orca.yaml',
-              'orca.yaml hooks',
+              'loom.yaml',
+              'loom.yaml hooks',
               'hook'
             ]}
           >
@@ -315,14 +315,14 @@ export function RepositoryHooksSection({
           title={t('auto.components.settings.RepositoryHooksSection.c9bc1bfd8f', 'Advanced')}
           description={t(
             'auto.components.settings.RepositoryHooksSection.610d90fdbd',
-            'Command source and orca.yaml details.'
+            'Command source and loom.yaml details.'
           )}
           className="py-4"
           forceVisible={forceVisible}
           keywords={[
             'advanced',
             'command source',
-            'orca.yaml',
+            'loom.yaml',
             'shared',
             'local',
             'both',

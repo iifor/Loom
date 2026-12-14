@@ -1,4 +1,4 @@
-// orca skills loads detection outside Electron; exclude integration-client dependencies.
+// loom skills loads detection outside Electron; exclude integration-client dependencies.
 import { homedir } from 'node:os'
 import path from 'node:path'
 import {
@@ -116,7 +116,7 @@ export async function detectInstalledAgents(
   ]
   const found = await detectAgentCommandsOnHost(probeCommands, { context })
   const detected = resolveDetectedTuiAgentIds(commands, found, runtime)
-  // Orca's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
+  // Loom's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
   if (runtime !== 'wsl') {
     const enabled = new Set(commands.map((command) => command.id))
     for (const id of await readInstalledManagedAgents()) {

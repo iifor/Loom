@@ -60,7 +60,7 @@ export const WORKSPACE_CATALOG_SAVE_DOMAINS: readonly string[] = [
   'deletedSshConfigAliases',
   'removedSshTargetTombstones',
   'sshPtyConsumerRecoveries',
-  'orcadMigrationStagedCatalogs'
+  'loomdMigrationStagedCatalogs'
 ]
 
 /** Undefined means a whole save, which may have changed any catalog domain. */

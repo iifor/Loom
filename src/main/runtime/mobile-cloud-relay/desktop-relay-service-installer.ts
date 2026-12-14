@@ -1,8 +1,8 @@
-import type { MobileRelayPairingProvider } from '../rpc/server/runtime-rpc-pairing-types'
+import type { RelayPairingProvider } from '../rpc/server/runtime-rpc-pairing-types'
 import type { DesktopRelayService } from './desktop-relay-service'
 
 type RelayProviderHost = {
-  setMobileRelayPairingProvider(provider: MobileRelayPairingProvider | null): void
+  setRelayPairingProvider(provider: RelayPairingProvider | null): void
 }
 
 export type DesktopRelayServiceInstallerOptions = {
@@ -23,7 +23,7 @@ export type DesktopRelayServiceInstaller = {
   authChanged(): Promise<boolean>
 }
 
-function pairingProviderFor(service: DesktopRelayService): MobileRelayPairingProvider {
+function pairingProviderFor(service: DesktopRelayService): RelayPairingProvider {
   return {
     createPairingRelay: (relayDeviceId) => service.createPairingRelay(relayDeviceId),
     onDeviceRevokeQueued: (item) => service.onDeviceRevokeQueued(item),
@@ -55,7 +55,7 @@ export function createDesktopRelayServiceInstaller(
       }
       installed = service
       options.onInstalled(service)
-      options.runtimeRpc.setMobileRelayPairingProvider(pairingProviderFor(service))
+      options.runtimeRpc.setRelayPairingProvider(pairingProviderFor(service))
       service.start()
       return true
     } catch (error) {

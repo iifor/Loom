@@ -18,7 +18,7 @@ import {
   type WorkspaceSnapshotPruneTombstone
 } from '../cleanup/workspace-snapshot-prune-index'
 
-const SNAPSHOT_FILE_NAME = 'orca-workspace-space-analysis.json'
+const SNAPSHOT_FILE_NAME = 'loom-workspace-space-analysis.json'
 const SNAPSHOT_VERSION = 2
 
 export type WorkspaceSpaceAnalysisSnapshotPruneTarget = WorkspaceSnapshotPruneTarget

@@ -44,7 +44,7 @@ async function startWaiting(
   { hostOpenedBrowser, webClient }: { hostOpenedBrowser?: true; webClient?: true } = {}
 ) {
   openUrl.mockReset().mockResolvedValue(undefined)
-  vi.stubGlobal('window', { __ORCA_WEB_CLIENT__: webClient, api: { shell: { openUrl } } })
+  vi.stubGlobal('window', { __LOOM_WEB_CLIENT__: webClient, api: { shell: { openUrl } } })
   const flowId = `flow-${++seq}`
   const flow = { flowId, phase: 'waiting', url: URL, hostOpenedBrowser }
   callMock.mockResolvedValueOnce({

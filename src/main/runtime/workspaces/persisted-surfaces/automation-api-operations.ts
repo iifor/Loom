@@ -21,9 +21,9 @@ import {
 import type { AutomationService } from '../../../automations/automation-service'
 import type { RuntimeAutomationBatchUpdate } from '../../integrations/automations/runtime-automation-batch-update'
 import type { AutomationBatchUpdateResult } from '../../../persistence/scheduling-automations/automation-definition-update'
-import { OrcaRuntimeWithCrewOperations } from './crew-operations'
+import { LoomRuntimeWithCrewOperations } from './crew-operations'
 
-export abstract class OrcaRuntimeWithAutomationApiOperations extends OrcaRuntimeWithCrewOperations {
+export abstract class LoomRuntimeWithAutomationApiOperations extends LoomRuntimeWithCrewOperations {
   abstract notifyAutomationsChanged(payload?: AutomationsChangedPayload): void
 
   private readAutomationRuns<T>(

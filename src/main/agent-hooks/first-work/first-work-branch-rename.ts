@@ -74,8 +74,8 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   getFolderWorkspacePath?: (worktreeId: string) => string | undefined
   isFolderWorkspaceWslMoveBlocked?: (worktreeId: string) => boolean
   isPendingFirstAgentMessageRename?: (worktreeId: string) => boolean
-  /** Require Orca creation provenance before renaming a branch. */
-  canRenameOrcaCreatedBranch: (worktreeId: string) => boolean
+  /** Require Loom creation provenance before renaming a branch. */
+  canRenameLoomCreatedBranch: (worktreeId: string) => boolean
   setDisplayName: (worktreeId: string, displayName: string) => void
   /** Best-effort local folder alignment after the branch rename. */
   renameWorktreeFolder?: (worktreeId: string, newLeaf: string) => Promise<boolean>
@@ -184,7 +184,7 @@ async function runAutoRename(
     // Any failed lookup pauses, not only a confirmed detached HEAD: the worst case is one 30 s wait.
     return { ...defer('interrupted', 'no checked-out branch'), noBranch: true }
   }
-  if (!deps.canRenameOrcaCreatedBranch(worktreeId)) {
+  if (!deps.canRenameLoomCreatedBranch(worktreeId)) {
     return stop('name-chosen', 'worktree is not eligible for auto-rename', true)
   }
   const leaf = currentBranch.slice(currentBranch.lastIndexOf('/') + 1)

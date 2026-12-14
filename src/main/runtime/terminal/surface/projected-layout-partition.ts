@@ -1,7 +1,7 @@
 // Per-partition projected layout wrapper and runtime load context for WorkspaceLayoutProjection.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { stableJson } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-report'
 import type {
   LoadedWorkspaceLayoutRead,
@@ -25,7 +25,7 @@ export function runtimeLayoutLoadContext(
   hostId: WorkspaceSessionPartitionId
 ): WorkspaceLayoutLoadContext {
   // Window-owned builds retain name-based loading without views or generations.
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN || !store) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN || !store) {
     return nameBasedLoadContext()
   }
   const generationOf = store.getPtyBindingGeneration

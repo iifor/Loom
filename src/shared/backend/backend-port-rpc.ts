@@ -117,7 +117,7 @@ export class BackendPortRpc {
     options?: { idleExempt?: boolean }
   ): Promise<unknown> {
     if (this.closed) {
-      return Promise.reject(new Error('Orca disconnected. Try again after it reconnects.'))
+      return Promise.reject(new Error('Loom disconnected. Try again after it reconnects.'))
     }
     if (signal?.aborted) {
       return Promise.reject(cancelled())
@@ -185,7 +185,7 @@ export class BackendPortRpc {
     this.port.close()
     this.pending.forEach((call) => {
       call.release?.()
-      call.reject(new Error('Orca disconnected. Try again after it reconnects.'))
+      call.reject(new Error('Loom disconnected. Try again after it reconnects.'))
     })
     this.pending.clear()
     this.pendingBudget.clear()

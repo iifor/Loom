@@ -1,23 +1,24 @@
-// Bundle the files Orca ships for components panels into resources/plugins/declarative/:
-// the guest `orca` module, the `orca/testing` kit, and the Node hooks `orca plugin test` runs with.
+// Bundle the files Loom ships for components panels into resources/plugins/declarative/:
+// the guest `loom` module, the `loom/testing` kit, and the Node hooks `loom plugin test` runs with.
 // `--check` fails when a checked-in file is stale instead of rewriting it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { build } from 'esbuild'
+import { init, parse } from 'es-module-lexer'
 
 const ROOT = path.resolve(import.meta.dirname, '../../..', '..')
 const OUTPUT_DIR = path.join(ROOT, 'resources', 'plugins', 'declarative')
 const DECLARATIVE = path.join(ROOT, 'src', 'shared', 'plugins', 'declarative')
 const TESTING = path.join(ROOT, 'src', 'main', 'plugins', 'testing')
 
-export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'orca-runtime.mjs')
+export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'loom-runtime.mjs')
 
 /** The kit and the panel must share one runtime instance, so the kit imports the shipped file. */
 const runtimeAsSibling = {
-  name: 'orca-runtime-as-sibling',
+  name: 'loom-runtime-as-sibling',
   setup(builder) {
-    builder.onResolve({ filter: /runtime\/orca-module$/ }, () => ({
-      path: './orca-runtime.mjs',
+    builder.onResolve({ filter: /runtime\/loom-module$/ }, () => ({
+      path: './loom-runtime.mjs',
       external: true
     }))
   }
@@ -25,31 +26,67 @@ const runtimeAsSibling = {
 
 const BUNDLES = [
   {
-    file: 'orca-runtime.mjs',
-    entry: path.join(DECLARATIVE, 'runtime', 'orca-module.ts'),
+    file: 'loom-runtime.mjs',
+    entry: path.join(DECLARATIVE, 'runtime', 'loom-module.ts'),
     source: 'src/shared/plugins/declarative/runtime/',
     platform: 'browser'
   },
   {
-    file: 'orca-testing.mjs',
-    entry: path.join(DECLARATIVE, 'testing', 'orca-testing.ts'),
+    file: 'loom-testing.mjs',
+    entry: path.join(DECLARATIVE, 'testing', 'loom-testing.ts'),
     source: 'src/shared/plugins/declarative/testing/',
     platform: 'node',
     plugins: [runtimeAsSibling]
   },
   {
-    file: 'orca-test-hooks.mjs',
+    file: 'loom-test-hooks.mjs',
     entry: path.join(TESTING, 'plugin-test-hooks.ts'),
     source: 'src/main/plugins/testing/',
     platform: 'node'
   },
   {
-    file: 'orca-test-register.mjs',
+    file: 'loom-test-register.mjs',
     entry: path.join(TESTING, 'plugin-test-register.ts'),
     source: 'src/main/plugins/testing/',
     platform: 'node'
   }
 ]
+
+// esbuild emits one named import per input module, even for the same Node builtin.
+async function mergeBuiltinImports(text) {
+  await init
+  const groups = new Map()
+  for (const { d, n, ss, se } of parse(text)[0]) {
+    if (d !== -1 || !n?.startsWith('node:')) {
+      continue
+    }
+    const names = /^import\{([^}]+)\}from/.exec(text.slice(ss, se))?.[1]
+    if (!names) {
+      continue
+    }
+    if (!groups.has(n)) {
+      groups.set(n, [])
+    }
+    groups.get(n).push({ ss, se, names })
+  }
+  const edits = []
+  for (const [name, entries] of groups) {
+    if (entries.length < 2) {
+      continue
+    }
+    const names = entries.map((entry) => entry.names).join(',')
+    for (const entry of entries) {
+      edits.push({
+        ...entry,
+        replacement: entry === entries[0] ? `import{${names}}from${JSON.stringify(name)};` : ''
+      })
+    }
+  }
+  for (const { ss, se, replacement } of edits.sort((a, b) => b.ss - a.ss)) {
+    text = text.slice(0, ss) + replacement + text.slice(text[se] === ';' ? se + 1 : se)
+  }
+  return text
+}
 
 async function bundle({ file, entry, source, platform, plugins = [] }) {
   const result = await build({
@@ -71,7 +108,13 @@ async function bundle({ file, entry, source, platform, plugins = [] }) {
     write: false,
     logLevel: 'silent'
   })
-  return { output: path.join(OUTPUT_DIR, file), text: result.outputFiles[0].text }
+  return {
+    output: path.join(OUTPUT_DIR, file),
+    text:
+      platform === 'node'
+        ? await mergeBuiltinImports(result.outputFiles[0].text)
+        : result.outputFiles[0].text
+  }
 }
 
 /** Every shipped bundle, as `{ output, text }`. */

@@ -1,7 +1,7 @@
 // Per-projection cache for unwatched reads before any layout subscriber attaches; shares readSavedPartitionLayout at cold start.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type {
   LoadedWorkspaceLayoutRead,
   WorkspaceLayoutLoadContext
@@ -81,7 +81,7 @@ export class UnwatchedPartitionCache {
     loadFresh: () => LoadedWorkspaceLayoutRead | null
   }): LoadedWorkspaceLayoutRead | null {
     const { hostId, session, owner, views, bindingVersion, context, loadFresh } = args
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return loadFresh()
     }
     if ((!views || Object.keys(views).length === 0) && bindingVersion === 0) {

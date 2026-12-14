@@ -5,7 +5,7 @@ import type {
 } from '../../../onboarding/onboarding-feature-setup'
 import {
   COMPUTER_USE_SKILL_NAME,
-  ORCA_CLI_SKILL_NAME,
+  LOOM_CLI_SKILL_NAME,
   ORCHESTRATION_SKILL_NAME
 } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
@@ -62,7 +62,7 @@ export function useAgentCapabilitySetupStatus(
     agent: activeSkillRuntime.agent,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
   }
-  const browserUseSkill = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
+  const browserUseSkill = useInstalledAgentSkill(LOOM_CLI_SKILL_NAME, {
     ...skillOptions,
     enabled: skillOptions.enabled && !browserUseBlocked
   })
@@ -242,8 +242,8 @@ function getComputerUseInstallStatus(
       label:
         permissions.unavailableReason === 'web_client'
           ? t(
-              'auto.components.feature.wall.agent.capability.setup.status.requiresOrcaDesktop',
-              'Requires Orca Desktop'
+              'auto.components.feature.wall.agent.capability.setup.status.requiresLoomDesktop',
+              'Requires Loom Desktop'
             )
           : t(
               'auto.components.feature.wall.agent.capability.setup.status.6d2b0a84e1',

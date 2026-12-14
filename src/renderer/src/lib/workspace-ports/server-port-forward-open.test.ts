@@ -28,7 +28,7 @@ const { registerServerPortForwardStateAccessor } = await import('./server-port-f
 const environments = [
   {
     id: 'wsl',
-    orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 1, remotePort: 2 }
+    loomdDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 1, remotePort: 2 }
   },
   { id: 'paired' }
 ]

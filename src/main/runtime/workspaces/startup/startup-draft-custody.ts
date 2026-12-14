@@ -4,7 +4,7 @@ import {
   measureSanitizedUtf8ByteLength
 } from '../../../../shared/terminal/input/agent-draft-paste-chunks'
 import { normalizeTerminalPasteLineEndings } from '../../../../shared/terminal/input/terminal-bracketed-paste-text'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { LaunchedAgentForeground } from '../../terminal/wait/launched-agent-foreground'
@@ -73,7 +73,7 @@ export function pasteStartupDraftInCustody(
   onNotPasted?: () => void
 ): void {
   if (
-    ORCA_LAYOUT_OWNER_IS_MAIN &&
+    LOOM_LAYOUT_OWNER_IS_MAIN &&
     measureSanitizedUtf8ByteLength(normalizeTerminalPasteLineEndings(draft.content), {
       stopAfterBytes: AGENT_DRAFT_PASTE_MAX_BYTES
     }).exceededLimit
@@ -85,7 +85,7 @@ export function pasteStartupDraftInCustody(
   const target = ptyId ? host.readPty(ptyId) : undefined
   if (!target) {
     console.warn('[worktree-create] agent did not become ready for draft paste')
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       onNotPasted?.()
     }
     return
@@ -109,7 +109,7 @@ export function pasteStartupDraftInCustody(
       if (!readyPtyId) {
         assertLive()
         console.warn('[worktree-create] agent did not become ready for draft paste')
-        if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+        if (LOOM_LAYOUT_OWNER_IS_MAIN) {
           onNotPasted?.()
         }
         return
@@ -162,7 +162,7 @@ export function pasteStartupDraftInCustody(
           shouldSubmit = false
         }
       }
-      if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN) {
         // As the window's own draft paste: neutralised ESC, CR line endings, written in chunks.
         if (finalText.length > 0) {
           for (const chunk of iterateAgentDraftPasteContentChunks(finalText)) {
@@ -180,7 +180,7 @@ export function pasteStartupDraftInCustody(
     }
   ).catch((error) => {
     console.warn('[worktree-create] failed to paste startup draft:', error)
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       onNotPasted?.()
     }
   })

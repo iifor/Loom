@@ -1,10 +1,10 @@
 /**
- * A switch-on desktop paired to a switch-on `orca serve` (no window) closes, renames, splits and
+ * A switch-on desktop paired to a switch-on `loom serve` (no window) closes, renames, splits and
  * creates terminals in a server workspace its frames draw (H5c-2). Each lands in the server main's
  * own layout: a close also stops the closed terminal, session.tabs on the server agrees, and the
  * desktop draws every result from the server's frames.
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   SKIP_BUILD=1 pnpm exec playwright test tests/e2e/paired-desktop-server-layout-writes.spec.ts \
  *     --config tests/playwright.config.ts --project electron-headless --workers=2
  */
@@ -17,7 +17,7 @@ import {
   toWebTerminalSurfaceTabId
 } from '../../src/shared/workspace-layout/terminal-surface-id'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -87,7 +87,7 @@ async function serverLivePtyIds(host: HeadlessPairedRuntimeHost, worktreeId: str
 }
 
 test.describe('paired desktop writes to a switch-on server’s workspace land in its main', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('close, rename, split and create change the server’s layout, drawn from its frames', async ({
     testRepoPath

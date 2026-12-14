@@ -64,7 +64,7 @@ export async function listDetectedWorktreesForRepo(
       source: 'session-fallback',
       worktrees: legacy.worktrees.map((worktree) => ({
         ...worktree,
-        ownership: 'orca-managed',
+        ownership: 'loom-managed',
         selectedCheckout: false,
         visible: true
       }))

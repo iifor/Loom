@@ -6,10 +6,10 @@ import {
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { WORKSPACE_ON_OTHER_RUNTIME } from '../../../shared/remote-runtime/protocol/preflight-runtime-capabilities'
-import type { OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktree as ResolveBrowserNetworkExecutionHostForWorktreeMethods } from '../terminal/launch/terminal-workspace-scope'
-import { OrcaRuntimeWithHasTerminalsForWorktree } from './session-graph-reload-lifecycle'
+import type { LoomRuntimeWithResolveBrowserNetworkExecutionHostForWorktree as ResolveBrowserNetworkExecutionHostForWorktreeMethods } from '../terminal/launch/terminal-workspace-scope'
+import { LoomRuntimeWithHasTerminalsForWorktree } from './session-graph-reload-lifecycle'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { startedMainTerminalSurfaces } from '../terminal/surface/main-terminal-surfaces'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import {
@@ -37,7 +37,7 @@ import {
 import { isFloatingWorkspaceSelector } from '../../../shared/workspace/identity/floating-workspace-worktree'
 import type { ResolvedWorktree } from '../workspaces/catalog/runtime-worktree-path-identity'
 
-export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extends OrcaRuntimeWithHasTerminalsForWorktree {
+export abstract class LoomRuntimeWithTransitionGraphReloadToTerminalState extends LoomRuntimeWithHasTerminalsForWorktree {
   getAuthoritativeWindowId(missingWindowMessage = 'No renderer window available'): number {
     const windowId = this.getAvailableAuthoritativeWindowId()
     if (windowId === null) {
@@ -114,7 +114,7 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
     this.markSessionTabsInventoryPublished()
     this.releaseUnseededPhoneFrames()
     this.releaseAgentSenderHistoryIfUnobserved()
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       this.headlessGraphFallbackAvailable = true
       const surfaces = startedMainTerminalSurfaces(this)
       // The window's view no longer leads: every workspace falls back to clients or the saved view.

@@ -10,29 +10,29 @@ afterEach(() => {
 
 describe('resolvePackagedWindowsCompatibilityCommand', () => {
   it('accepts the packaged launcher path a shared tool process publishes', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('LOOM_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
     vi.stubEnv(
-      'ORCA_CLI_COMMAND',
-      'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
+      'LOOM_CLI_COMMAND',
+      'C:\\Users\\alice\\AppData\\Local\\Programs\\loom\\resources\\bin\\loom.exe'
     )
-    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
+    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('loom')
   })
 
-  it('accepts a POSIX orca-ide path', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('ORCA_CLI_COMMAND', '/opt/stably-orca/orca-ide')
-    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca-ide')
+  it('accepts a POSIX loom-ide path', () => {
+    vi.stubEnv('LOOM_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('LOOM_CLI_COMMAND', '/opt/stably-loom/loom-ide')
+    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('loom-ide')
   })
 
   it('accepts mixed-case Windows executable basenames', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('ORCA_CLI_COMMAND', 'C:\\Program Files\\Orca\\resources\\bin\\Orca.exe')
-    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
+    vi.stubEnv('LOOM_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('LOOM_CLI_COMMAND', 'C:\\Program Files\\Loom\\resources\\bin\\Loom.exe')
+    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('loom')
   })
 
-  it('still refuses anything that is not the Orca launcher', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('ORCA_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
+  it('still refuses anything that is not the Loom launcher', () => {
+    vi.stubEnv('LOOM_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('LOOM_CLI_COMMAND', 'C:\\Tools\\loom-dev.exe')
     expect(() => resolvePackagedWindowsCompatibilityCommand()).toThrow(
       'did not provide a valid resume command'
     )
@@ -40,8 +40,8 @@ describe('resolvePackagedWindowsCompatibilityCommand', () => {
 })
 
 describe('resolveCompatibilityCliCommand', () => {
-  it('names a dev launcher path as orca-dev', () => {
-    vi.stubEnv('ORCA_CLI_COMMAND', '/home/alice/orca/out/orca-dev')
-    expect(resolveCompatibilityCliCommand()).toBe('orca-dev')
+  it('names a dev launcher path as loom-dev', () => {
+    vi.stubEnv('LOOM_CLI_COMMAND', '/home/alice/loom/out/loom-dev')
+    expect(resolveCompatibilityCliCommand()).toBe('loom-dev')
   })
 })

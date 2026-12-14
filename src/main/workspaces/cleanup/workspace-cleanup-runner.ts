@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
   getDefaultWorkspaceCleanupRules,
@@ -33,7 +33,7 @@ import {
   type BotAutomationIndex
 } from './workspace-cleanup-bot-automation-index'
 import { ChatHistorySweepSchedule } from './chat-history/chat-history-sweep-schedule'
-import { OldOrcaChats } from './chat-history/old-orca-chats'
+import { OldLoomChats } from './chat-history/old-loom-chats'
 import { runWithGitCause } from '../../observability/git-operation-cause'
 import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
 import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
@@ -48,7 +48,7 @@ import {
 
 const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
 export type WorkspaceCleanupRunnerDeps = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   store: RuntimeStore
   /** Profile storage directory: the run history and space-analysis sidecars live here. */
   historyDirectory: string
@@ -63,7 +63,7 @@ export class WorkspaceCleanupRunner {
   private nextRunAt: number | null = null
   private nextTrigger: WorkspaceCleanupRunTrigger | null = null
   private enabledRules = new Set<string>()
-  readonly oldOrcaChats: OldOrcaChats
+  readonly oldLoomChats: OldLoomChats
   private unsubscribe: (() => void) | null = null
   private readonly abort = new AbortController()
   private readonly progress: WorkspaceCleanupProgress
@@ -76,7 +76,7 @@ export class WorkspaceCleanupRunner {
   constructor(private readonly deps: WorkspaceCleanupRunnerDeps) {
     this.progress = new WorkspaceCleanupProgress(deps.historyDirectory, this.abort.signal)
     this.chatHistory = new ChatHistorySweepSchedule(deps.store, this.abort.signal)
-    this.oldOrcaChats = new OldOrcaChats(deps.store, this.abort.signal, this.chatHistory)
+    this.oldLoomChats = new OldLoomChats(deps.store, this.abort.signal, this.chatHistory)
     this.recordRun = createWorkspaceCleanupRunRecorder(deps.store, deps.historyDirectory)
   }
 
@@ -85,7 +85,7 @@ export class WorkspaceCleanupRunner {
       return
     }
     this.enabledRules = listEnabledWorkspaceCleanupRules(this.deps.store)
-    this.oldOrcaChats.rememberEnabledParts()
+    this.oldLoomChats.rememberEnabledParts()
     this.unsubscribe = this.deps.runtime.onClientEvent(
       (event) => {
         if (isWorkspaceCleanupRulesChangeEvent(event)) {
@@ -166,7 +166,7 @@ export class WorkspaceCleanupRunner {
         nextRunAt: this.nextRunAt,
         nextTrigger: this.nextTrigger,
         rulesOn: this.enabledRules.size > 0,
-        chatHistoryOn: this.oldOrcaChats.cleanupEnabled,
+        chatHistoryOn: this.oldLoomChats.cleanupEnabled,
         chatHistoryDueAt: () => this.chatHistory.hourlyDueAt()
       })
     }
@@ -214,7 +214,7 @@ export class WorkspaceCleanupRunner {
   private noteRulesChanged(): void {
     const previous = this.enabledRules
     this.enabledRules = listEnabledWorkspaceCleanupRules(this.deps.store)
-    const newChatHistoryParts = this.oldOrcaChats.hasNewEnabledParts()
+    const newChatHistoryParts = this.oldLoomChats.hasNewEnabledParts()
     if (hasNewCleanupEntry(this.enabledRules, previous) || newChatHistoryParts) {
       this.schedule(SETTINGS_DEBOUNCE_MS, 'settings')
     }

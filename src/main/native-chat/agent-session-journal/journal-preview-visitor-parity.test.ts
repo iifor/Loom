@@ -44,7 +44,7 @@ afterEach(() => {
 const key = (identity: AgentJournalItemIdentity) => agentJournalItemKey(identity)
 const codexKey = (threadId: string, turnId: string, ordinal: number) =>
   key({ provider: 'codex', threadId, turnId, ordinal })
-const orcaKey = (clientMessageId: string) => key({ provider: 'orca', clientMessageId })
+const loomKey = (clientMessageId: string) => key({ provider: 'loom', clientMessageId })
 const commandTurnItem = structuredAgentSessionCommandTurn('cmd-1').itemId
 
 let sequence = 0
@@ -82,38 +82,38 @@ function adversarialJournal(): Database.Database {
   databases.push(db)
   sequence = 0
   const text: NativeChatBlock[] = [{ type: 'text', text: BIG }]
-  row(db, orcaKey('send-1'), { kind: 'message', role: 'user', blocks: text })
+  row(db, loomKey('send-1'), { kind: 'message', role: 'user', blocks: text })
   row(
     db,
     codexKey(THREAD, 'turn-a', 1),
     { kind: 'message', role: 'assistant', blocks: text },
-    { turnScope: { kind: 'turn', turnItemId: orcaKey('turn:a') } }
+    { turnScope: { kind: 'turn', turnItemId: loomKey('turn:a') } }
   )
   row(
     db,
-    orcaKey('turn:a'),
+    loomKey('turn:a'),
     {
       kind: 'turn',
-      turnId: 'orca-turn-a',
+      turnId: 'loom-turn-a',
       state: 'completed',
       providerTurnId: 'turn-a',
-      userItemId: orcaKey('send-1')
+      userItemId: loomKey('send-1')
     },
     {},
     'future'
   )
   row(
     db,
-    orcaKey('turn:b'),
-    { kind: 'turn', turnId: 'orca-turn-b', state: 'running', providerTurnId: 'turn-b' },
+    loomKey('turn:b'),
+    { kind: 'turn', turnId: 'loom-turn-b', state: 'running', providerTurnId: 'turn-b' },
     {},
     'future'
   )
   row(
     db,
-    orcaKey('codex-item:thread-1:item-1'),
+    loomKey('codex-item:thread-1:item-1'),
     { kind: 'tool-call', name: 'shell', input: { command: BIG }, state: 'running' },
-    { turnScope: { kind: 'turn', turnItemId: orcaKey('turn:b') } }
+    { turnScope: { kind: 'turn', turnItemId: loomKey('turn:b') } }
   )
   row(
     db,
@@ -125,7 +125,7 @@ function adversarialJournal(): Database.Database {
     }),
     { kind: 'status', text: BIG, turnLifecycle: { turnId: 'turn-c', state: 'completed' } }
   )
-  row(db, orcaKey('cards'), {
+  row(db, loomKey('cards'), {
     kind: 'message',
     role: 'assistant',
     blocks: [
@@ -173,7 +173,7 @@ function adversarialJournal(): Database.Database {
   )
   row(
     db,
-    orcaKey('turn:child'),
+    loomKey('turn:child'),
     { kind: 'turn', turnId: 'child-turn', state: 'completed' },
     { agentId: 'child-2' },
     'future'
@@ -188,7 +188,7 @@ function adversarialJournal(): Database.Database {
   })
   row(
     db,
-    orcaKey('background-1'),
+    loomKey('background-1'),
     {
       kind: 'message',
       role: 'assistant',
@@ -243,7 +243,7 @@ it('gives every preview visitor the same answer from previews as from whole item
   expect(await visitorViews(wholeItemReads(reads))).toEqual(previews)
   const sections = await messageSections(reads)
   expect(await messageSections(wholeItemReads(reads))).toEqual(sections)
-  expect(sections.get(orcaKey('background-1'))).toBe(HELPER)
+  expect(sections.get(loomKey('background-1'))).toBe(HELPER)
 
   // Each visitor found what the rows hold, so equal answers are not empty ones.
   expect([...previews.codex.known].sort()).toEqual(['turn-a', 'turn-b', 'turn-c'])
@@ -262,7 +262,7 @@ it('gives every preview visitor the same answer from previews as from whole item
 it('keeps a kept chat finding a running command by its whole input', async () => {
   const db = adversarialJournal()
   const saved = await savedRunningCodexRows(previewJournalReads(db), THREAD)
-  expect(saved.commands).toEqual([[THREAD, 'item-1', orcaKey('codex-item:thread-1:item-1')]])
+  expect(saved.commands).toEqual([[THREAD, 'item-1', loomKey('codex-item:thread-1:item-1')]])
 })
 
 const legacy = (recordId: string) =>
@@ -276,7 +276,7 @@ function antigravityRewindJournal(): Database.Database {
   const provider = 'agy-conv-1'
   for (const [index, send] of ['send-1', 'send-2'].entries()) {
     const turnId = legacy(`turn-lifecycle:p:${provider}:prompt:${send}`)
-    row(db, orcaKey(send), {
+    row(db, loomKey(send), {
       kind: 'message',
       role: 'user',
       blocks: [{ type: 'text', text: `prompt ${index}` }]
@@ -286,7 +286,7 @@ function antigravityRewindJournal(): Database.Database {
       turnId: `p:${provider}:prompt:${send}`,
       state: 'completed',
       outcome: 'success',
-      userItemId: orcaKey(send)
+      userItemId: loomKey(send)
     })
     row(
       db,
@@ -375,6 +375,6 @@ it('plans an Antigravity rewind from previews exactly as from whole items', asyn
     [legacy('item:p:agy-conv-1:stream:notes'), 2],
     [legacy('item:p:agy-conv-1:reply:send-2'), 1],
     [legacy('turn-lifecycle:p:agy-conv-1:prompt:send-2'), 1],
-    [orcaKey('send-2'), 1]
+    [loomKey('send-2'), 1]
   ])
 })

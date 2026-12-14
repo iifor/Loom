@@ -1,5 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import { readWorkspaceSpaceAnalysisSnapshot } from '../space-analysis/workspace-space-analysis-snapshot'
 import {
@@ -72,7 +72,7 @@ export function partitionDecidedWorkspaceCleanups(decided: readonly DecidedClean
 /** Every owned workspace with its verdict now; an hourly run may keep a row on evidence up to a day old. */
 export async function evaluateWorkspaceCleanupPass(args: {
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   historyDirectory: string
   globalRules: WorkspaceCleanupRules
   repoOverride?: WorkspaceCleanupRepoOverride
@@ -121,7 +121,7 @@ export async function evaluateWorkspaceCleanupPass(args: {
 const CLEANUP_SETTINGS_KEYS = new Set([
   'workspaceCleanupPolicy',
   'deleteAgentTranscriptsWithWorkspace',
-  'deleteOrcaChatsWithWorkspace'
+  'deleteLoomChatsWithWorkspace'
 ])
 
 /** True when a runtime client event may have turned on or changed a workspace cleanup rule. */

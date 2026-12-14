@@ -324,7 +324,7 @@ index 5854efaec1fdf9dfcb886023542998a563b6d2f2..bccd7e44d2fdcce5ec5b72df44c17b89
      this._layers.set(layer, ctx);
      this.clearAll(layer);
 +    if (layer === 'bottom') {
-+      // Repaint the main renderer transparently over the newly inserted bottom layer (Orca #23871).
++      // Repaint the main renderer transparently over the newly inserted bottom layer (Loom #23871).
 +      this.refreshAll();
 +    }
    }

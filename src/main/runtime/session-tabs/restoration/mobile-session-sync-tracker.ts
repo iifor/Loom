@@ -7,7 +7,7 @@ import {
   headlessMobileSnapshotContentUnchanged,
   mobileSnapshotInventoryOnlyChanged
 } from '../publication/mobile-session-snapshot-equality'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 
 export function filterAcceptedMobileSessionSnapshots(args: {
   snapshots: readonly RuntimeMobileSessionTabsPublication[]
@@ -153,7 +153,7 @@ export class MobileSessionSyncTracker {
 
   /** Main writes the rows of the workspaces it owns; no window frame lists or drops them. */
   markMainWritten(mainWrites: (worktreeId: string) => boolean): void {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     for (const worktreeId of this.snapshots.keys()) {

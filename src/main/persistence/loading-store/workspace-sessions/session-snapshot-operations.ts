@@ -1,4 +1,4 @@
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loom-profiles/persisted-state-types'
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type {
   WorkspaceSessionPatch,
@@ -35,7 +35,7 @@ import {
 } from './workspace-session-write-listeners'
 import { orderTerminalRowsByTabGroups } from '../../../../shared/workspace-layout/terminal-topology/terminal-row-order'
 import { rowShareRef } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-slice'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { noteSlicedSessionPatch } from '../../../../shared/workspace-layout/persistence/workspace-layout-session-refs-cache'
 import { hasWslMoveFrozenSessions } from '../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
@@ -147,7 +147,7 @@ export class SessionSnapshotOperations {
     if (resolved === LOCAL_EXECUTION_HOST_ID) {
       next = keepWslMoveFrozenSessionsForStore(next, session)
     }
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && !hasWslMoveFrozenSessions()) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN && !hasWslMoveFrozenSessions()) {
       noteSlicedSessionPatch(session, next, [])
     }
     const written = { workspaces: new Set<string>(), refs: new Set(changedTabIds.map(rowShareRef)) }
@@ -192,7 +192,7 @@ export class SessionSnapshotOperations {
     }
     const scope = withStoreRewrites(written, rewrites)
     if (
-      ORCA_LAYOUT_OWNER_IS_MAIN &&
+      LOOM_LAYOUT_OWNER_IS_MAIN &&
       previous &&
       scope &&
       !scope.refs?.size &&

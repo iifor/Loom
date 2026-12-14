@@ -59,8 +59,8 @@ import {
 } from '../../routing/sessions/browser-route-session-runtime'
 import {
   clientHostRouteIdentities,
-  configurePairedRuntimeBrowserClientHostsForOrcaProfile,
-  getActivePairedRuntimeBrowserOrcaProfileId,
+  configurePairedRuntimeBrowserClientHostsForLoomProfile,
+  getActivePairedRuntimeBrowserLoomProfileId,
   getPairedRuntimeBrowserClientRouteIdentity,
   pairedRuntimeBrowserClientHostId,
   pairedRuntimeBrowserClientHostsPage,
@@ -69,7 +69,7 @@ import {
 } from './paired-runtime-browser-client-host-state'
 
 export {
-  configurePairedRuntimeBrowserClientHostsForOrcaProfile,
+  configurePairedRuntimeBrowserClientHostsForLoomProfile,
   getPairedRuntimeBrowserClientRouteIdentity,
   pairedRuntimeBrowserClientHostId,
   pairedRuntimeBrowserClientHostsPage,
@@ -79,7 +79,7 @@ export {
 type ProductionBrowserClientHostStart = PairedRuntimeBrowserClientHostStart &
   BrowserClientPageAuthorityIdentity & {
     connection: PairedRuntimeConnection
-    orcaProfileId: string
+    loomProfileId: string
     storageScope: string
     environmentLabel: string
     /** Decided once when the host starts: a share ending later can't turn a teammate's pages into the owner's. */
@@ -117,7 +117,7 @@ const browserClientHosts =
           createNetworkRoutes(next.connection, authority, next.storageScope, input),
         createExecutor: (next, { retainNetworkRoute, onPageUnavailable }) => {
           executor = new BrowserClientPageCommandExecutor({
-            orcaProfileId: next.orcaProfileId,
+            loomProfileId: next.loomProfileId,
             authorityConnectionIdentity: next.authorityConnectionIdentity,
             pairingAuthorityConnectionIdentity: next.pairingAuthorityConnectionIdentity,
             legacyAuthorityConnectionIdentity: next.legacyAuthorityConnectionIdentity,
@@ -187,25 +187,25 @@ export async function startPairedRuntimeBrowserClientHost(options: {
   environment: KnownRuntimeEnvironment
   authorityRuntimeId: string
 }): Promise<BrowserClientHostLeaseAuthority> {
-  const orcaProfileId = getActivePairedRuntimeBrowserOrcaProfileId()
-  if (!orcaProfileId) {
+  const loomProfileId = getActivePairedRuntimeBrowserLoomProfileId()
+  if (!loomProfileId) {
     throw new Error('paired_runtime_browser_client_host_profile_unavailable')
   }
   const pairingRevision = options.environment.pairingRevision ?? options.environment.createdAt
   const connection = getPreferredPairedRuntimeConnection(options.environment)
   const storageScope = deriveBrowserRoutePartitionStorageScope({
-    orcaProfileId,
+    loomProfileId,
     environmentId: options.environment.id
   })
   const authorityIdentity = derivePairedRuntimeBrowserAuthorityIdentity({
-    orcaProfileId,
+    loomProfileId,
     environment: options.environment,
     pairingRevision,
     authorityRuntimeId: options.authorityRuntimeId,
     connection
   })
   const routeIdentity: ClientHostRouteIdentity = {
-    orcaProfileId,
+    loomProfileId,
     storageScope,
     ...authorityIdentity,
     // Settings-level cookie imports target the server itself.
@@ -219,7 +219,7 @@ export async function startPairedRuntimeBrowserClientHost(options: {
     pairingRevision,
     authorityRuntimeId: options.authorityRuntimeId,
     connection,
-    orcaProfileId,
+    loomProfileId,
     storageScope: routeIdentity.storageScope,
     environmentLabel: options.environment.name,
     // A shared agent's host is a teammate's computer; any other paired host is one of the user's own.
@@ -289,7 +289,7 @@ function createNetworkRoutes(
 
 function browserClientFileStagingRoot(environmentId: string): string {
   const scope = createHash('sha256').update(environmentId).digest('hex').slice(0, 16)
-  return path.join(app.getPath('temp'), 'orca-browser-file-channel', scope)
+  return path.join(app.getPath('temp'), 'loom-browser-file-channel', scope)
 }
 
 function reportBrowserClientHostError(error: Error): void {

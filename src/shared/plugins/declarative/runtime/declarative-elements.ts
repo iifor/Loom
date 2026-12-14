@@ -1,32 +1,32 @@
-/** JSX element factory for the guest `orca` module. Elements are plain data until rendered. */
+/** JSX element factory for the guest `loom` module. Elements are plain data until rendered. */
 
-export const ORCA_ELEMENT = Symbol.for('orca.declarative.element')
-export const Fragment = Symbol.for('orca.declarative.fragment')
+export const LOOM_ELEMENT = Symbol.for('loom.declarative.element')
+export const Fragment = Symbol.for('loom.declarative.fragment')
 
-export type OrcaProps = Record<string, unknown>
-/** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
-export type OrcaComponent = (props: OrcaProps) => unknown
-export type OrcaElementType = string | typeof Fragment | OrcaComponent
+export type LoomProps = Record<string, unknown>
+/** Loosely typed on purpose: author-facing prop types live in the published `loom` typings. */
+export type LoomComponent = (props: LoomProps) => unknown
+export type LoomElementType = string | typeof Fragment | LoomComponent
 
-export type OrcaElement = {
-  readonly $$typeof: typeof ORCA_ELEMENT
-  readonly type: OrcaElementType
-  readonly props: OrcaProps
+export type LoomElement = {
+  readonly $$typeof: typeof LOOM_ELEMENT
+  readonly type: LoomElementType
+  readonly props: LoomProps
   readonly key: string | undefined
 }
 
-export function isOrcaElement(value: unknown): value is OrcaElement {
+export function isLoomElement(value: unknown): value is LoomElement {
   return (
     typeof value === 'object' &&
     value !== null &&
     '$$typeof' in value &&
-    value.$$typeof === ORCA_ELEMENT
+    value.$$typeof === LOOM_ELEMENT
   )
 }
 
-function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): OrcaElement {
+function createElement(type: LoomElementType, props: LoomProps, key: unknown): LoomElement {
   return Object.freeze({
-    $$typeof: ORCA_ELEMENT,
+    $$typeof: LOOM_ELEMENT,
     type,
     props,
     key: key === undefined || key === null ? undefined : String(key)
@@ -34,17 +34,17 @@ function createElement(type: OrcaElementType, props: OrcaProps, key: unknown): O
 }
 
 /** Automatic runtime (`jsx`/`jsxs`/`jsxDEV`): children arrive inside `props`. */
-export function jsx(type: OrcaElementType, props: OrcaProps | null, key?: unknown): OrcaElement {
+export function jsx(type: LoomElementType, props: LoomProps | null, key?: unknown): LoomElement {
   const { key: propKey, ...rest } = props ?? {}
   return createElement(type, rest, key ?? propKey)
 }
 
 /** Classic runtime (`h`, `jsxFactory`): children arrive as trailing arguments. */
 export function h(
-  type: OrcaElementType,
-  props: OrcaProps | null,
+  type: LoomElementType,
+  props: LoomProps | null,
   ...children: unknown[]
-): OrcaElement {
+): LoomElement {
   const { key, ...rest } = props ?? {}
   if (children.length > 0) {
     rest.children = children.length === 1 ? children[0] : children

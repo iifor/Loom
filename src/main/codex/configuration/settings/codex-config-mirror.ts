@@ -5,7 +5,7 @@ import {
   recoverInterruptedGuardedFileOperation,
   writeFileAtomicallyIfUnchanged
 } from '../../../filesystem/atomic-file-publication'
-import { getOrcaManagedCodexHomePath, getSystemCodexHomePath } from '../homes/codex-home-paths'
+import { getLoomManagedCodexHomePath, getSystemCodexHomePath } from '../homes/codex-home-paths'
 import {
   promoteCodexRuntimeSettingsToSystem,
   snapshotCodexRuntimeSettingsBaseline,
@@ -33,7 +33,7 @@ const RUNTIME_CONFIG_WRITE = { mode: 0o600 } as const
 
 export function syncSystemConfigIntoManagedCodexHome(
   homes: CodexSettingsPromotionHomes = {
-    runtimeHomePath: getOrcaManagedCodexHomePath(),
+    runtimeHomePath: getLoomManagedCodexHomePath(),
     systemHomePath: getSystemCodexHomePath()
   }
 ): boolean {
@@ -136,7 +136,7 @@ function writeDaemonSocketGuard(runtimeHomePath: string, runtimeConfig: string |
 /** One-way refresh for retained PTYs; promoting stale settings from this retired home could overwrite live config. */
 export function syncSystemConfigIntoLegacySharedCodexHome(
   homes: CodexSettingsPromotionHomes = {
-    runtimeHomePath: getOrcaManagedCodexHomePath(),
+    runtimeHomePath: getLoomManagedCodexHomePath(),
     systemHomePath: getSystemCodexHomePath()
   }
 ): void {

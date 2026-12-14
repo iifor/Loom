@@ -20,7 +20,7 @@ vi.mock('./hooks/app-commands/use-global-keybindings', () => ({
   }
 }))
 
-vi.mock('./components/orca-profiles/ManagedSignInGate', () => ({
+vi.mock('./components/loom-profiles/ManagedSignInGate', () => ({
   ManagedSignInGate: () => <div data-testid="managed-signin-gate-stub" />
 }))
 vi.mock('./components/plugins/dialogs/PluginUpdateReviewHost', () => ({
@@ -165,15 +165,15 @@ describe('App global keybindings behind ManagedSignInGate', () => {
     keybindingMountSpy.mockClear()
     keybindingUnmountSpy.mockClear()
     mountOrder.length = 0
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.orcaProfiles.initialManagedDevice read by App.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.loomProfiles.initialManagedDevice read by App.
     window.api = {
       ...originalApi,
-      orcaProfiles: {
-        ...originalApi?.orcaProfiles,
+      loomProfiles: {
+        ...originalApi?.loomProfiles,
         initialManagedDevice: true
       }
     } as typeof window.api
-    useAppStore.setState({ orcaProfileAuthStatus: null })
+    useAppStore.setState({ loomProfileAuthStatus: null })
   })
 
   afterEach(() => {
@@ -187,7 +187,7 @@ describe('App global keybindings behind ManagedSignInGate', () => {
 
     act(() => {
       useAppStore.setState({
-        orcaProfileAuthStatus: {
+        loomProfileAuthStatus: {
           activeProfileId: 'profile-1',
           persistence: 'encrypted',
           state: 'connected',
@@ -208,7 +208,7 @@ describe('App global keybindings behind ManagedSignInGate', () => {
 
     act(() => {
       useAppStore.setState({
-        orcaProfileAuthStatus: {
+        loomProfileAuthStatus: {
           activeProfileId: 'profile-1',
           persistence: 'none',
           state: 'local',

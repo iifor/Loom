@@ -3,7 +3,7 @@ import type { AutomationRun } from '../../../shared/automations/history/automati
 import type { AgentJournalSnapshot } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { observeAutomationChatRun } from './runtime-chat-run-observer'
 import { reserveGroupTurns } from '../../bots/bot-group-turn-reservation'
@@ -113,7 +113,7 @@ function observeAfterRestart(chat: Chat, sentByRun: boolean) {
       getOperationRow: () => chat.operationRow,
       getConversation: () => ({ provider: 'claude', location: { workspaceId: 'ws-1' } })
     })
-  } as unknown as OrcaRuntimeService
+  } as unknown as LoomRuntimeService
   return observeAutomationChatRun(runtime, run, new AbortController().signal, sentByRun)
 }
 

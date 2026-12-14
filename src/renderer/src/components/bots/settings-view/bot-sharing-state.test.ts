@@ -3,8 +3,8 @@ import { BotSharesSchema } from '../../../../../shared/bots/bot-team-shares'
 import type { BotShareLink } from '../sharing/use-bot-share-link'
 import { botSharingState, botSharingValue } from './bot-sharing-state'
 
-// Stored as older Orca wrote them: no acceptedAt, emailedAt or homeSessionId, plus an entry a newer
-// Orca wrote, which is dropped on its own.
+// Stored as older Loom wrote them: no acceptedAt, emailedAt or homeSessionId, plus an entry a newer
+// Loom wrote, which is dropped on its own.
 const STORED = BotSharesSchema.parse([
   {
     kind: 'account',
@@ -27,7 +27,7 @@ const STORED = BotSharesSchema.parse([
 ])
 const LINK: BotShareLink = {
   shareId: 'share-1',
-  url: 'https://orca.example/s/x',
+  url: 'https://loom.example/s/x',
   versionId: 'v1',
   updatedAt: null,
   digest: null

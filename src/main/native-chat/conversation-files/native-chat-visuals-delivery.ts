@@ -11,10 +11,10 @@ import {
 } from './native-chat-visuals-skill-location'
 
 /** Keep the per-chat path in the child environment rather than generated skill text. */
-export const NATIVE_CHAT_SCRATCH_DIR_ENV = 'ORCA_CHAT_SCRATCH_DIR'
+export const NATIVE_CHAT_SCRATCH_DIR_ENV = 'LOOM_CHAT_SCRATCH_DIR'
 
-/** Strip the legacy name so launching Orca from a chat cannot leak that folder to new agents. */
-export const LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV = 'ORCA_CHAT_VISUALS_DIR'
+/** Strip the legacy name so launching Loom from a chat cannot leak that folder to new agents. */
+export const LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV = 'LOOM_CHAT_VISUALS_DIR'
 
 export type NativeChatVisualsLaunch = {
   folder: string
@@ -88,9 +88,9 @@ export function withNativeChatVisualsEnv(
   return visuals ? { ...rest, [NATIVE_CHAT_SCRATCH_DIR_ENV]: visuals.folder } : rest
 }
 
-/** Per-chat scratch folder instruction for shared servers that cannot set ORCA_CHAT_SCRATCH_DIR in process env. */
+/** Per-chat scratch folder instruction for shared servers that cannot set LOOM_CHAT_SCRATCH_DIR in process env. */
 export function nativeChatVisualsScratchNote(scratchFolder: string): string {
-  return `\`ORCA_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
+  return `\`LOOM_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
 }
 
 /** Standing instructions that point an agent which cannot load skills at the visuals skill. */
@@ -102,7 +102,7 @@ export function nativeChatVisualsSection(
   return [
     '## Inline visuals',
     '',
-    `Orca can show a chart, diagram, table, report or mockup inline in this chat as an HTML page. When a visual would help, read ${file} first and follow it.`,
+    `Loom can show a chart, diagram, table, report or mockup inline in this chat as an HTML page. When a visual would help, read ${file} first and follow it.`,
     ...(scratchFolder ? [nativeChatVisualsScratchNote(scratchFolder)] : [])
   ].join('\n')
 }

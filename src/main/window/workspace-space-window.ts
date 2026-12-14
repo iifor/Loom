@@ -65,7 +65,7 @@ export function createOrFocusWorkspaceSpaceWindow(
     webPreferences: {
       preload: desktopPreloadPath(),
       sandbox: true,
-      partition: 'orca-workspace-space-window',
+      partition: 'loom-workspace-space-window',
       webviewTag: false,
       additionalArguments: sharedPreloadWindowArguments()
     }

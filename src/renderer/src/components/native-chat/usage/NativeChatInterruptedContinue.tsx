@@ -22,7 +22,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionLatestTurn } from '../../../../../shared/agent-session/agent-session-wire'
 import type { AgentJournalCardSubmission } from '../../../../../shared/agent-session/requests/agent-session-queued-submission'
-import { latestNativeChatOrcaStopCut } from '../../../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+import { latestNativeChatLoomStopCut } from '../../../../../shared/native-chat/transcript/continuation/native-chat-loom-stop-cut'
 import { rowsBesideStreamedText } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import {
   latestNativeChatTurnItemIdSinceSend,
@@ -37,7 +37,7 @@ import {
   NO_NATIVE_CHAT_INTERRUPTED_CONTINUE_ATTEMPT,
   nativeChatInterruptedContinueAccepted
 } from '../../../../../shared/native-chat/transcript/continuation/native-chat-interrupted-continue'
-import type { NativeChatOrcaStopView } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
+import type { NativeChatLoomStopView } from '@/components/native-chat/messages/notices/native-chat-loom-stop-context'
 import { useStructuredAgentSessionHostLabel } from '@/components/native-chat/pane/ownership/use-structured-agent-session-host-label'
 import { useNativeChatTargetRestartResuming } from '@/components/native-chat-recovery/offers/native-chat-restart-runtimes'
 import { useNativeChatLaunchResumePending } from '@/components/native-chat-recovery/offers/native-chat-launch-resume-decision'
@@ -46,7 +46,7 @@ import type { NativeChatStructuredComposerTransport } from '@/components/native-
 
 export type NativeChatInterruptedContinuation = {
   /** Host identity and continuation availability for the cut’s transcript row. */
-  view: NativeChatOrcaStopView
+  view: NativeChatLoomStopView
   /** Show a failed Continue until retry, dismissal or continuation from any client. */
   continueError: (NativeChatComposerNoticeContent & { onDismiss: () => void }) | null
 }
@@ -92,7 +92,7 @@ export function useNativeChatInterruptedContinuation(input: {
   const structureRows = rowsBesideStreamedText(input.journalItems)
   const { submissions, latestTurn } = input
   const cut = useMemo(
-    () => latestNativeChatOrcaStopCut(structureRows, submissions, undefined, latestTurn),
+    () => latestNativeChatLoomStopCut(structureRows, submissions, undefined, latestTurn),
     [structureRows, submissions, latestTurn]
   )
   // Any host: Continue past a usage limit is the person's own message, which every host takes.
@@ -277,7 +277,7 @@ export function NativeChatInterruptedContinueButton({
   onContinue: (hadFocus?: boolean) => void
   disabled?: boolean
   label?: string
-  /** What Continue does here, when it is not picking up a reply Orca's stop cut off. */
+  /** What Continue does here, when it is not picking up a reply Loom's stop cut off. */
   explanation?: string
 }): React.JSX.Element {
   const t = useTranslate()

@@ -8,12 +8,12 @@ import {
   type ElectronApplication,
   type Page
 } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loom-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { closeElectronAppForE2E } from './helpers/electron-process-shutdown'
 import { createElectronHomeIsolation } from './helpers/electron-home-isolation'
-import { packagedExecutable, packagedExecutableMissing } from './helpers/packaged-old-orca'
+import { packagedExecutable, packagedExecutableMissing } from './helpers/packaged-old-loom'
 import {
   countVisibleTerminalPanes,
   splitActiveTerminalPane,
@@ -83,10 +83,10 @@ async function releaseTabs(page: Page, terminalTitle: string): Promise<ReleaseTa
 
 test('a switch-on profile opens in the last release, and survives alternating builds', async (// oxlint-disable-next-line no-empty-pattern -- owns every launch
 {}, testInfo) => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
   test.skip(
     packagedExecutableMissing,
-    'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE must point at a released Orca'
+    'LOOM_CROSS_VERSION_PACKAGED_EXECUTABLE must point at a released Loom'
   )
   test.setTimeout(600_000)
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()
@@ -96,8 +96,8 @@ test('a switch-on profile opens in the last release, and survives alternating bu
   // The release must run as shipped: a release that reads the startup setting would otherwise take main's path too.
   const {
     ELECTRON_RUN_AS_NODE: _unused,
-    ORCA_LAYOUT_OWNER: _desktopOwner,
-    ORCA_SERVER_LAYOUT_OWNER: _serverOwner,
+    LOOM_LAYOUT_OWNER: _desktopOwner,
+    LOOM_SERVER_LAYOUT_OWNER: _serverOwner,
     ...cleanEnv
   } = process.env
   void [_unused, _desktopOwner, _serverOwner]
@@ -115,8 +115,8 @@ test('a switch-on profile opens in the last release, and survives alternating bu
       env: {
         ...releaseIsolation.env,
         NODE_ENV: 'production',
-        ORCA_BYPASS_SINGLE_INSTANCE_LOCK: '1',
-        ORCA_E2E_HEADLESS: '1'
+        LOOM_BYPASS_SINGLE_INSTANCE_LOCK: '1',
+        LOOM_E2E_HEADLESS: '1'
       }
     })
   const log: Record<string, Shape | ReleaseTabs> = {}

@@ -1,6 +1,6 @@
 import type Database from '../../../sqlite/sync-database'
 import { DISPATCH_PANE_KEY_MATCH_SUFFIX_SQL } from './pane-key-match'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import type { LoomSessionId } from '../../../../shared/agent-session/identity/loom-session-address'
 import type { DispatchCreatorTurnSource } from './dispatch-depth'
 
 /** Centralize live-worker inserts to enforce depth; callers retain transactions, receipts and companion writes. */
@@ -59,19 +59,19 @@ function starterArgs(params: {
 
 function creatorStampArgs(params: {
   creatorDispatchId?: string | null
-  creatorOrcaSessionId?: OrcaSessionId | null
+  creatorLoomSessionId?: LoomSessionId | null
 }): (string | null)[] {
   return [
     params.creatorDispatchId ?? null,
     params.creatorDispatchId ?? null,
-    params.creatorOrcaSessionId ?? null
+    params.creatorLoomSessionId ?? null
   ]
 }
 
 export const DISPATCH_CONTEXT_CLAIM_SQL = `INSERT INTO dispatch_contexts (
   id, run_id, task_id, contract_version, launch_token_hash,
-  assignee_handle, assignee_pane_key, assignee_orca_session_id, process_incarnation,
-  creator_dispatch_id, creator_handle, creator_pane_key, creator_orca_session_id,
+  assignee_handle, assignee_pane_key, assignee_loom_session_id, process_incarnation,
+  creator_dispatch_id, creator_handle, creator_pane_key, creator_loom_session_id,
   creator_turn_source, status, failure_count, depth, dispatched_at, acts_for, starter_person
 )
 SELECT ?, run_id, id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'dispatched', ?, ?, datetime('now'),
@@ -102,7 +102,7 @@ WHERE id = ? AND status = 'ready'
 
 const STARTING_DISPATCH_CONTEXT_SQL = `INSERT INTO dispatch_contexts (
    id, run_id, task_id, contract_version, launch_token_hash, retry_of_dispatch_id,
-   creator_dispatch_id, creator_handle, creator_pane_key, creator_orca_session_id,
+   creator_dispatch_id, creator_handle, creator_pane_key, creator_loom_session_id,
    creator_turn_source, depth, status, failure_count, dispatched_at, follow_up_of_dispatch_id,
    origin_ref, for_message_id, chat_lineage, acts_for, starter_person
  )
@@ -136,12 +136,12 @@ export function claimDispatchContextRow(
     launchTokenHash: string | null
     assigneeHandle: string
     assigneePaneKey: string | null
-    assigneeOrcaSessionId?: OrcaSessionId | null
+    assigneeLoomSessionId?: LoomSessionId | null
     processIncarnation: string | null
     creatorDispatchId?: string | null
     creatorHandle?: string | null
     creatorPaneKey?: string | null
-    creatorOrcaSessionId?: OrcaSessionId | null
+    creatorLoomSessionId?: LoomSessionId | null
     creatorTurnSource?: DispatchCreatorTurnSource | null
     creatorStarter?: string | null
     priorFailures: number
@@ -157,12 +157,12 @@ export function claimDispatchContextRow(
     params.launchTokenHash,
     params.assigneeHandle,
     params.assigneePaneKey,
-    params.assigneeOrcaSessionId ?? null,
+    params.assigneeLoomSessionId ?? null,
     params.processIncarnation,
     params.creatorDispatchId ?? null,
     params.creatorHandle ?? null,
     params.creatorPaneKey ?? null,
-    params.creatorOrcaSessionId ?? null,
+    params.creatorLoomSessionId ?? null,
     params.creatorTurnSource ?? null,
     params.priorFailures,
     params.depth,
@@ -194,7 +194,7 @@ export function insertStartingDispatchContextRow(
     creatorDispatchId?: string | null
     creatorHandle?: string | null
     creatorPaneKey?: string | null
-    creatorOrcaSessionId?: OrcaSessionId | null
+    creatorLoomSessionId?: LoomSessionId | null
     creatorTurnSource?: DispatchCreatorTurnSource | null
     creatorStarter?: string | null
     priorFailures: number
@@ -215,7 +215,7 @@ export function insertStartingDispatchContextRow(
     params.creatorDispatchId ?? null,
     params.creatorHandle ?? null,
     params.creatorPaneKey ?? null,
-    params.creatorOrcaSessionId ?? null,
+    params.creatorLoomSessionId ?? null,
     params.creatorTurnSource ?? null,
     params.depth,
     params.priorFailures,

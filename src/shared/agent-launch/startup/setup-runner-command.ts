@@ -26,13 +26,13 @@ export type SetupRunnerCommandResolution = {
 
 /** Batch prelude that restores caller MSYS path-conversion vars overridden for Git Bash cmd.exe launch (#14233). */
 export const WINDOWS_RUNNER_MSYS_PATHCONV_RESTORE =
-  'if not defined ORCA_MSYS_RESTORE goto :orca_msys_restored\r\n' +
-  'set "MSYS_NO_PATHCONV=%ORCA_ORIG_MSYS_NO_PATHCONV%"\r\n' +
-  'set "MSYS2_ARG_CONV_EXCL=%ORCA_ORIG_MSYS2_ARG_CONV_EXCL%"\r\n' +
-  'set "ORCA_MSYS_RESTORE="\r\n' +
-  'set "ORCA_ORIG_MSYS_NO_PATHCONV="\r\n' +
-  'set "ORCA_ORIG_MSYS2_ARG_CONV_EXCL="\r\n' +
-  ':orca_msys_restored\r\n'
+  'if not defined LOOM_MSYS_RESTORE goto :loom_msys_restored\r\n' +
+  'set "MSYS_NO_PATHCONV=%LOOM_ORIG_MSYS_NO_PATHCONV%"\r\n' +
+  'set "MSYS2_ARG_CONV_EXCL=%LOOM_ORIG_MSYS2_ARG_CONV_EXCL%"\r\n' +
+  'set "LOOM_MSYS_RESTORE="\r\n' +
+  'set "LOOM_ORIG_MSYS_NO_PATHCONV="\r\n' +
+  'set "LOOM_ORIG_MSYS2_ARG_CONV_EXCL="\r\n' +
+  ':loom_msys_restored\r\n'
 
 export function buildSetupRunnerCommand(
   runnerScriptPath: string,
@@ -104,7 +104,7 @@ export function resolveSetupRunnerCommand(
       // Prevent Git Bash from rewriting /d and /c (#6896) without wrapping in powershell.exe -EncodedCommand (#14233).
       // Snapshot the caller's MSYS path-conversion vars so buildWindowsRunnerScript restores them before user setup runs.
       return {
-        command: `ORCA_MSYS_RESTORE=1 ORCA_ORIG_MSYS_NO_PATHCONV="\${MSYS_NO_PATHCONV-}" ORCA_ORIG_MSYS2_ARG_CONV_EXCL="\${MSYS2_ARG_CONV_EXCL-}" MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' cmd.exe /d /c ${quotePosixShell(runnerScriptPath)}`,
+        command: `LOOM_MSYS_RESTORE=1 LOOM_ORIG_MSYS_NO_PATHCONV="\${MSYS_NO_PATHCONV-}" LOOM_ORIG_MSYS2_ARG_CONV_EXCL="\${MSYS2_ARG_CONV_EXCL-}" MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' cmd.exe /d /c ${quotePosixShell(runnerScriptPath)}`,
         runnerScriptPathForShell: runnerScriptPath,
         shell: 'windows'
       }

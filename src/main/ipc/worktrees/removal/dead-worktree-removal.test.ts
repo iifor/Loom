@@ -107,7 +107,7 @@ function createTestContext(
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-dead-wt-removal-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loom-dead-wt-removal-')))
   runHookSpy.mockClear()
 })
 
@@ -489,7 +489,7 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
     expect(await readFile(join(worktreePath, 'keep.txt'), 'utf8')).toBe('preserve\n')
   })
 
-  it('cleans up an already-pruned markerless folder with Orca metadata even without a failed-removal record', async () => {
+  it('cleans up an already-pruned markerless folder with Loom metadata even without a failed-removal record', async () => {
     const repoPath = join(scratchDir, 'repo')
     const worktreePath = join(scratchDir, 'unregistered-meta-dead')
     await initRepo(repoPath)
@@ -515,8 +515,8 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
       isPinned: false,
       sortOrder: 0,
       lastActivityAt: 1_700_000_000_000,
-      orcaCreatedAt: 1_700_000_000_000,
-      orcaCreationSource: 'desktop'
+      loomCreatedAt: 1_700_000_000_000,
+      loomCreationSource: 'desktop'
     })
 
     const result = await executeWorktreeRemoval(

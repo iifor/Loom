@@ -10,13 +10,13 @@ import { findSshRouteDuplicates, sshRouteSnapshotFingerprint } from './ssh-targe
 
 import type { SshRouteResolvers, SshRouteSnapshot } from './ssh-target-route-resolution'
 
-import { SshTargetOrcadClaims } from './ssh-target-orcad-claims'
+import { SshTargetLoomdClaims } from './ssh-target-loomd-claims'
 import { buildRemovedSshTargetTombstone } from './ssh-target-readoption'
 
 import {
   getRuntimeOwnedSshTargetId,
   isRuntimeOwnedSshTarget,
-  isManagedOrcadSshTarget
+  isManagedLoomdSshTarget
 } from './ssh-target-runtime-ownership'
 
 // Reuse a snapshot while nothing it was built from changed, but re-resolve now and then: /etc/ssh_config and Match exec can change too.
@@ -94,13 +94,13 @@ export class SshConnectionStore {
     return next
   }
 
-  /** Exclusive managed-orcad ownership of a target; see ssh-target-orcad-claims. */
-  getOrcadRuntimeClaims(): SshTargetOrcadClaims {
-    return new SshTargetOrcadClaims(this.store)
+  /** Exclusive managed-loomd ownership of a target; see ssh-target-loomd-claims. */
+  getLoomdRuntimeClaims(): SshTargetLoomdClaims {
+    return new SshTargetLoomdClaims(this.store)
   }
 
   /** The profile reads and scrollback reservations a migration exports from. */
-  getOrcadMigrationSource(): Store {
+  getLoomdMigrationSource(): Store {
     return this.store
   }
 
@@ -258,7 +258,7 @@ export class SshConnectionStore {
       if (
         existing.source === 'manual' ||
         isRuntimeOwnedSshTarget(existing) ||
-        isManagedOrcadSshTarget(existing) ||
+        isManagedLoomdSshTarget(existing) ||
         (existing.source === undefined && !isLegacyConfigImportTarget(existing))
       ) {
         manualAliases.add(alias)
@@ -324,7 +324,7 @@ export class SshConnectionStore {
           changed.push(updated)
         }
       } else if (routeDuplicates.has(alias)) {
-        // Another name for a machine already in Orca; inserting it would show its sessions twice.
+        // Another name for a machine already in Loom; inserting it would show its sessions twice.
         continue
       } else {
         const inserted: SshTarget = {

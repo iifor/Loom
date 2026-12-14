@@ -1,6 +1,6 @@
 import type { RuntimeSyncedTab } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeLeafRecord } from '../records/runtime-terminal-state-records'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { isMainLayoutCacheOracleEnabled } from '../surface/layout-cache-oracle-gate'
 import { verifySyncedTabReuse } from '../surface/graph-sync-cache-oracle'
 
@@ -98,7 +98,7 @@ function matchesTab(
   copiedFrom: WeakMap<RuntimeSyncedTab, Readonly<RuntimeSyncedTab>> | undefined
 ): boolean {
   if (
-    ORCA_LAYOUT_OWNER_IS_MAIN &&
+    LOOM_LAYOUT_OWNER_IS_MAIN &&
     copiedFrom &&
     immutableSyncedTabs.has(incoming) &&
     copiedFrom.get(incoming) === existing
@@ -139,13 +139,13 @@ export function buildReplacedSyncedTabs(
     const existing = current.get(tab.tabId)
     if (existing && matchesTab(existing, tab, copiedFrom)) {
       next.set(tab.tabId, existing)
-      if (ORCA_LAYOUT_OWNER_IS_MAIN && copiedFrom && immutableSyncedTabs.has(tab)) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN && copiedFrom && immutableSyncedTabs.has(tab)) {
         copiedFrom.set(tab, existing)
       }
     } else {
       const cloned = structuredClone(tab)
       next.set(tab.tabId, cloned)
-      if (ORCA_LAYOUT_OWNER_IS_MAIN && copiedFrom && immutableSyncedTabs.has(tab)) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN && copiedFrom && immutableSyncedTabs.has(tab)) {
         copiedFrom.set(tab, cloned)
       }
     }

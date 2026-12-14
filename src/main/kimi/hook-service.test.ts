@@ -15,7 +15,7 @@ import { kimiHookService } from './hook-service'
 import { buildManagedKimiHooksBlock } from './kimi-hook-config-toml'
 import { localDiskSftp } from '../agent-hooks/installation/remote/local-disk-sftp.test-fixture'
 
-// #49505: a re-serialized config holds Orca's hooks as an inline array.
+// #49505: a re-serialized config holds Loom's hooks as an inline array.
 describe('Kimi hook install beside an inline hooks array', () => {
   let home: string
   let configPath: string
@@ -23,13 +23,13 @@ describe('Kimi hook install beside an inline hooks array', () => {
   let inline: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-kimi-hooks-'))
+    home = mkdtempSync(join(tmpdir(), 'loom-kimi-hooks-'))
     mkdirSync(join(home, '.kimi-code'))
     configPath = join(home, '.kimi-code', 'config.toml')
     homedirMock.mockReturnValue(home)
     vi.stubEnv('KIMI_CODE_HOME', '')
     // Forward slashes keep Windows temp paths free of TOML escape sequences.
-    command = `sh '${home.replaceAll('\\', '/')}/.orca/agent-hooks/kimi-hook.sh'`
+    command = `sh '${home.replaceAll('\\', '/')}/.loom/agent-hooks/kimi-hook.sh'`
     inline = `default_model = "k"\nhooks = [{ event = "Stop", command = "${command}" }]\n`
   })
 
@@ -43,7 +43,7 @@ describe('Kimi hook install beside an inline hooks array', () => {
     expect(kimiHookService.install().state).toBe('error')
     expect((await kimiHookService.installRemote(localDiskSftp(), home)).state).toBe('error')
     expect(readFileSync(configPath, 'utf-8')).toBe(inline)
-    expect(existsSync(join(home, '.orca'))).toBe(false)
+    expect(existsSync(join(home, '.loom'))).toBe(false)
   })
 
   it('drops the block an older install appended, locally and remotely', async () => {

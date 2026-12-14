@@ -21,7 +21,7 @@ import {
 } from '../../../../../../shared/terminal/links/wrapped-terminal-link-ranges'
 import {
   getTerminalHtmlFileOpenHint,
-  getTerminalOrcaFileOpenHint,
+  getTerminalLoomFileOpenHint,
   getTerminalWorktreePathOpenHint,
   getTerminalFileOpenHint
 } from '../terminal-link-open-hints'
@@ -176,7 +176,7 @@ export function createFilePathLinkProvider(
                       : showActions
                         ? openLinkHint
                         : getTerminalFileOpenHint(false)
-                    : getTerminalOrcaFileOpenHint(showActions)
+                    : getTerminalLoomFileOpenHint(showActions)
                 linkTooltip.textContent = `${mappedPath} (${hint})`
                 linkTooltip.style.display = ''
               },

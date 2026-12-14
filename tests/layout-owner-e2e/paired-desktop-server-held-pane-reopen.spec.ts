@@ -1,9 +1,9 @@
 /**
- * A switch-on desktop paired to a switch-on `orca serve` shows the server's held pane (a newer
+ * A switch-on desktop paired to a switch-on `loom serve` shows the server's held pane (a newer
  * build's terminal service may still run it) on the desktop's existing newer-build banner, and its
  * Reopen goes to the server's main: the server stops that service and starts the pane, which binds.
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   pnpm exec playwright test tests/e2e/paired-desktop-server-held-pane-reopen.spec.ts \
  *     --config tests/playwright.config.ts --project electron-headless --workers=2
  */
@@ -22,7 +22,7 @@ import {
 } from '../../src/shared/workspace-layout/terminal-surface-id'
 import type { RuntimeMobileSessionTabsResult } from '../../src/shared/remote-runtime/session-graph/runtime-session-contracts'
 import { LAYOUT_REOPEN_HELD_PANES_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import {
   createHostCliTerminal,
@@ -42,7 +42,7 @@ import {
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 
 const NEWER_PROTOCOL = PROTOCOL_VERSION + 1
-const BANNER_TITLE = 'This terminal was opened in a newer version of Orca'
+const BANNER_TITLE = 'This terminal was opened in a newer version of Loom'
 
 const scratch = createRetentionFixtureDirectory()
 const fixturePath = writeRetentionFixture(scratch)
@@ -125,7 +125,7 @@ async function paneBannerText(
 }
 
 test.describe("paired desktop reopens a switch-on server's held pane", () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
   test.skip(process.platform === 'win32', 'The fake terminal service is a Unix socket')
 
   test('the server pane shows the banner, Reopen goes to the server, and the pane binds', async ({

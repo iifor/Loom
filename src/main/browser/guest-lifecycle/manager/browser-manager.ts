@@ -1,7 +1,7 @@
 import { webContents } from 'electron'
 import { BrowserCertificateTrustController } from '../../certificate-trust/browser-certificate-trust-controller'
-import '../../../../shared/orca-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
+import '../../../../shared/loom-profiles/constants'
+import { LOOM_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
 // oxlint-disable-next-line import/no-cycle -- browser subsystem singleton hub (browserManager); breaking it needs DI and test-mock updates, left for a human
 import { BrowserManagerEventForwarding } from './browser-manager-event-forwarding'
@@ -9,7 +9,7 @@ import { BrowserManagerEventForwarding } from './browser-manager-event-forwardin
 type OpenLinkInTab = (url: string, activate: boolean) => void
 
 export class BrowserManager extends BrowserManagerEventForwarding {
-  protected openLinkInOrcaTab(
+  protected openLinkInLoomTab(
     browserTabId: string,
     rawUrl: string,
     activate?: boolean,
@@ -18,9 +18,9 @@ export class BrowserManager extends BrowserManagerEventForwarding {
   ): boolean {
     const renderer = this.resolveRendererForBrowserTab(browserTabId)
     const open: OpenLinkInTab | null = renderer
-      ? // The renderer owns Orca's tab model; forward the validated URL for materialization.
+      ? // The renderer owns Loom's tab model; forward the validated URL for materialization.
         (url, activateTab) =>
-          renderer.send('browser:open-link-in-orca-tab', {
+          renderer.send('browser:open-link-in-loom-tab', {
             browserPageId: browserTabId,
             url,
             // An agent's link must not move the desktop user's view.
@@ -31,7 +31,7 @@ export class BrowserManager extends BrowserManagerEventForwarding {
       return false
     }
     const normalizedUrl = normalizeBrowserNavigationUrl(rawUrl)
-    if (!normalizedUrl || normalizedUrl === ORCA_BROWSER_BLANK_URL) {
+    if (!normalizedUrl || normalizedUrl === LOOM_BROWSER_BLANK_URL) {
       return false
     }
     open(normalizedUrl, activate !== false)
@@ -39,7 +39,7 @@ export class BrowserManager extends BrowserManagerEventForwarding {
     return true
   }
 
-  /** Headless serve pages have no renderer tab model; the runtime opens tabs in their workspace. A page with no workspace (orcad's Electron browser) has no tab list to open into. */
+  /** Headless serve pages have no renderer tab model; the runtime opens tabs in their workspace. A page with no workspace (loomd's Electron browser) has no tab list to open into. */
   private resolveOffscreenTabOpener(browserTabId: string): OpenLinkInTab | null {
     const opener = this.offscreenTabOpener
     const webContentsId = this.webContentsIdByTabId.get(browserTabId)

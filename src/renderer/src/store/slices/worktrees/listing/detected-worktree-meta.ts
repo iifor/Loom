@@ -22,7 +22,7 @@ import {
   teammateViewHostId,
   teammateViewOwner
 } from '../../../../../../shared/workspace/identity/teammate-view-owner-name'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOOM_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import {
   floatingWorkspaceToWorktree,
   isFloatingWorkspaceId
@@ -253,7 +253,7 @@ export function getFolderWorkspaceMetaUpdates(
   if (
     updates.comment !== undefined &&
     updates.lastActivityAt === undefined &&
-    !ORCA_SIDEBAR_INPUTS_IS_MAIN
+    !LOOM_SIDEBAR_INPUTS_IS_MAIN
   ) {
     next.lastActivityAt = Date.now()
   }

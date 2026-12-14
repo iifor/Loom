@@ -1,7 +1,7 @@
 // A paired desktop's re-adoption of its own browser tab (layout owner, L315).
 
 import { applied, type Applied } from './workspace-layout-command-steps'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import type { CommandOf } from '../workspace-layout-command-types'
 import { withWorkspace } from './workspace-layout-removal'
 
@@ -12,7 +12,7 @@ export function withRefreshedClientHost(
   browserTabId: string,
   clientHost: NonNullable<CommandOf<'openBrowserTab'>['clientHost']>
 ): Applied {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return repeat
   }
   const workspace = repeat.model.workspaces[key]!

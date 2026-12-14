@@ -35,12 +35,12 @@ import type {
   AgentJournalMessageItem,
   AgentJournalSnapshot
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testLoomSessionId } from '../../shared/agent-session/identity/loom-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { makeTestBot } from './bot.test-fixture'
 
-const HOME = testOrcaSessionId('00000000-0000-4000-8000-000000000011')
-const SIDE = testOrcaSessionId('00000000-0000-4000-8000-000000000012')
+const HOME = testLoomSessionId('00000000-0000-4000-8000-000000000011')
+const SIDE = testLoomSessionId('00000000-0000-4000-8000-000000000012')
 const FOLDER = 'folder-perf-bot'
 const WORKSPACE = folderWorkspaceKey(FOLDER)
 
@@ -53,7 +53,7 @@ afterEach(() => {
 })
 
 function runAtScale(historicalFailures: number) {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-side-chat-perf-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-side-chat-perf-'))
   dirs.push(dir)
   const journalDb = new Database(join(dir, 'journal.sqlite'))
   migrateJournalDomainSchema(journalDb)
@@ -290,7 +290,7 @@ function runAtScale(historicalFailures: number) {
         const mailCount = Number(
           db.db
             .prepare('SELECT COUNT(*) AS count FROM messages WHERE to_handle = ?')
-            .get(`orca_session_id:${HOME}`)?.count ?? 0
+            .get(`loom_session_id:${HOME}`)?.count ?? 0
         )
         return {
           mailCount,

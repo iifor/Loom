@@ -7,7 +7,7 @@ import type {
   AgentJournalRenderItem
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { completedGroupReplies } from './bot-group-completed-replies'
 import { indexFrozenBotGroupJournal } from './bot-group-frozen-turn-items'
 import { noteBotGroupMemberReply } from './bot-group-latest'
@@ -69,7 +69,7 @@ function snapshot(
 }
 
 it('publishes final room prose while keeping legacy archived answers in context', async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-room-final-reply-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loom-room-final-reply-'))
   const db = new OrchestrationDb(join(directory, 'orchestration.db'))
   onTestFinished(() => {
     db.close()
@@ -87,7 +87,7 @@ it('publishes final room prose while keeping legacy archived answers in context'
     notifyBotGroupsChanged: () => {}
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settlement and history only use these runtime ports.
-  const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
+  const groups = runtimeBotGroups(runtime as unknown as LoomRuntimeService)
   const { store } = groups
   const groupId = 'room-1'
   store.put({

@@ -1,13 +1,13 @@
 import { app, session } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import '../../../../shared/orca-profiles/constants'
-import { ORCA_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
+import '../../../../shared/loom-profiles/constants'
+import { LOOM_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
 import {
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  getOrcaProfileBrowserDefaultPartition,
-  getOrcaProfileBrowserSessionPartition
-} from '../../../../shared/orca-profiles/orca-profiles'
+  DEFAULT_LOCAL_LOOM_PROFILE_ID,
+  getLoomProfileBrowserDefaultPartition,
+  getLoomProfileBrowserSessionPartition
+} from '../../../../shared/loom-profiles/loom-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope
@@ -46,7 +46,7 @@ type ExtensionIdListKey = 'enabledExtensionIdsByProfileId' | 'pinnedExtensionIds
 type ExtensionIdListUpdate = (byProfile: Record<string, string[]>) => Record<string, string[]>
 
 export type BrowserSessionRegistryProfileOptions = {
-  orcaProfileId: string
+  loomProfileId: string
   profileDirectory: string
 }
 
@@ -54,9 +54,9 @@ export type BrowserSessionRegistryProfileOptions = {
 
 class BrowserSessionRegistry {
   private readonly profiles = new BrowserSessionProfileMap()
-  private activeOrcaProfileId = DEFAULT_LOCAL_ORCA_PROFILE_ID
+  private activeLoomProfileId = DEFAULT_LOCAL_LOOM_PROFILE_ID
   private metadataPathOverride: string | null = null
-  private defaultPartition = ORCA_BROWSER_PARTITION
+  private defaultPartition = LOOM_BROWSER_PARTITION
   // Why: profiles change from IPC, the CLI and managed-profile owners; open windows and paired clients only learn of it here.
   onProfilesChanged: (() => void) | null = null
   onProfileDeleted: ((profileId: string) => Promise<void>) | null = null
@@ -65,10 +65,10 @@ class BrowserSessionRegistry {
     this.resetDefaultProfile()
   }
 
-  configureForOrcaProfile(options: BrowserSessionRegistryProfileOptions): void {
-    this.activeOrcaProfileId = options.orcaProfileId
+  configureForLoomProfile(options: BrowserSessionRegistryProfileOptions): void {
+    this.activeLoomProfileId = options.loomProfileId
     this.metadataPathOverride = join(options.profileDirectory, BROWSER_SESSION_META_FILE_NAME)
-    this.defaultPartition = getOrcaProfileBrowserDefaultPartition(options.orcaProfileId)
+    this.defaultPartition = getLoomProfileBrowserDefaultPartition(options.loomProfileId)
     this.profiles.clear()
     this.resetDefaultProfile()
   }
@@ -104,7 +104,7 @@ class BrowserSessionRegistry {
   // Restore profiles and their policies before any webview loads; false when the saved profiles could not be read.
   initializeBrowserSessionsFromPersistedState(): boolean {
     const meta = this.loadPersistedMeta()
-    recordRetiredBrowserSessionProfileUserAgentMigration(meta.profiles, this.activeOrcaProfileId)
+    recordRetiredBrowserSessionProfileUserAgentMigration(meta.profiles, this.activeLoomProfileId)
     if (meta.defaultSource) {
       const current = this.profiles.get('default')
       if (current && current.source === null) {
@@ -170,7 +170,7 @@ class BrowserSessionRegistry {
     staging.applyPendingBrowserCookieImports({
       resolveMetadataPath: () => this.metadataPath,
       defaultPartition: this.defaultPartition,
-      activeOrcaProfileId: this.activeOrcaProfileId
+      activeLoomProfileId: this.activeLoomProfileId
     })
   }
 
@@ -243,7 +243,7 @@ class BrowserSessionRegistry {
       return null
     }
     const id = randomUUID()
-    const partition = getOrcaProfileBrowserSessionPartition(this.activeOrcaProfileId, id)
+    const partition = getLoomProfileBrowserSessionPartition(this.activeLoomProfileId, id)
     const profile: BrowserSessionProfile = { id, scope, partition, label, source: null, owner }
     try {
       await installBrowserSessionPartitionPolicies(profile)
@@ -337,7 +337,7 @@ class BrowserSessionRegistry {
   /** False when it rejected an entry: a profile on disk the registry lacks, not a deleted one. */
   hydrateFromPersisted(profiles: BrowserSessionProfile[]): boolean {
     const valid = profiles.filter((profile) =>
-      isValidPersistedBrowserSessionProfile(profile, this.activeOrcaProfileId)
+      isValidPersistedBrowserSessionProfile(profile, this.activeLoomProfileId)
     )
     for (const profile of valid) {
       this.profiles.set(profile.id, profile)

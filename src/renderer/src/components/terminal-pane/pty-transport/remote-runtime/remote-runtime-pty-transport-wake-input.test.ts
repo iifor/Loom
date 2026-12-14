@@ -15,7 +15,7 @@ import type { MultiplexSubscriptionCallbacks } from '../remote/remote-runtime-pt
 vi.mock('@/store/index', () => ({ useAppStore: { getState: vi.fn() } }))
 const layoutOwner = vi.hoisted(() => ({ isMain: true }))
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  get ORCA_LAYOUT_OWNER_IS_MAIN() {
+  get LOOM_LAYOUT_OWNER_IS_MAIN() {
     return layoutOwner.isMain
   }
 }))
@@ -474,7 +474,7 @@ describe('layout-owner switch off restores 1.4.287 behaviour (STA-22534, STA-225
     ok: false,
     error: {
       code: 'remote_runtime_unavailable',
-      message: 'Remote Orca runtime is not connected.'
+      message: 'Remote Loom runtime is not connected.'
     }
   }
 

@@ -19,7 +19,7 @@ import {
   isWslHostDistroDown
 } from '@/lib/workspace/wsl-host-windows-drive-watch'
 
-export const ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT = 'orca:editor-request-reload-from-disk'
+export const LOOM_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT = 'loom:editor-request-reload-from-disk'
 
 export type EditorRequestReloadFromDiskDetail = { fileId: string; claim: () => void }
 
@@ -71,7 +71,7 @@ function isReloadRequestDetail(value: unknown): value is EditorRequestReloadFrom
 export function requestEditorReloadFromDisk(fileId: string): void {
   let claimed = false
   window.dispatchEvent(
-    new CustomEvent<EditorRequestReloadFromDiskDetail>(ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, {
+    new CustomEvent<EditorRequestReloadFromDiskDetail>(LOOM_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, {
       detail: {
         fileId,
         claim: () => {
@@ -135,8 +135,8 @@ export function useEditorPanelReloadFromDisk({
       detail.claim()
       reloadFromDisk()
     }
-    window.addEventListener(ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
-    return () => window.removeEventListener(ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
+    window.addEventListener(LOOM_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
+    return () => window.removeEventListener(LOOM_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
   }, [activeFileId, eligible, isVisible, reloadFromDisk])
 
   const paused = useEditorFileWatchPaused(eligible ? activeFile : null)

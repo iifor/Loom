@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { buildTasks, runTask } from './check-changed.mjs'
 
@@ -19,7 +19,7 @@ function write(file, source = '') {
 function context() {
   return {
     root,
-    env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
+    env: { ...process.env, LOOM_BACKGROUND_LAUNCH: '1' },
     runProcess,
     stepTimeoutMs: 10_000
   }
@@ -34,7 +34,7 @@ function unitTask(unitTests, transitive = false) {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(path.join(tmpdir(), 'orca-changed-test-'))
+  root = mkdtempSync(path.join(tmpdir(), 'loom-changed-test-'))
 })
 
 afterEach(() => rmSync(root, { recursive: true, force: true }))

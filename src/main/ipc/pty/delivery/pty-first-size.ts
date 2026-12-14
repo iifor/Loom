@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 
 export type PtyGridSize = { cols: number; rows: number }
@@ -43,12 +43,12 @@ export function firstSizeFor(
   const groups = session?.tabGroups?.[pane.workspaceId] ?? []
   const { tabId, leafId } = pane
   const ownGroupId =
-    ORCA_LAYOUT_OWNER_IS_MAIN && tabId
+    LOOM_LAYOUT_OWNER_IS_MAIN && tabId
       ? groups.find((group) => group.tabOrder.includes(tabId))?.id
       : undefined
   const groupId = ownGroupId ?? pane.groupId
   const lastGrid =
-    ORCA_LAYOUT_OWNER_IS_MAIN && tabId && leafId
+    LOOM_LAYOUT_OWNER_IS_MAIN && tabId && leafId
       ? session?.terminalLayoutsByTabId?.[tabId]?.lastGridsByLeafId?.[leafId]
       : undefined
   const candidates = [

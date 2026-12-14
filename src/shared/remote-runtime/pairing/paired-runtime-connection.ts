@@ -3,7 +3,7 @@ import type {
   PairedE2EEDeviceKeyCredential,
   PairedE2EETokenCredential
 } from '../e2ee/paired-e2ee-client-handshake'
-import type { PairingOffer } from './mobile-relay-pairing-offer'
+import type { PairingOffer } from './relay-pairing-offer'
 
 // Connections carry credentials that may evolve beyond tokens; PairingOffer describes pairing input instead.
 export type PairedRuntimeConnection = {

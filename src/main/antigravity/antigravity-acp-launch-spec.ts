@@ -1,15 +1,15 @@
 // Every Antigravity chat runs `agy acp`: on agy's own home and login for a Google account, or on a
-// home Orca owns (`--gemini-dir`) for any other method, and for chats Orca's retired server started.
+// home Loom owns (`--gemini-dir`) for any other method, and for chats Loom's retired server started.
 
 import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import {
-  antigravityAgyOrcaHomeRevision,
+  antigravityAgyLoomHomeRevision,
   antigravityChatRunsOnAgyHome,
   captureAntigravityAgyAuthSnapshot,
   clearAntigravityAgySignedInProof,
   noteAntigravityAgySignedIn,
-  onAntigravityAgyOrcaHomeChanged,
+  onAntigravityAgyLoomHomeChanged,
   savedChatAuthIsPersonal,
   savedChatAuthOverridesAgyHost,
   savedChatAuthUsesAgyLogin
@@ -17,21 +17,21 @@ import {
 import { windowsLocalAppDataBinDirectories } from '../acp/launch/acp-windows-install-directories'
 import {
   ANTIGRAVITY_ACP_DIALECT,
-  ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+  ANTIGRAVITY_AGY_LOOM_HOME_DIALECT
 } from '../acp/acp-dialects/antigravity-dialect'
 import {
   requireLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
-  agyOrcaHomeArgs,
-  antigravityAgyOrcaAccount,
-  antigravityAgyOrcaAccountHome,
-  antigravityLegacyOrcaAccount,
-  antigravityOrcaHomeFolder,
+  agyLoomHomeArgs,
+  antigravityAgyLoomAccount,
+  antigravityAgyLoomAccountHome,
+  antigravityLegacyLoomAccount,
+  antigravityLoomHomeFolder,
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
   prepareAntigravityOverrideAuth
-} from './antigravity-agy-orca-home'
+} from './antigravity-agy-loom-home'
 import {
   resumeInvocationFromOptions,
   type StructuredAgentSessionHistory
@@ -42,7 +42,7 @@ import { ANTIGRAVITY_ACCOUNT_TYPE_UNSUPPORTED } from '../../shared/agent-account
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { ACP_CHAT_COMMAND_IGNORING_TERMINAL } from '../../shared/agent-launch/catalog/acp-chat-command-display'
 import { deliverAntigravityInstructions } from '../acp/launch/acp-instructions'
-import { scrubAgyOrcaHomeEnvironment } from './antigravity-agy-orca-home-environment'
+import { scrubAgyLoomHomeEnvironment } from './antigravity-agy-loom-home-environment'
 import { ANTIGRAVITY_LAUNCH_GATE } from './antigravity-chat-account'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
 import {
@@ -131,12 +131,12 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   readsAntigravityChatAuth: true,
   scrubEnvironment: (env, inherited, auth) =>
     savedChatAuthOverridesAgyHost(auth)
-      ? scrubAgyOrcaHomeEnvironment(env, inherited, auth)
+      ? scrubAgyLoomHomeEnvironment(env, inherited, auth)
       : scrubAgyHostEnvironment(env, inherited),
   dialect: { ...ANTIGRAVITY_ACP_DIALECT, signInAccount: 'system' },
   dialectForAuth: (auth) =>
     savedChatAuthOverridesAgyHost(auth)
-      ? ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
+      ? ANTIGRAVITY_AGY_LOOM_HOME_DIALECT
       : { ...ANTIGRAVITY_ACP_DIALECT, signInAccount: 'system' },
   authMethod: ({ antigravityChatAuth }) =>
     savedChatAuthOverridesAgyHost(antigravityChatAuth) ? antigravityChatAuth.method : undefined,
@@ -184,7 +184,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
       : []),
     join(homePath, '.local', 'bin')
   ],
-  // agy has no full-access mode; its flag skips most checks and Orca answers the rest in full access.
+  // agy has no full-access mode; its flag skips most checks and Loom answers the rest in full access.
   permissionModeConfig: {
     values: {
       ask: 'default',
@@ -212,8 +212,8 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   resumePreference: 'resume',
   conversationBackend: AGY_CONVERSATION_BACKEND,
   launchGate: ANTIGRAVITY_LAUNCH_GATE,
-  // Saved accounts swap agy's one login, which Orca's homes share too, so the home can't tell them
-  // apart; an Orca home on a key or gcloud runs on no saved account.
+  // Saved accounts swap agy's one login, which Loom's homes share too, so the home can't tell them
+  // apart; a Loom home on a key or gcloud runs on no saved account.
   launchAccount: {
     atLaunch: async () => {
       const selected = await AGY_HOST_SELECTION.atLaunch()
@@ -235,9 +235,9 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   keepsEverySession: true
 } satisfies AcpLaunchSpec
 
-// agy on a home Orca owns: the saved method's settings.json and credential, apart from agy's own
+// agy on a home Loom owns: the saved method's settings.json and credential, apart from agy's own
 // settings. agy's Google login still serves it (shared keyring, or a copy of its login file).
-const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
+const ANTIGRAVITY_AGY_LOOM_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
   readsAntigravityChatAuth: true,
   dialectForAuth: undefined,
@@ -260,46 +260,46 @@ const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   scrubEnvironment: (env, inherited, auth) =>
     savedChatAuthIsPersonal(auth)
       ? scrubAgyHostEnvironment(env, inherited)
-      : scrubAgyOrcaHomeEnvironment(env, inherited, auth),
-  dialect: ANTIGRAVITY_AGY_ORCA_HOME_DIALECT,
-  account: antigravityAgyOrcaAccount
+      : scrubAgyLoomHomeEnvironment(env, inherited, auth),
+  dialect: ANTIGRAVITY_AGY_LOOM_HOME_DIALECT,
+  account: antigravityAgyLoomAccount
 }
 
-/** The Orca-home spec for one home: agy is pointed at it on every launch. */
-function agyOrcaHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
-  const folder = antigravityOrcaHomeFolder(home)
+/** The Loom-home spec for one home: agy is pointed at it on every launch. */
+function agyLoomHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
+  const folder = antigravityLoomHomeFolder(home)
   if (!folder) {
     return null
   }
   return {
-    ...ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC,
+    ...ANTIGRAVITY_AGY_LOOM_HOME_LAUNCH_SPEC,
     modelDiscovery: agySessionModelDiscovery(requireLegacyAgentSessionAccountHome(home).path),
     account:
       folder === ANTIGRAVITY_AGY_CHAT_HOME_FOLDER
-        ? antigravityAgyOrcaAccount
-        : antigravityLegacyOrcaAccount,
-    args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...agyOrcaHomeArgs(home)]
+        ? antigravityAgyLoomAccount
+        : antigravityLegacyLoomAccount,
+    args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...agyLoomHomeArgs(home)]
   }
 }
 
 export const ANTIGRAVITY_LAUNCH_SPEC = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
   textTaskHome: (chatHome, folder) =>
-    antigravityChatNamingHome(ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC, chatHome, folder),
+    antigravityChatNamingHome(ANTIGRAVITY_AGY_LOOM_HOME_LAUNCH_SPEC, chatHome, folder),
   hostBackend: {
     spec: ANTIGRAVITY_AGY_LAUNCH_SPEC,
-    pins: (home) => isAntigravityHostAccountHome(home) || antigravityOrcaHomeFolder(home) !== null,
+    pins: (home) => isAntigravityHostAccountHome(home) || antigravityLoomHomeFolder(home) !== null,
     ownLogin: isAntigravityHostAccountHome,
     followsSelectionBeforeFirstTurn: true,
-    specFor: agyOrcaHomeSpec,
-    otherSpecs: [ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC],
+    specFor: agyLoomHomeSpec,
+    otherSpecs: [ANTIGRAVITY_AGY_LOOM_HOME_LAUNCH_SPEC],
     // The saved method alone picks the home, so nothing here waits on agy.
     select: async (input) =>
       antigravityChatRunsOnAgyHome(input.settings.antigravityChatAuth)
         ? antigravityHostAccountHome(input.homePath)
-        : antigravityAgyOrcaAccountHome(input.stateDirectory),
+        : antigravityAgyLoomAccountHome(input.stateDirectory),
     // A key coming or going decides whether key chats and their listings run.
-    selectionRevision: antigravityAgyOrcaHomeRevision,
-    onSelectionChanged: onAntigravityAgyOrcaHomeChanged
+    selectionRevision: antigravityAgyLoomHomeRevision,
+    onSelectionChanged: onAntigravityAgyLoomHomeChanged
   }
 } satisfies AcpLaunchSpec

@@ -32,7 +32,7 @@ describe('push host proof transcript', () => {
       offset += valueLength
     }
     expect(fields).toEqual([
-      ['protocol', Buffer.from('orca-push-host-proof/v1')],
+      ['protocol', Buffer.from('loom-push-host-proof/v1')],
       ['version', Buffer.from([1])],
       ['gatewayOrigin', Buffer.from('https://push.onorca.dev')],
       ['gatewayEphemeralPublicKey', Buffer.alloc(32, 7)],

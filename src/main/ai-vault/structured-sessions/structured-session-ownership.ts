@@ -9,14 +9,14 @@ import {
 import { acquiredAgentSessionAccount } from '../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import { CLAUDE_STRUCTURED_AGENT } from '../../claude/structured/claude-structured-agent-definition'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
-import { resolveOrcaManagedCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
+import { resolveLoomManagedCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
 import { agentSessionOwnerObservationIsLive } from '../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { defaultAgentChatLabel } from '../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import type { AiVaultListResult } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { ownedRowLastTurnPreview } from './owned-history-row-content'
 import { mergeCodexPaginatedSessionRows } from '../listing/codex-paginated-session-rows'
 import { isCursorAcpSessionRow } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isLoomJournalSessionPath } from '../../../shared/ai-vault/session-display/loom-journal-session-path'
 import { historyRowFallsBackToChatLabel } from '../../../shared/agent-session/view/structured-chat-row-name'
 import type { AiVaultSearchResponse } from '../../../shared/ai-vault/search/ai-vault-search-types'
 import {
@@ -76,7 +76,7 @@ export function projectStructuredAiVaultSessions(
       if (!ownership) {
         // A chat forgotten since the scan: its journal or ACP row no longer opens anywhere.
         return local &&
-          (isCursorAcpSessionRow(session) || isOrcaJournalSessionPath(session.filePath))
+          (isCursorAcpSessionRow(session) || isLoomJournalSessionPath(session.filePath))
           ? []
           : [{ row: session, ownership, filePath: session.filePath }]
       }
@@ -103,7 +103,7 @@ export function projectStructuredAiVaultSessions(
     : { ...result, sessions, hiddenRowCount: (result.hiddenRowCount ?? 0) + hidden }
 }
 
-/** Drop unverified Orca journal hits and apply transport redaction when ownership projection cannot run. */
+/** Drop unverified Loom journal hits and apply transport redaction when ownership projection cannot run. */
 export function finalizeUnprojectedSearchResponse(
   response: AiVaultSearchResponse,
   transport: SessionSearchTransport = 'ipc'
@@ -114,7 +114,7 @@ export function finalizeUnprojectedSearchResponse(
   return {
     ...response,
     hits: response.hits
-      .filter((hit) => !(hit.source.filePath && isOrcaJournalSessionPath(hit.source.filePath)))
+      .filter((hit) => !(hit.source.filePath && isLoomJournalSessionPath(hit.source.filePath)))
       .map((hit) => redactForTransport(hit, transport))
   }
 }
@@ -143,7 +143,7 @@ export function projectStructuredAiVaultSearchResponse(
         const filePath = hit.source.filePath
         const ownership = owner({ agent: hit.agent, sessionId: hit.sessionId, filePath })
         if (!ownership) {
-          return filePath && isOrcaJournalSessionPath(filePath)
+          return filePath && isLoomJournalSessionPath(filePath)
             ? []
             : [{ row: redactForTransport(hit, transport), ownership, filePath }]
         }
@@ -212,7 +212,7 @@ function projectedAccountHome(ownership: StructuredProviderSessionOwnership) {
     ownership.provider === 'codex' &&
     !ownership.wslDistro &&
     normalizeRuntimePathForComparison(home.path) ===
-      normalizeRuntimePathForComparison(resolveOrcaManagedCodexHomePath())
+      normalizeRuntimePathForComparison(resolveLoomManagedCodexHomePath())
   ) {
     return undefined
   }

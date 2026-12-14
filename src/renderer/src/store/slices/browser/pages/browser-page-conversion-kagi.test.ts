@@ -10,7 +10,7 @@ import {
   takeKagiPrivateInitialNavigation
 } from '@/lib/kagi-private-initial-navigation'
 import { buildBrowserSessionData } from '@/lib/workspace/persistence/workspace-session-browser-tabs'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import { LOOM_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import type {
   BrowserPage,
   BrowserPageDocLocation,
@@ -20,7 +20,7 @@ import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/
 
 // It reads tab writes back from the window store; with the switch on they go to main first.
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 const INITIAL_STORE_STATE = {
@@ -59,7 +59,7 @@ function seedDocPreview(params: {
     id: params.pageId,
     workspaceId: params.workspaceId,
     worktreeId: params.worktreeId,
-    url: ORCA_BROWSER_BLANK_URL,
+    url: LOOM_BROWSER_BLANK_URL,
     title: 'report.html',
     loading: false,
     faviconUrl: null,
@@ -129,12 +129,12 @@ describe('convertBrowserPage Kagi private initial navigation', () => {
       pageId: 'doc-gen',
       filePath: '/docs/report.html'
     })
-    const generated = resolveBrowserAddressBarSubmission('orca preview search', {
+    const generated = resolveBrowserAddressBarSubmission('loom preview search', {
       allowFileUrls: false
     })
     expect(generated).toEqual({
       status: 'navigate',
-      url: 'https://kagi.com/search?token=tok-gen-1&q=orca+preview+search'
+      url: 'https://kagi.com/search?token=tok-gen-1&q=loom+preview+search'
     })
     if (generated.status !== 'navigate') {
       throw new Error('Expected navigate submission')
@@ -144,12 +144,12 @@ describe('convertBrowserPage Kagi private initial navigation', () => {
       .convertBrowserPage('doc-gen', { kind: 'web', url: generated.url })
     expect(convertedGenerated).not.toBeNull()
     queuedIdsToClean.push(convertedGenerated!.id)
-    expect(convertedGenerated!.url).toBe('https://kagi.com/search?q=orca+preview+search')
+    expect(convertedGenerated!.url).toBe('https://kagi.com/search?q=loom+preview+search')
     expect(takeKagiPrivateInitialNavigation(convertedGenerated!.id, convertedGenerated!.url)).toBe(
-      'https://kagi.com/search?token=tok-gen-1&q=orca+preview+search'
+      'https://kagi.com/search?token=tok-gen-1&q=loom+preview+search'
     )
     expect(takeKagiPrivateInitialNavigation(convertedGenerated!.id, convertedGenerated!.url)).toBe(
-      'https://kagi.com/search?q=orca+preview+search'
+      'https://kagi.com/search?q=loom+preview+search'
     )
     const serializedGen = buildBrowserSessionData(
       useAppStore.getState().browserTabsByWorktree,

@@ -85,7 +85,7 @@ async function runFakeUpdater(
       }
       expect(settled).toBe(true)
     },
-    { timeout: 25_000, interval: 5 }
+    { timeout: 25_000, interval: 25 }
   )
   const [updater, child] = readFileSync(join(dir, 'pids'), 'utf8').trim().split(' ').map(Number)
   return { result: await run, seconds, updater, child }

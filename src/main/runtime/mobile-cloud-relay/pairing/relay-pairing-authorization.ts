@@ -1,9 +1,9 @@
-import type { MobilePairingConnectionContext } from '../../rpc/server/runtime-rpc-pairing-types'
+import type { RelayPairingConnectionContext } from '../../rpc/server/runtime-rpc-pairing-types'
 import type { DeviceCredentialInstallAuthorization } from '../control-channel/relay-control-requests'
 
 // Derives install authorization only from immutable connection metadata, never from request params.
 export function pairingAuthorizationForContext(
-  context: MobilePairingConnectionContext,
+  context: RelayPairingConnectionContext,
   relayHostId: string
 ): DeviceCredentialInstallAuthorization | null {
   if (context.transport.transport === 'direct') {

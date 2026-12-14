@@ -20,8 +20,8 @@ afterEach(async () => {
 
 describe('classifyChromiumProfileExtensions', () => {
   it('classifies enabled Web Store MV3 extensions, filters disabled/internal entries, and resolves localized names safely', async () => {
-    const profileDir = await mkdtemp(join(tmpdir(), 'orca-ext-import-'))
-    const outsideDir = await mkdtemp(join(tmpdir(), 'orca-ext-outside-'))
+    const profileDir = await mkdtemp(join(tmpdir(), 'loom-ext-import-'))
+    const outsideDir = await mkdtemp(join(tmpdir(), 'loom-ext-outside-'))
     tempDirs.push(profileDir, outsideDir)
 
     const okId = 'cjpalhdlnbpafiamejdnhcphjbkeiagm'

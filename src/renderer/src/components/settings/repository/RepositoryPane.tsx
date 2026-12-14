@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
 import type {
-  OrcaHooks,
+  LoomHooks,
   RepoHookSettings
-} from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../shared/workspace-setup/loom-yaml-hook-types'
 import type {
   Project,
   ProjectHostSetup,
@@ -33,7 +33,7 @@ import { ProjectConfigurationSections } from './project/ProjectConfigurationSect
 import { ProjectSettingsHub, type ProjectSettingsSubpage } from './project/ProjectSettingsHub'
 import { ProjectSettingsSubpageView } from './project/ProjectSettingsSubpageView'
 import { RepositoryIdentitySearchRows } from './RepositoryIdentitySearchRows'
-import { useCopiedOrcaYamlTemplate } from './use-copied-orca-yaml-template'
+import { useCopiedLoomYamlTemplate } from './use-copied-loom-yaml-template'
 import { RepositoryWorkspaceCleanupSection } from './workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { getProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
@@ -47,7 +47,7 @@ const EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
 
 type RepositoryPaneProps = {
   repo: Repo
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoomHooks | null
   hasHooksFile: boolean
   hooksInspectionReady: boolean
   mayNeedUpdate: boolean
@@ -58,7 +58,7 @@ type RepositoryPaneProps = {
   ) => void | Promise<boolean>
   removeProject: () => void
   project?: Project | null
-  /** Every checkout the remove action takes out of Orca. */
+  /** Every checkout the remove action takes out of Loom. */
   removalSetups?: readonly ProjectHostSetup[]
   isLocalWindowsProject?: boolean
   wslAvailable?: boolean
@@ -126,7 +126,7 @@ export function RepositoryPane({
     copiedTemplate,
     setRootRef: setRepositoryPaneRootRef,
     handleCopyTemplate
-  } = useCopiedOrcaYamlTemplate()
+  } = useCopiedLoomYamlTemplate()
   const [subpageState, setSubpageState] = useState<{
     repoId: string
     page: ProjectSettingsSubpage | null

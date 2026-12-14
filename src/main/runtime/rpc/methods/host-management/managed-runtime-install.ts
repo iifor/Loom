@@ -1,6 +1,6 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
@@ -13,7 +13,7 @@ import { ManagedRuntimeInstallation } from '../../../../node-runtime/managed-run
 import { onManagedServerUse } from '../../../../node-runtime/managed-runtime-release'
 import '../../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { isAgentSessionPreSpawnError } from '../../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../loom-profiles/profile-storage-paths'
 import { stopStructuredAgentChats } from '../../../agent-session/lifecycle/structured-agent-chat-stop'
 import {
   resolveHostStructuredAgentLaunchEnvironment,
@@ -41,7 +41,7 @@ import { removeTree } from '../../../../../shared/file-write/windows-transient-l
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
 
-/** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
+/** What Loom keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
   const kinds: ManagedRuntimeProgram[] = []
   if (acpLaunchSpecFor(agent)?.managedRuntime || !isManagedAgentCli(agent)) {
@@ -56,7 +56,7 @@ function installationPrograms(agent: string): ManagedRuntimeProgram[] {
 function installationOf(
   agent: string,
   program: ManagedRuntimeProgram,
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
 ): ManagedRuntimeInstallation {
   const key = `${program}:${agent}`
   const existing = installations.get(key)
@@ -81,7 +81,7 @@ function revisionClockFor(agent: string): RevisionClock {
 /** The installation `program` names, or the one Install, its status and removal act on. */
 function selectedInstallation(
   agent: string,
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   program?: ManagedRuntimeProgram
 ): ManagedRuntimeInstallation {
   const programs = installationPrograms(agent)
@@ -91,19 +91,19 @@ function selectedInstallation(
   return installationOf(agent, programs.includes('cli') ? 'cli' : 'server', runtime)
 }
 
-// An older client may still offer Install for agy, which Orca no longer downloads.
+// An older client may still offer Install for agy, which Loom no longer downloads.
 function noRuntimeError(agent: string): Error {
   const command = agent === 'antigravity' && agentSessionInstallCommand(agent, process.platform)
   return new Error(
     command
-      ? `Orca no longer installs agy. Install it with: ${command}`
-      : `Orca installs no runtime for ${agent}.`
+      ? `Loom no longer installs agy. Install it with: ${command}`
+      : `Loom installs no runtime for ${agent}.`
   )
 }
 
 function acpInstallation(
   agent: string,
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   revisions: RevisionClock
 ): ManagedRuntimeInstallation {
   const spec = acpLaunchSpecFor(agent)
@@ -165,10 +165,10 @@ function acpInstallation(
   })
 }
 
-/** These chats run the user's own install when the host has one, so Orca's copy is the fallback. */
+/** These chats run the user's own install when the host has one, so Loom's copy is the fallback. */
 function agentCliInstallation(
   agent: ManagedAgentCliId,
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   revisions: RevisionClock
 ): ManagedRuntimeInstallation {
   const managedRuntime = managedAgentCli(agent).runtime
@@ -198,7 +198,7 @@ function agentCliInstallation(
 }
 
 /** Each installation reclaims stale releases when created, so create them every launch, not only when a client asks. */
-export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeService): void {
+export function reclaimManagedRuntimeReleasesAtLaunch(runtime: LoomRuntimeService): void {
   provideManagedAgentDetection()
   void removeRetiredAgyCopies(getProfileUserDataPath())
   const agents = new Set([
@@ -217,11 +217,11 @@ export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeServic
   noteManagedReleasesRead()
 }
 
-/** Orca's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
+/** Loom's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
 async function removeRetiredAgyCopies(dataDirectory: string): Promise<void> {
   for (const name of ['agy', 'antigravity']) {
     await removeTree(join(dataDirectory, 'agent-runtimes', name)).catch((error: unknown) => {
-      console.warn(`[managed-runtime] Orca's old ${name} copy not removed yet:`, error)
+      console.warn(`[managed-runtime] Loom's old ${name} copy not removed yet:`, error)
     })
   }
 }
@@ -249,7 +249,7 @@ function checkForUpdate(key: string): void {
     })
 }
 
-/** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
+/** Keep Loom's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
   if (autoUpdatesStarted) {

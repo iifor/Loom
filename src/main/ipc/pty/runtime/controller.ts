@@ -54,7 +54,7 @@ import {
 } from './inventory-operations'
 import { observeInProcessWorkerExits } from './in-process-exit-observer'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { keepsAbsentBindingForSwap } from '../ipc/spawn-absent-binding-swap'
 
 export function installPtyRuntimeController(deps: PtyRuntimeControllerDeps): void {
@@ -93,14 +93,14 @@ export function installPtyRuntimeController(deps: PtyRuntimeControllerDeps): voi
       return { release, ...(keptOldAccount ? { keptOldAccount: true } : {}) }
     },
     adoptStablePane: async (args) => {
-      if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN) {
         if (args.signal?.aborted) {
           throw new Error('client_disconnected')
         }
         await awaitLocalPtyStartup(args.connectionId)
       }
       const adopted = await adoptStablePane(
-        ORCA_LAYOUT_OWNER_IS_MAIN
+        LOOM_LAYOUT_OWNER_IS_MAIN
           ? {
               ...args,
               // Only a fresh launch can swap the dead binding.
@@ -117,7 +117,7 @@ export function installPtyRuntimeController(deps: PtyRuntimeControllerDeps): voi
       return adopted
     },
     spawn: async (args) => {
-      if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN) {
         await awaitLocalPtyStartup(args.connectionId)
       }
       return spawnPtyFromRuntimeController(deps, args)

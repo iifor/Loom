@@ -11,17 +11,17 @@ import {
 } from './hermes-managed-plugin-source'
 
 let home: string
-const file = () => join(home, 'orca-sessions', 'local-abc.json')
+const file = () => join(home, 'loom-sessions', 'local-abc.json')
 const publish = (token: string, live: () => boolean, bot?: { agentVersion?: string }) =>
   publishHermesSessionToolEnv({
     env: { HERMES_HOME: home },
     providerSessionId: 'local-abc',
-    values: { ORCA_AGENT_SESSION_TOOL_TOKEN: token },
+    values: { LOOM_AGENT_SESSION_TOOL_TOKEN: token },
     live,
     mustReach: bot !== undefined,
     ...(bot?.agentVersion ? { agentVersion: bot.agentVersion } : {})
   })
-const sessionsDir = () => join(home, 'orca-sessions')
+const sessionsDir = () => join(home, 'loom-sessions')
 // This test process stands in for the gateway: alive, and named by the profile's pid file.
 const markGateway = async (generation: string) => {
   await writeFile(join(home, 'gateway.pid'), JSON.stringify({ pid: process.pid }))
@@ -70,10 +70,10 @@ const writeMark = (name: string, generation: string) =>
   writeFile(join(sessionsDir(), `.loaded-${name}`), generation)
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), 'orca-hermes-session-env-'))
-  await mkdir(join(home, 'plugins', 'orca-status'), { recursive: true })
-  await writeFile(join(home, 'plugins', 'orca-status', '__init__.py'), getPluginInitSource())
-  await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [orca-status]\n')
+  home = await mkdtemp(join(tmpdir(), 'loom-hermes-session-env-'))
+  await mkdir(join(home, 'plugins', 'loom-status'), { recursive: true })
+  await writeFile(join(home, 'plugins', 'loom-status', '__init__.py'), getPluginInitSource())
+  await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [loom-status]\n')
 })
 
 afterEach(async () => {
@@ -90,7 +90,7 @@ describe('publishHermesSessionToolEnv', () => {
     await publish('late-old', () => oldLive)
     await withdrawOld()
     expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({
-      ORCA_AGENT_SESSION_TOOL_TOKEN: 'new'
+      LOOM_AGENT_SESSION_TOOL_TOKEN: 'new'
     })
 
     await withdrawNew()
@@ -102,7 +102,7 @@ describe('publishHermesSessionToolEnv', () => {
     const withdrawBot = await publish('bot', () => true, {})
     // A bot's shell that outlives the chat keeps a token-free mark that refuses it.
     await withdrawBot()
-    expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({ orcaBot: '1' })
+    expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({ loomBot: '1' })
     await expect(publish('bot', () => true, { agentVersion: '0.23.0' })).rejects.toMatchObject({
       installation: { minimumVersion: '0.23.1' }
     })
@@ -115,7 +115,7 @@ describe('publishHermesSessionToolEnv', () => {
     await markGateway(HERMES_PLUGIN_GENERATION)
     await writeFile(
       join(home, 'config.yaml'),
-      'plugins:\n  enabled: [orca-status]\n  disabled: [orca-status]\n'
+      'plugins:\n  enabled: [loom-status]\n  disabled: [loom-status]\n'
     )
     await expect(publish('bot', () => true, {})).rejects.toMatchObject({
       reason: 'botToolsNeedStatusHooks'
@@ -177,9 +177,9 @@ describe('publishHermesSessionToolEnv', () => {
   })
 
   it('registers only the minimal session env names so Windows bash -c never overflows', () => {
-    expect(HERMES_SESSION_ENV_NAMES).toEqual(['ORCA_AGENT_SESSION_TOOL_TOKEN', 'ORCA_CLI_COMMAND'])
+    expect(HERMES_SESSION_ENV_NAMES).toEqual(['LOOM_AGENT_SESSION_TOOL_TOKEN', 'LOOM_CLI_COMMAND'])
     expect(getPluginInitSource()).toContain(
-      'SESSION_ENV_NAMES = ["ORCA_AGENT_SESSION_TOOL_TOKEN","ORCA_CLI_COMMAND"]'
+      'SESSION_ENV_NAMES = ["LOOM_AGENT_SESSION_TOOL_TOKEN","LOOM_CLI_COMMAND"]'
     )
   })
 })

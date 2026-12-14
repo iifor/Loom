@@ -4,11 +4,11 @@ import type { BrowserSessionRegistryProfileOptions } from './profiles/browser-se
 import { browserRouteSessionRegistry } from '../routing/sessions/browser-route-session-runtime'
 import { localSshBrowserPartitionForSession } from '../routing/local-host-partitions/local-ssh-browser-partitions'
 import { setBrowserSessionClassifier } from '../../host/electron-app-environment'
-import { configureBrowserRoutePartitionBindingsForOrcaProfile } from '../routing/partitions/browser-route-partition-binding-runtime'
+import { configureBrowserRoutePartitionBindingsForLoomProfile } from '../routing/partitions/browser-route-partition-binding-runtime'
 import { configureBrowserSitePermissionStore } from '../site-settings/permissions/browser-site-permission-store'
 import { configureBrowserSiteDisplayStore } from '../site-settings/display/browser-site-display-store'
 import { configureBrowserExtensionProfileDataDirectory } from '../extensions/profile-storage/browser-extension-profile-data-directory'
-import { configurePairedRuntimeBrowserClientHostsForOrcaProfile } from '../client-hosts/lifecycle/paired-runtime-browser-client-host-state'
+import { configurePairedRuntimeBrowserClientHostsForLoomProfile } from '../client-hosts/lifecycle/paired-runtime-browser-client-host-state'
 import { configureBrowserPasswordVaults } from '../../browser-passwords/browser-password-vault-directory'
 import { configureBrowserSessionCookieSnapshots } from '../cookies/session-restore/browser-session-cookie-snapshot-file'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
@@ -39,18 +39,18 @@ export async function initializeBrowserSessionsForApp(
   ensureLocalBrowserWebRtcGuard()
 
   if (activeProfile) {
-    browserSessionRegistry.configureForOrcaProfile(activeProfile)
+    browserSessionRegistry.configureForLoomProfile(activeProfile)
     configureBrowserSitePermissionStore(activeProfile.profileDirectory)
     configureBrowserSiteDisplayStore(activeProfile.profileDirectory)
     configureBrowserExtensionProfileDataDirectory(activeProfile.profileDirectory)
     configureBrowserPasswordVaults(activeProfile.profileDirectory)
     configureBrowserSessionCookieSnapshots(activeProfile.profileDirectory)
-    configureBrowserRoutePartitionBindingsForOrcaProfile({
-      orcaProfileId: activeProfile.orcaProfileId,
+    configureBrowserRoutePartitionBindingsForLoomProfile({
+      loomProfileId: activeProfile.loomProfileId,
       profileDirectory: activeProfile.profileDirectory
     })
-    configurePairedRuntimeBrowserClientHostsForOrcaProfile({
-      orcaProfileId: activeProfile.orcaProfileId
+    configurePairedRuntimeBrowserClientHostsForLoomProfile({
+      loomProfileId: activeProfile.loomProfileId
     })
     void import('../routing/partitions/browser-route-partition-storage-runtime')
       .then(({ collectOrphanedBrowserRoutePartitionStorage }) =>

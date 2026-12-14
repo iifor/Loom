@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { indexAccountUsageObservations } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { getDefaultSettings } from '../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../shared/loom-profiles/constants'
 import { installClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { ClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-router'
 import { claudeStateFile } from '../../claude-accounts/sign-in/claude-account-folder'
@@ -51,7 +51,7 @@ async function withClaudeAccounts(
     settings: ReturnType<typeof getDefaultSettings>
   }) => Promise<void>
 ) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-resolver-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-resolver-'))
   const settings = getDefaultSettings(root)
   settings.claudeManagedAccounts = ids.map((id) => ({
     id,

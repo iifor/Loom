@@ -58,7 +58,7 @@ function diffHeaders(diff: string): string[] {
 }
 
 it('diffs a bracketed path literally instead of as a glob', async () => {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-diff-')))
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'loom-companion-diff-')))
   tempDirs.push(root)
   const pagesDir = path.join(root, 'pages')
   await fs.mkdir(pagesDir)
@@ -98,7 +98,7 @@ it.each([
   // `rev-parse --abbrev-ref HEAD` prints `heads/release` here.
   { name: 'a branch a tag shares its name with', tag: 'release' }
 ])('pushes $name to the remote branch of the same name', async ({ tag }) => {
-  const parent = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-push-')))
+  const parent = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'loom-companion-push-')))
   tempDirs.push(parent)
   const remote = path.join(parent, 'remote.git')
   const root = path.join(parent, 'web')

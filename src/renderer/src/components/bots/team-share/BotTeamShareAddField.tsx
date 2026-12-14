@@ -105,7 +105,7 @@ export function TeamShareAddField({
           spellCheck={false}
           placeholder={
             staged.length === 0
-              ? t('bots.teamShare.addPlaceholderOrca', 'Email or Orca account')
+              ? t('bots.teamShare.addPlaceholderLoom', 'Email or Loom account')
               : undefined
           }
           value={query}

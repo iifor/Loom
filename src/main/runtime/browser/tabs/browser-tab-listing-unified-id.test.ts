@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { isStreamingMethod, type RpcMethod, type RpcRegistry } from '../../rpc/core'
 import { admitRpcRequest } from '../../rpc/dispatch/rpc-request-admission-prologue'
 import { BrowserClientPageQueries } from '../client-pages/browser-client-page-queries'
@@ -250,7 +250,7 @@ describe('browser tab listing unifiedTabId and alias resolution', () => {
     ])
   })
 
-  it('exposes and resolves unifiedTabId for registry-backed Orcad client pages', async () => {
+  it('exposes and resolves unifiedTabId for registry-backed Loomd client pages', async () => {
     const placement = {
       kind: 'client' as const,
       browserHostClientId: 'desk-1',
@@ -363,7 +363,7 @@ describe('browser tab listing unifiedTabId and alias resolution', () => {
       ],
       getBots: () => []
     })
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new LoomRuntimeService(store)
     getRuntimeBrowserPageRegistry(runtime).publishClientPage({
       browserPageId: 'page-owner-1',
       workspaceId: worktreeId,

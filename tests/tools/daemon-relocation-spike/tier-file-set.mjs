@@ -60,7 +60,7 @@ export function resolveTierFileSet(inv, tier) {
     })
   }
 
-  addFile(inv.hostExe, 'Orca.exe')
+  addFile(inv.hostExe, 'Loom.exe')
   for (const entry of inv.runtimeData) {
     addFile(entry, entry.name)
   }

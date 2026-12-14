@@ -9,7 +9,7 @@ const session = (token: string) =>
   JSON.stringify({ 'cursor::session': { key: token, user_id: 'user-a', refresh_token: token } })
 
 it('re-stamps the Grok catalog when signing in rewrites auth.json for the same account', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-grok-catalog-stamp-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-grok-catalog-stamp-'))
   try {
     const grokHome = join(root, 'home', '.grok')
     const executable = join(root, process.platform === 'win32' ? 'grok.cmd' : 'grok')

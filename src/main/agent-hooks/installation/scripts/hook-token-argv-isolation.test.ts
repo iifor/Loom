@@ -59,7 +59,7 @@ describe('agent hook token auth and argv isolation', () => {
     let received: { url: string; headers: IncomingHttpHeaders; body: string }[]
 
     beforeEach(async () => {
-      workDir = mkdtempSync(join(tmpdir(), 'orca-hook-argv-'))
+      workDir = mkdtempSync(join(tmpdir(), 'loom-hook-argv-'))
       received = []
       server = createServer((req, res) => {
         const chunks: Buffer[] = []
@@ -67,11 +67,11 @@ describe('agent hook token auth and argv isolation', () => {
         req.on('end', () => {
           const body = Buffer.concat(chunks).toString('utf8')
           received.push({ url: req.url ?? '', headers: req.headers, body })
-          if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], SECRET_TOKEN)) {
+          if (!isMatchingAgentHookToken(req.headers['x-loom-agent-hook-token'], SECRET_TOKEN)) {
             res.writeHead(403).end()
             return
           }
-          if (req.headers['x-orca-hook-decision'] === 'claude-pre-tool-use-v1') {
+          if (req.headers['x-loom-hook-decision'] === 'claude-pre-tool-use-v1') {
             res.writeHead(200, { 'content-type': 'application/json' })
             res.end(
               '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'
@@ -95,7 +95,7 @@ describe('agent hook token auth and argv isolation', () => {
     })
 
     it('keeps hook and launch tokens off curl argv across all POSIX scripts and fallbacks', async () => {
-      const endpointDir = join(workDir, 'Application Support', 'orca', 'agent-hooks')
+      const endpointDir = join(workDir, 'Application Support', 'loom', 'agent-hooks')
       const endpointFile = join(endpointDir, 'endpoint.env')
       expect(
         writeEndpointFile(endpointDir, endpointFile, {
@@ -162,7 +162,7 @@ describe('agent hook token auth and argv isolation', () => {
           pathname: '/hook/antigravity',
           payload: '{"step":"1"}',
           expectLaunch: true,
-          extraEnv: { ORCA_ANTIGRAVITY_EVENT: 'Stop' }
+          extraEnv: { LOOM_ANTIGRAVITY_EVENT: 'Stop' }
         },
         {
           name: 'cursor',
@@ -184,7 +184,7 @@ describe('agent hook token auth and argv isolation', () => {
           pathname: '/hook/copilot',
           payload: '{"tool":"bash"}',
           expectLaunch: true,
-          extraEnv: { ORCA_COPILOT_HOOK_EVENT: 'postToolUse' }
+          extraEnv: { LOOM_COPILOT_HOOK_EVENT: 'postToolUse' }
         },
         {
           name: 'command-code',
@@ -209,11 +209,11 @@ describe('agent hook token auth and argv isolation', () => {
               pathname: '/hook/droid',
               includeLaunchToken: true,
               dataUrlencodeFields: [
-                'paneKey=${ORCA_PANE_KEY}',
-                'tabId=${ORCA_TAB_ID}',
-                'worktreeId=${ORCA_WORKTREE_ID}',
-                'env=${ORCA_AGENT_HOOK_ENV}',
-                'version=${ORCA_AGENT_HOOK_VERSION}'
+                'paneKey=${LOOM_PANE_KEY}',
+                'tabId=${LOOM_TAB_ID}',
+                'worktreeId=${LOOM_WORKTREE_ID}',
+                'env=${LOOM_AGENT_HOOK_ENV}',
+                'version=${LOOM_AGENT_HOOK_VERSION}'
               ]
             })
           ].join('\n'),
@@ -239,7 +239,7 @@ describe('agent hook token auth and argv isolation', () => {
           writeFileSync(argvLog, '')
           const before = received.length
           if (testCase.name === 'statusline') {
-            rmSync(join(workDir, 'orca-claude-statusline-last-pane-argv-test'), { force: true })
+            rmSync(join(workDir, 'loom-claude-statusline-last-pane-argv-test'), { force: true })
           }
           const runResult = await new Promise<{ code: number | null; stdout: string }>(
             (resolve) => {
@@ -248,16 +248,16 @@ describe('agent hook token auth and argv isolation', () => {
                   PATH: `${fakeBin}:/usr/bin:/bin`,
                   HOME: workDir,
                   TMPDIR: workDir,
-                  ORCA_PANE_KEY: PANE_KEY,
-                  ORCA_TAB_ID: 'tab-1',
-                  ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
-                  ORCA_WORKTREE_ID: 'wt-1',
-                  ORCA_AGENT_HOOK_PORT: String(port),
-                  ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-                  ORCA_AGENT_HOOK_ENV: 'production',
-                  ORCA_AGENT_HOOK_VERSION: '1',
-                  ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1',
-                  ...(withEndpoint ? { ORCA_AGENT_HOOK_ENDPOINT: endpointFile } : {}),
+                  LOOM_PANE_KEY: PANE_KEY,
+                  LOOM_TAB_ID: 'tab-1',
+                  LOOM_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+                  LOOM_WORKTREE_ID: 'wt-1',
+                  LOOM_AGENT_HOOK_PORT: String(port),
+                  LOOM_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+                  LOOM_AGENT_HOOK_ENV: 'production',
+                  LOOM_AGENT_HOOK_VERSION: '1',
+                  LOOM_AGENT_HOOK_TRANSPORT: 'raw-json-v1',
+                  ...(withEndpoint ? { LOOM_AGENT_HOOK_ENDPOINT: endpointFile } : {}),
                   ...testCase.extraEnv
                 }
               })
@@ -277,7 +277,7 @@ describe('agent hook token auth and argv isolation', () => {
             throw new Error(`Expected received hook request for ${testCase.name}`)
           }
           expect(req.url).toBe(testCase.pathname)
-          expect(req.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+          expect(req.headers['x-loom-agent-hook-token']).toBe(SECRET_TOKEN)
           if (testCase.expectLaunch) {
             if (String(req.headers['content-type'] ?? '').includes('application/json')) {
               const merged = mergeAgentHookRequestHeaders(JSON.parse(req.body), req.headers)
@@ -296,7 +296,7 @@ describe('agent hook token auth and argv isolation', () => {
         }
       }
 
-      // Stale endpoint.curl (e.g. rollback/older Orca) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
+      // Stale endpoint.curl (e.g. rollback/older Loom) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
       const metaDir = join(endpointDir, 'hook-metadata')
       const paneCurlPath = join(metaDir, `pane-${PANE_KEY.replace(/[:/]/g, '_')}.curl`)
       const staleMetaB64 = Buffer.from(
@@ -305,10 +305,10 @@ describe('agent hook token auth and argv isolation', () => {
       ).toString('base64')
       writeFileSync(
         join(endpointDir, AGENT_HOOK_CURL_CONFIG_FILE_NAME),
-        'header = "X-Orca-Agent-Hook-Token: stale-token"\n',
+        'header = "X-Loom-Agent-Hook-Token: stale-token"\n',
         { mode: 0o600 }
       )
-      writeFileSync(paneCurlPath, `header = "X-Orca-Agent-Hook-Meta: ${staleMetaB64}"\n`, {
+      writeFileSync(paneCurlPath, `header = "X-Loom-Agent-Hook-Meta: ${staleMetaB64}"\n`, {
         mode: 0o600
       })
       writeFileSync(argvLog, '')
@@ -319,16 +319,16 @@ describe('agent hook token auth and argv isolation', () => {
             PATH: `${fakeBin}:/usr/bin:/bin`,
             HOME: workDir,
             TMPDIR: workDir,
-            ORCA_PANE_KEY: PANE_KEY,
-            ORCA_TAB_ID: 'tab-1',
-            ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
-            ORCA_WORKTREE_ID: 'wt-1',
-            ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
-            ORCA_AGENT_HOOK_PORT: String(port),
-            ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-            ORCA_AGENT_HOOK_ENV: 'production',
-            ORCA_AGENT_HOOK_VERSION: '1',
-            ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+            LOOM_PANE_KEY: PANE_KEY,
+            LOOM_TAB_ID: 'tab-1',
+            LOOM_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+            LOOM_WORKTREE_ID: 'wt-1',
+            LOOM_AGENT_HOOK_ENDPOINT: endpointFile,
+            LOOM_AGENT_HOOK_PORT: String(port),
+            LOOM_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+            LOOM_AGENT_HOOK_ENV: 'production',
+            LOOM_AGENT_HOOK_VERSION: '1',
+            LOOM_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
           }
         })
         child.stdin.end('{"hook_event_name":"UserPromptSubmit"}')
@@ -337,7 +337,7 @@ describe('agent hook token auth and argv isolation', () => {
       expect(staleCode).toBe(0)
       expect(received.length).toBe(beforeStale + 1)
       const staleReq = received.at(-1)
-      expect(staleReq?.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+      expect(staleReq?.headers['x-loom-agent-hook-token']).toBe(SECRET_TOKEN)
       expect(
         mergeAgentHookRequestHeaders(JSON.parse(staleReq?.body ?? '{}'), staleReq?.headers ?? {})
       ).toMatchObject({ launchToken: SECRET_LAUNCH })
@@ -356,16 +356,16 @@ describe('agent hook token auth and argv isolation', () => {
               PATH: `${fakeBin}:/usr/bin:/bin`,
               HOME: workDir,
               TMPDIR: workDir,
-              ORCA_PANE_KEY: PANE_KEY,
-              ORCA_TAB_ID: 'tab-1',
-              ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
-              ORCA_WORKTREE_ID: 'wt-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
-              ORCA_AGENT_HOOK_PORT: String(port),
-              ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-              ORCA_AGENT_HOOK_ENV: 'production',
-              ORCA_AGENT_HOOK_VERSION: '1',
-              ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+              LOOM_PANE_KEY: PANE_KEY,
+              LOOM_TAB_ID: 'tab-1',
+              LOOM_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+              LOOM_WORKTREE_ID: 'wt-1',
+              LOOM_AGENT_HOOK_ENDPOINT: endpointFile,
+              LOOM_AGENT_HOOK_PORT: String(port),
+              LOOM_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+              LOOM_AGENT_HOOK_ENV: 'production',
+              LOOM_AGENT_HOOK_VERSION: '1',
+              LOOM_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
             }
           })
           child.stdin.end('{"hook_event_name":"UserPromptSubmit"}')

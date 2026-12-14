@@ -100,7 +100,7 @@ type RunResult = {
 }
 
 async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResult> {
-  const root = await mkdtemp(join(tmpdir(), `orca-m2-${mode}-`))
+  const root = await mkdtemp(join(tmpdir(), `loom-m2-${mode}-`))
   roots.push(root)
   let clock = BASE_TIME
   const tick = (ms = 100) => {
@@ -295,7 +295,7 @@ async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResul
   })
   const turn1 = await journal.appendItem(
     { provider: 'claude', sessionId: SESSION_ID, uuid: 'turn-1' },
-    { kind: 'turn', turnId: 'turn-1', state: 'running', userItemId: 'orca:msg-1' },
+    { kind: 'turn', turnId: 'turn-1', state: 'running', userItemId: 'loom:msg-1' },
     { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
   await observe('turn-1-running')
@@ -362,7 +362,7 @@ async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResul
       kind: 'turn',
       turnId: 'turn-1',
       state: 'interrupted',
-      userItemId: 'orca:msg-1',
+      userItemId: 'loom:msg-1',
       completedAt: clock
     },
     { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
@@ -392,7 +392,7 @@ async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResul
   })
   const turn2 = await journal.appendItem(
     { provider: 'claude', sessionId: SESSION_ID, uuid: 'turn-2' },
-    { kind: 'turn', turnId: 'turn-2', state: 'running', userItemId: 'orca:msg-2' },
+    { kind: 'turn', turnId: 'turn-2', state: 'running', userItemId: 'loom:msg-2' },
     { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
   await observe('turn-2-running')
@@ -443,7 +443,7 @@ async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResul
       turnId: 'turn-2',
       state: 'completed',
       outcome: 'success',
-      userItemId: 'orca:msg-2',
+      userItemId: 'loom:msg-2',
       completedAt: clock
     },
     { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
@@ -454,8 +454,8 @@ async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResul
     items.map((item) => ({
       // Auto-submitted clientMessageIds use random UUIDs in drain; normalize submission IDs only.
       itemId:
-        item.itemId.startsWith('orca:') && !item.itemId.startsWith('orca:msg-')
-          ? 'orca:<auto>'
+        item.itemId.startsWith('loom:') && !item.itemId.startsWith('loom:msg-')
+          ? 'loom:<auto>'
           : item.itemId,
       revision: item.revision,
       body: item.body

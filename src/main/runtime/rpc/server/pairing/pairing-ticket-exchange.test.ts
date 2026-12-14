@@ -7,14 +7,14 @@ import { DeviceRegistry } from './device-registry'
 import { devicePrincipalOf, fingerprintAuthenticatedPairingCredential } from './device-principal'
 import { hashPairingToken } from './device-token-hash'
 import { PairingTicketExchangeError } from './pairing-ticket-exchange'
-import './mobile-pairing-files'
+import './pairing-files'
 
 const REPLACEMENT = 'a'.repeat(48)
 const RETRY = 'b'.repeat(48)
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-ticket-exchange-'))
+  dir = mkdtempSync(join(tmpdir(), 'loom-ticket-exchange-'))
 })
 
 afterEach(() => {
@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 function pairedOffer(registry: DeviceRegistry) {
-  const offer = registry.getOrCreatePendingDevice('Phone', 'mobile')
+  const offer = registry.getOrCreatePendingDevice('Desktop', 'runtime')
   registry.updateLastSeen(offer.deviceId)
   return offer
 }

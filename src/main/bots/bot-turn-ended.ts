@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { botGroupRoomOfSession, markBotGroupRoomUnread } from './bot-group-runtime'
 import type { BotGroupRoomOfSession } from '../runtime/agent-session/lifecycle/structured-agent-session-mobile-attention'
 import type { BotRecentChatsSection } from './bot-recent-chats'
@@ -21,7 +21,7 @@ import { noteBotGroupMemberReply } from './bot-group-latest'
 
 /** A bot session's turn ended, its work too: settle the request it answered. */
 export function botTurnEnded(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   sessionId: string,
   turnId: string,
   ended?: TurnEndedVerdict
@@ -40,7 +40,7 @@ export function botTurnEnded(
 }
 
 /** A bot session's reply is final: raise its group room and note the reply there. */
-function botTurnReplied(runtime: OrcaRuntimeService, sessionId: string, turnId: string): void {
+function botTurnReplied(runtime: LoomRuntimeService, sessionId: string, turnId: string): void {
   markBotGroupRoomUnread(runtime, sessionId)
   void noteBotGroupMemberReply(runtime, sessionId, turnId).catch((error: unknown) =>
     console.warn('[bot-groups] could not note a reply for the sidebar', error)
@@ -64,7 +64,7 @@ export type BotSessionHooks = {
   sendItemMail: (mail: BotItemMail) => Promise<boolean>
 }
 
-export function botSessionHooks(runtime: OrcaRuntimeService): BotSessionHooks {
+export function botSessionHooks(runtime: LoomRuntimeService): BotSessionHooks {
   const bots = createBotLookupIndex(() => runtime.bots.list())
   const routeIdleItem = createBotIdleItemChatRouter()
   const notes = createBotTurnNotes({

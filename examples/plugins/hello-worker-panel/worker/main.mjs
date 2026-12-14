@@ -5,37 +5,37 @@
 /** @param {unknown} todos */
 const openCount = (todos) => (Array.isArray(todos) ? todos.filter((todo) => !todo.done).length : 0)
 
-/** @type {import('orca/worker').Activate} */
-export default async function activate(orca) {
+/** @type {import('loom/worker').Activate} */
+export default async function activate(loom) {
   // Null until the panel first stores its list, so finishing the starting tasks still counts.
-  const stored = await orca.storage.get('todos')
+  const stored = await loom.storage.get('todos')
   let open = stored === null ? null : openCount(stored)
 
-  orca.panels.handle('tasks.suggest', async ({ taken }) => {
-    const ideas = String((await orca.settings.get('suggestions')) ?? '')
+  loom.panels.handle('tasks.suggest', async ({ taken }) => {
+    const ideas = String((await loom.settings.get('suggestions')) ?? '')
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-    if ((await orca.settings.get('suggestionOrder')) === 'reversed') {
+    if ((await loom.settings.get('suggestionOrder')) === 'reversed') {
       ideas.reverse()
     }
     return { title: ideas.find((idea) => !taken.includes(idea)) ?? null }
   })
 
-  orca.storage.onDidChange(async ({ key }) => {
+  loom.storage.onDidChange(async ({ key }) => {
     if (key !== 'todos') {
       return
     }
-    const todos = await orca.storage.get('todos')
+    const todos = await loom.storage.get('todos')
     const nowOpen = openCount(todos)
     const count = Array.isArray(todos) ? todos.length : 0
     if (
       open !== 0 &&
       nowOpen === 0 &&
       count > 0 &&
-      (await orca.settings.get('celebrate')) !== false
+      (await loom.settings.get('celebrate')) !== false
     ) {
-      orca.panels.post('tasks.allDone', { count })
+      loom.panels.post('tasks.allDone', { count })
     }
     open = nowOpen
   })

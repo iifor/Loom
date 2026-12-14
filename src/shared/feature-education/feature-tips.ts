@@ -8,7 +8,7 @@ import type { TelemetrySettings } from '../telemetry/telemetry-settings-types'
 export type FeatureTipId =
   | 'chat-ui-here'
   | 'bots-teammate'
-  | 'orca-cli'
+  | 'loom-cli'
   | 'cmd-j-palette'
   | 'agent-session-search'
 
@@ -122,9 +122,9 @@ export const FEATURE_TIPS = [
     completedByFeatureInteractions: []
   },
   {
-    id: 'orca-cli',
+    id: 'loom-cli',
     priority: 'new',
-    title: 'Let agents drive Orca with the Orca CLI',
+    title: 'Let agents drive Loom with the Loom CLI',
     description: 'Enable agents to coordinate child worktrees and communicate between worktrees.',
     action: 'setup-cli',
     ctaLabel: 'Install CLI & Skills',
@@ -174,7 +174,7 @@ export function normalizeFeatureTipIds(value: unknown): FeatureTipSeenId[] {
 export function getCompletedFeatureTipIds(state: CompletedFeatureTipState): Set<FeatureTipId> {
   const completedIds = new Set<FeatureTipId>()
   if (state.cliInstalled) {
-    completedIds.add('orca-cli')
+    completedIds.add('loom-cli')
   }
   if (state.sessionSearchTipCompleted) {
     completedIds.add('agent-session-search')

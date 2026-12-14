@@ -9,7 +9,7 @@ import {
 import { configureRemoteAiVaultSessionDelete } from '../ai-vault/deletion/ai-vault-remote-delete-registry'
 import type { IpcHandleRegistrar } from '../ipc/lazy-ipc-handle-group'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { registerLazyBackendIpcGroup } from './backend-core-ipc-host'
 import type { BackendExposedCoreServices } from './core-runtime'
 
@@ -19,7 +19,7 @@ const channelsByPrefix = (prefix: string) =>
 export type RegisterBackendCoreIpcOptions = {
   registrar: IpcHandleRegistrar
   userDataPath: string
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   store: Store
   services: BackendExposedCoreServices
   hasLiveDesktopRenderer: () => boolean

@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { ChatNamingSetting } from './ChatNamingSetting'
 
@@ -11,7 +11,7 @@ const { mockState, useAppStoreMock, rpcCallMock } = vi.hoisted(() => {
     settingsSearchQuery: '',
     runtimeEnvironments: [
       { id: 'ssh-berlin', name: 'Berlin SSH' },
-      { id: 'wsl-ubuntu', name: 'Ubuntu', orcadDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
+      { id: 'wsl-ubuntu', name: 'Ubuntu', loomdDeployment: { kind: 'wsl', distro: 'Ubuntu' } }
     ]
   }
   const useAppStoreMock = Object.assign(
@@ -113,7 +113,7 @@ describe('ChatNamingSetting host scope', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Update Orca on Berlin SSH to change this setting there.')
+        screen.getByText('Update Loom on Berlin SSH to change this setting there.')
       ).toBeDefined()
     })
     const toggle = screen.getByRole('switch', { name: 'Name chats automatically' })

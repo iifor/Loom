@@ -332,7 +332,7 @@ describe('quoted executable override head (#62791)', () => {
       expect(script).toContain(`; & 'C:\\Program Files\\Hermes\\hermes.exe' 'chat'`)
       expect(
         launch('powershell', `${prefix}"C:\\Program Files\\omp\\omp.exe"`, 'omp')?.launchCommand
-      ).toContain('{ & "C:\\Program Files\\omp\\omp.exe" --config "$env:ORCA_OMP_FRESH_CONFIG" }')
+      ).toContain('{ & "C:\\Program Files\\omp\\omp.exe" --config "$env:LOOM_OMP_FRESH_CONFIG" }')
     }
   )
 })

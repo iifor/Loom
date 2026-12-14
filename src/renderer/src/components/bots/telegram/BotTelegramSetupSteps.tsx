@@ -64,7 +64,7 @@ export function TelegramQrStep(p: {
               {p.error === 'signed_out'
                 ? t(
                     'bots.telegram.setup.signedOutError',
-                    'Sign in to Orca Cloud to connect Telegram.'
+                    'Sign in to Loom Cloud to connect Telegram.'
                   )
                 : p.error === BOT_TELEGRAM_LINK_LIMIT
                   ? t(

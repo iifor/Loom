@@ -26,6 +26,6 @@ export type TerminalFileOpenDeps = {
   openInSourceGroupSurface?: 'internal' | 'browser'
   /** An explicit open button's destination: skips link routing and never falls back silently. */
   explicitDestination?: ExplicitFileOpenDestination
-  /** An explicit 'orca-browser' open that showed no page (refused, unsupported, failed or unroutable). */
+  /** An explicit 'loom-browser' open that showed no page (refused, unsupported, failed or unroutable). */
   onBrowserOpenFailure?: () => void
 }

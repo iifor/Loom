@@ -4,13 +4,13 @@ import type { AppState } from '@/store/types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   canUseRepoWideTrust,
-  isOrcaHookContentApproved,
-  isOrcaHookRepoIdOnSeveralHosts,
-  isOrcaHookRepoTrusted,
-  type OrcaHookTrustKind
-} from '../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+  isLoomHookContentApproved,
+  isLoomHookRepoIdOnSeveralHosts,
+  isLoomHookRepoTrusted,
+  type LoomHookTrustKind
+} from '../../../../shared/workspace-setup/hooks/loom-hook-trust-entries'
 import { MODAL_DISMISSED_KEY } from '@/store/slices/ui/modal-slot-dismissal'
-import { hashOrcaHookScript } from './orca-hook-trust'
+import { hashLoomHookScript } from './loom-hook-trust'
 import { findHookRepo } from './hook-owner-resolution'
 
 export const HOOK_SKIPPED_WARNING_TOAST_MS = 15_000
@@ -29,13 +29,13 @@ export function showHookSkippedWarningToast(args: {
   })
 }
 
-export function showOrcaYamlReviewInspectionError(): void {
+export function showLoomYamlReviewInspectionError(): void {
   toast.error(
-    translate('worktree.archiveTrust.inspectionFailed', "Couldn't load orca.yaml for approval."),
+    translate('worktree.archiveTrust.inspectionFailed', "Couldn't load loom.yaml for approval."),
     {
       description: translate(
         'worktree.archiveTrust.inspectionFailedDescription',
-        'Check that the repository host is reachable and orca.yaml is valid, then try again.'
+        'Check that the repository host is reachable and loom.yaml is valid, then try again.'
       )
     }
   )
@@ -49,14 +49,14 @@ export function usesVersionedHookTrust(
   repoId: string,
   context: HookTrustContext
 ): boolean {
-  return context === 'vm' || isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId)
+  return context === 'vm' || isLoomHookRepoIdOnSeveralHosts(state.repos, repoId)
 }
 
 /** The folder every workspace shares, where a folder owner's archive runs. */
 function sharedArchiveFolder(
   state: Pick<AppState, 'repos' | 'projectGroups'>,
   repoId: string,
-  scriptKind: OrcaHookTrustKind | undefined,
+  scriptKind: LoomHookTrustKind | undefined,
   hostId: ExecutionHostId | undefined
 ): string | null {
   if (scriptKind !== 'archive') {
@@ -67,15 +67,15 @@ function sharedArchiveFolder(
 }
 
 export function isDesktopHookRepoTrusted(
-  state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedOrcaHooks'>,
+  state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedLoomHooks'>,
   repoId: string,
   context: HookTrustContext,
-  scriptKind?: OrcaHookTrustKind,
+  scriptKind?: LoomHookTrustKind,
   hostId?: ExecutionHostId
 ): boolean {
   return context === 'vm'
-    ? canUseRepoWideTrust(state.trustedOrcaHooks, state.repos, repoId)
-    : isOrcaHookRepoTrusted(state.trustedOrcaHooks, state.repos, repoId, {
+    ? canUseRepoWideTrust(state.trustedLoomHooks, state.repos, repoId)
+    : isLoomHookRepoTrusted(state.trustedLoomHooks, state.repos, repoId, {
         sharedFolderArchive: sharedArchiveFolder(state, repoId, scriptKind, hostId) !== null
       })
 }
@@ -138,7 +138,7 @@ export function raceHookTrustAbort<T>(
 export async function confirmScriptContent(
   state: AppState,
   repoId: string,
-  scriptKind: OrcaHookTrustKind,
+  scriptKind: LoomHookTrustKind,
   scriptContent: string,
   hostId?: ExecutionHostId,
   isCancelled: () => boolean = NEVER_CANCEL_TRUST_CHECK,
@@ -149,26 +149,26 @@ export async function confirmScriptContent(
   if (isCancelled() || signal?.aborted) {
     return skipHookApproval('cancelled')
   }
-  const trustCheckKind: OrcaHookTrustKind =
+  const trustCheckKind: LoomHookTrustKind =
     skippedSetupReview === 'settings' ? 'archive' : scriptKind
   if (isDesktopHookRepoTrusted(state, repoId, context, trustCheckKind, hostId)) {
     return RUN_ANY
   }
 
   const versionOnly = usesVersionedHookTrust(state, repoId, context)
-  const contentHash = await hashOrcaHookScript(scriptContent)
+  const contentHash = await hashLoomHookScript(scriptContent)
   if (isCancelled() || signal?.aborted) {
     return skipHookApproval('cancelled')
   }
   const approved: HookTrustApproval = { decision: 'run', approvedContentHash: contentHash }
-  const existingHash = state.trustedOrcaHooks[repoId]?.[scriptKind]?.contentHash
+  const existingHash = state.trustedLoomHooks[repoId]?.[scriptKind]?.contentHash
   const sharedFolder = sharedArchiveFolder(state, repoId, scriptKind, hostId)
   // A folder archive's own approval of this content still counts, as on the phone.
   if (
     !scriptContent ||
     (skippedSetupReview !== 'settings' &&
       (versionOnly || sharedFolder !== null) &&
-      isOrcaHookContentApproved(state.trustedOrcaHooks, repoId, scriptKind, contentHash))
+      isLoomHookContentApproved(state.trustedLoomHooks, repoId, scriptKind, contentHash))
   ) {
     return approved
   }
@@ -198,7 +198,7 @@ export async function confirmScriptContent(
       state.closeModal()
     }
     signal?.addEventListener('abort', cancel, { once: true })
-    state.openModal('confirm-orca-yaml-hooks', {
+    state.openModal('confirm-loom-yaml-hooks', {
       repoId,
       repoName,
       scriptKind,
@@ -206,7 +206,7 @@ export async function confirmScriptContent(
       contentHash,
       previouslyApproved,
       versionOnly,
-      repoWideTrust: !isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId),
+      repoWideTrust: !isLoomHookRepoIdOnSeveralHosts(state.repos, repoId),
       automation: context === 'automation',
       ...(sharedFolder ? { sharedFolder } : {}),
       ...(skippedSetupReview ? { skippedSetupReview } : {}),

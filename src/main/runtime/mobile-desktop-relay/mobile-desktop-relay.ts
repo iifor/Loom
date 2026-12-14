@@ -14,7 +14,7 @@ import {
   type RelayedPhone
 } from './mobile-desktop-relay-link'
 import { applyRelayedGenerationCancellation } from './relay-generation-cancellation'
-import { DelegatedPhoneGrantCache, type ListRelayedPhones } from './delegated-phone-grant-cache'
+import { DelegatedClientGrantCache, type ListRelayedPhones } from './delegated-client-grant-cache'
 import { RuntimeClientHostWatch } from './runtime-client-host-watch'
 import type { RelayedRuntimeClients } from './relayed-runtime-clients'
 import type { RelayedPhoneServers } from './relayed-phone-servers'
@@ -40,7 +40,7 @@ const RELAY_CONNECT_TIMEOUT_MS = PHONE_RELAY_CONNECT_BUDGET_MS
 export class MobileDesktopRelay {
   private readonly links = new Map<string, RelayLink>()
   readonly binaryLanes = new RelayedBinaryLanes((link, error) => this.endLink(link, error))
-  private readonly grants: DelegatedPhoneGrantCache
+  private readonly grants: DelegatedClientGrantCache
   private readonly stopRetirementWatch: () => void
   readonly runtimeHosts: RuntimeClientHostWatch
 
@@ -54,7 +54,7 @@ export class MobileDesktopRelay {
       prepareBrowserHost?: (host: MobileDesktopRelayHost) => Promise<string | null>
     }
   ) {
-    this.grants = new DelegatedPhoneGrantCache(
+    this.grants = new DelegatedClientGrantCache(
       options.hosts,
       options.listPhones,
       options.relayedPhoneServers
@@ -135,7 +135,6 @@ export class MobileDesktopRelay {
           rewriteRelayedPhoneRequest(frame, phone.deviceToken, hostToken),
           request.method,
           environmentId,
-          phone.deviceId,
           this.options
         )
         try {

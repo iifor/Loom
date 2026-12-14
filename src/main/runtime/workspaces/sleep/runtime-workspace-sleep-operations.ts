@@ -1,5 +1,5 @@
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce } from '../../session-tabs/chat/structured-session-tab-restoration'
+import { LoomRuntimeWithRestoreStructuredAgentSessionTabsOnce } from '../../session-tabs/chat/structured-session-tab-restoration'
 import type { RuntimeWorktreeTerminalSleepResult } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type {
   WorkspaceSleepNotice,
@@ -21,9 +21,9 @@ import {
 } from '../lifecycle/workspace-lifecycle-commands'
 import { getRuntimeWorktreeRemovalOptionsKey } from '../catalog/runtime-worktree-selection'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOOM_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type {
   RecipeWorkspaceRemoval,
   RecipeWorkspaceRemoveParams
@@ -36,9 +36,9 @@ export type RecipeWorkspaceRemovalHooks = {
   describe: (hostId: string) => ReadonlyMap<string, RecipeEnvironmentDescription>
 }
 
-export abstract class RuntimeWorkspaceSleepOperations extends OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce {
+export abstract class RuntimeWorkspaceSleepOperations extends LoomRuntimeWithRestoreStructuredAgentSessionTabsOnce {
   // Switch point: only a build where main produces the sidebar's inputs queues lifecycle commands.
-  readonly workspaceLifecycle = ORCA_SIDEBAR_INPUTS_IS_MAIN ? new WorkspaceLifecycleQueue() : null
+  readonly workspaceLifecycle = LOOM_SIDEBAR_INPUTS_IS_MAIN ? new WorkspaceLifecycleQueue() : null
   private recipeWorkspaceRemoval: RecipeWorkspaceRemovalHooks | null = null
 
   setRecipeWorkspaceRemoval(hooks: RecipeWorkspaceRemovalHooks): void {
@@ -52,7 +52,7 @@ export abstract class RuntimeWorkspaceSleepOperations extends OrcaRuntimeWithRes
 
   removeRecipeWorkspace(params: RecipeWorkspaceRemoveParams): Promise<RecipeWorkspaceRemoval> {
     if (!this.recipeWorkspaceRemoval) {
-      throw new Error('This Orca host cannot remove recipe workspaces.')
+      throw new Error('This Loom host cannot remove recipe workspaces.')
     }
     return this.recipeWorkspaceRemoval.remove(params)
   }
@@ -199,7 +199,7 @@ export abstract class RuntimeWorkspaceSleepOperations extends OrcaRuntimeWithRes
   wakeWindowHibernatedAgents(worktreeId: string): void {
     const records = this.getWorkspaceSessionForWorktree(worktreeId)?.sleepingAgentSessionsByPaneKey
     if (
-      !ORCA_LAYOUT_OWNER_IS_MAIN ||
+      !LOOM_LAYOUT_OWNER_IS_MAIN ||
       Object.values(records ?? {}).some(
         (record) =>
           worktreeIdsEqual(record.worktreeId, worktreeId) &&

@@ -29,7 +29,7 @@ import {
   testState
 } from '../../../src/main/persistence/persistence-test-harness'
 import { LocalPtyProvider } from '../../../src/main/providers/local-pty/local-pty-provider'
-import { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
+import { LoomRuntimeService } from '../../../src/main/runtime/loom-runtime'
 import { OrchestrationDb } from '../../../src/main/runtime/orchestration/db/orchestration-db'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
 import { WORKTREE_METHODS } from '../../../src/main/runtime/rpc/methods/workspaces/worktree'
@@ -48,11 +48,11 @@ afterEach(async () => {
 })
 
 async function setupFixture() {
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', '')
-  vi.stubEnv('ORCA_PANE_KEY', '')
-  vi.stubEnv('ORCA_SESSION_ID', '')
+  vi.stubEnv('LOOM_TERMINAL_HANDLE', '')
+  vi.stubEnv('LOOM_PANE_KEY', '')
+  vi.stubEnv('LOOM_SESSION_ID', '')
 
-  testState.dir = await realpath(await mkdtemp(join(tmpdir(), 'orca-stale-dispatch-rm-')))
+  testState.dir = await realpath(await mkdtemp(join(tmpdir(), 'loom-stale-dispatch-rm-')))
   const repoPath = join(testState.dir, 'repo')
   await mkdir(repoPath)
   const git = (...args: string[]): string =>
@@ -67,11 +67,11 @@ async function setupFixture() {
 
   const db = new OrchestrationDb(':memory:')
   const provider = new LocalPtyProvider()
-  const runtime = new OrcaRuntimeService(store, undefined, { getLocalProvider: () => provider })
+  const runtime = new LoomRuntimeService(store, undefined, { getLocalProvider: () => provider })
   runtime.setOrchestrationDb(db)
 
   const rpc = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
-  const client = new RuntimeClient(testState.dir, undefined, null, 'test-host', 'orca')
+  const client = new RuntimeClient(testState.dir, undefined, null, 'test-host', 'loom')
   vi.spyOn(client, 'call').mockImplementation(async (method, params, options) => {
     const status = runtime.getStatus()
     if (method === 'status.get') {

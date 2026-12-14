@@ -101,7 +101,7 @@ export class CodexJournalItems {
     // A running tool keeps the row it streams to (a seeded one's own, even once out of the cache).
     const tracked = this.activeItems.get(codexStructuredItemKey(event.threadId, item.id))?.identity
     const identity =
-      tracked?.provider === 'orca' ? tracked : this.identityFor(event.threadId, turnId, item)
+      tracked?.provider === 'loom' ? tracked : this.identityFor(event.threadId, turnId, item)
     // Count echoes for stable resume ordinals, but user bubbles come from submissions.
     if (source === 'live' && item.type === 'userMessage') {
       const echo = readCodexDispatchEcho(item, identity, this.deps.dispatchEchoes, event)

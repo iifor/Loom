@@ -21,7 +21,7 @@ import {
   normalizeRuntimePathForComparison
 } from '../../../shared/file-access/cross-platform-path'
 import { antigravityChatBrainDir } from '../../antigravity/antigravity-chat-home'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loom-profiles/profile-storage-paths'
 import {
   sessionDeleteAgentSource,
   sessionRowRootDirs

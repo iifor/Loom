@@ -23,7 +23,7 @@ function makeCandidate(index: number): WorkspaceCleanupCandidate {
   return {
     worktreeId: `repo-1::/repo/${name}`,
     repoId: 'repo-1',
-    repoName: 'orca',
+    repoName: 'loom',
     connectionId: null,
     displayName: name,
     branch: name,
@@ -183,7 +183,7 @@ function ChatInContext(): React.JSX.Element {
 
       {/* Status bar */}
       <div
-        data-orca-status-bar=""
+        data-loom-status-bar=""
         className="relative flex h-6 min-h-[24px] shrink-0 items-center gap-4 bg-background px-3.5 text-xs text-muted-foreground select-none"
       >
         <span className="inline-flex items-center gap-1 text-2xs tabular-nums">

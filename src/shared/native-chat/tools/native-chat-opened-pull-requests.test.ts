@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { pullRequestsOpenedBy } from './native-chat-opened-pull-requests'
 
-const PR_URL = 'https://github.com/stablyai/orca/pull/42'
+const PR_URL = 'https://github.com/stablyai/loom/pull/42'
 const OPENED_PR = [
   {
     provider: 'github',
     url: PR_URL,
-    slug: { owner: 'stablyai', repo: 'orca', host: 'github.com' },
+    slug: { owner: 'stablyai', repo: 'loom', host: 'github.com' },
     number: 42
   }
 ]

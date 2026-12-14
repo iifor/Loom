@@ -1,7 +1,7 @@
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
 import { REMOTE_SERVER_UPDATE_CAPABILITY } from '../host-catalog/remote-server-update'
 import {
-  getOrcadSshDeployment,
+  getLoomdSshDeployment,
   type PublicKnownRuntimeEnvironment
 } from '../host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
@@ -51,7 +51,7 @@ export function checkingRemoteServerUpdateEntry(
     liveLeafCount: 0,
     support: null,
     error: null,
-    managedOverSsh: Boolean(getOrcadSshDeployment(environment))
+    managedOverSsh: Boolean(getLoomdSshDeployment(environment))
   }
 }
 

@@ -4,7 +4,7 @@ import {
   extendTaskTeardown,
   type TaskTeardownSuffix
 } from '../../../agent-session/requests/turn-reply-task-teardown'
-import { isNativeChatOrcaCard } from '../../native-chat-orca-card'
+import { isNativeChatLoomCard } from '../../native-chat-loom-card'
 import { nativeChatRowRunsPullRequestCreate } from '../../tools/native-chat-opened-pull-requests'
 import {
   pairNativeChatToolResults,
@@ -19,20 +19,20 @@ function fromOtherAgent(message: NativeChatMessage): boolean {
 }
 
 /** A row that opened the turn for the agent rather than a person typing to it: a hidden card answer,
- *  Orca's own notice, another agent's message (item, worker or chat mail) or an automation's run. */
+ *  Loom's own notice, another agent's message (item, worker or chat mail) or an automation's run. */
 function opensWithoutAsking(message: NativeChatMessage): boolean {
   return (
-    message.orcaNotice === 'card-answer' ||
-    message.orcaNotice === 'bot-created' ||
+    message.loomNotice === 'card-answer' ||
+    message.loomNotice === 'bot-created' ||
     message.automationRun !== undefined ||
     fromOtherAgent(message)
   )
 }
 
-/** A row a quiet turn still draws: Orca's cards, another agent's message and the automation run. */
+/** A row a quiet turn still draws: Loom's cards, another agent's message and the automation run. */
 function staysInQuietTurn(message: NativeChatMessage): boolean {
   return (
-    (isNativeChatOrcaCard(message) && message.orcaNotice !== 'card-answer') ||
+    (isNativeChatLoomCard(message) && message.loomNotice !== 'card-answer') ||
     message.automationRun !== undefined ||
     fromOtherAgent(message)
   )
@@ -159,7 +159,7 @@ function turnHasReportBeforeMarker(newestFirst: readonly NativeChatMessage[]): b
 
 /** Settled turns that ended with only the quiet marker and that no person typed into. Their rows,
  *  "Worked for" bar and "Nothing to report" don't draw; what opened them (mail, an automation run)
- *  and the cards Orca drew during them (item changes, started workers) still do. A turn that ran a
+ *  and the cards Loom drew during them (item changes, started workers) still do. A turn that ran a
  *  PR create command draws, as does one `keepsTurn` keeps for what else it left, such as a diff. A
  *  failed, interrupted or unconfirmed turn, and one holding someone's message (typed, steered in, or a connector
  *  delivery), draw. */

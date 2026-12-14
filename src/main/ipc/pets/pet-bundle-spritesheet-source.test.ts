@@ -7,7 +7,7 @@ import { resolveBundleSpritesheetSource } from './pet-bundle-spritesheet-source'
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-pet-bundle-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-pet-bundle-'))
   tempDirs.push(dir)
   return dir
 }

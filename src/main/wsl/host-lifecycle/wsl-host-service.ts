@@ -24,14 +24,14 @@ import {
   toWslHostStatus
 } from './wsl-host-connection-record'
 import { sameWslDistro, wslHostRunRefusal } from './wsl-host-add-admission'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslLoomdConnection } from '../loomd/wsl-loomd-connection-types'
 import { addOrKeepWslHost } from './wsl-host-registration'
 import { connectWslHostForUser } from './wsl-host-user-connect'
 import { WslHostStatusBoard } from './wsl-host-status-board'
 import { withWslHostIds } from './wsl-host-records'
 import { wslHolderKeepPolicy } from './wsl-orphan-holder-release'
 import { removeWslHostServer } from './wsl-host-removal'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslLoomdConnectionStatus } from '../loomd/wsl-loomd-connection-status'
 
 export class WslHostService {
   private connector: WslHostConnector | null = null
@@ -62,8 +62,8 @@ export class WslHostService {
   /** C5's `onChange`: persist what moved, then tell the UI. */
   async handleConnectionChange(
     distro: string,
-    connection: WslOrcadConnection | null,
-    status: WslOrcadConnectionStatus
+    connection: WslLoomdConnection | null,
+    status: WslLoomdConnectionStatus
   ): Promise<void> {
     const key = wslDistroHolderKey(distro)
     const change = {}
@@ -241,7 +241,7 @@ export class WslHostService {
     }
     this.parked.delete(record.environmentId)
     // The focused workspace's work is visible even before the window re-reports it.
-    // Switching to it is the user's intent, so it wakes a host Orca stopped idle (#46567).
+    // Switching to it is the user's intent, so it wakes a host Loom stopped idle (#46567).
     // Refused (stopped, settling, unconfirmed): the published status tells the panes.
     this.ensureForRuntimeCall(record.environmentId, () => true, true).catch(() => {})
   }
@@ -351,8 +351,8 @@ export class WslHostService {
 
   private setStatus(
     record: WslHostDeploymentRecord,
-    status: WslOrcadConnectionStatus,
-    connection: WslOrcadConnection | null = null
+    status: WslLoomdConnectionStatus,
+    connection: WslLoomdConnection | null = null
   ): void {
     if (status.state === 'distro-stopped') {
       this.connectionChanges.delete(wslDistroHolderKey(record.distro))

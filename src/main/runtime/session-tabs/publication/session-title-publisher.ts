@@ -1,7 +1,7 @@
-import { OrcaRuntimeWithStopTerminalsForProject } from '../../terminal/stop/project-terminal-stop'
+import { LoomRuntimeWithStopTerminalsForProject } from '../../terminal/stop/project-terminal-stop'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { windowOwns } from '../person/person-workspace-target'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { MAX_LAYOUT_CACHE_ORACLE_WORKSPACES } from '../../../../shared/workspace-layout/layout-cache-oracle-diff'
 import { isMainLayoutCacheOracleEnabled } from '../../terminal/surface/layout-cache-oracle-gate'
 import { verifyTitleSurfacesCache } from '../../terminal/surface/terminal-surface-oracle'
@@ -75,7 +75,7 @@ function surfaceIdsDiffer(
   return false
 }
 
-export abstract class OrcaRuntimeWithSessionTitleAuthority extends OrcaRuntimeWithStopTerminalsForProject {
+export abstract class LoomRuntimeWithSessionTitleAuthority extends LoomRuntimeWithStopTerminalsForProject {
   private currentSessionTitlePublisher(
     worktreeId: string,
     mainWrites = this.mainWritesSessionRows(worktreeId)
@@ -152,7 +152,7 @@ export abstract class OrcaRuntimeWithSessionTitleAuthority extends OrcaRuntimeWi
       this.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID ||
       windowId !== this.authoritativeWindowId ||
       (rendererGeneration !== undefined && rendererGeneration !== this.rendererGeneration) ||
-      (ORCA_LAYOUT_OWNER_IS_MAIN && !startedMainTerminalSurfaces(this))
+      (LOOM_LAYOUT_OWNER_IS_MAIN && !startedMainTerminalSurfaces(this))
     ) {
       return null
     }

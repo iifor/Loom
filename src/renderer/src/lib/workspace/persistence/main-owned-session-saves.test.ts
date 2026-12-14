@@ -39,7 +39,7 @@ import {
 import { windowViewPatchForMain } from '../../../../../main/persistence/window-save-view'
 
 vi.mock('../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 const host = LOCAL_EXECUTION_HOST_ID
@@ -284,8 +284,8 @@ describe('sparse window saves on a main-owned layout', () => {
   })
 
   it('matches full windowViewRecordOf recompute across window-copy saves and edge cases', () => {
-    const prevOracle = process.env.ORCA_LAYOUT_CACHE_ORACLE
-    process.env.ORCA_LAYOUT_CACHE_ORACLE = '1'
+    const prevOracle = process.env.LOOM_LAYOUT_CACHE_ORACLE
+    process.env.LOOM_LAYOUT_CACHE_ORACLE = '1'
     try {
       const rig = new SaveRig(localDesktopSession())
       // Verify the direct copy builder handles clean saves without falling back to null.
@@ -307,7 +307,7 @@ describe('sparse window saves on a main-owned layout', () => {
         )
       )
 
-      // Every save below is automatically cross-checked against full windowViewRecordOf via ORCA_LAYOUT_CACHE_ORACLE=1.
+      // Every save below is automatically cross-checked against full windowViewRecordOf via LOOM_LAYOUT_CACHE_ORACLE=1.
       rig.save((w) => (w.tabGroups![GIT_KEY]![0]!.activeTabId = 'tab-shell'), ['tabGroups'])
       rig.save(
         (w) => {
@@ -397,16 +397,16 @@ describe('sparse window saves on a main-owned layout', () => {
       expect(rig.lastView?.scrollback?.[sessionLeaf(22)]).toEqual({ buffer: 'kept-buf' })
     } finally {
       if (prevOracle === undefined) {
-        delete process.env.ORCA_LAYOUT_CACHE_ORACLE
+        delete process.env.LOOM_LAYOUT_CACHE_ORACLE
       } else {
-        process.env.ORCA_LAYOUT_CACHE_ORACLE = prevOracle
+        process.env.LOOM_LAYOUT_CACHE_ORACLE = prevOracle
       }
     }
   })
 
   it('bails out on shared rows without duplicating another workspace row facts and ignores workspace order in oracle', () => {
-    const prevOracle = process.env.ORCA_LAYOUT_CACHE_ORACLE
-    process.env.ORCA_LAYOUT_CACHE_ORACLE = '1'
+    const prevOracle = process.env.LOOM_LAYOUT_CACHE_ORACLE
+    process.env.LOOM_LAYOUT_CACHE_ORACLE = '1'
     try {
       // Remove fleet's duplicate-leaf pair (w20/w21) so duplicateLeafCount is 0 and only the shared-row guard protects w23.
       const session = fleet()
@@ -451,9 +451,9 @@ describe('sparse window saves on a main-owned layout', () => {
       expect(new Set(rig.lastView?.workspaces)).toEqual(new Set([key(0), key(1)]))
     } finally {
       if (prevOracle === undefined) {
-        delete process.env.ORCA_LAYOUT_CACHE_ORACLE
+        delete process.env.LOOM_LAYOUT_CACHE_ORACLE
       } else {
-        process.env.ORCA_LAYOUT_CACHE_ORACLE = prevOracle
+        process.env.LOOM_LAYOUT_CACHE_ORACLE = prevOracle
       }
     }
   })

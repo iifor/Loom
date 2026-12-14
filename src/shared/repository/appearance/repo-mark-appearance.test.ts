@@ -14,15 +14,15 @@ const markOf = (
 describe('resolveRepoMarkAppearances', () => {
   it('gives projects without an icon distinct letters and real colors, oldest first', () => {
     const marks = resolveRepoMarkAppearances([
-      repo('orca-internal', 2),
-      repo('orca', 1),
+      repo('orbit-internal', 2),
+      repo('orbit', 1),
       repo('ops', 3)
     ])
-    expect(markOf(marks, 'orca', 1)).toEqual({
+    expect(markOf(marks, 'orbit', 1)).toEqual({
       icon: { type: 'letters', text: 'OR' },
       color: '#ef4444'
     })
-    expect(markOf(marks, 'orca-internal', 2)).toEqual({
+    expect(markOf(marks, 'orbit-internal', 2)).toEqual({
       icon: { type: 'letters', text: 'OI' },
       color: '#f97316'
     })
@@ -34,10 +34,10 @@ describe('resolveRepoMarkAppearances', () => {
 
   it('keeps default letters off letters a project chose explicitly', () => {
     const marks = resolveRepoMarkAppearances([
-      repo('orca', 1),
+      repo('orbit', 1),
       repo('other', 2, { repoIcon: { type: 'letters', text: 'OR' } })
     ])
-    expect(markOf(marks, 'orca', 1)?.icon).toEqual({ type: 'letters', text: 'OC' })
+    expect(markOf(marks, 'orbit', 1)?.icon).toEqual({ type: 'letters', text: 'OB' })
   })
 
   it('skips colors a sibling picked explicitly, and leaves images out of color groups', () => {

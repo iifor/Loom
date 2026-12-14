@@ -14,7 +14,7 @@ import type { LinkRoutingPreferenceDialogOptions } from './link-routing-preferen
 export type LinkRoutingPreferenceDialogRequest = {
   id: number
   options: LinkRoutingPreferenceDialogOptions
-  resolve: (openInOrca: boolean) => void
+  resolve: (openInLoom: boolean) => void
 }
 
 export function LinkRoutingPreferenceDialogSurface({
@@ -22,7 +22,7 @@ export function LinkRoutingPreferenceDialogSurface({
   onSettle
 }: {
   activeRequest: LinkRoutingPreferenceDialogRequest | null
-  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInOrca: boolean) => void
+  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInLoom: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [lastDisplayedRequest, setLastDisplayedRequest] =
@@ -36,9 +36,9 @@ export function LinkRoutingPreferenceDialogSurface({
   const isMac = navigator.userAgent.includes('Mac')
   const systemBrowserShortcut = isMac ? '⇧⌘' : 'Shift+Ctrl'
 
-  const settle = (openInOrca: boolean): void => {
+  const settle = (openInLoom: boolean): void => {
     if (activeRequest) {
-      onSettle(activeRequest, openInOrca)
+      onSettle(activeRequest, openInLoom)
     }
   }
 
@@ -49,12 +49,12 @@ export function LinkRoutingPreferenceDialogSurface({
           <DialogTitle>
             {openLinksInAppDefault
               ? t(
-                  'components.link.routing.preference.dialog.keepInOrcaTitle',
-                  'Keep terminal links in Orca?'
+                  'components.link.routing.preference.dialog.keepInLoomTitle',
+                  'Keep terminal links in Loom?'
                 )
               : t(
-                  'components.link.routing.preference.dialog.openInOrcaTitle',
-                  'Open terminal links in Orca?'
+                  'components.link.routing.preference.dialog.openInLoomTitle',
+                  'Open terminal links in Loom?'
                 )}
           </DialogTitle>
           <DialogDescription>
@@ -74,8 +74,8 @@ export function LinkRoutingPreferenceDialogSurface({
           </Button>
           <Button size="sm" autoFocus onClick={() => settle(true)}>
             {openLinksInAppDefault
-              ? t('auto.components.link.routing.preference.dialog.keep.orca.button', 'Keep Orca')
-              : t('auto.components.link.routing.preference.dialog.orca.button', 'Open in Orca')}
+              ? t('auto.components.link.routing.preference.dialog.keep.loom.button', 'Keep Loom')
+              : t('auto.components.link.routing.preference.dialog.loom.button', 'Open in Loom')}
           </Button>
         </DialogFooter>
       </DialogContent>

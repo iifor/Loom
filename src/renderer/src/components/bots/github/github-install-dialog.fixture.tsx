@@ -4,7 +4,7 @@ import type { ConnectorGitHubInstallation } from '../../../../../shared/connecto
 import {
   Setup,
   clickAddRepositories,
-  inOrcaStore,
+  inLoomStore,
   marketing,
   settle,
   setGitHubInstallations,
@@ -32,7 +32,7 @@ const triage: Bot = {
   folder: 'github-issue-triage'
 }
 
-/** Stand-ins for the bot's chat and Orca's browser pane beside it, under the pill. */
+/** Stand-ins for the bot's chat and Loom's browser pane beside it, under the pill. */
 function Scene({ chatWidth = 300 }: { chatWidth?: number }): React.JSX.Element {
   return (
     <div className="fixed inset-0 flex flex-col bg-background">
@@ -65,7 +65,7 @@ function Scene({ chatWidth = 300 }: { chatWidth?: number }): React.JSX.Element {
             github.com/organizations/stablyai/settings/installations
           </div>
           <div className="grid flex-1 place-items-center text-sm text-muted-foreground">
-            GitHub&apos;s install page (Orca browser pane)
+            GitHub&apos;s install page (Loom browser pane)
           </div>
         </div>
       </div>
@@ -79,7 +79,7 @@ function Scene({ chatWidth = 300 }: { chatWidth?: number }): React.JSX.Element {
 
 export const before = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLoomStore,
   setup: () => stubGitHub(),
   render: () => <Scene />
 })
@@ -100,7 +100,7 @@ export const done = defineFixture({
         {
           installationId: '1',
           accountLogin: 'stablyai',
-          repositories: ['orca', 'website', 'handbook', 'api', 'plugins', 'devex', 'widgets'].map(
+          repositories: ['loom', 'website', 'handbook', 'api', 'plugins', 'devex', 'widgets'].map(
             (name) => ({ fullName: `stablyai/${name}` })
           )
         }
@@ -109,19 +109,19 @@ export const done = defineFixture({
   render: () => <Scene />
 })
 
-// GitHub's page opened in Orca's browser: setup minimized to the pill by itself.
-export const inOrcaMinimized = defineFixture({
+// GitHub's page opened in Loom's browser: setup minimized to the pill by itself.
+export const inLoomMinimized = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLoomStore,
   setup: () => stubGitHub(),
   render: () => <Scene />,
   interact: () => clickAddRepositories()
 })
 
 // GitHub reported the save: the pill says what was added, before it expands.
-export const inOrcaDone = defineFixture({
+export const inLoomDone = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLoomStore,
   setup: () => stubGitHub(),
   render: () => <Scene />,
   interact: async () => {
@@ -133,9 +133,9 @@ export const inOrcaDone = defineFixture({
 })
 
 // Then the dialog opens again on the new repositories.
-export const inOrcaExpanded = defineFixture({
+export const inLoomExpanded = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLoomStore,
   setup: () => stubGitHub(),
   render: () => <Scene />,
   interact: async () => {

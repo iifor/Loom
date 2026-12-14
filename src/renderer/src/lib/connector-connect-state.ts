@@ -1,6 +1,6 @@
 // One "Connect Linear" / "Connect GitHub" / Sign in with Slack trip per host and source, as every setup surface sees it.
-// The host runs the trip as its own Orca account; this window opens its page where the host's
-// return reaches (a server's own page in Orca's browser) and waits on the host for its end.
+// The host runs the trip as its own Loom account; this window opens its page where the host's
+// return reaches (a server's own page in Loom's browser) and waits on the host for its end.
 import { refreshAfterConnectorConnect } from './connector-connect-refresh'
 import {
   CONNECTOR_TRIP_CANCELLED as CANCELLED,
@@ -93,7 +93,7 @@ export async function startConnectorConnect(
     destination?: ConnectorBrowser
     /** The surface starting it, which alone carries on once it links (see useResumeAfterConnect). */
     owner?: string
-    /** Where the page opened, e.g. so a dialog in front of Orca's browser can step aside. */
+    /** Where the page opened, e.g. so a dialog in front of Loom's browser can step aside. */
     onOpened?: (destination: HttpLinkDestination) => void
     /** GitHub: the trip adds access, for `workspace` if named (see ConnectorConnectStartRequest). */
     addAccess?: { workspace?: string }
@@ -189,7 +189,7 @@ export async function startConnectorConnect(
     if (request !== trip.latest) {
       return
     }
-    opened = didOpen ? (destination === 'regular' ? 'system-browser' : 'orca-browser') : 'unrouted'
+    opened = didOpen ? (destination === 'regular' ? 'system-browser' : 'loom-browser') : 'unrouted'
   } else {
     opened = openBotHostPage(hostId, started.value.authorizeUrl, { bot, local: 'system' })
   }
@@ -228,7 +228,7 @@ export async function startConnectorConnect(
     await settle(hostId, source, request, { ok: true, value: result.value })
     return
   }
-  // No loopback on the host: the trip ends at "Open Orca", which comes back as a deep link, or not.
+  // No loopback on the host: the trip ends at "Open Loom", which comes back as a deep link, or not.
   setTimeout(
     () => {
       forgetPairedConnectorReturn(source, pairedReturn)
@@ -267,7 +267,7 @@ export async function connectAnotherAccount(
   await startConnectorConnect(hostId, source, { ...options, switchAccount: true })
 }
 
-/** The "Open Orca" fallback's result, redeemed at once on the host whose trip it ended. */
+/** The "Open Loom" fallback's result, redeemed at once on the host whose trip it ended. */
 export async function redeemConnectorLink(
   source: ConnectorConnectSource,
   result: string,

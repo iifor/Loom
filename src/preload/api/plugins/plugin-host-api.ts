@@ -90,7 +90,7 @@ export type PluginMarketplaceHostSourceState = {
 
 export type PluginMarketplaceHostListing = {
   marketplaceSourceId: string
-  /** The Git URL Orca reads the catalog from, never the catalog's own claim. */
+  /** The Git URL Loom reads the catalog from, never the catalog's own claim. */
   marketplaceUrl?: string
   marketplaceName: string
   marketplaceOwner: string
@@ -225,7 +225,7 @@ export type PluginsApi = {
     waitForRefresh?: true
   }) => Promise<PluginMarketplaceHostListing[]>
   /** A catalog plugin that opens this file type, from cached catalogs only; never installs. */
-  /** `editor` for a file Orca already opens as text: only custom editors are suggested. */
+  /** `editor` for a file Loom already opens as text: only custom editors are suggested. */
   suggestForFileType: (
     fileType: string,
     purpose?: 'open' | 'editor'
@@ -263,7 +263,7 @@ export type PluginsApi = {
   refresh: () => Promise<PluginHostListEntry[]>
   onChanged: (callback: (event: PluginChangeEvent) => void) => () => void
   takeRequiredPluginFailures?: () => Promise<{ pluginKeys: readonly string[]; notify: boolean }>
-  /** `orca plugin open` / `shot`: main asks this window to show a plugin view. Desktop only. */
+  /** `loom plugin open` / `shot`: main asks this window to show a plugin view. Desktop only. */
   onViewRequest?: (callback: (request: PluginViewRequest) => void) => () => void
   answerViewRequest?: (reply: PluginViewReply) => void
   /** A consented http(s) URL from a plugin Link or Markdown link click, for the link setting to route. */

@@ -10,10 +10,10 @@ import { getRuntimeMetadataPath } from '../../shared/remote-runtime/bootstrap/ru
 import { runCliMain } from '../cli-main'
 
 it('changes only the requested launch choices and preserves them when an edit is refused', async () => {
-  const profile = await mkdtemp(join(tmpdir(), 'orca-bot-set-'))
+  const profile = await mkdtemp(join(tmpdir(), 'loom-bot-set-'))
   const windows = process.platform === 'win32'
   const endpoint = windows
-    ? `\\\\.\\pipe\\orca-bot-set-${randomUUID()}`
+    ? `\\\\.\\pipe\\loom-bot-set-${randomUUID()}`
     : join(profile, 'runtime.sock')
   const runtimeId = 'bot-set-test-runtime'
   const bot = {
@@ -54,9 +54,9 @@ it('changes only the requested launch choices and preserves them when an edit is
   })
   const originalExitCode = process.exitCode
   const output = vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.stubEnv('ORCA_USER_DATA_PATH', profile)
-  vi.stubEnv('ORCA_SESSION_TOOL_TOKEN', undefined)
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', undefined)
+  vi.stubEnv('LOOM_USER_DATA_PATH', profile)
+  vi.stubEnv('LOOM_SESSION_TOOL_TOKEN', undefined)
+  vi.stubEnv('LOOM_TERMINAL_HANDLE', undefined)
   try {
     server.listen(endpoint)
     await once(server, 'listening')

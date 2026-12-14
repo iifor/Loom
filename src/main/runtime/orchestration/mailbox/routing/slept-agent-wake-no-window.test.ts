@@ -14,7 +14,7 @@ import {
   WORKTREE_ID
 } from '../terminal-pointer/orchestration-mailbox-notification-test-harness'
 import { registerBoundPty } from '../../../terminal/layout/bind-first-pane.test-fixture'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 
 const WOKEN_PTY_ID = 'pty-woken'
 
@@ -30,13 +30,13 @@ afterEach(() => {
   }
 })
 
-// A host with no window relay (orcad, `orca serve`, a closed desktop window): main starts the pane it
+// A host with no window relay (loomd, `loom serve`, a closed desktop window): main starts the pane it
 // owns. With the switch off the window owns the pane, so the wake still fails there.
-const itWakesWithoutWindow = ORCA_LAYOUT_OWNER_IS_MAIN ? it : it.fails
+const itWakesWithoutWindow = LOOM_LAYOUT_OWNER_IS_MAIN ? it : it.fails
 itWakesWithoutWindow(
   'wakes a slept agent addressed by its handle when no window is attached',
   async () => {
-    const db = createDatabase('orca-slept-wake-no-window-')
+    const db = createDatabase('loom-slept-wake-no-window-')
     openDatabases.push(db)
     const rows: AgentStatusIpcPayload[] = []
     const { runtime } = await createRuntime(db, { getAgentStatusSnapshotForPane: () => rows })

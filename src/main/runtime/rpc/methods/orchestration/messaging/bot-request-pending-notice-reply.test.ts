@@ -3,13 +3,13 @@ import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { DOCS_CHAT, RANGER_THREAD, setupBotMail } from './bot-recipient.test-fixture'
 import { tellSenderNotStarted } from './bot-request-sender-notice'
 import { replyFollowUp, chatReader } from './reply-follow-up'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testLoomSessionId } from '../../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
 import { botChat } from '../federation/sending-bot-turn.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 
 // The pending notice's advice must start the failed chat's turn when its sender follows it, from
-// whichever mailbox Orca's own routing delivered the notice to.
+// whichever mailbox Loom's own routing delivered the notice to.
 
 vi.mock(
   '../../../../../bots/bot-session-tabs',
@@ -29,7 +29,7 @@ vi.mock(
 )
 
 const WORKER = '55555555-5555-4555-8555-555555555555'
-const docsChat = `orca_session_id:${DOCS_CHAT}`
+const docsChat = `loom_session_id:${DOCS_CHAT}`
 const harness = createOrchestrationRpcHarness()
 let mail: ReturnType<typeof setupBotMail>
 
@@ -56,7 +56,7 @@ afterEach(() => {
   harness.cleanup()
 })
 
-/** `sender` asks Docs, Docs's chat never starts for it, and the notice goes where Orca routes it. */
+/** `sender` asks Docs, Docs's chat never starts for it, and the notice goes where Loom routes it. */
 async function notStartedNotice(sender: string) {
   const asked = await mail.sent(sender, { to: 'bot:Docs', type: 'question', body: 'b' })
   const request = mail.db.getMessageById(asked.message.id)!
@@ -110,7 +110,7 @@ async function replyPromptsDocs(
 
 it('a chat replies to the notice in its own mailbox', async () => {
   const { request, notice } = await notStartedNotice(RANGER_THREAD)
-  expect(notice.to_handle).toBe(`orca_session_id:${RANGER_THREAD}`)
+  expect(notice.to_handle).toBe(`loom_session_id:${RANGER_THREAD}`)
   await replyPromptsDocs(RANGER_THREAD, request, notice)
 })
 
@@ -119,7 +119,7 @@ it('a chat coordinating a Run replies to the notice in its Run mailbox', async (
     objective: 'Ranger run',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(RANGER_THREAD)
+    coordinatorLoomSessionId: testLoomSessionId(RANGER_THREAD)
   })
   const { request, notice } = await notStartedNotice(RANGER_THREAD)
   expect(notice.to_handle).toBe(`run:${run.id}`)
@@ -131,12 +131,12 @@ it('a worker replies to the notice in its Dispatch mailbox', async () => {
     objective: 'Ranger run',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(RANGER_THREAD)
+    coordinatorLoomSessionId: testLoomSessionId(RANGER_THREAD)
   })
   const task = mail.db.createTask({ runId: run.id, spec: 'ask Docs' })
   const dispatch = mail.db.createDispatchContext({
     taskId: task.id,
-    assigneeHandle: `orca_session_id:${WORKER}`,
+    assigneeHandle: `loom_session_id:${WORKER}`,
     creator: { kind: 'system' },
     maxDepth: Number.MAX_SAFE_INTEGER
   })

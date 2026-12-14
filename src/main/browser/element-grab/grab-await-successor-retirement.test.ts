@@ -33,7 +33,7 @@ function pickerPage() {
           }
           if (action === 'teardown') {
             tornDown.push(code)
-            endWait({ __orcaCancelled: true })
+            endWait({ __loomCancelled: true })
           }
           return true
         }

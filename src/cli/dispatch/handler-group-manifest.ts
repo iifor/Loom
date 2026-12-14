@@ -21,7 +21,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   REFERENCE_HANDLER_GROUP,
   {
     name: 'core',
-    keys: ['claude-teams', 'open', 'status'],
+    keys: ['claude-teams', 'open', 'serve', 'status'],
     load: async () => (await import('../runtime/commands/cli-lifecycle-handlers.js')).CORE_HANDLERS
   },
   {

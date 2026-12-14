@@ -1,7 +1,7 @@
 // Layout-owner commands and rollback advance generations only for changed bindings, excluding moves/removals.
 
 import type { WorkspaceSessionPartitionId } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   diffStringSets,
   MAX_LAYOUT_CACHE_ORACLE_WORKSPACES
@@ -109,7 +109,7 @@ export function raisingBindingGenerations<T>(
   getSession: (hostId: WorkspaceSessionPartitionId) => WorkspaceSessionState,
   mutate: () => DurableProfileStateMutation<T>
 ): () => DurableProfileStateMutation<T> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return mutate
   }
   return () => {

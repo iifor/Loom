@@ -12,7 +12,7 @@ import {
   usePluginUpdateReviewNoticesStore
 } from '@/store/plugins/updates/plugin-update-review-toast'
 import type { PluginListEntry } from '../list/plugin-list-entries'
-import { useOrcaVersion } from '../state/use-plugin-page-navigation'
+import { useLoomVersion } from '../state/use-plugin-page-navigation'
 import type { PluginUpdateReviewToast } from '../review/PluginUpdateReviewToast'
 
 // Why load before issuing: the toaster sizes a toast from its first render, and a Suspense fallback
@@ -107,7 +107,7 @@ function useHeldUpdateToast(): void {
 export function PluginUpdateReviewHost(): React.JSX.Element | null {
   useHeldUpdateToast()
   const request = usePluginUpdateReviewDialogStore((state) => state.request)
-  const orcaVersion = useOrcaVersion()
+  const loomVersion = useLoomVersion()
   const [loaded, setLoaded] = useState<{ id: number; entries: PluginListEntry[] } | null>(null)
   useEffect(() => {
     if (!request) {
@@ -145,9 +145,9 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
         key={request.id}
         open
         entries={loaded.entries}
-        orcaVersion={orcaVersion}
+        loomVersion={loomVersion}
         onClose={closePluginUpdateReviewDialog}
-        // Why nothing to reload: main's install events refresh what the rest of Orca shows.
+        // Why nothing to reload: main's install events refresh what the rest of Loom shows.
         onUpdated={async () => undefined}
       />
     </Suspense>

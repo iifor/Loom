@@ -1,13 +1,13 @@
 # Telegram Connector
 
-Connect any Orca bot to its own Telegram bot using one-tap setup (Telegram Managed Bots). After setup, Orca connects directly from your computer or paired `orca serve` host to Telegram's official Bot API over outbound HTTPS long polling — chat messages never pass through Orca Cloud.
+Connect any Loom bot to its own Telegram bot using one-tap setup (Telegram Managed Bots). After setup, Loom connects directly from your computer or paired `loom serve` host to Telegram's official Bot API over outbound HTTPS long polling — chat messages never pass through Loom Cloud.
 
 ## One-Tap Setup
 
-1. Open your bot in Orca and go to **Connectors → Add → Telegram**.
+1. Open your bot in Loom and go to **Connectors → Add → Telegram**.
 2. Scan the QR code with your phone or click **Open in Telegram**.
 3. Telegram opens a pre-filled **Create New Bot** sheet with your bot's name and suggested `@username`. Tap **Create Bot**.
-4. Orca receives the bot token once from the pairing handoff (deleted from the cloud on first read), encrypts it locally in `~/.orca/telegram/bots.enc` (with polling offsets and thread state stored in `~/.orca/telegram/state.json`), and starts listening immediately.
+4. Loom receives the bot token once from the pairing handoff (deleted from the cloud on first read), encrypts it locally in `~/.loom/telegram/bots.enc` (with polling offsets and thread state stored in `~/.loom/telegram/state.json`), and starts listening immediately.
 5. Verify the **Signed in as** line matches your Telegram account (click **Not you?** to disconnect and restart with another account).
 
 ## Using Your Bot in Telegram
@@ -22,7 +22,7 @@ Telegram enables **Group Privacy** on every new bot by default, which hides non-
 
 - **Direct messages work immediately** without changing any settings.
 - For groups, either turn off Group Privacy in `@BotFather` (`/setprivacy` → choose your bot → **Disable**) or make the bot a group admin, then remove and re-add the bot to any existing groups.
-- Click **Check** on the connector card in Orca to re-verify; the privacy banner disappears automatically once disabled.
+- Click **Check** on the connector card in Loom to re-verify; the privacy banner disappears automatically once disabled.
 
 ## Who Can Ask
 

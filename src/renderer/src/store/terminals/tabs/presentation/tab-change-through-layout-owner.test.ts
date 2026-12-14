@@ -1,7 +1,7 @@
 import type * as RuntimeRpcCallModule from '../../../../runtime/rpc/calls/runtime-rpc-call'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { makeWorktree } from '../../../slices/worktrees/worktree.test-fixture'
 import {
   drawTabsFromMain,
@@ -142,7 +142,7 @@ async function localWorkspaceWithTabs() {
   return { termTabId, editorTabId: editorTab!.id }
 }
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'rename waits for main’s frame with no hold, draws on ok, and stays unchanged on refusal',
   async () => {
     const { termTabId } = await localWorkspaceWithTabs()
@@ -193,7 +193,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'pin waits for main’s frame with no hold, draws on ok, and stays unchanged on refusal',
   async () => {
     const { termTabId, editorTabId } = await localWorkspaceWithTabs()
@@ -234,7 +234,7 @@ it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
   }
 )
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   'server-routed preview pin waits for the server frame without local draw or hold',
   async () => {
     store.setState(store.getInitialState(), true)

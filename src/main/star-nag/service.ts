@@ -1,7 +1,7 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../ipc/lazy-ipc-handle-group'
 import { STAR_NAG_INITIAL_THRESHOLD } from '../../shared/feature-education/star-nag/star-nag-threshold'
-import { checkOrcaStarred } from '../github/client/fetch/orca-star'
+import { checkLoomStarred } from '../github/client/fetch/loom-star'
 import type { Store } from '../persistence/loading-store/store'
 import type { StatsCollector } from '../stats/collector'
 import { track } from '../telemetry/client'
@@ -72,7 +72,7 @@ export class StarNagService {
     ipc.handle('star-nag:complete', () => this.markCompleted())
     ipc.handle('star-nag:disable', () => this.disable())
     ipc.handle('star-nag:openWeb', () => this.openWeb())
-    ipc.handle('star-nag:starOrca', () => this.starOrcaFromNag())
+    ipc.handle('star-nag:starLoom', () => this.starLoomFromNag())
     ipc.handle('star-nag:forceShow', () => this.forceShow())
     ipc.handle('star-nag:agentValueMoment', () => this.prepareAgentValueMoment())
     ipc.handle('star-nag:showAgentValueMoment', () => this.showPreparedAgentValueMoment())
@@ -105,7 +105,7 @@ export class StarNagService {
     this.setEvaluating(true)
     try {
       // Skip externally starred users; unknown gh state must retain browser fallback rather than a broken direct action.
-      const starred = await checkOrcaStarred()
+      const starred = await checkLoomStarred()
       if (this.store.getUI().starNagCompleted) {
         this.pendingForceShow = false
         return false
@@ -281,7 +281,7 @@ export class StarNagService {
     this.promptSession = null
   }
 
-  private async starOrcaFromNag(): Promise<boolean> {
+  private async starLoomFromNag(): Promise<boolean> {
     const session = this.promptSession
     if (!session) {
       return false
@@ -289,7 +289,7 @@ export class StarNagService {
     if (session.starAttemptPromise) {
       return session.starAttemptPromise
     }
-    const attempt = this.runStarOrcaAttempt(session)
+    const attempt = this.runStarLoomAttempt(session)
     session.starAttemptPromise = attempt
     try {
       return await attempt
@@ -300,7 +300,7 @@ export class StarNagService {
     }
   }
 
-  private async runStarOrcaAttempt(session: StarNagPromptSession): Promise<boolean> {
+  private async runStarLoomAttempt(session: StarNagPromptSession): Promise<boolean> {
     const starred = await runStarNagDirectStarAttempt(session)
     if (starred) {
       this.markCompleted()

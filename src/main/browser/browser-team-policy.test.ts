@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
+import { createDefaultLocalLoomProfile } from '../../shared/loom-profiles/loom-profiles'
+import { LOOM_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/loom-profiles/loom-cloud-team-policy'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../loom-profiles/cloud-auth/active-team-capabilities'
 import {
   assertTeamAllowsBrowserRpc,
   assertTeamAllowsBrowserUse,
   setAgentBrowserUseEnabledResolver
 } from './browser-team-policy'
 
-const ROOT = '/orca-browser-policy-test'
+const ROOT = '/loom-browser-policy-test'
 
 function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
   const cloud = {
@@ -21,7 +21,7 @@ function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
     linkedAt: 1,
     activeOrgId: 'org_1'
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLoomProfile(1), cloud }
   const finish = initializeActiveTeamProfile(ROOT, profile)
   finish({
     accessToken: 'access',
@@ -31,7 +31,7 @@ function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
     capabilities: {
       flags: {
         team_settings: true,
-        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
+        ...(allowed === undefined ? {} : { [LOOM_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
       },
       teamPolicy: { orgIds: ['org_1'] },
       refreshedAt: 1
@@ -41,7 +41,7 @@ function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
 
 afterEach(() => {
   setAgentBrowserUseEnabledResolver(null)
-  const profile = createDefaultLocalOrcaProfile(1)
+  const profile = createDefaultLocalLoomProfile(1)
   initializeActiveTeamProfile(ROOT, profile)(undefined)
   observeActiveTeamSession(ROOT, profile.id, undefined)
 })

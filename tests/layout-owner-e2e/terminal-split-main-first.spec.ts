@@ -4,8 +4,8 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
 import { REQUEST_ACTIVE_TERMINAL_PANE_SPLIT_EVENT } from '../../src/renderer/src/constants/terminal'
-import { expect, test } from './helpers/orca-app'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { expect, test } from './helpers/loom-app'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { ensureTerminalVisible, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import {
   waitForActivePanePtyId,
@@ -95,13 +95,13 @@ async function split(page: Page, tabId: string, directions: ('vertical' | 'horiz
 }
 
 test.describe('in-tab split drawn from main', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'switch-on only (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'switch-on only (LOOM_LAYOUT_OWNER=main)')
   test.setTimeout(120_000)
 
   test('two splits sent back to back leave three bound panes', async ({
     testRepoPath
   }, testInfo) => {
-    const session = createRestartSession(testInfo, { ORCA_LAYOUT_CACHE_ORACLE: '1' })
+    const session = createRestartSession(testInfo, { LOOM_LAYOUT_CACHE_ORACLE: '1' })
     const { app, page } = await session.launch()
     try {
       const { worktreeId, tabId } = await openFreshWorkspace(page, testRepoPath)
@@ -117,7 +117,7 @@ test.describe('in-tab split drawn from main', () => {
   test('a split starts in the folder the source pane cd-ed into', async ({
     testRepoPath
   }, testInfo) => {
-    const session = createRestartSession(testInfo, { ORCA_LAYOUT_CACHE_ORACLE: '1' })
+    const session = createRestartSession(testInfo, { LOOM_LAYOUT_CACHE_ORACLE: '1' })
     const { app, page } = await session.launch()
     try {
       const { worktreeId, tabId } = await openFreshWorkspace(page, testRepoPath)
@@ -149,7 +149,7 @@ test.describe('in-tab split drawn from main', () => {
   test('a split main refuses leaves no pane and no terminal', async ({
     testRepoPath
   }, testInfo) => {
-    const session = createRestartSession(testInfo, { ORCA_LAYOUT_CACHE_ORACLE: '1' })
+    const session = createRestartSession(testInfo, { LOOM_LAYOUT_CACHE_ORACLE: '1' })
     const { app, page } = await session.launch()
     try {
       const { worktreeId, tabId } = await openFreshWorkspace(page, testRepoPath)
@@ -222,7 +222,7 @@ test.describe('in-tab split drawn from main', () => {
   test('a layout stream drop mid-split recovers to main’s layout', async ({
     testRepoPath
   }, testInfo) => {
-    const session = createRestartSession(testInfo, { ORCA_LAYOUT_CACHE_ORACLE: '1' })
+    const session = createRestartSession(testInfo, { LOOM_LAYOUT_CACHE_ORACLE: '1' })
     const { app, page } = await session.launch()
     try {
       const { worktreeId, tabId } = await openFreshWorkspace(page, testRepoPath)
@@ -249,7 +249,7 @@ test.describe('in-tab split drawn from main', () => {
   test('a window reload mid-split recovers to main’s layout', async ({
     testRepoPath
   }, testInfo) => {
-    const session = createRestartSession(testInfo, { ORCA_LAYOUT_CACHE_ORACLE: '1' })
+    const session = createRestartSession(testInfo, { LOOM_LAYOUT_CACHE_ORACLE: '1' })
     const { app, page } = await session.launch()
     try {
       const { worktreeId, tabId } = await openFreshWorkspace(page, testRepoPath)

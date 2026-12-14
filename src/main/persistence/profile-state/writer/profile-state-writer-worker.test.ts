@@ -17,7 +17,7 @@ const roots: string[] = []
 const clients: ProfileStateWriteWorkerClient[] = []
 
 beforeAll(async () => {
-  bundleRoot = mkdtempSync(join(tmpdir(), 'orca-writer-bundle-'))
+  bundleRoot = mkdtempSync(join(tmpdir(), 'loom-writer-bundle-'))
   workerPath = join(bundleRoot, 'profile-state-writer-worker-entry.js')
   await build({
     entryPoints: [
@@ -40,7 +40,7 @@ afterEach(async () => {
 afterAll(() => rmSync(bundleRoot, { recursive: true, force: true }))
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-writer-'))
+  const root = mkdtempSync(join(tmpdir(), 'loom-writer-'))
   roots.push(root)
   const path = join(root, 'profile-state.db')
   const profileId = 'writer-test'

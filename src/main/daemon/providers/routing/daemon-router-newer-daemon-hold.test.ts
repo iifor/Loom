@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../shared/terminal/daemon/newer-daemon-hold'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { getDaemonPidPath, getDaemonSocketPath } from '../../launch/daemon-spawner'
 import { SessionNotFoundError } from '../../protocol/daemon-errors'
 import { PROTOCOL_VERSION } from '../../protocol/daemon-protocol-version'
@@ -25,12 +25,12 @@ describe('attach-only lookups while a newer daemon may run the session', () => {
     for (const dir of dirs.splice(0)) {
       rmSync(dir, { recursive: true, force: true })
     }
-    await discoverNewerProtocolHolds(join(tmpdir(), 'orca-no-such-runtime-dir'))
+    await discoverNewerProtocolHolds(join(tmpdir(), 'loom-no-such-runtime-dir'))
   })
 
   // A newer generation whose pid record is torn but whose endpoint answers cannot be ruled out.
   async function holdForNewerDaemon(): Promise<string> {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-newer-hold-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-newer-hold-'))
     dirs.push(dir)
     writeFileSync(getDaemonPidPath(dir, NEWER), 'torn')
     endpoint = createServer(() => {})
@@ -52,7 +52,7 @@ describe('attach-only lookups while a newer daemon may run the session', () => {
     return attachOrHold({ cols: 80, rows: 24 }, SESSION, resolver, current)
   }
 
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'holds a restorable session this daemon does not know, instead of reporting it ended',
     async () => {
       await holdForNewerDaemon()
@@ -62,7 +62,7 @@ describe('attach-only lookups while a newer daemon may run the session', () => {
     }
   )
 
-  it.runIf(!ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(!LOOM_LAYOUT_OWNER_IS_MAIN)(
     'keeps SessionNotFoundError with switch off to match main',
     async () => {
       await holdForNewerDaemon()

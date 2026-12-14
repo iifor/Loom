@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { PtyModelRestoreNeededEvent } from '../../../../shared/terminal/replay/pty-model-restore-marker'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../../runtime/loom-runtime'
 import { createPtyIpcSession, type PtyRendererDelivery } from '../session'
 import { acceptPtyDataForRenderer } from './accept'
 import { invalidateHiddenRendererPtyTail, updateHiddenRendererPtyClaim } from './hidden-transition'
@@ -41,7 +41,7 @@ function createPane(options: { tailReplayEnabled?: boolean; retainTail?: boolean
       isDestroyed: () => false,
       webContents: { send: (channel: string, payload: unknown) => sent.push({ channel, payload }) }
     }),
-    runtime: testDouble<OrcaRuntimeService>({ getPtyOutputSequence: () => seq }),
+    runtime: testDouble<LoomRuntimeService>({ getPtyOutputSequence: () => seq }),
     getSettings: () =>
       testDouble<GlobalSettings>({
         terminalMainSideEffectAuthority: true,

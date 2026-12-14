@@ -99,7 +99,7 @@ const start = (conversation: ConnectorConversation, prompt: string, extra = {}) 
 let orchestration: OrchestrationDb
 
 beforeEach(() => {
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-thread-mute-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loom-thread-mute-'))
   orchestration = new OrchestrationDb(join(testState.dir, 'orchestration.db'))
 })
 
@@ -223,7 +223,7 @@ function connector(
 
 const TURN_ID = 1_800_000_000_300
 
-/** `orca bot reply --leave-thread` from bot1's chat, which answers FIRST, while a member's request
+/** `loom bot reply --leave-thread` from bot1's chat, which answers FIRST, while a member's request
  *  in that thread runs. */
 function leaver(
   store: ReturnType<typeof createStore>,
@@ -295,7 +295,7 @@ function leaver(
       })
     }
   } as unknown as Parameters<typeof CONNECTOR_LEAVE_THREAD_METHOD.handler>[1]
-  // As Orca verified the caller: the bot's own chat, unless a test names another.
+  // As Loom verified the caller: the bot's own chat, unless a test names another.
   const leave = (caller = 'session-bot1') =>
     CONNECTOR_LEAVE_THREAD_METHOD.handler(
       { sessionId: 'session-bot1' },
@@ -560,7 +560,7 @@ describe('a bot that leaves its thread', () => {
     expect(await leave()).toEqual({ ok: true, already: true })
     expect(readThreadMute(store, FIRST)).toEqual({ botId: 'bot1', muted: true, leaveLine: TURN_ID })
 
-    // Orca quit before the turn ended: the line owed is posted once it watches again, then no more.
+    // Loom quit before the turn ended: the line owed is posted once it watches again, then no more.
     await closeTestStores()
     const reopened = createStore()
     expect(readThreadMute(reopened, FIRST)).toEqual({

@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import type { RpcAnyMethodDeclaration } from '../core'
 import type { LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 import type { DeviceRegistry } from './pairing/device-registry'
@@ -6,8 +6,7 @@ import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import type { MobileSocketTransportMetadata } from '../mobile/mobile-socket-wiring'
 import type { ServeNetworkSourceOptions } from './serve-network-source-policy'
-import type { PairingRelay } from '../../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import type { PairingRelay } from '../../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type {
   DeviceCredentialInstalled,
@@ -19,7 +18,7 @@ import type {
   RelayDeviceBinding,
   RelayRevokeOutboxItem
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/loomd-distribution/loomd-health-types'
 
 export const DEFAULT_WS_PORT = 6768
 
@@ -32,8 +31,8 @@ export function formatWsEndpoint(host: string, port: number): string {
   return `ws://${host.includes(':') ? `[${host}]` : host}:${port}`
 }
 
-export type OrcaRuntimeRpcServerOptions = {
-  runtime: OrcaRuntimeService
+export type LoomRuntimeRpcServerOptions = {
+  runtime: LoomRuntimeService
   userDataPath: string
   pid?: number
   platform?: NodeJS.Platform
@@ -47,7 +46,7 @@ export type OrcaRuntimeRpcServerOptions = {
   exposeNetworkByDefault?: boolean
   /** Explicit address pins govern the whole process: override startup exposure and reconnect defaults, and refuse pairing-time widening. Loopback must survive pairing and restart. */
   pinnedBindHost?: string
-  // `orca serve` only: refuse public source addresses unless allowed (desktop listeners never filter).
+  // `loom serve` only: refuse public source addresses unless allowed (desktop listeners never filter).
   serveNetworkSources?: ServeNetworkSourceOptions
   onRemoteRuntimeClientReady?: {
     notify: () => void
@@ -87,20 +86,6 @@ export const RELAY_PAIRING_REQUEST_SUPERSEDED: PairingOfferUnavailable = {
   }
 }
 
-export type MobilePairingOfferAvailable = {
-  available: true
-  pairingUrl: string
-  endpoint: string
-  deviceId: string
-  webClientUrl: string | null
-  /** Null when the offer stays valid until scanned. */
-  offerExpiresAt: number | null
-  /** Mode the offer actually encodes. */
-  connectionMode: MobilePairingConnectionMode
-}
-
-export type MobilePairingOffer = PairingOfferUnavailable | MobilePairingOfferAvailable
-
 export type PairingIdentityInitialization =
   | {
       ok: true
@@ -118,27 +103,27 @@ export function pairingUnavailable(
 }
 
 export const DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE =
-  'The pairing registry is unavailable. Verify that the Orca data directory is writable.'
+  'The pairing registry is unavailable. Verify that the Loom data directory is writable.'
 export const E2EE_KEY_UNAVAILABLE_GUIDANCE =
-  'The E2EE identity is unavailable. Verify that the Orca data directory is writable.'
+  'The E2EE identity is unavailable. Verify that the Loom data directory is writable.'
 
-export type MobileRelayPairingProvider = {
+export type RelayPairingProvider = {
   createPairingRelay(
     relayDeviceId: string
   ): Promise<{ relay: PairingRelay; binding: RelayDeviceBinding }>
   onDeviceRevokeQueued(item: RelayRevokeOutboxItem): void
   onDemandStateChanged?(): void
   getEndpoints(
-    context: MobilePairingConnectionContext,
+    context: RelayPairingConnectionContext,
     params: PairingGetEndpointsParams
   ): Promise<PairingGetEndpointsResult>
   provisionRelay(
-    context: MobilePairingConnectionContext,
+    context: RelayPairingConnectionContext,
     params: PairingProvisionRelayParams
   ): Promise<DeviceCredentialInstalled>
 }
 
-export type MobilePairingConnectionContext = Readonly<{
+export type RelayPairingConnectionContext = Readonly<{
   deviceId: string
   connectionId: string
   transport: MobileSocketTransportMetadata

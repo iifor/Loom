@@ -38,7 +38,7 @@ export function initializeTerminalScopes(
   return resolved.ceiling
 }
 
-/** Match Orca’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
+/** Match Loom’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
 export function isTerminalScopeWrapper(processName: string): boolean {
   return (
     active !== null &&
@@ -93,7 +93,7 @@ export function wrapPtySpawnInTerminalScope(
       '--quiet',
       '--collect',
       `--slice=${scopes.slice}`,
-      `--unit=orca_pty_${scopes.launchId}_${scopeCounter}.scope`,
+      `--unit=loom_pty_${scopes.launchId}_${scopeCounter}.scope`,
       ...scopes.properties.map((property) => `--property=${property}`),
       '--',
       ...(unsets.length + sets.length > 0 ? [scopes.envBinary, ...unsets, ...sets] : []),

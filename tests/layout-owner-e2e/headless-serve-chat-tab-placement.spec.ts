@@ -4,7 +4,7 @@ import { AGENT_SESSION_CREATE_TAB_PLACEMENT_RUNTIME_CAPABILITY } from '../../src
 import { structuredAgentSessionCreateParams } from '../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { structuredAgentSessionTabId } from '../../src/shared/agent-session/view/structured-agent-session-projection'
 import { HOST_TERMINAL_SURFACE_SEPARATOR } from '../../src/shared/workspace-layout/terminal-surface-id'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import { readServerLayout } from './helpers/paired-desktop-server-layout'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../src/shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
@@ -14,7 +14,7 @@ import { sendRemoteRuntimeRequestOnSocket } from '../../src/shared/remote-runtim
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 
 test.describe('a chat a paired client creates lands where it asked', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('between two terminals, after the one the client named', async ({ testRepoPath }) => {
     test.setTimeout(180_000)

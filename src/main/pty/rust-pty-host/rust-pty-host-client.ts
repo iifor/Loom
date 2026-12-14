@@ -90,7 +90,7 @@ export class RustPtyHostClient {
       onError: failClosed
     })
     this.writable.on('error', failClosed)
-    this.writable.once('close', () => failClosed(new Error('orca-terminal-host transport closed')))
+    this.writable.once('close', () => failClosed(new Error('loom-terminal-host transport closed')))
 
     this.exitHook = () => {
       try {
@@ -125,7 +125,7 @@ export class RustPtyHostClient {
       )
       const hello = parseDetachedHelloResult(raw)
       if (!hello) {
-        throw new Error('Invalid hello response from detached orca-terminal-host')
+        throw new Error('Invalid hello response from detached loom-terminal-host')
       }
       client.nextPtyId = Math.max(1, hello.nextPtyId)
       client.initialSessions = hello.sessions
@@ -150,7 +150,7 @@ export class RustPtyHostClient {
   async prepareHandover(timeoutMs = 5_000): Promise<{ controllerEpoch: number }> {
     const payload = await this.rpc.call({ op: 'prepareHandover' }, timeoutMs)
     if (!isRecord(payload) || typeof payload.controllerEpoch !== 'number') {
-      throw new Error('Invalid prepareHandover response from orca-terminal-host')
+      throw new Error('Invalid prepareHandover response from loom-terminal-host')
     }
     this.handoverPrepared = true
     return { controllerEpoch: payload.controllerEpoch }
@@ -168,7 +168,7 @@ export class RustPtyHostClient {
   async getReplayBuffer(ptyId: number, timeoutMs = 5_000): Promise<Buffer> {
     const payload = await this.rpc.call({ op: 'getReplayBuffer', ptyId }, timeoutMs)
     if (!isRecord(payload) || typeof payload.dataBase64 !== 'string') {
-      throw new Error('Invalid getReplayBuffer response from orca-terminal-host')
+      throw new Error('Invalid getReplayBuffer response from loom-terminal-host')
     }
     return Buffer.from(payload.dataBase64, 'base64')
   }
@@ -186,7 +186,7 @@ export class RustPtyHostClient {
     initialUtf8Carry?: Buffer
   }): RustPtyHandle {
     if (this.closed) {
-      throw new Error('orca-terminal-host bridge is closed')
+      throw new Error('loom-terminal-host bridge is closed')
     }
     this.nextPtyId = Math.max(this.nextPtyId, params.ptyId + 1)
     const handle = new RustPtyHandle({
@@ -229,7 +229,7 @@ export class RustPtyHostClient {
     if (!this.closed) {
       this.detaching = true
       await this.rpc.call({ op: 'detach' }, 2_000).catch(() => {})
-      this.closeInternal(new Error('orca-terminal-host detached'))
+      this.closeInternal(new Error('loom-terminal-host detached'))
     }
   }
 
@@ -241,7 +241,7 @@ export class RustPtyHostClient {
     const retiring = isRecord(res) && res.retiring === true
     if (retiring) {
       this.shuttingDown = true
-      this.closeInternal(new Error('orca-terminal-host retired while idle'))
+      this.closeInternal(new Error('loom-terminal-host retired while idle'))
     }
     return retiring
   }
@@ -252,7 +252,7 @@ export class RustPtyHostClient {
       if (!options?.skipRpc) {
         await this.rpc.call({ op: 'shutdown' }, 2_000).catch(() => {})
       }
-      this.closeInternal(new Error('orca-terminal-host shut down'))
+      this.closeInternal(new Error('loom-terminal-host shut down'))
     }
   }
 

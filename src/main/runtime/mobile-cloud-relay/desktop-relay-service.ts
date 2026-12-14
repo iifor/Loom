@@ -1,6 +1,6 @@
-import type { OrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import type { MobilePairingConnectionContext } from '../rpc/server/runtime-rpc-pairing-types'
-import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
+import type { LoomCloudAuthConfig } from '../../loom-profiles/cloud-auth/profile-cloud-auth-config'
+import type { RelayPairingConnectionContext } from '../rpc/server/runtime-rpc-pairing-types'
+import type { LoomRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type {
   DeviceCredentialInstalled,
   PairingGetEndpointsParams,
@@ -14,7 +14,7 @@ import { RelayAuthCoordinator } from './authentication/relay-auth-coordinator'
 import { RelayUnavailableError } from './authentication/relay-readiness'
 import { RelaySessionBroker } from './session-lifecycle/relay-session-broker'
 import type { MobileRelayStatusPublisher } from '../../../shared/remote-runtime/relay/mobile-relay-status'
-import type { PairingRelay } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingRelay } from '../../../shared/remote-runtime/pairing/relay-pairing-offer'
 import type {
   RelayRevokeOutbox,
   RelayDeviceBinding,
@@ -27,10 +27,10 @@ import { createRelayRegionPreferenceReader } from './region-selection/relay-regi
 import { createRelayNetworkRoutes } from './relay-network-routes'
 
 type DesktopRelayServiceOptions = {
-  authConfig: OrcaCloudAuthConfig
+  authConfig: LoomCloudAuthConfig
   userDataPath: string
   appVersion: string
-  runtimeRpc: OrcaRuntimeRpcServer
+  runtimeRpc: LoomRuntimeRpcServer
   onStatus: MobileRelayStatusPublisher
 }
 
@@ -43,7 +43,7 @@ const PHONE_REQUEST_READINESS_WAIT_MS = 10_000
 export class DesktopRelayService {
   private readonly coordinator: RelayAuthCoordinator
   private readonly revokeOutbox: RelayRevokeOutbox
-  private readonly runtimeRpc: OrcaRuntimeRpcServer
+  private readonly runtimeRpc: LoomRuntimeRpcServer
   private readonly demandLedger: RelayDemandLedger
   private demandExpiryTimer: ReturnType<typeof setTimeout> | null = null
   private livenessTimer: ReturnType<typeof setInterval> | null = null
@@ -147,16 +147,10 @@ export class DesktopRelayService {
   }
 
   async getEndpoints(
-    context: MobilePairingConnectionContext,
+    context: RelayPairingConnectionContext,
     params: PairingGetEndpointsParams
   ): Promise<PairingGetEndpointsResult> {
     this.requireMobileDevice(context.deviceId)
-    if (
-      this.runtimeRpc.getDeviceRegistry()?.getMobilePairingConnectionMode(context.deviceId) ===
-      'local-only'
-    ) {
-      return { v: 1, relay: null }
-    }
     return await this.withTransientDemand(`endpoints:${context.deviceId}`, async () => {
       // A reconnecting control answers relay:null now; the phone asks again rather than block.
       const broker = await this.requireActiveBroker(PHONE_REQUEST_READINESS_WAIT_MS, false).catch(
@@ -191,16 +185,10 @@ export class DesktopRelayService {
   }
 
   async provisionRelay(
-    context: MobilePairingConnectionContext,
+    context: RelayPairingConnectionContext,
     params: PairingProvisionRelayParams
   ): Promise<DeviceCredentialInstalled> {
     this.requireMobileDevice(context.deviceId)
-    if (
-      this.runtimeRpc.getDeviceRegistry()?.getMobilePairingConnectionMode(context.deviceId) ===
-      'local-only'
-    ) {
-      throw new Error('relay_disabled_for_device')
-    }
     return await this.withTransientDemand(`provision:${context.deviceId}`, async () => {
       const broker = await this.requireActiveBroker(PHONE_REQUEST_READINESS_WAIT_MS)
       if (!broker.endpoint) {
@@ -264,7 +252,7 @@ export class DesktopRelayService {
   }
 
   private assertRelayHost(
-    context: MobilePairingConnectionContext,
+    context: RelayPairingConnectionContext,
     broker: RelaySessionBroker
   ): void {
     if (

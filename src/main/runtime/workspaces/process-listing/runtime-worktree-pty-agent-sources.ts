@@ -13,7 +13,7 @@ import { isLocalHookConnectionId } from '../../../../shared/agent-hook-listener/
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { structuredAgentSessionIdFromTabId } from '../../../../shared/agent-session/view/structured-agent-session-tab-id'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatLoomSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loom-session-id'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { isHeldRestoredPermission } from './runtime-hook-agent-row-selection'
 
@@ -49,8 +49,8 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
   readStructuredSummary?: (sessionId: string) => AgentSessionStatusSummary | undefined
   mirroredWorktreeIdByTabId: ReadonlyMap<string, string>
   connectedPtyEvidence: ConnectedPtyEvidence
-  /** A chat's /clear root: the Orca session ID its row names. Defaults to this host's records. */
-  chatOrcaSessionId?: (sessionId: string) => string
+  /** A chat's /clear root: the Loom session ID its row names. Defaults to this host's records. */
+  chatLoomSessionId?: (sessionId: string) => string
   /** Whether a live PTY's screen may still show the dialog its restored hook row waits on (#35962). */
   screenMayHoldDialog: (ptyId: string) => boolean
 }): RuntimeWorktreeAgentSource[] {
@@ -58,7 +58,7 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
     string,
     RuntimeWorktreeAgentSource & { payload: ParsedAgentStatusPayload }
   >()
-  let chatOrcaSessionId = args.chatOrcaSessionId
+  let chatLoomSessionId = args.chatLoomSessionId
   for (const source of args.hookSnapshots) {
     const identity = source.structuredHost
       ? null
@@ -90,10 +90,10 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
       entry.structuredHost && entry.connectionId === null && entry.tabId
         ? structuredAgentSessionIdFromTabId(entry.tabId)
         : null
-    const orcaSessionId =
-      entry.orcaSessionId ??
+    const loomSessionId =
+      entry.loomSessionId ??
       (chatSessionId
-        ? (chatOrcaSessionId ??= createChatOrcaSessionIdResolver())(chatSessionId)
+        ? (chatLoomSessionId ??= createChatLoomSessionIdResolver())(chatSessionId)
         : undefined)
     rowSources.set(entry.paneKey, {
       paneKey: entry.paneKey,
@@ -107,7 +107,7 @@ export function collectRuntimeWorktreePtyAgentSources(args: {
       ...(entry.workingMode ? { workingMode: entry.workingMode } : {}),
       agentType: entry.agentType ?? null,
       ...(entry.providerSession?.id ? { providerSessionId: entry.providerSession.id } : {}),
-      ...(orcaSessionId ? { orcaSessionId } : {}),
+      ...(loomSessionId ? { loomSessionId } : {}),
       prompt: entry.prompt,
       lastAssistantMessage: entry.lastAssistantMessage ?? null,
       toolName: entry.toolName ?? null,

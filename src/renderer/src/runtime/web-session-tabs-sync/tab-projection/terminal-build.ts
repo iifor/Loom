@@ -1,5 +1,5 @@
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type {
   TerminalLayoutSnapshot,
   TerminalTab
@@ -200,7 +200,7 @@ export function buildMirroredTerminalTabs(
         // Host omits client recovery ledger; preserve it or every snapshot rearms remount allowance (b5cfc6ca).
         ...(existing?.recovery ? { recovery: existing.recovery } : {}),
         // Host omits the client remount counter; dropping it remounts the pane and loses its held keys.
-        ...(ORCA_LAYOUT_OWNER_IS_MAIN && existing?.generation
+        ...(LOOM_LAYOUT_OWNER_IS_MAIN && existing?.generation
           ? { generation: existing.generation }
           : {}),
         ...(quickCommandLabel ? { quickCommandLabel } : {}),

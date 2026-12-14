@@ -5,13 +5,13 @@ import type { ElectronApplication, Page } from '@stablyai/playwright-test'
 import { getHistorySessionDirName } from '../../src/main/daemon/history/storage/history-paths'
 import { LOG_HEADER_BYTES } from '../../src/main/daemon/history/storage/terminal-history-log'
 import '../../src/main/persistence/profile-state/database/profile-state-database'
-import { profileStateDatabaseFile } from '../../src/shared/orca-profiles/profile-state-storage-paths'
+import { profileStateDatabaseFile } from '../../src/shared/loom-profiles/profile-state-storage-paths'
 import { ProfileStateSqliteAuthority } from '../../src/main/persistence/profile-state/profile-state-sqlite-authority'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../src/shared/orca-profiles/orca-profiles'
+import { DEFAULT_LOCAL_LOOM_PROFILE_ID } from '../../src/shared/loom-profiles/loom-profiles'
 import type { RuntimeMobileSessionTabsResult } from '../../src/shared/remote-runtime/session-graph/runtime-session-contracts'
 import { toRemoteRuntimePtyId } from '../../src/shared/remote-runtime/remote-runtime-pty-id'
 import { toWebTerminalSurfaceTabId } from '../../src/shared/workspace-layout/terminal-surface-id'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -112,7 +112,7 @@ type PersistedData = {
 }
 
 function persistedDataPath(userDataDir: string): string {
-  return path.join(userDataDir, 'profiles', DEFAULT_LOCAL_ORCA_PROFILE_ID, 'orca-data.json')
+  return path.join(userDataDir, 'profiles', DEFAULT_LOCAL_LOOM_PROFILE_ID, 'loom-data.json')
 }
 
 function removePersistedTerminalBinding(
@@ -122,7 +122,7 @@ function removePersistedTerminalBinding(
   const dataPath = persistedDataPath(userDataDir)
   const authority = new ProfileStateSqliteAuthority(
     profileStateDatabaseFile(path.dirname(dataPath)),
-    DEFAULT_LOCAL_ORCA_PROFILE_ID
+    DEFAULT_LOCAL_LOOM_PROFILE_ID
   )
   try {
     const serialized = authority.readSerializedState()

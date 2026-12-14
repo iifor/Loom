@@ -2,9 +2,8 @@ import {
   RuntimeHostDescriptorSchema,
   type RuntimeHostDescriptor
 } from '../../../../shared/remote-runtime/host-status/runtime-host-descriptor'
-import { normalizePairingBase64 } from '../../../../shared/remote-runtime/pairing/mobile-pairing-base64'
-import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
-import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { normalizePairingBase64 } from '../../../../shared/remote-runtime/pairing/pairing-base64'
+import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/pairing-protocol-limits'
 import { classifyRuntimeHostRePair } from '../../../../shared/remote-runtime/host-status/runtime-host-pairing-identity'
 import type { StoredWebRuntimeEnvironment } from './web-runtime-environment'
 
@@ -23,7 +22,7 @@ export type WebPairingOffer = {
   deviceToken: string
   publicKeyB64: string
   pairedDeviceId?: string
-  scope?: DeviceScope
+  scope?: 'runtime'
   hostDescriptor?: RuntimeHostDescriptor
 }
 
@@ -43,7 +42,7 @@ export function parseWebPairingInput(input: string): WebPairingOffer | null {
   }
 
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (trimmed.toLowerCase().startsWith('loom://')) {
       const code = extractPairingCodeFromUrl(trimmed)
       return code ? decodePairingPayload(code) : null
     }
@@ -71,7 +70,7 @@ export function readPairingInputFromLocation(
   if (!hash) {
     return null
   }
-  if (hash.startsWith('orca://pair')) {
+  if (hash.startsWith('loom://pair')) {
     return hash
   }
   const hashParams = new URLSearchParams(hash)
@@ -138,6 +137,7 @@ function decodePairingPayload(base64url: string): WebPairingOffer | null {
   const parsed = JSON.parse(json) as Partial<WebPairingOffer>
   if (
     parsed.v !== PAIRING_OFFER_VERSION ||
+    (parsed.scope !== undefined && parsed.scope !== 'runtime') ||
     typeof parsed.endpoint !== 'string' ||
     parsed.endpoint.length === 0 ||
     typeof parsed.deviceToken !== 'string' ||
@@ -147,7 +147,6 @@ function decodePairingPayload(base64url: string): WebPairingOffer | null {
   ) {
     return null
   }
-  const scope = parseWebPairingScope(parsed.scope)
   const pairedDeviceId =
     typeof parsed.pairedDeviceId === 'string' && parsed.pairedDeviceId.length > 0
       ? parsed.pairedDeviceId
@@ -160,13 +159,9 @@ function decodePairingPayload(base64url: string): WebPairingOffer | null {
     deviceToken: parsed.deviceToken,
     publicKeyB64: parsed.publicKeyB64,
     ...(pairedDeviceId ? { pairedDeviceId } : {}),
-    ...(scope ? { scope } : {}),
+    ...(parsed.scope ? { scope: parsed.scope } : {}),
     ...(hostDescriptor ? { hostDescriptor } : {})
   }
-}
-
-function parseWebPairingScope(value: unknown): DeviceScope | null {
-  return value === 'mobile' || value === 'runtime' ? value : null
 }
 
 function extractPairingCodeFromUrl(url: string): string | null {
@@ -179,9 +174,9 @@ function extractPairingCodeFromUrl(url: string): string | null {
   } catch {
     return null
   }
-  // Why: prefix checks accepted routes like `orca://pairing?...`; only the
+  // Why: prefix checks accepted routes like `loom://pairing?...`; only the
   // pairing deep-link host may carry runtime auth material.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
+  if (parsed.protocol !== 'loom:' || parsed.hostname !== 'pair') {
     return null
   }
   if (parsed.pathname !== '' && parsed.pathname !== '/') {

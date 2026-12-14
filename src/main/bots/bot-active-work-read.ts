@@ -8,7 +8,7 @@ import {
 } from '../../shared/bots/bot-items'
 import { botItemStaleDays } from '../../shared/bots/bot-item-groups'
 import type { BotWorkerSummary } from '../../shared/bots/bot-work-list'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { type BotActiveWorkSection, botActiveWorkSection } from './bot-active-work'
 import type { BotItemRecord } from './bot-items-schema'
 import { type BotItemAccess, botItemListScope } from './bot-item-access'
@@ -214,7 +214,7 @@ export function createBotActiveWorkReader() {
   }
 }
 
-const readers = new WeakMap<OrcaRuntimeService, ReturnType<typeof createBotActiveWorkReader>>()
+const readers = new WeakMap<LoomRuntimeService, ReturnType<typeof createBotActiveWorkReader>>()
 
 /** What a turn's live work holds: whose items, and whether the bot's workers too. */
 export type BotActiveWorkScope = { items: BotItemAccess; workers: boolean }
@@ -225,7 +225,7 @@ function scopeKey({ items, workers }: BotActiveWorkScope): string {
 
 /** The runtime's reads for a turn of one of `botId`'s chats. */
 export function readBotActiveWork(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   botId: string,
   scope: BotActiveWorkScope
 ): Promise<BotActiveWorkSection> {

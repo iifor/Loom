@@ -25,7 +25,7 @@ export type StoredAntigravityAccount = AntigravityAccountSummary & {
   /** When usage last found this login signed out; a later saved credential (`updatedAt`) or ok reading clears it. */
   signedOutAt?: number
 }
-/** agy's login as Orca last read it, keyed by the fingerprint its keychain item had then, so a
+/** agy's login as Loom last read it, keyed by the fingerprint its keychain item had then, so a
  *  later listing can name it without reading the secret, which may raise a keychain dialog. */
 export type VerifiedAntigravityLogin = {
   fingerprint: string
@@ -49,7 +49,7 @@ export type AntigravityAccountVault = {
   accountOrder?: string[]
   selectedAccountId: string | null
   pendingAutomaticSelection?: string
-  /** Older builds drop it when they write the vault; Orca then reads the login again on request. */
+  /** Older builds drop it when they write the vault; Loom then reads the login again on request. */
   verifiedLogin?: VerifiedAntigravityLogin
 }
 export type AntigravityAccountStore = {

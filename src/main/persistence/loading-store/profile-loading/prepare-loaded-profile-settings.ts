@@ -1,15 +1,10 @@
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/loom-profiles/persisted-state-types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import { normalizeTaskProviderSettings } from '../../../../shared/work-items/task-providers'
 import { normalizeAutoRenameBranchFromWorkDefaultOn } from '../../../../shared/source-control/ai/settings/auto-rename-branch-from-work-settings'
 import { normalizePluginSystemEnabledDefaultOn } from '../../../../shared/plugins/plugin-system-settings'
 import { migrateNestedWorkerMaxDepthDefault } from '../../../../shared/orchestration/workers/nested-worker-depth'
-import {
-  addMobilePairingCustomAddress,
-  normalizeMobilePairingCustomAddress,
-  normalizeMobilePairingCustomAddresses
-} from '../../../../shared/remote-runtime/pairing/mobile-pairing-custom-address'
 import { normalizeSourceControlGroupOrder } from '../../../../shared/source-control/listing/source-control-group-order'
 import { normalizeProjectGroups } from '../../../../shared/project/groups/project-groups'
 import { normalizeDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
@@ -56,8 +51,6 @@ export type PreparedLoadedProfileSettings = {
   >
   migratedAgentPermission: ReturnType<typeof migrateAgentPermissionChoice>
   loadedCompactWorktreeCards: boolean
-  mobilePairingCustomAddress: GlobalSettings['mobilePairingCustomAddress']
-  mobilePairingCustomAddresses: GlobalSettings['mobilePairingCustomAddresses']
   normalizedNotifications: GlobalSettings['notifications']
   normalizedSourceControlGroupOrder: GlobalSettings['sourceControlGroupOrder']
   normalizedOnboarding: PersistedState['onboarding']
@@ -198,34 +191,6 @@ export function prepareLoadedProfileSettings(
     parsed.settings?.compactWorktreeCards ??
     parsed.settings?.experimentalCompactWorktreeCards ??
     defaults.settings.compactWorktreeCards
-  const mobilePairingCustomAddress = normalizeMobilePairingCustomAddress(
-    parsed.settings?.mobilePairingCustomAddress
-  )
-  const rawMobilePairingCustomAddresses = parsed.settings?.mobilePairingCustomAddresses
-  const mobilePairingCustomAddresses = mobilePairingCustomAddress
-    ? addMobilePairingCustomAddress(
-        normalizeMobilePairingCustomAddresses(rawMobilePairingCustomAddresses),
-        mobilePairingCustomAddress
-      )
-    : normalizeMobilePairingCustomAddresses(rawMobilePairingCustomAddresses)
-  if (
-    parsed.settings?.mobilePairingCustomAddress !== undefined &&
-    parsed.settings.mobilePairingCustomAddress !== mobilePairingCustomAddress
-  ) {
-    markNeedsSave()
-  }
-  const customAddressesMatch =
-    Array.isArray(rawMobilePairingCustomAddresses) &&
-    rawMobilePairingCustomAddresses.length === mobilePairingCustomAddresses.length &&
-    rawMobilePairingCustomAddresses.every(
-      (address, index) => address === mobilePairingCustomAddresses[index]
-    )
-  if (
-    (rawMobilePairingCustomAddresses !== undefined || mobilePairingCustomAddress !== null) &&
-    !customAddressesMatch
-  ) {
-    markNeedsSave()
-  }
   const normalizedNotifications = normalizeNotificationSettings(parsed.settings?.notifications)
   // Persist repaired notification fields so bad disk values do not recur on launch.
   if (
@@ -260,8 +225,6 @@ export function prepareLoadedProfileSettings(
     migratedAgentYoloDefaults,
     migratedAgentPermission,
     loadedCompactWorktreeCards,
-    mobilePairingCustomAddress,
-    mobilePairingCustomAddresses,
     normalizedNotifications,
     normalizedSourceControlGroupOrder,
     normalizedOnboarding,

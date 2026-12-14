@@ -19,12 +19,12 @@ import {
 } from '../definitions/codex-hook-definition'
 import {
   type CodexHookHome,
-  findStopgapOrcaHashes,
+  findStopgapLoomHashes,
   getRealHomeCodexHookHome,
-  isKnownOrcaHash,
-  readKnownOrcaHashes
-} from '../../trust/hooks/codex-hook-orca-approvals'
-import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
+  isKnownLoomHash,
+  readKnownLoomHashes
+} from '../../trust/hooks/codex-hook-loom-approvals'
+import { getLoomUserDataPath } from '../../configuration/homes/codex-home-paths'
 import { mutateRealHomeHooksPreservingUserTrust } from '../../trust/hooks/codex-user-hook-trust-moves'
 import { sweepRealHomeCodexHook } from './codex-real-home-hook-sweep'
 import { runExclusivelyForCodexTrustConfig } from '../../trust/toml/codex-trust-config-mutation-queue'
@@ -123,11 +123,11 @@ export async function reconcileCodexHookEntriesInHome(
           }
         }
       }
-      throw new Error(`Orca entries in ${home.homePath} did not settle`)
+      throw new Error(`Loom entries in ${home.homePath} did not settle`)
     })
   } catch (error) {
     console.warn(
-      `[codex-real-home-hooks] could not reconcile Orca entries in ${home.homePath}:`,
+      `[codex-real-home-hooks] could not reconcile Loom entries in ${home.homePath}:`,
       error
     )
   }
@@ -139,7 +139,7 @@ type ReconcilePassOutcome =
   | 'settled-incomplete'
   | 'pruned'
 
-// Settlement also covers homes that cannot accept Orca's entry.
+// Settlement also covers homes that cannot accept Loom's entry.
 function reconcilePass(
   home: CodexHookHome,
   args: ReconcileArgs,
@@ -167,18 +167,18 @@ function reconcilePass(
     hooks,
     sourcePath: sourcePaths[0],
     material: { events, command: material.command },
-    isOrcaCommand: createManagedCommandMatcher(getCodexManagedScriptFileName()),
+    isLoomCommand: createManagedCommandMatcher(getCodexManagedScriptFileName()),
     convertOlderForms: args.convertOlderForms
   })
   const writeHooks = (nextHooks: Record<string, HookDefinition[]>): void => {
     if (pristineBackup) {
-      backupRealHomeHooksJsonOnce(getOrcaUserDataPath(), previousRaw)
+      backupRealHomeHooksJsonOnce(getLoomUserDataPath(), previousRaw)
     }
     assertHooksJsonGeneration(hooksJsonPath, hooksWritePath, previousRaw)
     writeHooksJson(hooksWritePath, { ...config, hooks: nextHooks }, { preserveMode: true })
   }
   if (plan.kind === 'prune') {
-    // Move shifted user approvals before writing Orca approvals into their former slots.
+    // Move shifted user approvals before writing Loom approvals into their former slots.
     mutateRealHomeHooksPreservingUserTrust({
       sourcePaths,
       tomlPath,
@@ -191,16 +191,16 @@ function reconcilePass(
 
   const trustSnapshot = readHookTrustSnapshot(tomlPath)
   const trustStates = trustSnapshot.entries()
-  const knownOrcaHashes = readKnownOrcaHashes(home, material.command)
+  const knownLoomHashes = readKnownLoomHashes(home, material.command)
   // Preserve installed approvals while waiting for Codex to report hashes.
   const hashes =
     args.hashes ??
-    findStopgapOrcaHashes({
+    findStopgapLoomHashes({
       trustStates,
       hooks,
       keySourcePaths: sourcePaths,
       command: material.command,
-      knownOrcaHashes
+      knownLoomHashes
     })
   const approvals = sourcePaths.flatMap((keySource) =>
     plan.managedEntries.flatMap((entry) => {
@@ -212,7 +212,7 @@ function reconcilePass(
     })
   )
   const findStale = (states: ReadonlyMap<string, CodexHookTrustState>): string[] =>
-    findStaleOrcaApprovals(states, events, sourcePaths, knownOrcaHashes, plan)
+    findStaleLoomApprovals(states, events, sourcePaths, knownLoomHashes, plan)
   const changed = plan.changedLabels.size > 0
   if (
     !changed &&
@@ -238,18 +238,18 @@ function reconcilePass(
     removeHookTrustEntries(tomlPath, findStale(readHookTrustEntries(tomlPath)))
   } catch (error) {
     // The installed entry remains valid; leftover approvals match no hook.
-    console.warn('[codex-real-home-hooks] could not drop stale Orca approvals:', error)
+    console.warn('[codex-real-home-hooks] could not drop stale Loom approvals:', error)
     return 'settled-incomplete'
   }
   return 'settled-written'
 }
 
-// Preserve held and untouched slots; stale approvals must carry a known Orca hash.
-function findStaleOrcaApprovals(
+// Preserve held and untouched slots; stale approvals must carry a known Loom hash.
+function findStaleLoomApprovals(
   trustStates: ReadonlyMap<string, CodexHookTrustState>,
   events: CodexManagedHookInstallMaterial['events'],
   sourcePaths: readonly string[],
-  knownOrcaHashes: readonly CodexHookHashes[],
+  knownLoomHashes: readonly CodexHookHashes[],
   plan: SettlePlan
 ): string[] {
   const plannedLabels = new Set(events.map((eventName) => CODEX_EVENT_LABEL[eventName]))
@@ -267,13 +267,13 @@ function findStaleOrcaApprovals(
       !plan.untouchedLabels.has(parts.eventLabel) &&
       !held.has(normalizeHookTrustKeyForLookup(key)) &&
       sourcePaths.some((sourcePath) => codexHookSourcePathsEqual(parts.sourcePath, sourcePath)) &&
-      isKnownOrcaHash(knownOrcaHashes, parts.eventLabel, state.trustedHash)
+      isKnownLoomHash(knownLoomHashes, parts.eventLabel, state.trustedHash)
       ? [key]
       : []
   })
 }
 
-/** Opt-out must move shifted user approvals when removing Orca entries. */
+/** Opt-out must move shifted user approvals when removing Loom entries. */
 export async function removeRealHomeCodexHookForOptOut(
   codexHashes: readonly CodexHookHashes[],
   home: CodexHookHome = getRealHomeCodexHookHome()

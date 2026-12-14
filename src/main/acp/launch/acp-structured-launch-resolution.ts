@@ -62,15 +62,15 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     toolFree?: { cwd: string }
     /** The bot's own tools and `spec.ownMcpServers`, opened with each session; absent: none. */
     mcpServers?: McpServer[]
-    /** Names of Orca-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
-    orcaMcpServerNames?: readonly string[]
+    /** Names of Loom-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
+    loomMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true
-    /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
+    /** True only when the non-bot host MCP config file and `.loom` directory are absent (`ENOENT`). */
     hostMcpConfigAbsent?: true
     /** Carries grants that end with this app (a bot's tool-relay token), so it can't outlive it. */
     appBoundGrants?: true
-    /** `mcpServerSetKey` of the servers Orca delivered, not the agent's own (its config's). */
+    /** `mcpServerSetKey` of the servers Loom delivered, not the agent's own (its config's). */
     toolsKey?: string
     /** The saved model the launch line carries. */
     launchModel?: string
@@ -264,7 +264,7 @@ export function acpStructuredLaunchPart(
     const instructions = delivered.launch
     const visualsLoaded = skillLoaded ?? (delivered.visuals ? visuals : null)
     const launched = overlayLaunchEnvironment(afterSkill, process.platform, instructions?.env)
-    const { mcpServers, orcaMcpServerNames, toolsKey } = await launchMcp.resolveAcpLaunchMcpServers(
+    const { mcpServers, loomMcpServerNames, toolsKey } = await launchMcp.resolveAcpLaunchMcpServers(
       spec,
       deps.dataDirectory,
       mcp,
@@ -293,7 +293,7 @@ export function acpStructuredLaunchPart(
         ...(allowUserOverrides ? {} : { allowUserOverrides: false }),
         ...acpInstructionsLaunchFields(instructions),
         ...(mcpServers.length > 0 ? { mcpServers } : {}),
-        orcaMcpServerNames,
+        loomMcpServerNames,
         ...(tools.botId || basis.readOnly ? { botScopedMcp: true as const } : {}),
         ...(tools.hostMcpConfigAbsent && !tools.botId && !basis.readOnly
           ? { hostMcpConfigAbsent: true as const }

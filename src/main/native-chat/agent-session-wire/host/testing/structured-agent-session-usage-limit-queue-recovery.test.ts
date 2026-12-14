@@ -40,8 +40,8 @@ function reading(usedPercent: number, updatedAt: number): ProviderRateLimits {
 async function relaunchedChat(reset: number | null = RESET) {
   let clock = NOW
   let enabled = true
-  let homePath = join(tmpdir(), 'orca-usage-fixture', 'a')
-  const nextHome = join(tmpdir(), 'orca-usage-fixture', 'b')
+  let homePath = join(tmpdir(), 'loom-usage-fixture', 'a')
+  const nextHome = join(tmpdir(), 'loom-usage-fixture', 'b')
   const readingSource = { home: nextHome, provenance: 'fixture' }
   const settings = {}
   let limits: ProviderRateLimits | null = null

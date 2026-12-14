@@ -1,6 +1,6 @@
 import { STRUCTURED_AGENT_RUNTIME_METADATA } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 
 export type StructuredCreateSupport = Awaited<
   ReturnType<CreateSupportRuntime['getStructuredAgentSessionCreateSupport']>
@@ -14,7 +14,7 @@ export const REGISTERED_STRUCTURED_AGENTS: readonly string[] =
 export type AgentLaunchSupportPlace = { worktreeId: string } | { repoSelector: string }
 
 export type CreateSupportRuntime = Pick<
-  OrcaRuntimeService,
+  LoomRuntimeService,
   'getStructuredAgentSessionCreateSupport'
 >
 

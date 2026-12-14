@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Bot } from '../../shared/bot-types'
-import { formatOrcaSessionAddress } from '../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatLoomSessionAddress } from '../../shared/agent-session/identity/loom-session-address'
+import { testLoomSessionId } from '../../shared/agent-session/identity/loom-session-address-test-fixture'
 import { applyBotUpdates, type BotHostUpdates } from '../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -25,7 +25,7 @@ describe('bot launch settings apply on the next turn', () => {
   it('propagates updates to warm and batched at-rest home chats, skips non-eligible chats, and preserves in-flight clears', async () => {
     const m = 'claude-sonnet-4-6'
     const sonnet = { model: m, effort: 'medium' }
-    const workerId = testOrcaSessionId('bot-home-worker')
+    const workerId = testLoomSessionId('bot-home-worker')
     let saved = makeTestBot({
       id: 'bot-1',
       agent: 'claude',
@@ -116,8 +116,8 @@ describe('bot launch settings apply on the next turn', () => {
       }
       db.createDispatchContext({
         taskId: db.createTask({ runId: 'run_legacy_local', spec: 'worker' }).id,
-        assigneeHandle: formatOrcaSessionAddress(workerId),
-        creator: { kind: 'session', orcaSessionId: testOrcaSessionId('bot-home-creator') },
+        assigneeHandle: formatLoomSessionAddress(workerId),
+        creator: { kind: 'session', loomSessionId: testLoomSessionId('bot-home-creator') },
         maxDepth: Number.MAX_SAFE_INTEGER
       })
       const listSpy = vi.spyOn(cur.store, 'listRecords')

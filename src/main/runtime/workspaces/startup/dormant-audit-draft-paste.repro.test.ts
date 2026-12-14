@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { RuntimeTerminalWaiterRegistry } from '../../terminal/wait/terminal-waiter-registry'
 import { pasteStartupDraftInCustody, type StartupDraftCustodyHost } from './startup-draft-custody'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 function createPtyRecord(ptyId = 'pty-1'): RuntimePtyWorktreeRecord {
@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe('switch-off parity: pasteStartupDraftInCustody', () => {
   it('writes a >16KB startup draft containing emoji in one atomic bracketed paste without surrogate corruption', async () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     vi.useFakeTimers()
     const pty = createPtyRecord('pty-1')
     const rawWrites: string[] = []
@@ -74,7 +74,7 @@ describe('switch-off parity: pasteStartupDraftInCustody', () => {
   })
 
   it('does not leave terminal stuck in open bracketed-paste mode if a write fails mid-paste', async () => {
-    expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
+    expect(LOOM_LAYOUT_OWNER_IS_MAIN).toBe(false)
     vi.useFakeTimers()
     const pty = createPtyRecord('pty-1')
     const rawWrites: string[] = []

@@ -6,23 +6,23 @@ import { wslShellExitMarkerPrintf } from '../../../shared/shell/wsl/wsl-shell-ex
  * so those keep the full stop wait and no signal's handling changes. A subshell's `exit`, or one
  * zsh would refuse (jobs left, or more than one argument), reports nothing.
  */
-export const ZSH_WSL_SHELL_EXIT_MARKER_BLOCK = `__orca_wsl_exit() {
-  builtin local __orca_status=$?
+export const ZSH_WSL_SHELL_EXIT_MARKER_BLOCK = `__loom_wsl_exit() {
+  builtin local __loom_status=$?
   if (( $# > 1 )); then
     builtin exit "$@"
     return
   fi
-  (( $# )) && __orca_status=$1
-  if (( ! ZSH_SUBSHELL && ! \${#jobstates} )) && [[ $__orca_status == <-> ]]; then
-    builtin ${wslShellExitMarkerPrintf('"$__orca_status"')}
+  (( $# )) && __loom_status=$1
+  if (( ! ZSH_SUBSHELL && ! \${#jobstates} )) && [[ $__loom_status == <-> ]]; then
+    builtin ${wslShellExitMarkerPrintf('"$__loom_status"')}
   fi
-  builtin exit "$__orca_status"
+  builtin exit "$__loom_status"
 }`
 
 /** Runs inside the deferred init, after user startup files: a user's own `exit` stays theirs. */
 export const ZSH_WSL_SHELL_EXIT_MARKER_REGISTRATION = `  if [[ -n "\${WSL_DISTRO_NAME:-}" ]] && (( ! $+functions[exit] && ! $+aliases[exit] )) &&
     builtin zmodload zsh/parameter 2>/dev/null; then
-    exit() { __orca_wsl_exit "$@" }
+    exit() { __loom_wsl_exit "$@" }
   else
-    builtin unfunction __orca_wsl_exit
+    builtin unfunction __loom_wsl_exit
   fi`

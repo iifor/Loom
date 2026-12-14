@@ -21,7 +21,7 @@ import {
   readEndedChatTurnOpener
 } from './external-conversation-turn-opener'
 import { journalTurnAnsweredMessages } from '../../shared/agent-session/journal/journal-turn-answered-messages'
-import { typedOnAnotherDevice } from '../bots/bot-typed-in-orca'
+import { typedOnAnotherDevice } from '../bots/bot-typed-in-loom'
 
 // A chat's ended turn, read from its journal as of the turn's end.
 
@@ -37,7 +37,7 @@ export type EndedChatTurn = {
    *  inside it (design item 125), and whether a tool call inside it may have acted. */
   turnItemId?: string
   turnStartedAt?: number
-  /** The turn's row says Orca cancelled it only to take a newer message. */
+  /** The turn's row says Loom cancelled it only to take a newer message. */
   steered?: true
   stamps?: ConnectorReplyStamp[]
   turnProse?: string
@@ -47,7 +47,7 @@ export type EndedChatTurn = {
   /** The turn answered a message besides its opener (a steer, a joined bot request): no one asker. */
   turnAnsweredOthers?: boolean
   turnHasLocalSteer?: true
-  /** A paired device Orca can't place as the owner typed a message the turn answered (its opener,
+  /** A paired device Loom can't place as the owner typed a message the turn answered (its opener,
    *  or a steer the provider took into it): the turn is never the owner's. */
   typedByAnother?: true
 }

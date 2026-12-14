@@ -1,7 +1,7 @@
-// Main/orcad gate and loud failure reporting for the test-only layout cache oracle.
+// Main/loomd gate and loud failure reporting for the test-only layout cache oracle.
 
 import { appendFile } from 'node:fs/promises'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   formatOracleMismatch,
   LAYOUT_CACHE_ORACLE_ENV,
@@ -16,7 +16,7 @@ let oracleEnv: boolean | undefined
 export function isMainLayoutCacheOracleEnabled(): boolean {
   if (
     !(import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') ||
-    !ORCA_LAYOUT_OWNER_IS_MAIN
+    !LOOM_LAYOUT_OWNER_IS_MAIN
   ) {
     return false
   }

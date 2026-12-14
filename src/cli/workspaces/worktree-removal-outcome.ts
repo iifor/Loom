@@ -20,14 +20,14 @@ function formatOutcome(
   kept: ReturnType<typeof keptCheckoutCertainty>
 ): string {
   if (kept === 'unconfirmed') {
-    return "removed: false\nCouldn't check with Git, so Orca kept the workspace."
+    return "removed: false\nCouldn't check with Git, so Loom kept the workspace."
   }
   if (kept === 'listed') {
-    return 'removed: false\nGit lists a checkout at this path, so Orca kept the workspace.'
+    return 'removed: false\nGit lists a checkout at this path, so Loom kept the workspace.'
   }
   // Hosts that predate waiting answer on acceptance.
   if (value.removing) {
-    return 'removed: false\nOrca is still deleting the checkout in the background.'
+    return 'removed: false\nLoom is still deleting the checkout in the background.'
   }
   return value.removed === true ? 'removed: true' : 'Removal is not confirmed.'
 }

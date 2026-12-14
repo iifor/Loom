@@ -18,7 +18,7 @@ export type PairedConnectorReturn = {
 type ReturnHost = ExecutionHostId | PairedConnectorReturn | null
 const returnHosts = new Map<ConnectorConnectSource, ReturnHost>()
 const storageKey = (source: ConnectorConnectSource): string =>
-  `orca.bots.connectorReturn.v1.${source}`
+  `loom.bots.connectorReturn.v1.${source}`
 
 function rememberEndedReturn(source: ConnectorConnectSource): void {
   returnHosts.set(source, null)

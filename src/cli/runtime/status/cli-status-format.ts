@@ -16,7 +16,7 @@ export function formatCliStatus(status: CliStatusResult): string {
     `runtimeId: ${status.runtime.runtimeId ?? 'none'}`,
     `graphState: ${status.graph.state}`,
     ...(status.runtime.degradations ?? []).map((degradation) => `degraded: ${degradation.message}`),
-    ...(status.caller === undefined ? [] : [`orcaSessionId: ${formatStatusCaller(status.caller)}`])
+    ...(status.caller === undefined ? [] : [`loomSessionId: ${formatStatusCaller(status.caller)}`])
   ].join('\n')
 }
 
@@ -24,10 +24,10 @@ function formatStatusCaller(caller: CliStatusCaller): string {
   if ('refusal' in caller) {
     return `none (refused: ${caller.refusal.code})`
   }
-  return `${caller.orcaSessionId}${caller.live ? '' : ' (not live)'}`
+  return `${caller.loomSessionId}${caller.live ? '' : ' (not live)'}`
 }
 
 function formatRestarting(restarting: NonNullable<CliStatusResult['app']['restarting']>): string {
-  const overdue = restarting.overdue ? ' (overdue: Orca may be down)' : ''
+  const overdue = restarting.overdue ? ' (overdue: Loom may be down)' : ''
   return `restarting: ${restarting.reason} since ${restarting.since}${overdue}`
 }

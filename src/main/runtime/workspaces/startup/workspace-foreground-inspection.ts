@@ -1,5 +1,5 @@
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
-import { OrcaRuntimeWithListManagedWorktrees } from '../managed-workspace-operations'
+import { LoomRuntimeWithListManagedWorktrees } from '../managed-workspace-operations'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { ForegroundShellProbe } from '../../orchestration/mailbox/routing/mailbox-delivery-target'
@@ -14,7 +14,7 @@ import {
 } from '../../terminal/wait/launched-agent-foreground'
 import { reattachedRestTitleAgent } from '../../terminal/wait/reattached-rest-title'
 
-export abstract class OrcaRuntimeWithForegroundInspection extends OrcaRuntimeWithListManagedWorktrees {
+export abstract class LoomRuntimeWithForegroundInspection extends LoomRuntimeWithListManagedWorktrees {
   launchedAgentTerminalIdentity(ptyId: string): unknown {
     return this.ptysById.get(ptyId)
   }

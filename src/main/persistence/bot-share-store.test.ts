@@ -33,7 +33,7 @@ const NEWER_SHARE = { kind: 'team', shareId: 'share-3', teamId: 't-1' }
 
 describe("agents' shares", () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-bot-shares-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loom-bot-shares-'))
   })
 
   afterEach(async () => {

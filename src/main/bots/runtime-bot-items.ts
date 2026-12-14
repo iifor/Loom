@@ -1,10 +1,10 @@
 // The runtime's items host, wired to its stores, chat records and bots.
 import type { Bot } from '../../shared/bot-types'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
+import { isLoomSessionId } from '../../shared/agent-session/identity/loom-session-address'
 import { allLinks } from '../external-conversations/external-conversation-links'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createCanonicalLoomSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-loom-session-id'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { BotItemsHost, type BotItemsHostDeps } from './bot-items-runtime'
 import { BotItemNumbers } from './bot-item-numbers'
@@ -15,7 +15,7 @@ import {
 } from './bot-item-close-guard'
 import { botItemsStoreFile } from './bot-items-input'
 import { access } from 'node:fs/promises'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../loom-profiles/profile-storage-paths'
 import type { BotWorkRuntime } from './bot-work-runtime'
 import type { BotsDbWorkerClient } from './db-worker/bots-db-worker-client'
 
@@ -34,8 +34,8 @@ export function runtimeBotItems(runtime: {
 } {
   const rootOf = (sessionId: string) => {
     const records = readAgentSessionRecordStore()
-    return records && isOrcaSessionId(sessionId)
-      ? createCanonicalOrcaSessionResolver(records)(sessionId)
+    return records && isLoomSessionId(sessionId)
+      ? createCanonicalLoomSessionResolver(records)(sessionId)
       : sessionId
   }
   const host = new BotItemsHost({

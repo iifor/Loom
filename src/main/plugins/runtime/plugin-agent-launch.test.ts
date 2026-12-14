@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { AGENT_LAUNCH_METHODS } from '../../runtime/rpc/methods/agent-launch/agent-launch'
 import { pluginHostCallRevoked } from '../workers/host-api/plugin-host-call-scope'
 import { clearPluginOpenedTerminals } from '../workers/host-api/plugin-opened-terminals'
@@ -53,16 +53,16 @@ function launchFixture({ pauseBeforeSpawn = false, pauseBeforePrompt = false } =
     sendTerminalAgentPrompt: async (
       _handle: string,
       text: string,
-      options: Parameters<OrcaRuntimeService['sendTerminalAgentPrompt']>[2]
+      options: Parameters<LoomRuntimeService['sendTerminalAgentPrompt']>[2]
     ) => {
       await options?.beforeWrite?.('fixture-pty')
       writtenPrompts.push(text)
       return { accepted: true }
     }
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture supplies the runtime methods reached by terminal launch.
   const callRuntime = pluginRuntimeRpc(
-    runtime as unknown as OrcaRuntimeService,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture supplies the runtime methods reached by terminal launch.
+    runtime as unknown as LoomRuntimeService,
     AGENT_LAUNCH_METHODS
   )
   const services = bindPluginHostServices({

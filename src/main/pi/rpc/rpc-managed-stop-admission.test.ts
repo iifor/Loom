@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { bindOrcadStopTerminalAdmission } from '../../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+import { bindLoomdStopTerminalAdmission } from '../../loomd/host-lifecycle/managed-stop/loomd-stop-terminal-admission'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError
@@ -32,7 +32,7 @@ afterEach(() => vi.useRealTimers())
 it('refuses a closed Pi launch and counts an admitted child until its spawn settles', async () => {
   vi.useFakeTimers()
   const admission = new TerminalUpdateAdmission(async () => [])
-  bindOrcadStopTerminalAdmission(admission)
+  bindLoomdStopTerminalAdmission(admission)
   const spawned = Promise.withResolvers<void>()
   const atSpawn = Promise.withResolvers<void>()
   const child = piScriptedChild({ spawned: spawned.promise })
@@ -68,14 +68,14 @@ it('refuses a closed Pi launch and counts an admitted child until its spawn sett
     withdrawn.abort()
     return lease
   })
-  bindOrcadStopTerminalAdmission(abortAfterAdmission)
+  bindLoomdStopTerminalAdmission(abortAfterAdmission)
   await expect(adapter.acquire({ ...input, signal: withdrawn.signal })).rejects.toThrow(
     'Pi closed while starting'
   )
   expect(child.spawns()).toBe(0)
   await expect(abortAfterAdmission.waitForSpawnsToSettle(0)).resolves.toBe(true)
 
-  bindOrcadStopTerminalAdmission(admission)
+  bindLoomdStopTerminalAdmission(admission)
   const launch = adapter.acquire(input)
   try {
     await expect(Promise.race([atSpawn.promise, launch])).resolves.toBeUndefined()

@@ -75,7 +75,7 @@ describe('orchestration db perf contracts', () => {
 
   it('configures a 32 MiB SQLite page cache and drops the superseded handle index without recreating it', () => {
     expect(createCoreTablesSql()).not.toContain('idx_worker_terminal_resources_handle')
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-reopen-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-orch-db-reopen-'))
     tempDirs.push(dir)
     const filename = join(dir, 'orchestration.db')
 
@@ -300,7 +300,7 @@ describe('orchestration db perf contracts', () => {
   })
 
   it('lists unread bot requests via idx_bot_requests_to_bot and covering partial idx_messages_unread_id', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-unread-bot-req-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-orch-db-unread-bot-req-'))
     tempDirs.push(dir)
     const filename = join(dir, 'orchestration.db')
 
@@ -312,7 +312,7 @@ describe('orchestration db perf contracts', () => {
     })
     const insertMessage = initial.db.prepare(
       `INSERT INTO messages (id, run_id, from_handle, to_handle, subject, body, type, read)
-       VALUES (?, ?, 'bot_src', 'orca_session_id:chat_1', 'ask', '', 'question', ?)`
+       VALUES (?, ?, 'bot_src', 'loom_session_id:chat_1', 'ask', '', 'question', ?)`
     )
     const insertRequest = initial.db.prepare(
       `INSERT INTO bot_requests (message_id, root_key, from_bot_id, to_bot_id, purpose, depth, record)
@@ -353,7 +353,7 @@ describe('orchestration db perf contracts', () => {
   })
 
   it('installs idx_dispatch_contexts_active_incarnation on upgrade of populated dispatch_contexts and serves structuredWorkerOwesWork via covering index', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-active-incarnation-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-orch-db-active-incarnation-'))
     tempDirs.push(dir)
     const filename = join(dir, 'orchestration.db')
 
@@ -425,7 +425,7 @@ describe('orchestration db perf contracts', () => {
   })
 
   it('serves hasOpenChildBotRequest and listOpenBotHandoffs from open_bot_requests without scanning settled history', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-open-child-plan-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-orch-db-open-child-plan-'))
     tempDirs.push(dir)
     const db = new OrchestrationDb(join(dir, 'orchestration.db'))
     dbs.push(db)
@@ -448,7 +448,7 @@ describe('orchestration db perf contracts', () => {
     db.db.exec('BEGIN IMMEDIATE')
     for (let i = 0; i < 2_000; i += 1) {
       const id = `msg_settled_${i}`
-      insertMessage.run(id, run.id, 'orca_session_id:chat_hot', 'orca_session_id:chat_target')
+      insertMessage.run(id, run.id, 'loom_session_id:chat_hot', 'loom_session_id:chat_target')
       insertRequest.run(id, 'bot_hot', 'bot_target', JSON.stringify({ answersRequest: 'parent_x' }))
       insertOutcome.run(id)
     }
@@ -457,7 +457,7 @@ describe('orchestration db perf contracts', () => {
     const childCall = captureSelectPlans(db, () =>
       db.hasOpenChildBotRequest({
         fromBotId: 'bot_hot',
-        fromHandles: ['orca_session_id:chat_hot'],
+        fromHandles: ['loom_session_id:chat_hot'],
         parentId: 'parent_x'
       })
     )
@@ -484,15 +484,15 @@ describe('orchestration db perf contracts', () => {
 
     // Verify ID-only mail selection selects only `id` without hydrating message bodies.
     db.insertMessage({
-      from: 'orca_session_id:other',
-      to: 'orca_session_id:chat_hot',
+      from: 'loom_session_id:other',
+      to: 'loom_session_id:chat_hot',
       subject: 'reply',
       body: 'x'.repeat(8192),
       type: 'status',
       runId: run.id
     })
     const idsCall = captureSelectPlans(db, () =>
-      selectUndeliveredUnreadMessageIds(db, 'orca_session_id:chat_hot', {
+      selectUndeliveredUnreadMessageIds(db, 'loom_session_id:chat_hot', {
         excludeTypes: ['heartbeat'],
         limit: 50
       })

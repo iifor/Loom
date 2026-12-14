@@ -1,11 +1,11 @@
-import { canonicalOrcaSessionFromEdges } from '../addressing/session-lineage/canonical-orca-session-id'
+import { canonicalLoomSessionFromEdges } from '../addressing/session-lineage/canonical-loom-session-id'
 import type { AgentMessageSender } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  type OrcaSessionId,
-  parseOrcaSessionAddress
-} from '../../../../shared/agent-session/identity/orca-session-address'
+  formatLoomSessionAddress,
+  isLoomSessionId,
+  type LoomSessionId,
+  parseLoomSessionAddress
+} from '../../../../shared/agent-session/identity/loom-session-address'
 import { isPublicOrchestrationAddress } from '../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import {
   createCanonicalSessionPaneResolver,
@@ -65,10 +65,10 @@ export function createCrewPartyRegistry({
       lineageAliases.set(
         heads[0],
         [...component].sort().map((id) => {
-          if (!isOrcaSessionId(id)) {
-            throw new Error(`Not an Orca session id: ${id}`)
+          if (!isLoomSessionId(id)) {
+            throw new Error(`Not a Loom session id: ${id}`)
           }
-          return formatOrcaSessionAddress(id)
+          return formatLoomSessionAddress(id)
         })
       )
     }
@@ -117,8 +117,8 @@ export function createCrewPartyRegistry({
       const handle = mismatch ? null : candidateHandle
       const publicHandle = handle?.startsWith('term_') ? handle : null
       const publicAddress =
-        sessionId && isOrcaSessionId(sessionId)
-          ? formatOrcaSessionAddress(sessionId)
+        sessionId && isLoomSessionId(sessionId)
+          ? formatLoomSessionAddress(sessionId)
           : ((publicHandle && (aliases.get(publicHandle) ?? base?.addressOf(publicHandle))) ??
             publicHandle ??
             fallback)
@@ -129,7 +129,7 @@ export function createCrewPartyRegistry({
       const value = existing ?? {
         address: publicAddress,
         terminalHandle: publicHandle,
-        orcaSessionId: parseOrcaSessionAddress(publicAddress),
+        loomSessionId: parseLoomSessionAddress(publicAddress),
         paneKey: sessionId ? canonicalPane(sessionId) : pane
       }
       parties.set(publicAddress, value)
@@ -139,7 +139,7 @@ export function createCrewPartyRegistry({
         ...(sessionId ? (lineageAliases.get(sessionId) ?? []) : []),
         mismatch ? null : storedHandle,
         handle,
-        session && isOrcaSessionId(session) ? formatOrcaSessionAddress(session) : null
+        session && isLoomSessionId(session) ? formatLoomSessionAddress(session) : null
       ]) {
         if (alias) {
           registerAlias(alias, publicAddress)
@@ -170,7 +170,7 @@ export function createCrewPartyRegistry({
           }
         }
       },
-      commandCanonical: (id: OrcaSessionId) => canonicalOrcaSessionFromEdges(id, clearedFrom),
+      commandCanonical: (id: LoomSessionId) => canonicalLoomSessionFromEdges(id, clearedFrom),
       fork: (identity?: CrewIdentityRead) => build(lookup, identity)
     }
   }

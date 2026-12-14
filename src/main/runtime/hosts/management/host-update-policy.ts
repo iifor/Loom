@@ -3,7 +3,7 @@ import {
   normalizeTagToVersion
 } from '../../../../shared/updater/release-channel'
 import { updateDelayDaysToMs } from '../../../../shared/updater/update-delay'
-import { getManagedPolicyState } from '../../../orca-profiles/managed-policy/managed-policy-state'
+import { getManagedPolicyState } from '../../../loom-profiles/managed-policy/managed-policy-state'
 import { validatePinnedInstallPolicy } from '../../../updater/releases/updater-pinned-install-policy'
 import {
   isTeamUpdatesDisabled,
@@ -53,7 +53,7 @@ async function fetchReleasePublishedAtMs(
     const response = await fetchFn(url, {
       headers: {
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'Orca'
+        'User-Agent': 'Loom'
       },
       signal: AbortSignal.timeout(RELEASE_AGE_FETCH_TIMEOUT_MS)
     })

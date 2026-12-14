@@ -6,7 +6,7 @@ import { setSecretStore } from '../../shared/secure-storage/secret-store'
 import { CredentialDecryptionError } from '../credentials/integration-credential-file'
 import { LarkCredentialStore } from './lark-credential-store'
 
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('loom.host.secretStore')
 
 function xorBuffer(data: Buffer): Buffer {
   const out = Buffer.alloc(data.length)

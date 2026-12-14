@@ -65,7 +65,7 @@ export type ProviderTimelineEvent =
       state: 'completed' | 'interrupted'
       /** Absent provider verdict remains unknown. */
       outcome?: AgentJournalTurnOutcome
-      /** A cancellation Orca made only to take a newer message (AgentJournalTurnLifecycle). */
+      /** A cancellation Loom made only to take a newer message (AgentJournalTurnLifecycle). */
       steered?: true
       durationMs?: number
     }

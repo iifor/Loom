@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
 import { stripRetiredGlobalSettings } from './terminal-settings-migrations'
 
-it("drops only an Antigravity Command whose program is Orca's deleted agy copy", () => {
-  const orcaCopies = [
-    '/Users/me/Library/Application\\ Support/orca/agent-runtimes/agy/1.5.16/agy',
-    '"/home/me/.config/orca/agent-runtimes/agy/1.5.16/agy" --verbose',
-    'NO_COLOR=1 /home/me/.config/orca/agent-runtimes/agy/1.5.16/agy',
-    '& "C:\\Users\\me\\AppData\\Roaming\\orca\\agent-runtimes\\agy\\1.5.16\\agy.exe"'
+it("drops only an Antigravity Command whose program is Loom's deleted agy copy", () => {
+  const loomCopies = [
+    '/Users/me/Library/Application\\ Support/loom/agent-runtimes/agy/1.5.16/agy',
+    '"/home/me/.config/loom/agent-runtimes/agy/1.5.16/agy" --verbose',
+    'NO_COLOR=1 /home/me/.config/loom/agent-runtimes/agy/1.5.16/agy',
+    '& "C:\\Users\\me\\AppData\\Roaming\\loom\\agent-runtimes\\agy\\1.5.16\\agy.exe"'
   ]
-  for (const antigravity of orcaCopies) {
+  for (const antigravity of loomCopies) {
     const stored = {
       agentCmdOverrides: { antigravity, claude: '/opt/claude' },
       antigravityManagedAgyEnabled: false,

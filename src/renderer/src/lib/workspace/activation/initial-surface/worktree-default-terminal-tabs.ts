@@ -3,7 +3,7 @@ import type {
   WorktreeSetupLaunch
 } from '../../../../../../shared/worktree/creation/launch-types'
 import { agentKindToTuiAgent } from '../../../../../../shared/agent-status/identity/agent-kind'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { useAppStore } from '@/store/index'
 import { recordLayoutApply } from '@/runtime/workspace-layout/commands/layout-apply-send'
 import { seedNativeChatAppliedSessionOptions } from '../../../../../../shared/native-chat/input/session-options/native-chat-session-option-cache'
@@ -32,7 +32,7 @@ export function applyDefaultTerminalTabs(
   }
   store.markDefaultTerminalTabsApplied(worktreeId)
   // Main also records the mark, preserving it with zero templates or a crash before first spawn.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN && defaultTabs.tabs.length === 0) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN && defaultTabs.tabs.length === 0) {
     recordLayoutApply(useAppStore.getState(), worktreeId, { type: 'setDefaultTabsApplied' })
   }
   if (defaultTabs.tabs.length === 0) {
@@ -76,7 +76,7 @@ export function applyDefaultTerminalTabs(
   }
 
   // Send after tab creation so main persists the mark behind their rows.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (LOOM_LAYOUT_OWNER_IS_MAIN) {
     recordLayoutApply(useAppStore.getState(), worktreeId, { type: 'setDefaultTabsApplied' })
   }
   if (!firstTabId) {

@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => {
 })
 
 vi.mock('../../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 vi.mock('@/runtime/workspace-layout/frames/layout-frame-terminal-panes', () => ({

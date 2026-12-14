@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { BOT_GOOGLE_SETUP_HANDLERS } from './bot-google-setup'
 
-describe('orca bot google-setup set --account', () => {
+describe('loom bot google-setup set --account', () => {
   it('refuses an empty --account instead of dropping it and saving the other fields', () => {
     const call = vi.fn()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler reads only flags before it fails.

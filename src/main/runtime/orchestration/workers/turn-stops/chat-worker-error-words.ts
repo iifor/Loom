@@ -135,7 +135,7 @@ export function buildChatWorkerRequestError(
       ...(limit?.continuesAt !== undefined
         ? { continuesAt: new Date(limit.continuesAt).toISOString() }
         : {}),
-      ...(limit?.continues ? { orcaContinues: true } : {})
+      ...(limit?.continues ? { loomContinues: true } : {})
     }
   }
 }

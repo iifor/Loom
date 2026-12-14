@@ -47,8 +47,8 @@ import {
   DesktopBrowserBridgeResultChunkParams,
   DesktopBrowserBridgeResultParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
-import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../orcad-migration/orcad-migration-scrollback'
+import { LoomdMigrationBlobChunkRequestSchema } from '../loomd-migration/loomd-migration-blob-transfer'
+import { LoomdMigrationSnapshotChunkRequestSchema } from '../loomd-migration/loomd-migration-scrollback'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -60,7 +60,22 @@ import {
   WorkerApprovalsSubscribeParams,
   WorkerApprovalsUnsubscribeParams
 } from '../orchestration/orchestration-crew'
-import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import {
+  LoomdDeclareClientParamsSchema,
+  LoomdPeerDesktopsParamsSchema
+} from '../remote-runtime/loomd-lifecycle/loomd-peer-desktops-contract'
+import { LoomdTerminalCensusParamsSchema } from '../remote-runtime/loomd-lifecycle/loomd-terminal-census'
+import { DelegatedRuntimeDeviceSyncParamsSchema } from '../remote-runtime/pairing/delegated-runtime-device-contract'
+import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
+import { DeclareLoomAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
+import { PairingCreateOfferParamsSchema } from '../remote-runtime/pairing/pairing-create-offer-contract'
+import { PairingRevokeDeviceParamsSchema } from '../remote-runtime/pairing/pairing-device-admin-contract'
+import { PairingGetDirectEndpointsParamsSchema } from '../remote-runtime/pairing/pairing-direct-endpoints-contract'
+import { ExchangePairingTicketParamsSchema } from '../remote-runtime/pairing/ticket-exchange-contract'
+import {
+  PairingGetEndpointsParamsSchema,
+  PairingProvisionRelayParamsSchema
+} from '../remote-runtime/relay/mobile-relay-credential-contract'
 import { AccountsUnsubscribeParams, ListAccountsParams } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
@@ -212,6 +227,7 @@ import {
   BotSessionStart,
   BotTakeOverParams
 } from './bots-params'
+import { BotTeamSharesAdd, BotTeamSharesRemove } from './bots-team-shares-params'
 import {
   BotToolAdd,
   BotToolFinishSignIn,
@@ -526,14 +542,14 @@ import {
 } from './host-management/agent-cli-update-params'
 import { EnvironmentDoctorParams } from './host-management/environment-doctor-params'
 import {
+  LoomdMigrationCatalogParams,
+  LoomdMigrationCatalogReferenceParams,
+  LoomdMigrationCommitCatalogParams
+} from './host-management/loomd-migration-params'
+import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
 } from './host-management/managed-runtime-install-params'
-import {
-  OrcadMigrationCatalogParams,
-  OrcadMigrationCatalogReferenceParams,
-  OrcadMigrationCommitCatalogParams
-} from './host-management/orcad-migration-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
 import { StatusGetParams } from './host-management/status-params'
 import { JiraQuickFilterStateParam } from './jira/jira-quick-filter-params'
@@ -947,7 +963,7 @@ import {
 } from './terminal/terminal-viewport-schemas-params'
 import {
   WorkspaceCleanupCodexHistoryDiskUsageParams,
-  WorkspaceCleanupDeleteOldOrcaChatsParams,
+  WorkspaceCleanupDeleteOldLoomChatsParams,
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -1273,6 +1289,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.suggestions.dismiss': BotSuggestionAct,
   'bots.suggestions.start': BotSuggestionAct,
   'bots.takeOver': BotTakeOverParams,
+  'bots.teamShares.add': BotTeamSharesAdd,
+  'bots.teamShares.remove': BotTeamSharesRemove,
+  'bots.teamShares.resend': BotTeamSharesRemove,
   'bots.telegram.cancelPairing': BotTelegramPairingId,
   'bots.telegram.checkPrivacy': BotTelegramId,
   'bots.telegram.claimState': BotTelegramId,
@@ -1697,7 +1716,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.signIn.start': GoogleSignInStartParams,
   'google.signIn.wait': GoogleSignInWaitParams,
   'google.status': GoogleStatusParams,
+  'host.declareAccount': DeclareLoomAccountParamsSchema,
+  'host.declareClient': LoomdDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
+  'host.peerDesktops': LoomdPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
   'hostedReview.create': HostedReviewCreate,
@@ -1756,6 +1778,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdate,
   'linkPreview.get': LinkPreviewGetParams,
+  'loomd.migration.abortCatalog': LoomdMigrationCatalogParams,
+  'loomd.migration.abortCatalogByReference': LoomdMigrationCatalogReferenceParams,
+  'loomd.migration.catalogState': LoomdMigrationCatalogParams,
+  'loomd.migration.commitCatalog': LoomdMigrationCommitCatalogParams,
+  'loomd.migration.stageBlobChunk': LoomdMigrationBlobChunkRequestSchema,
+  'loomd.migration.stageCatalog': LoomdMigrationCatalogParams,
+  'loomd.migration.stageSnapshotChunk': LoomdMigrationSnapshotChunkRequestSchema,
+  'loomd.terminalCensus': LoomdTerminalCensusParamsSchema,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
@@ -1795,14 +1825,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.reportDesktopPresence': NotificationReportDesktopPresenceParams,
   'notifications.subscribe': NotificationsSubscribeParams,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'orcad.migration.abortCatalog': OrcadMigrationCatalogParams,
-  'orcad.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
-  'orcad.migration.catalogState': OrcadMigrationCatalogParams,
-  'orcad.migration.commitCatalog': OrcadMigrationCommitCatalogParams,
-  'orcad.migration.stageBlobChunk': OrcadMigrationBlobChunkRequestSchema,
-  'orcad.migration.stageCatalog': OrcadMigrationCatalogParams,
-  'orcad.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
-  'orcad.terminalCensus': OrcadTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
@@ -1850,6 +1872,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
   'orchestration.workerTranscript': WorkerTranscriptParams,
+  'pairing.createOffer': PairingCreateOfferParamsSchema,
+  'pairing.delegatedRuntimeDevice.sync': DelegatedRuntimeDeviceSyncParamsSchema,
+  'pairing.exchangeTicket': ExchangePairingTicketParamsSchema,
+  'pairing.getDirectEndpoints': PairingGetDirectEndpointsParamsSchema,
+  'pairing.getEndpoints': PairingGetEndpointsParamsSchema,
+  'pairing.listDevices': null,
+  'pairing.provisionRelay': PairingProvisionRelayParamsSchema,
+  'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
+  'pairing.revokeDevice': PairingRevokeDeviceParamsSchema,
   'plugins.catalogAdd': PluginCatalogAddParams,
   'plugins.catalogList': null,
   'plugins.catalogRemove': PluginCatalogRemoveParams,
@@ -1977,19 +2008,19 @@ export const RPC_PARAMS_BY_METHOD = {
   'sidebarInputs.workspaceCreations': null,
   'sidebarInputs.workspaceRows': null,
   'sidebarSession.begin': SidebarSessionBeginParams,
-  'skills.autoUpdateBundledOrca': BundledSkillAutoUpdateRequestSchema,
+  'skills.autoUpdateBundledLoom': BundledSkillAutoUpdateRequestSchema,
   'skills.beginUpload': SkillUploadBeginRequestSchema,
   'skills.cancelInstall': SkillsCancelInstallParams,
   'skills.cancelUpload': SkillUploadCommitRequestSchema,
   'skills.commitUpload': SkillUploadCommitRequestSchema,
   'skills.delete': SkillDeleteRequestSchema,
   'skills.discover': SkillsDiscoverParams,
-  'skills.executeBundledOrca': BundledSkillExecuteRequestSchema,
+  'skills.executeBundledLoom': BundledSkillExecuteRequestSchema,
   'skills.getInstallProgress': SkillsGetInstallProgressParams,
   'skills.install': SkillInstallRequestSchema,
   'skills.installBundle': SkillBundleInstallRequestSchema,
   'skills.listManagedInstalls': null,
-  'skills.planBundledOrca': BundledSkillPlanRequestSchema,
+  'skills.planBundledLoom': BundledSkillPlanRequestSchema,
   'skills.previewDelete': SkillDeleteRequestSchema,
   'skills.previewInstall': SkillInstallPreviewRequestSchema,
   'skills.removeInstall': SkillRemoveRequestSchema,
@@ -2058,10 +2089,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
   'usage.call': UsageCallParams,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
-  'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,
+  'workspaceCleanup.deleteOldLoomChats': WorkspaceCleanupDeleteOldLoomChatsParams,
   'workspaceCleanup.getCachedScan': null,
-  'workspaceCleanup.oldOrcaChats': null,
-  'workspaceCleanup.orcaChatHistoryDiskUsage': null,
+  'workspaceCleanup.loomChatHistoryDiskUsage': null,
+  'workspaceCleanup.oldLoomChats': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,

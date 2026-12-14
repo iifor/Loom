@@ -4,7 +4,7 @@ import {
   isAntigravityFullTranscriptPath
 } from '../scanners/antigravity/session-scanner-antigravity-paths'
 import { splitOpenCodeSqliteCandidate } from '../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isLoomJournalSessionPath } from '../../../shared/ai-vault/session-display/loom-journal-session-path'
 import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { sessionFileExecutionNamespace } from '../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 import {
@@ -14,7 +14,7 @@ import {
 import { sessionSortTime } from './session-scanner-accumulator'
 
 function sessionAliasKey(session: AiVaultSession): string | null {
-  if (isOrcaJournalSessionPath(session.filePath)) {
+  if (isLoomJournalSessionPath(session.filePath)) {
     return null
   }
   if (session.agent === 'antigravity') {

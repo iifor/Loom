@@ -21,7 +21,7 @@ export function recordFoundPRStats(
   }
 }
 
-/** Counts background PR discoveries in registered repos on both desktop and headless orcad hosts. */
+/** Counts background PR discoveries in registered repos on both desktop and headless loomd hosts. */
 export function feedPRRefreshStats(
   stats: PRStatsSink,
   getRepos: () => readonly Repo[]

@@ -81,7 +81,7 @@ function stagedPointerText(write: ReturnType<typeof vi.fn>): string {
 describe('Deferred mail Enter composer ownership verification (STA-23136)', () => {
   it('never submits a paused user draft on deferred agy Enter resume and delivers once the draft clears', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-deferred-user-draft-')
+    const db = createDatabase('loom-agy-deferred-user-draft-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -145,7 +145,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('never presses bare Enter or stamps delivered_at when a deferred agy composer was cleared', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-deferred-cleared-composer-')
+    const db = createDatabase('loom-agy-deferred-cleared-composer-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -198,7 +198,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('releases a cleared-composer deferred agy Enter with zero Enters and no re-stage if mail was already read', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-deferred-cleared-read-')
+    const db = createDatabase('loom-agy-deferred-cleared-read-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -242,7 +242,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('submits a deferred agy Enter when the staged pointer wraps across multiple rows on a narrow pane', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-deferred-narrow-wrap-')
+    const db = createDatabase('loom-agy-deferred-narrow-wrap-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -301,7 +301,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
   it('never submits a paused user draft on Claude neutral-live or Codex deferred Enter resume', async () => {
     for (const agent of ['claude', 'codex'] as const) {
       vi.useFakeTimers()
-      const db = createDatabase(`orca-deferred-draft-${agent}-`)
+      const db = createDatabase(`loom-deferred-draft-${agent}-`)
       const { runtime, write } = await createRuntime(db, {
         launchAgent: agent,
         foregroundProcess: agent,
@@ -351,7 +351,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('fails closed on deferred Enter when synchronized output leaves the screen unreadable, then submits once settled', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-deferred-unreadable-sync-')
+    const db = createDatabase('loom-deferred-unreadable-sync-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'codex',
       foregroundProcess: 'codex',
@@ -408,7 +408,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('never submits or overwrites a user draft on a reattached provider-preferred agy pane', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-agy-provider-deferred-draft-')
+    const db = createDatabase('loom-agy-provider-deferred-draft-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -488,7 +488,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('does not double-stage a pointer on an unrecognised composer (cursor) after neutral-live deferral', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-deferred-unrecognised-composer-')
+    const db = createDatabase('loom-deferred-unrecognised-composer-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'cursor',
       foregroundProcess: 'cursor-agent',
@@ -526,7 +526,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('re-defers when user typing starts during the pre-Enter screen catch-up await', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-deferred-typing-during-catchup-')
+    const db = createDatabase('loom-deferred-typing-during-catchup-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'antigravity',
       foregroundProcess: 'agy',
@@ -584,7 +584,7 @@ describe('Deferred mail Enter composer ownership verification (STA-23136)', () =
 
   it('bounds unreadable deferred-Enter retries on a stuck synchronized-output screen without pressing Enter or stamping delivered_at', async () => {
     vi.useFakeTimers()
-    const db = createDatabase('orca-deferred-unreadable-cap-')
+    const db = createDatabase('loom-deferred-unreadable-cap-')
     const { runtime, write } = await createRuntime(db, {
       launchAgent: 'codex',
       foregroundProcess: 'codex',

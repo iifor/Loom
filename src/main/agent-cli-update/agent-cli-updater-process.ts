@@ -1,6 +1,6 @@
 // Runs an agent CLI's own updater, stopping one that hangs without cutting off one that is slow.
 
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@loom/process-host'
 
 // One waiting on a prompt goes quiet for good; npm installs, silent while downloading, opt out.
 export const UPDATER_IDLE_MS = 3 * 60_000
@@ -11,7 +11,7 @@ const AFTER_EXIT_MS = 5_000
 const OUTPUT_BYTES = 64 * 1024
 
 export type UpdaterRun = Awaited<ReturnType<typeof runProcess>> & {
-  /** Why Orca stopped it, in the words the failure dialog shows; null when it ended on its own. */
+  /** Why Loom stopped it, in the words the failure dialog shows; null when it ended on its own. */
   stoppedBecause: string | null
 }
 

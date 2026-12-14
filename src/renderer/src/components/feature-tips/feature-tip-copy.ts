@@ -41,11 +41,11 @@ const FEATURE_TIP_COPY: Record<
     ctaLabel: () =>
       translate('auto.components.feature.tips.feature.tip.copy.91e2719807', 'Enable session search')
   },
-  'orca-cli': {
+  'loom-cli': {
     title: () =>
       translate(
         'auto.components.feature.tips.feature.tip.copy.3eacedec93',
-        'Let agents drive Orca with the Orca CLI'
+        'Let agents drive Loom with the Loom CLI'
       ),
     description: () =>
       translate(

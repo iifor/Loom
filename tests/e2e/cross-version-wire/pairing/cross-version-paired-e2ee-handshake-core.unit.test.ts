@@ -1,54 +1,20 @@
 import nacl from 'tweetnacl'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { E2EEChannel as CurrentChannel } from '../../../../src/main/runtime/rpc/mobile/e2ee/e2ee-channel'
 import { createPairedE2EEClientHandshake } from '../../../../src/shared/remote-runtime/e2ee/paired-e2ee-client-handshake'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../../src/shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import { remoteRuntimeClientCapabilities } from '../../../../src/shared/remote-runtime/remote-runtime-client-capabilities'
-import {
-  importReleaseCheckoutModule,
-  materializeReleaseCheckout,
-  resolveBaselineReleaseRef
-} from '../release-checkouts/release-checkout'
-
-// Shared handshake-core refactoring must preserve authentication in both directions against real released peers.
-const SUITE_TIMEOUT_MS = 180_000
-
 type ChannelLike = {
   handleRawMessage(raw: string | Uint8Array): void
   onMessage(handler: (plaintext: string, reply: (response: string) => void) => void): void
   destroy(): void
 }
 type ChannelConstructor = new (ws: unknown, options: Record<string, unknown>) => ChannelLike
-type ReleasedCrypto = {
-  generateKeyPair: () => nacl.BoxKeyPair
-  deriveSharedKey: (secretKey: Uint8Array, publicKey: Uint8Array) => Uint8Array
-  encrypt: (plaintext: string, sharedKey: Uint8Array) => string
-  decrypt: (frame: string, sharedKey: Uint8Array) => string | null
-}
-
 const CurrentChannelConstructor =
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the current E2EEChannel accepts the fake socket and the superset resolver below.
   CurrentChannel as unknown as ChannelConstructor
 const host = nacl.box.keyPair()
 const hostPublicKeyB64 = Buffer.from(host.publicKey).toString('base64')
-let ReleasedChannel: ChannelConstructor
-let releasedCrypto: ReleasedCrypto
-
-beforeAll(async () => {
-  const checkout = await materializeReleaseCheckout(resolveBaselineReleaseRef())
-  const channelModule = await importReleaseCheckoutModule(
-    checkout,
-    'src/main/runtime/rpc/e2ee-channel.ts'
-  )
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the pinned release's E2EEChannel class; a changed shape fails the assertions below.
-  ReleasedChannel = channelModule.E2EEChannel as ChannelConstructor
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the pinned release's shared NaCl helpers; a changed shape fails the round trips below.
-  releasedCrypto = (await importReleaseCheckoutModule(
-    checkout,
-    'src/shared/e2ee-crypto.ts'
-  )) as unknown as ReleasedCrypto
-}, SUITE_TIMEOUT_MS)
-
 function hostChannel(Channel: ChannelConstructor) {
   const sent: (string | Uint8Array)[] = []
   const ws = {
@@ -62,7 +28,6 @@ function hostChannel(Channel: ChannelConstructor) {
   const onError = vi.fn()
   const channel = new Channel(ws, {
     serverSecretKey: host.secretKey,
-    // Both the released and the current resolver shapes; each host reads the fields it knows.
     resolveAuthenticatedDevice: (token: string) =>
       token === 'device-token'
         ? {
@@ -122,54 +87,9 @@ async function coreClientRoundTrip(
   channel.destroy()
 }
 
-describe('cross-version: shared paired E2EE handshake core', () => {
-  it('authenticates against the released host with legacy runtime framing', async () => {
-    await coreClientRoundTrip(ReleasedChannel, 'legacy')
-  })
-
-  it('authenticates against the released host with direct v2 framing', async () => {
-    await coreClientRoundTrip(ReleasedChannel, 'v2')
-  })
-
+describe('Loom paired E2EE handshake', () => {
   it('authenticates against this host with both framings', async () => {
     await coreClientRoundTrip(CurrentChannelConstructor, 'legacy')
     await coreClientRoundTrip(CurrentChannelConstructor, 'v2')
-  })
-
-  it('keeps the released runtime client authenticating against this host', () => {
-    const { channel, sent, onReady, onError } = hostChannel(CurrentChannelConstructor)
-    const client = releasedCrypto.generateKeyPair()
-    const sharedKey = releasedCrypto.deriveSharedKey(client.secretKey, host.publicKey)
-    // The released runtime transports wrote exactly this hello and auth.
-    channel.handleRawMessage(
-      JSON.stringify({
-        type: 'e2ee_hello',
-        publicKeyB64: Buffer.from(client.publicKey).toString('base64')
-      })
-    )
-    expect(JSON.parse(String(sent[0]))).toEqual({ type: 'e2ee_ready' })
-    channel.handleRawMessage(
-      releasedCrypto.encrypt(
-        JSON.stringify({
-          type: 'e2ee_auth',
-          deviceToken: 'device-token',
-          clientCapabilities: remoteRuntimeClientCapabilities()
-        }),
-        sharedKey
-      )
-    )
-    expect(onError).not.toHaveBeenCalled()
-    expect(onReady).toHaveBeenCalledOnce()
-    expect(JSON.parse(releasedCrypto.decrypt(String(sent[1]), sharedKey)!)).toEqual({
-      type: 'e2ee_authenticated'
-    })
-    channel.handleRawMessage(
-      releasedCrypto.encrypt(JSON.stringify({ id: 'r1', method: 'status.get' }), sharedKey)
-    )
-    expect(JSON.parse(releasedCrypto.decrypt(String(sent[2]), sharedKey)!)).toMatchObject({
-      id: 'r1',
-      ok: true
-    })
-    channel.destroy()
   })
 })

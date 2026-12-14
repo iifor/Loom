@@ -1,5 +1,5 @@
 import '../memory/host-malloc-tunables-claim'
-import '../ipc/pty/host-env/inherited-orca-identity-claim'
+import '../ipc/pty/host-env/inherited-loom-identity-claim'
 import { leaseAppImageGenerationForCurrentProcess } from '../cli/appimage/appimage-generation-lease'
 import { readCurrentProcessMacSystemResolverHealth } from '../network/macos-system-resolver-health'
 import { probeMacosLoginSessionAlive } from '../providers/shell-launch/macos/tcc-login-shell'
@@ -28,11 +28,11 @@ function canHostProviderSpawn(): boolean {
   if (
     process.platform !== 'darwin' ||
     process.ppid !== 1 ||
-    process.env.ORCA_PROVIDER_HOST !== '1'
+    process.env.LOOM_PROVIDER_HOST !== '1'
   ) {
     return false
   }
-  return process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents')
+  return process.execPath.endsWith('/Loom Agents.app/Contents/MacOS/Loom Agents')
 }
 
 export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise<void> {
@@ -170,11 +170,11 @@ export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise
   reportDaemonReady(readyIdentity, daemonLog)
 }
 
-// Tests and build-orcad.mjs load checks import this module without starting a daemon.
+// Tests and build-loomd.mjs load checks import this module without starting a daemon.
 const isDirectExecution =
   !process.env.VITEST &&
-  !process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK &&
-  process.env.ORCA_RELAY_ENTRY_NO_AUTOSTART !== '1'
+  !process.env.LOOM_DAEMON_ENTRY_LOAD_CHECK &&
+  process.env.LOOM_RELAY_ENTRY_NO_AUTOSTART !== '1'
 if (isDirectExecution) {
   runRelayDaemonEntry().catch((error: unknown) => {
     if (error instanceof DaemonEndpointUnavailableError && error.reason === 'occupied') {

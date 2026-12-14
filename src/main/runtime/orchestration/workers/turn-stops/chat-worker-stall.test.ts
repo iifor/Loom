@@ -6,8 +6,8 @@ import type {
   AgentJournalToolCallItem
 } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatLoomSessionAddress } from '../../../../../shared/agent-session/identity/loom-session-address'
+import { testLoomSessionId } from '../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
@@ -27,7 +27,7 @@ import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-ses
 import { codexCollabAgentToolCallBody } from '../../../../codex/structured/items/codex-collab-agent-item-translation'
 import { createOrchestrationRpcHarness } from '../../../rpc/methods/orchestration/rpc-test-harness'
 
-const SESSION = testOrcaSessionId('3e9a6c21-4b7d-4f58-8a02-6d1c9e4b7f13')
+const SESSION = testLoomSessionId('3e9a6c21-4b7d-4f58-8a02-6d1c9e4b7f13')
 const MINUTE = 60_000
 
 beforeEach(() => {
@@ -109,7 +109,7 @@ function chatWorker(useHostJournal = false) {
 
 function openDispatch(db: OrchestrationDb, runId: string): string {
   const taskId = db.createTask({ spec: 'work', runId }).id
-  return createRootDispatch(db, taskId, formatOrcaSessionAddress(SESSION)).id
+  return createRootDispatch(db, taskId, formatLoomSessionAddress(SESSION)).id
 }
 
 const toolCall = (state: 'running' | 'completed'): AgentJournalToolCallItem => ({
@@ -196,7 +196,7 @@ it('suppresses a quiet tool while ask waits on its question and resumes after th
     db.createQuestion({
       runId: run.id,
       dispatchId,
-      askerHandle: formatOrcaSessionAddress(SESSION),
+      askerHandle: formatLoomSessionAddress(SESSION),
       question: 'Continue?'
     }).question
   const passive = ask()
@@ -209,7 +209,7 @@ it('suppresses a quiet tool while ask waits on its question and resumes after th
   }
   worker.write('tool', {
     ...toolCall('running'),
-    input: { command: 'orca orchestration ask --wait' }
+    input: { command: 'loom orchestration ask --wait' }
   })
   const answer = waitForQuestionAnswer({
     runtime,

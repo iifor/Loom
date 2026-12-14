@@ -1,6 +1,6 @@
 import type { Repo } from '../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import type { LoomHooks } from '../../shared/workspace-setup/loom-yaml-hook-types'
+import { parseLoomYaml } from '../../shared/workspace-setup/loom-yaml'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
 import { resolveWorktreeAddBaseRef } from '../../shared/worktree/base-refs/base-ref'
@@ -44,7 +44,7 @@ export type CreateSourceSetupHooksRuntime = {
 class DeadlinePassed extends Error {}
 
 /**
- * The orca.yaml hooks at the ref a create will check out. Undefined when that ref can't be read in
+ * The loom.yaml hooks at the ref a create will check out. Undefined when that ref can't be read in
  * time; callers then read the project checkout, as before, and the host's created-worktree check stays the backstop.
  */
 export async function readCreateSourceSetupHooks(args: {
@@ -52,7 +52,7 @@ export async function readCreateSourceSetupHooks(args: {
   source: SetupHooksCreateSource
   runtime: CreateSourceSetupHooksRuntime
   gitOptions: LocalGitExecOptions
-}): Promise<{ hooks: OrcaHooks | null } | undefined> {
+}): Promise<{ hooks: LoomHooks | null } | undefined> {
   if (isFolderRepo(args.repo)) {
     return undefined
   }
@@ -78,7 +78,7 @@ export async function readCreateSourceSetupHooks(args: {
   }
   try {
     const ref = await step(() => resolveCreateSourceRef(args, gated, step))
-    return ref ? await step(() => readOrcaYamlAtRef(args.repo, ref, gated)) : undefined
+    return ref ? await step(() => readLoomYamlAtRef(args.repo, ref, gated)) : undefined
   } catch {
     return undefined
   }
@@ -142,12 +142,12 @@ async function resolveCreateSourceRef(
     : null
 }
 
-async function readOrcaYamlAtRef(
+async function readLoomYamlAtRef(
   repo: Repo,
   ref: string,
   gitOptions: LocalGitExecOptions
-): Promise<{ hooks: OrcaHooks | null } | undefined> {
-  const { stdout: entry } = await gitExecFileAsync(['ls-tree', ref, '--', 'orca.yaml'], {
+): Promise<{ hooks: LoomHooks | null } | undefined> {
+  const { stdout: entry } = await gitExecFileAsync(['ls-tree', ref, '--', 'loom.yaml'], {
     cwd: repo.path,
     ...gitOptions
   })
@@ -158,9 +158,9 @@ async function readOrcaYamlAtRef(
   if (!entry.startsWith('100')) {
     return undefined
   }
-  const { stdout } = await gitExecFileAsync(['show', `${ref}:orca.yaml`], {
+  const { stdout } = await gitExecFileAsync(['show', `${ref}:loom.yaml`], {
     cwd: repo.path,
     ...gitOptions
   })
-  return { hooks: scopeHooksToRepoKind(repo, parseOrcaYaml(stdout)) }
+  return { hooks: scopeHooksToRepoKind(repo, parseLoomYaml(stdout)) }
 }

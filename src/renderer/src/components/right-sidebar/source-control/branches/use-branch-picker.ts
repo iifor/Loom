@@ -86,7 +86,7 @@ export function useBranchPicker(options: BranchPickerOptions) {
               err,
               translate(
                 'sourceControl.branchPicker.listFailed',
-                "Orca couldn't list local branches. Try reopening the picker."
+                "Loom couldn't list local branches. Try reopening the picker."
               )
             )
           )
@@ -116,7 +116,7 @@ export function useBranchPicker(options: BranchPickerOptions) {
                 err,
                 translate(
                   'sourceControl.branchPicker.discoveryFailed',
-                  "Orca couldn't find remote branches. You can still switch local branches or create a branch."
+                  "Loom couldn't find remote branches. You can still switch local branches or create a branch."
                 )
               )
             )
@@ -190,7 +190,7 @@ export function useBranchPicker(options: BranchPickerOptions) {
                 ? failure.message
                 : translate(
                     'sourceControl.branchPicker.switchFailed',
-                    "Orca couldn't switch branches. Try again."
+                    "Loom couldn't switch branches. Try again."
                   ),
             // Matches the landed warning so the reason and its recovery stay readable.
             duration: 15000,

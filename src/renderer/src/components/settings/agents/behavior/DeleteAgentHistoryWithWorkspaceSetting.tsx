@@ -22,10 +22,10 @@ import { useHostSetting, useSettingsHostLabel } from '../../host-scope/use-host-
 import { formatBytes } from '../../../../../../shared/text/format-bytes'
 import {
   getDeleteAgentHistorySearchEntry,
-  getDeleteOrcaChatsSearchEntry
+  getDeleteLoomChatsSearchEntry
 } from './delete-agent-history-search'
 import { useCodexHistoryDiskUsage } from './use-codex-history-disk-usage'
-import { useOrcaChatHistoryDiskUsage } from './use-orca-chat-history-disk-usage'
+import { useLoomChatHistoryDiskUsage } from './use-loom-chat-history-disk-usage'
 import { matchesSettingsSearch } from '../../search/settings-search'
 
 type HistorySettingProps = { hostScope: SettingsHostScope; settings: GlobalSettings }
@@ -36,18 +36,18 @@ export function DeleteAgentHistoryWithWorkspaceSetting(
 ): React.JSX.Element {
   return (
     <>
-      <DeleteOrcaChatsSwitch {...props} />
+      <DeleteLoomChatsSwitch {...props} />
       <DeleteCliHistorySwitch {...props} />
     </>
   )
 }
 
-function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
+function DeleteLoomChatsSwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
-  const search = getDeleteOrcaChatsSearchEntry()
+  const search = getDeleteLoomChatsSearchEntry()
   const hostLabel = useSettingsHostLabel(props.hostScope.target)
   const query = useAppStateValue((state) => state.settingsSearchQuery)
-  const diskUsage = useOrcaChatHistoryDiskUsage(
+  const diskUsage = useLoomChatHistoryDiskUsage(
     props.hostScope.target,
     matchesSettingsSearch(query, search)
   )
@@ -55,7 +55,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
   return (
     <HistoryDeletionSwitch
       {...props}
-      settingKey="deleteOrcaChatsWithWorkspace"
+      settingKey="deleteLoomChatsWithWorkspace"
       search={search}
       // An older host has only the combined switch: keep it visible so it can still be turned off.
       whenUnsupported={<LegacyCombinedHistorySwitch {...props} />}
@@ -71,7 +71,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
               >
                 <SettingsBadge tone="muted" className="wrap-anywhere">
                   {t(
-                    'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryBadge',
+                    'components.settings.agents.deleteHistoryWithWorkspace.loomChatHistoryBadge',
                     'Chat history: {{size}}',
                     { size: historySize }
                   )}
@@ -80,8 +80,8 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
             </TooltipTrigger>
             <TooltipContent side="bottom" className="max-w-72">
               {t(
-                'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryTooltip',
-                'Space Orca uses for its chat history on {{host}}, including chats from workspaces you still have.',
+                'components.settings.agents.deleteHistoryWithWorkspace.loomChatHistoryTooltip',
+                'Space Loom uses for its chat history on {{host}}, including chats from workspaces you still have.',
                 { host: hostLabel }
               )}
             </TooltipContent>
@@ -89,12 +89,12 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
         ) : null
       }
       confirmTitle={t(
-        'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmTitle',
-        'Delete Orca chats from deleted workspaces?'
+        'components.settings.agents.deleteHistoryWithWorkspace.loomConfirmTitle',
+        'Delete Loom chats from deleted workspaces?'
       )}
       confirmDescription={t(
-        'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmDescription',
-        "Orca will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        'components.settings.agents.deleteHistoryWithWorkspace.loomConfirmDescription',
+        "Loom will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )
@@ -163,16 +163,16 @@ function DeleteCliHistorySwitch(props: HistorySettingProps): React.JSX.Element {
       )}
       confirmDescription={t(
         'components.settings.agents.deleteHistoryWithWorkspace.cliConfirmDescription',
-        "Orca will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        "Loom will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )
 }
 
-/** The single switch hosts before the split read: Orca, Claude Code and Codex history together. */
+/** The single switch hosts before the split read: Loom, Claude Code and Codex history together. */
 function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
-  const search = getDeleteOrcaChatsSearchEntry()
+  const search = getDeleteLoomChatsSearchEntry()
   return (
     <HistoryDeletionSwitch
       {...props}
@@ -185,7 +185,7 @@ function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Elem
         ),
         description: t(
           'components.settings.agents.deleteHistoryWithWorkspace.legacyDescription',
-          "Orca, Claude Code and Codex chats from deleted workspaces are removed automatically to free disk space. They can't be recovered."
+          "Loom, Claude Code and Codex chats from deleted workspaces are removed automatically to free disk space. They can't be recovered."
         )
       }}
       confirmTitle={t(
@@ -194,7 +194,7 @@ function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Elem
       )}
       confirmDescription={t(
         'components.settings.agents.deleteHistoryWithWorkspace.legacyConfirmDescription',
-        "Orca will delete Orca, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+        "Loom will delete Loom, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
   )
@@ -213,11 +213,11 @@ function HistoryDeletionSwitch({
 }: HistorySettingProps & {
   settingKey: Extract<
     HostOwnedSettingKey,
-    | 'deleteOrcaChatsWithWorkspace'
+    | 'deleteLoomChatsWithWorkspace'
     | 'deleteAgentTranscriptsWithWorkspace'
     | 'deleteChatHistoryWithWorkspace'
   >
-  /** What a host that predates this switch shows instead (null hides the row); absent shows "Update Orca". */
+  /** What a host that predates this switch shows instead (null hides the row); absent shows "Update Loom". */
   whenUnsupported?: React.JSX.Element | null
   search: { title: string; description: string; keywords: string[] }
   badge?: string
@@ -262,7 +262,7 @@ function HistoryDeletionSwitch({
             setting.state === 'unsupported'
               ? t(
                   'components.settings.agents.deleteHistoryWithWorkspace.unsupported',
-                  'Update Orca on {{host}} to use this setting there.',
+                  'Update Loom on {{host}} to use this setting there.',
                   { host: hostLabel }
                 )
               : search.description

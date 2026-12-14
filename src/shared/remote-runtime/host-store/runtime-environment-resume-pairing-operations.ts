@@ -2,7 +2,7 @@ import {
   preferredEndpoint,
   type KnownRuntimeEnvironment
 } from '../host-catalog/runtime-environments'
-import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '../pairing/relay-pairing-offer'
 import {
   sameHostKeyB64,
   savedHostKeySpelling

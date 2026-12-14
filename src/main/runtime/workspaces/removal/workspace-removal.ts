@@ -23,7 +23,7 @@ import {
 import { worktreeHostIdentity } from '../../../persistence/worktree-meta-host-identity'
 import type { ResolveWorktreeRemovalTargetOptions } from './runtime-worktree-removal-target'
 
-export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorkspaceMetadata {
+export abstract class LoomRuntimeWithRemoveManagedWorktree extends RuntimeWorkspaceMetadata {
   abstract removeWorktreeMetadataAndHistory(
     store: RuntimeStore,
     worktreeId: string,

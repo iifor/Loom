@@ -2,7 +2,7 @@ import type { WorktreeSlice } from '../worktree-slice-contract'
 import { tryRuntimeTargetForWorktreeOwner } from '../listing/worktree-owner-target'
 import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOOM_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import {
   applyDetectedWorktreeUpdates,
@@ -21,7 +21,7 @@ export function createBumpWorktreeActivity(
 ): WorktreeSlice['bumpWorktreeActivity'] {
   return (worktreeId) => {
     // Switch point: the owning host writes Recent stamps; terminal start and exit are not events.
-    if (ORCA_SIDEBAR_INPUTS_IS_MAIN) {
+    if (LOOM_SIDEBAR_INPUTS_IS_MAIN) {
       return
     }
     const now = Date.now()

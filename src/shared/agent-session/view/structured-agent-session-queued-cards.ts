@@ -128,13 +128,13 @@ export function projectQueuedMessageCards(
     submissions.filter((submission) => submission.dispatchState !== 'rejected')
   )
   const sorted = [...(queuedMessages ?? [])].sort((left, right) => left.position - right.position)
-  // Only the queue's next card may interrupt; cards not drawn here (mail, Orca's own sends) count.
+  // Only the queue's next card may interrupt; cards not drawn here (mail, Loom's own sends) count.
   const leading = sorted.find(
     (message) => message.state === 'waiting' && !message.paused && !handedOff.has(message.messageId)
   )?.messageId
   const ordered = sorted
     .filter((message) => !session.steersInTranscript || !queuedMessageSteersIn(message, session))
-    // Orca's own sends draw nothing in the chat, so they wait unseen; one on hold needs the person, so it shows.
+    // Loom's own sends draw nothing in the chat, so they wait unseen; one on hold needs the person, so it shows.
     .filter((message) => queuedMessageShowsAsCard(message, session.queuePaused === true))
   // Establish semantic membership before handoff filtering, including during catch-up.
   let agent = session.chatAgent
@@ -220,11 +220,11 @@ export function queuedMessageShowsAsCard(
     message.state === 'returned' ||
     !!message.paused ||
     queuePaused ||
-    !isOrcaNoticeSend(message.body)
+    !isLoomNoticeSend(message.body)
   )
 }
 
-function isOrcaNoticeSend(body: AgentSessionQueuedMessage['body']): boolean {
+function isLoomNoticeSend(body: AgentSessionQueuedMessage['body']): boolean {
   return (
     body.origin === 'bot-created' || body.origin === 'card-answer' || body.origin === 'took-over'
   )

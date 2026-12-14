@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -16,8 +16,8 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 import {
   getDefaultSettings,
   getDefaultWorkspaceSession
-} from '../../../../shared/orca-profiles/constants'
-import { WORKTREE_ID } from '../layout/orca-runtime-layout-owner-start-fixture'
+} from '../../../../shared/loom-profiles/constants'
+import { WORKTREE_ID } from '../layout/loom-runtime-layout-owner-start-fixture'
 
 const TAB_A = '11111111-1111-4111-8111-111111111111'
 const LEAF_A = '22222222-2222-4222-8222-222222222222'
@@ -29,7 +29,7 @@ function flushMicrotasks(): Promise<void> {
 }
 
 describe('row refresh, publisher, and non-main snapshot scoping', () => {
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'MainOwnedSessionRows incremental refresh reacts to held-row writes, view reports, metadata writes, and live browser rows',
     () => {
       const WT_BROWSER = 'repo-local::/tmp/browser-wt'
@@ -202,7 +202,7 @@ describe('row refresh, publisher, and non-main snapshot scoping', () => {
     }
   )
 
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'NonMainSnapshotKeyCache updates when non-main keys are added, deleted, overflowed, or cleared under unchanged ownership',
     () => {
       const snapshots = new MobileSessionSnapshotsByWorktree()
@@ -249,7 +249,7 @@ describe('row refresh, publisher, and non-main snapshot scoping', () => {
     }
   )
 
-  it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+  it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
     'MainSurfacePublisher synchronously republishes when unbound or forceNext is pending, and forces scheduled republish when rows change',
     async () => {
       const stateListeners = new Set<(domains?: readonly string[]) => void>()

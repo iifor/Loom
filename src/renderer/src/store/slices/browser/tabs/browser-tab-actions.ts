@@ -19,7 +19,7 @@ import {
   loadPairedBrowserTabCreator
 } from './paired-browser-tab-creator'
 import { resolveCreationTarget } from '../../tabs/tab-group-state'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { openBrowserTabThroughLayoutOwner } from './browser-tab-open-through-layout-owner'
 import { browserTabOpenView } from './browser-tab-open-view'
 import { resolveWebRuntimeBrowserClientTargetGroup } from '@/runtime/browser/creation/web-runtime-browser-client-target-group'
@@ -147,7 +147,7 @@ export function createBrowserTabActions(
       }
       // Switch point: main opens the tab under these ids and its frame draws it.
       if (
-        ORCA_LAYOUT_OWNER_IS_MAIN &&
+        LOOM_LAYOUT_OWNER_IS_MAIN &&
         openBrowserTabThroughLayoutOwner(get, {
           worktreeId,
           browserTab,

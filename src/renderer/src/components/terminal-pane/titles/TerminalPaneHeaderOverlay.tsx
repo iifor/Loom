@@ -29,12 +29,10 @@ import type { SessionRestoredBannerPaneReasons } from '../session-restore/sessio
 
 function restoredNotice(reasons: SessionRestoredBannerPaneReasons, paneId: number): string | null {
   const reason = reasons.get(paneId)
-  if (!reason) {
-    return null
+  if (reason === 'resume-unavailable') {
+    return SESSION_RESUME_UNAVAILABLE_BANNER_TEXT
   }
-  return reason === 'resume-unavailable'
-    ? SESSION_RESUME_UNAVAILABLE_BANNER_TEXT
-    : SESSION_RESTORED_BANNER_TEXT
+  return reason ? SESSION_RESTORED_BANNER_TEXT : null
 }
 
 type TerminalPaneHeaderOverlayProps = {
@@ -183,7 +181,7 @@ export default function TerminalPaneHeaderOverlay({
           left: overlayRect.left,
           top: overlayRect.top,
           width: overlayRect.width,
-          ['--orca-pane-title-bg' as string]: chatHeader?.titleBg
+          [paneTitleBackgroundProperty]: chatHeader?.titleBg
         }}
       >
         {isEditing ? (
@@ -395,7 +393,7 @@ export default function TerminalPaneHeaderOverlay({
       data-pane-title-surface={titleUsesLightSurface ? 'light' : 'dark'}
       style={{
         display: terminalContentVisible ? undefined : 'none',
-        ['--orca-pane-title-bg' as string]: paneTitleBackground,
+        [paneTitleBackgroundProperty]: paneTitleBackground,
         ...hiddenStartupStyle
       }}
     >
@@ -413,3 +411,5 @@ export default function TerminalPaneHeaderOverlay({
     </div>
   )
 }
+
+const paneTitleBackgroundProperty: string = '--loom-pane-title-bg'

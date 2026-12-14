@@ -23,7 +23,7 @@ import { runTaskFolderGit } from './task-folder-git'
 let sandbox: string
 let restore: () => void
 beforeEach(async () => {
-  sandbox = await realpath(await mkdtemp(path.join(os.tmpdir(), 'orca-drive-task-folder-')))
+  sandbox = await realpath(await mkdtemp(path.join(os.tmpdir(), 'loom-drive-task-folder-')))
 })
 afterEach(async () => {
   restore()

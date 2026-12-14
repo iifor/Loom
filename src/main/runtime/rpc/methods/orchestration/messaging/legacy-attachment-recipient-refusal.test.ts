@@ -1,9 +1,9 @@
-// A terminal working another Orca's Task reads only that Task's mail, so mail addressed to its
+// A terminal working another Loom's Task reads only that Task's mail, so mail addressed to its
 // handle on this server is refused before any row is written, never stored where nothing reads it.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RpcContext } from '../../../core'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { createRootDispatch } from '../../../../orchestration/db/root-dispatch-test-fixture'
 
@@ -16,10 +16,10 @@ const DISPATCH = 'ctx_legacy_home'
 const WORKTREE = 'repo::shared'
 const REFUSED = { effectsApplied: false }
 
-describe('mail to a terminal working another Orca Task', () => {
+describe('mail to a terminal working another Loom Task', () => {
   const harness = createOrchestrationRpcHarness()
   let db: OrchestrationDb
-  let runtime: OrcaRuntimeService
+  let runtime: LoomRuntimeService
   let ctx: RpcContext
   let livePanes: Record<string, string>
 
@@ -77,7 +77,7 @@ describe('mail to a terminal working another Orca Task', () => {
     attachLegacy()
     await expect(send(LEGACY)).rejects.toMatchObject({
       code: 'capability_unsupported',
-      message: `${LEGACY} is working a Task for another Orca; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
+      message: `${LEGACY} is working a Task for another Loom; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
       data: REFUSED
     })
     delete livePanes[LEGACY]
@@ -105,7 +105,7 @@ describe('mail to a terminal working another Orca Task', () => {
   it('keeps other group deliveries, reports the refused member, and refuses an all-refused group', async () => {
     setup()
     attachLegacy()
-    type TerminalList = Awaited<ReturnType<OrcaRuntimeService['listTerminals']>>
+    type TerminalList = Awaited<ReturnType<LoomRuntimeService['listTerminals']>>
     const listed = (handles: string[]) => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: group addressing reads only handle and worktreeId.
       const list = {
@@ -121,7 +121,7 @@ describe('mail to a terminal working another Orca Task', () => {
       warnings: expect.arrayContaining([
         expect.objectContaining({
           recipient: LEGACY,
-          message: expect.stringContaining('working a Task for another Orca')
+          message: expect.stringContaining('working a Task for another Loom')
         })
       ])
     })
@@ -208,7 +208,7 @@ describe('mail to a terminal working another Orca Task', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the access check reads only kind and peerRun.
     const peer = {
       kind: 'peer',
-      peerRun: { run_id: 'run-home', home_label: 'Home Orca' }
+      peerRun: { run_id: 'run-home', home_label: 'Home Loom' }
     } as unknown as RpcContext['orchestrationCaller']
     await expect(
       harness.call(

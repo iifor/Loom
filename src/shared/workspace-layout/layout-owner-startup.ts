@@ -1,28 +1,28 @@
 // Internal startup setting that picks the layout path; delete with the old path once main owns layout everywhere.
 // Each host resolves it once into LAYOUT_OWNER_RESOLVED_ENV before any of its modules evaluate (desktop and
-// Electron serve: the index.js banner; orcad: its first import); children inherit it, renderers copy their host.
+// Electron serve: the index.js banner; loomd: its first import); children inherit it, renderers copy their host.
 
 export type LayoutOwner = 'window' | 'main'
 
 /** Substituted by the dark builds (config/dark-build-switches.cjs); undeclared elsewhere. */
-declare const ORCA_LAYOUT_OWNER: 'window' | 'main' | undefined
+declare const LOOM_LAYOUT_OWNER: 'window' | 'main' | undefined
 
-/** Only a build made with ORCA_LAYOUT_OWNER=main can take the new path; packaging refuses such a build. */
+/** Only a build made with LOOM_LAYOUT_OWNER=main can take the new path; packaging refuses such a build. */
 export const LAYOUT_OWNER_BUILD_ENABLED =
   // oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared outside dark builds; a bare read throws.
-  typeof ORCA_LAYOUT_OWNER !== 'undefined' && ORCA_LAYOUT_OWNER === 'main'
+  typeof LOOM_LAYOUT_OWNER !== 'undefined' && LOOM_LAYOUT_OWNER === 'main'
 
 /** Why a host on a shipped build stays on the window path when its setting asks for main. */
 export const LAYOUT_OWNER_BUILD_DISABLED_WARNING =
-  '[layout-owner] this build was made without ORCA_LAYOUT_OWNER=main; using the window path'
+  '[layout-owner] this build was made without LOOM_LAYOUT_OWNER=main; using the window path'
 
 /** The desktop's override, either way; without it the desktop reads LAYOUT_OWNER_FLAG_FILE_NAME in userData. */
-export const LAYOUT_OWNER_ENV = 'ORCA_LAYOUT_OWNER'
-/** orcad and Electron serve read only this, so a desktop's choice never flips a server. */
-export const SERVER_LAYOUT_OWNER_ENV = 'ORCA_SERVER_LAYOUT_OWNER'
+export const LAYOUT_OWNER_ENV = 'LOOM_LAYOUT_OWNER'
+/** loomd and Electron serve read only this, so a desktop's choice never flips a server. */
+export const SERVER_LAYOUT_OWNER_ENV = 'LOOM_SERVER_LAYOUT_OWNER'
 /** The host's resolved value; every host recomputes it, so an inherited copy is a parent's. */
-export const LAYOUT_OWNER_RESOLVED_ENV = 'ORCA_LAYOUT_OWNER_RESOLVED'
-/** Every layout-owner variable: none may reach a user's terminal or agent, where it would switch their Orca or Vitest. */
+export const LAYOUT_OWNER_RESOLVED_ENV = 'LOOM_LAYOUT_OWNER_RESOLVED'
+/** Every layout-owner variable: none may reach a user's terminal or agent, where it would switch their Loom or Vitest. */
 export const LAYOUT_OWNER_ENV_KEYS = [
   LAYOUT_OWNER_ENV,
   SERVER_LAYOUT_OWNER_ENV,
@@ -30,13 +30,13 @@ export const LAYOUT_OWNER_ENV_KEYS = [
 ] as const
 export const LAYOUT_OWNER_FLAG_FILE_NAME = 'layout-owner-mode'
 /** Where the desktop banner read the flag from; main compares it with the final userData. */
-export const LAYOUT_OWNER_FLAG_DIR_KEY = '__orcaLayoutOwnerFlagDir'
+export const LAYOUT_OWNER_FLAG_DIR_KEY = '__loomLayoutOwnerFlagDir'
 /** Where an Electron renderer finds its main's value: preload copies it from argv. */
-export const LAYOUT_OWNER_GLOBAL = '__orcaLayoutOwner'
+export const LAYOUT_OWNER_GLOBAL = '__loomLayoutOwner'
 /** Where the web client finds its serving host's value. */
-export const LAYOUT_OWNER_META_NAME = 'orca-layout-owner'
+export const LAYOUT_OWNER_META_NAME = 'loom-layout-owner'
 
-const ARGUMENT_PREFIX = '--orca-layout-owner='
+const ARGUMENT_PREFIX = '--loom-layout-owner='
 
 export function parseLayoutOwner(value: unknown): LayoutOwner | null {
   const word = typeof value === 'string' ? value.trim() : ''

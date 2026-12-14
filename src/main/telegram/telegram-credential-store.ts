@@ -1,4 +1,4 @@
-// Per-bot encrypted credential store for local Telegram bots (~/.orca/telegram/bots.enc).
+// Per-bot encrypted credential store for local Telegram bots (~/.loom/telegram/bots.enc).
 import { chmod, mkdir, readFile, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -67,7 +67,7 @@ export type TelegramBotCredentialInput = Omit<TelegramBotCredential, 'updatedAt'
 export type TelegramBotCredentialPatch = Partial<Omit<TelegramBotCredential, 'telegramBotId'>>
 
 export function defaultTelegramCredentialStorePath(): string {
-  return join(homedir(), '.orca', 'telegram', 'bots.enc')
+  return join(homedir(), '.loom', 'telegram', 'bots.enc')
 }
 
 function isEnoentError(error: unknown): boolean {

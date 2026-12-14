@@ -59,7 +59,7 @@ export function createBotTurnContext(
     sessionId: string,
     message: AgentJournalMessageItem
   ) => Promise<string | null> = async () => null,
-  /** Each bot's MEMORY.md as Orca last recorded it, which Forget also updates. */
+  /** Each bot's MEMORY.md as Loom last recorded it, which Forget also updates. */
   record: Pick<
     BotMemoryRecord,
     'started' | 'version' | 'changedBesides' | 'after' | 'noted' | 'history'
@@ -92,13 +92,13 @@ export function createBotTurnContext(
     }
     return given.get(sessionId) ?? entry
   }
-  /** Orca's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
-  const withOrcaRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
-    const known = { ...entry.orcaRules, name: currentBotName(entry.botId) ?? entry.orcaRules.name }
-    return withBotRulesUpdate(known, held, plan, (orcaRules) => update(sessionId, { orcaRules }))
+  /** Loom's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
+  const withLoomRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
+    const known = { ...entry.loomRules, name: currentBotName(entry.botId) ?? entry.loomRules.name }
+    return withBotRulesUpdate(known, held, plan, (loomRules) => update(sessionId, { loomRules }))
   }
   return {
-    launched: (sessionId, botId, folder, files, delivered, orcaRules) => {
+    launched: (sessionId, botId, folder, files, delivered, loomRules) => {
       record.started(botId, files.memory)
       given.set(
         sessionId,
@@ -112,7 +112,7 @@ export function createBotTurnContext(
             linkedSkills.launchScanned(sessionId),
             linkedSkills.launchDisabledSkills?.(sessionId)
           ),
-          orcaRules,
+          loomRules,
           prior: given.get(sessionId)
         })
       )
@@ -129,7 +129,7 @@ export function createBotTurnContext(
     // skills replacement must not wait for a person's words.
     launchedInstructions: (sessionId) => {
       const entry = given.get(sessionId)
-      return entry ? botLaunchedInstructions(entry.orcaRules) : null
+      return entry ? botLaunchedInstructions(entry.loomRules) : null
     },
     launchUpdate: async (sessionId, message, held) => {
       const stored = given.get(sessionId)
@@ -160,7 +160,7 @@ export function createBotTurnContext(
         text.length === 0
           ? null
           : { text: text.join('\n\n'), ...(home.note ? { note: home.note } : {}), given: taken }
-      return withOrcaRules(sessionId, entry, held, plan)
+      return withLoomRules(sessionId, entry, held, plan)
     },
     plan: async (sessionId, message, held, clientMessageId) => {
       const stored = given.get(sessionId)
@@ -189,9 +189,9 @@ export function createBotTurnContext(
       const workNotes = [work, unanswered?.text].filter(Boolean)
       const updates = [...home.updates, skillsNow?.text, others].filter(Boolean)
       if (updates.length === 0 && !rules && workNotes.length === 0) {
-        return withOrcaRules(sessionId, entry, held, null)
+        return withLoomRules(sessionId, entry, held, null)
       }
-      return withOrcaRules(sessionId, entry, held, {
+      return withLoomRules(sessionId, entry, held, {
         text: [...(rules ? [rules] : []), ...updates, ...workNotes].join('\n\n'),
         ...(home.note ? { note: home.note } : {}),
         given: withNoteGiven(unanswered, () =>
@@ -207,7 +207,7 @@ export function createBotTurnContext(
       update(sessionId, { memoryAtStart: null, topicsAtStart: null, receiptAtStart: null }),
     // The bot's own SOUL.md or MEMORY.md edit is what its next turn already knows; any other change
     // stays unrecorded so the next turn sends it. A MEMORY.md change made during the turn is the
-    // bot's own, however it wrote it, unless Orca saw another writer: a record change (another
+    // bot's own, however it wrote it, unless Loom saw another writer: a record change (another
     // chat's turn end, Settings, Forget, Undo, tidy-up) or a turn of another chat running beside it.
     // One made before the turn started is never its own. SOUL.md, which has no record, counts only
     // the turn's edit rows.

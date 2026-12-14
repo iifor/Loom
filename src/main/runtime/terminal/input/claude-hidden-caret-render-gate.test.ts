@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import {
   AGENT_PROMPT_BRACKETED_PASTE_END,
   AGENT_PROMPT_SUBMIT,
@@ -24,7 +24,7 @@ const PROMPT =
   'Refactor the login page so that it preserves the existing authentication behavior and includes the coverage report'
 
 async function sendToClaudePane(pasteFrames: string[]) {
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LoomRuntimeService()
   const writes: { data: string; at: number }[] = []
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: matches runtime PTY test harness internals.
   const internals = runtime as unknown as {

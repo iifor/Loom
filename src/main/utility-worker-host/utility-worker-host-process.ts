@@ -1,11 +1,11 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@loom/process-host'
 import { dirname } from 'node:path'
 import process from 'node:process'
 import { utilityProcess, type MessagePortMain, type UtilityProcess } from 'electron'
 import type { CrashReportBreadcrumbData } from '../../shared/crash-reporting/crash-reporting'
 import { resolveDesktopBunAotRuntimePath } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/orcad-internal-child'
+import { buildLoomInternalChildArgs } from '../../shared/runtime/loomd-internal-child'
 import { createBackendParentIpcBridge } from '../backend/backend-ipc-port'
 import { withInheritedWorkerCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
 import type { HostedWorker } from './hosted-worker'
@@ -98,7 +98,7 @@ export function spawnUtilityWorkerHostProcess(
     const bridge = createBackendParentIpcBridge(
       spawnProcess({
         program: desktopAotRuntime,
-        args: buildOrcaInternalChildArgs('utility-worker-host-entry'),
+        args: buildLoomInternalChildArgs('utility-worker-host-entry'),
         cwd: dirname(desktopAotRuntime),
         stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
         env

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORCA_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT } from '../../../shared/updater/updater-renderer-events'
+import { LOOM_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT } from '../../../shared/updater/updater-renderer-events'
 import { prepareAndInvokeUpdaterInstall } from './renderer-restart-wiring'
 
 describe('prepareAndInvokeUpdaterInstall', () => {
@@ -13,7 +13,7 @@ describe('prepareAndInvokeUpdaterInstall', () => {
       prepareAndInvokeUpdaterInstall(window, relay, invoke, async () => {})
 
     let reentered: Promise<void> | undefined
-    window.addEventListener(ORCA_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT, () => {
+    window.addEventListener(LOOM_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT, () => {
       reentered ??= install()
     })
 

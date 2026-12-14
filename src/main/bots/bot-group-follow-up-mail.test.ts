@@ -13,7 +13,7 @@ import {
 } from '../../shared/bots/bot-group-transcript'
 import { botGroupRoomTimeline } from '../../shared/bots/bot-group-room-order'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { BOT_GROUP_METHODS } from '../runtime/rpc/methods/bot-groups'
 import { limitRuntimeRpcReplySize } from '../runtime/rpc/server/runtime-rpc-reply-size-limit'
 import { mailRoot } from './bot-group-mail-root'
@@ -68,11 +68,11 @@ function open() {
   }
   const runtime = { getOrchestrationDb: () => db, bots, notifyBotGroupsChanged: () => {} }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: room reads and recovery only use the runtime ports above.
-  const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
+  const groups = runtimeBotGroups(runtime as unknown as LoomRuntimeService)
   return { store: groups.store, groups }
 }
 
-function readRoom(runtime: OrcaRuntimeService, options: Record<string, unknown> = {}) {
+function readRoom(runtime: LoomRuntimeService, options: Record<string, unknown> = {}) {
   const rpc = BOT_GROUP_METHODS.find((method) => method.name === 'bots.groups.read')!
   return rpc.handler(rpc.params.parse({ groupId: 'room-1', ...options }), {
     runtime,
@@ -93,7 +93,7 @@ function start(followUpOf?: string): string {
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-room-follow-up-'))
+  directory = mkdtempSync(join(tmpdir(), 'loom-room-follow-up-'))
 })
 afterEach(() => {
   retryDelay.mockReset()
@@ -128,7 +128,7 @@ function room() {
     objective: 'o',
     coordinatorHandle: 'term_c',
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: null
+    coordinatorLoomSessionId: null
   }).id
   const first = start()
   store.bindWorker(first, 'op-1')
@@ -756,7 +756,7 @@ describe("a room worker's follow-up reports", () => {
     const mail = db.insertMessage({
       runId,
       from: `dispatch:${start(first)}`,
-      to: `orca_session_id:${SESSION}`,
+      to: `loom_session_id:${SESSION}`,
       subject: 'done after stop',
       type: 'worker_done'
     })
@@ -790,17 +790,17 @@ describe("a room worker's follow-up reports", () => {
     const conversation = db.openHomePeerMailConversation({
       environmentId: 'env_remote',
       peerFingerprint: 'fp-remote',
-      localParty: `orca_session_id:${SESSION}`,
+      localParty: `loom_session_id:${SESSION}`,
       localPaneKey: null
     })
     groups.store.bindPeerMail('msg_ask_1', 'op-1')
     const { message: reply } = db.insertPeerMailMessage({
       conversationId: conversation.conversation_id,
-      remoteParty: 'orca_session_id:remote-bot',
+      remoteParty: 'loom_session_id:remote-bot',
       message: {
         id: 'msg_reply_1',
         from: 'RemoteBot on Mac mini',
-        to: `orca_session_id:${SESSION}`,
+        to: `loom_session_id:${SESSION}`,
         subject: 'Re: Spec',
         body: 'Here is the spec.',
         threadId: 'thread-spec',

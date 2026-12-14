@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { waitForCarriedWorkerReady } from './carried-worker-prompt-readiness'
 
 const FIXED_TEST_TIME_MS = 1_767_225_600_000
@@ -11,7 +11,7 @@ describe('waitForCarriedWorkerReady', () => {
   })
 
   it('honors an already-aborted signal before returning a stored brief fetch', async () => {
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoomRuntimeService(null)
     const onBriefWon = vi.fn()
     const controller = new AbortController()
     controller.abort()
@@ -37,7 +37,7 @@ describe('waitForCarriedWorkerReady', () => {
     vi.useFakeTimers()
     vi.setSystemTime(FIXED_TEST_TIME_MS)
 
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LoomRuntimeService(null)
     let waitCalls = 0
     vi.spyOn(runtime, 'waitForTerminal').mockImplementation((_handle, opts) => {
       waitCalls += 1

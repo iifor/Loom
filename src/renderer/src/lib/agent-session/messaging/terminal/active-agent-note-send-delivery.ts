@@ -16,7 +16,7 @@ import {
 } from './active-agent-terminal-send-readiness'
 import { codeForReadinessStatus, runtimeFailureCode } from './active-agent-note-send-diagnostics'
 
-const ORCA_DESKTOP_TERMINAL_CLIENT = { id: 'orca-desktop', type: 'desktop' as const }
+const LOOM_DESKTOP_TERMINAL_CLIENT = { id: 'loom-desktop', type: 'desktop' as const }
 
 export async function sendPromptWithLegacyCombinedSend(
   runtimeTarget: Parameters<typeof callRuntimeRpc>[0],
@@ -32,7 +32,7 @@ export async function sendPromptWithLegacyCombinedSend(
         terminal: terminalHandle,
         text: prompt,
         enter: submit,
-        client: ORCA_DESKTOP_TERMINAL_CLIENT
+        client: LOOM_DESKTOP_TERMINAL_CLIENT
       },
       { timeoutMs: ACTIVE_AGENT_SEND_RPC_TIMEOUT_MS }
     )
@@ -83,7 +83,7 @@ export async function sendPromptWithGuardedPasteAndEnter(
         terminal: terminalHandle,
         text: pastePayload,
         requireAgentStatus: 'sendable',
-        client: ORCA_DESKTOP_TERMINAL_CLIENT
+        client: LOOM_DESKTOP_TERMINAL_CLIENT
       },
       { timeoutMs: ACTIVE_AGENT_SEND_RPC_TIMEOUT_MS }
     )
@@ -150,7 +150,7 @@ export async function sendPromptWithGuardedPasteAndEnter(
         terminal: terminalHandle,
         enter: true,
         requireAgentStatus: 'sendable',
-        client: ORCA_DESKTOP_TERMINAL_CLIENT
+        client: LOOM_DESKTOP_TERMINAL_CLIENT
       },
       { timeoutMs: ACTIVE_AGENT_SEND_RPC_TIMEOUT_MS }
     )

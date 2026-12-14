@@ -1,49 +1,49 @@
 ---
-title: Orca skills registry & MCP
-description: Install Orca agent skills with npx skills add. Thin hybrid stubs load version-matched guides via orca skills get, and Orca updates them without npx.
+title: Loom skills registry & MCP
+description: Install Loom agent skills with npx skills add. Thin hybrid stubs load version-matched guides via loom skills get, and Loom updates them without npx.
 keywords:
-  - Orca skills
+  - Loom skills
   - npx skills add
-  - orca-cli skill
+  - loom-cli skill
   - orchestration skill
-  - Orca Computer Use skill
-  - orca-linear skill
-  - orca-emulator skill
-  - orca-emulator-android skill
-  - orca-plugin-authoring skill
+  - Loom Computer Use skill
+  - loom-linear skill
+  - loom-emulator skill
+  - loom-emulator-android skill
+  - loom-plugin-authoring skill
 ---
 
-Orca ships **skills** that agents install into their skill directories. Public install packages are **hybrid discovery stubs**: short `SKILL.md` files that tell the agent _when_ to engage Orca and how to load the full guide from the running CLI. Command flags live in the binary so they cannot drift from the app version.
+Loom ships **skills** that agents install into their skill directories. Public install packages are **hybrid discovery stubs**: short `SKILL.md` files that tell the agent _when_ to engage Loom and how to load the full guide from the running CLI. Command flags live in the binary so they cannot drift from the app version.
 
-## Installable Orca skills
+## Installable Loom skills
 
-Use `npx skills add` with the public Orca repo and the skill name. Default agent setup usually installs `orca-cli`, `orca-computer-use`, and `orchestration`.
+Use `npx skills add` with the public Loom repo and the skill name. Default agent setup usually installs `loom-cli`, `loom-computer-use`, and `orchestration`.
 
-| Skill                                               | Install                                                                                   | Use it for                                                    |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [`orca-cli`](#orca-cli)                             | `npx skills add https://github.com/stablyai/orca --skill orca-cli --global`               | Worktrees, terminals, files, automations, embedded browser.   |
-| [`orchestration`](#orchestration)                   | `npx skills add https://github.com/stablyai/orca --skill orchestration --global`          | Multi-agent Runs, tasks, supervised workers, messages, gates. |
-| [`orca-computer-use`](#orca-computer-use)           | `npx skills add https://github.com/stablyai/orca --skill orca-computer-use --global`      | Desktop apps via accessibility trees and safe UI actions.     |
-| [`orca-linear`](#orca-linear)                       | `npx skills add https://github.com/stablyai/orca --skill orca-linear --global`            | Linear ticket read/write through `orca linear`.               |
-| [`orca-emulator`](#orca-emulator)                   | `npx skills add https://github.com/stablyai/orca --skill orca-emulator --global`          | iOS Simulator control.                                        |
-| [`orca-emulator-android`](#orca-emulator-android)   | `npx skills add https://github.com/stablyai/orca --skill orca-emulator-android --global`  | Android emulator/device via adb.                              |
-| [`orca-per-workspace-env`](#orca-per-workspace-env) | `npx skills add https://github.com/stablyai/orca --skill orca-per-workspace-env --global` | Per-workspace environment recipes (`orca.yaml`).              |
-| [`orca-plugin-authoring`](#orca-plugin-authoring)   | `npx skills add https://github.com/stablyai/orca --skill orca-plugin-authoring --global`  | Build, debug and publish Orca plugins.                        |
+| Skill                                               | Install                                                                                | Use it for                                                    |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`loom-cli`](#loom-cli)                             | `npx skills add https://github.com/iifor/Loom --skill loom-cli --global`               | Worktrees, terminals, files, automations, embedded browser.   |
+| [`orchestration`](#orchestration)                   | `npx skills add https://github.com/iifor/Loom --skill orchestration --global`          | Multi-agent Runs, tasks, supervised workers, messages, gates. |
+| [`loom-computer-use`](#loom-computer-use)           | `npx skills add https://github.com/iifor/Loom --skill loom-computer-use --global`      | Desktop apps via accessibility trees and safe UI actions.     |
+| [`loom-linear`](#loom-linear)                       | `npx skills add https://github.com/iifor/Loom --skill loom-linear --global`            | Linear ticket read/write through `loom linear`.               |
+| [`loom-emulator`](#loom-emulator)                   | `npx skills add https://github.com/iifor/Loom --skill loom-emulator --global`          | iOS Simulator control.                                        |
+| [`loom-emulator-android`](#loom-emulator-android)   | `npx skills add https://github.com/iifor/Loom --skill loom-emulator-android --global`  | Android emulator/device via adb.                              |
+| [`loom-per-workspace-env`](#loom-per-workspace-env) | `npx skills add https://github.com/iifor/Loom --skill loom-per-workspace-env --global` | Per-workspace environment recipes (`loom.yaml`).              |
+| [`loom-plugin-authoring`](#loom-plugin-authoring)   | `npx skills add https://github.com/iifor/Loom --skill loom-plugin-authoring --global`  | Build, debug and publish Loom plugins.                        |
 
 ## Hybrid stubs vs the live guide
 
 After `npx skills add`, agents see a short stub that says:
 
-1. Resolve the CLI executable for this session (`ORCA_CLI_COMMAND`, `orca-dev`, Linux `orca-ide`, else `orca`).
-2. Load the full guide: `orca skills get <topic>` (or `--full` for the long guide).
+1. Resolve the CLI executable for this session (`LOOM_CLI_COMMAND`, `loom-dev`, Linux `loom-ide`, else `loom`).
+2. Load the full guide: `loom skills get <topic>` (or `--full` for the long guide).
 3. Run `skills get` without `--json` (it packs the guide into one escaped line); prefer `--json` for other commands, and do not invent flags from memory.
 
 ```bash
-orca skills list
-orca skills get orca-cli
-orca skills get orchestration --references
-orca skills get orchestration --reference recovery-and-cleanup
-orca skills get orchestration --full
+loom skills list
+loom skills get loom-cli
+loom skills get orchestration --references
+loom skills get orchestration --reference recovery-and-cleanup
+loom skills get orchestration --full
 ```
 
 A guide's action gates name conditional references. `--reference <name>` prints one of them alone, so an agent pays for the kernel plus that document instead of the whole package; `--references` lists the names. The name may be bare (`recovery-and-cleanup`) or spelled as the guide writes it (`references/recovery-and-cleanup.md`). `--full` still prints the kernel plus every reference.
@@ -52,113 +52,113 @@ Add `--json` when a script needs the guide as structured data; agents read the p
 
 ## Keep skills up to date
 
-Orca updates its own skills itself, with no `npx`, Git, Node or network. A copy counts as Orca's untouched copy when its folder holds only `SKILL.md` and that file matches a version Orca has shipped. Only those copies are rewritten, in place (the shared `~/.agents/skills/<name>` or a real folder in an agent's skills folder such as `~/.claude/skills/<name>`). Anything else is left alone and reported: **You've changed this copy**, or **A different skill already uses this name**. Orca never deletes a folder it did not create.
+Loom updates its own skills itself, with no `npx`, Git, Node or network. A copy counts as Loom's untouched copy when its folder holds only `SKILL.md` and that file matches a version Loom has shipped. Only those copies are rewritten, in place (the shared `~/.agents/skills/<name>` or a real folder in an agent's skills folder such as `~/.claude/skills/<name>`). Anything else is left alone and reported: **You've changed this copy**, or **A different skill already uses this name**. Loom never deletes a folder it did not create.
 
-When this Orca build ships a newer version of a skill you installed, the app:
+When this Loom build ships a newer version of a skill you installed, the app:
 
 - Shows an **update available** nudge and badge. Update only touches locations that already hold the skill; it never adds the skill for another agent.
-- Opens **Update skills**, which lists every location and what Update does there: **No change**, **Will update**, **Will link**, or **Left alone** with the reason. A copy left alone has a **Replace** choice (off by default); Replace first moves that copy to `~/.agents/.orca-skill-backups/`, then puts Orca's copy in its place.
+- Opens **Update skills**, which lists every location and what Update does there: **No change**, **Will update**, **Will link**, or **Left alone** with the reason. A copy left alone has a **Replace** choice (off by default); Replace first moves that copy to `~/.agents/.loom-skill-backups/`, then puts Loom's copy in its place.
 - Runs exactly the plan you reviewed: if a folder changed after you opened the dialog, that skill reports **Changed since you reviewed it** and nothing is written there.
 - Shows the result per skill, for example `Updated · 1 left alone: You've changed this copy`, and a status-bar segment while it runs.
 
-This covers skills installed on this computer. The app does not check WSL projects, SSH hosts or paired Orca servers yet; run `orca skills update` there.
+This covers skills installed on this computer. The app does not check WSL projects, SSH hosts or paired Loom servers yet; run `loom skills update` there.
 
-On headless hosts (SSH, containers, CI, `orca serve`) use the CLI. It runs the same planner on the machine that runs it and does **not** need a running Orca app:
+On headless hosts (SSH, containers, CI, `loom serve`) use the CLI. It runs the same planner on the machine that runs it and does **not** need a running Loom app:
 
 ```bash
-orca skills install                                      # list installable names
-orca skills install --skill orca-cli --skill orchestration
-orca skills install --skill orca-cli --agent claude,codex
-orca skills update --all --dry-run                       # what would change, and the plan digest
-orca skills update --all
-orca skills update --all --force                         # also replace copies left alone (backup kept)
+loom skills install                                      # list installable names
+loom skills install --skill loom-cli --skill orchestration
+loom skills install --skill loom-cli --agent claude,codex
+loom skills update --all --dry-run                       # what would change, and the plan digest
+loom skills update --all
+loom skills update --all --force                         # also replace copies left alone (backup kept)
 ```
 
-- Default scope is **global**; pass `--local` for the current project only (Orca links only into agent folders the project already has).
-- Targets the agents Orca detects on the host plus the shared `.agents/skills` folder. Use `--agent <name>[,<name>…]` to choose (the skills CLI's keys such as `claude-code` still work), or `--agent universal` for the shared folder alone.
+- Default scope is **global**; pass `--local` for the current project only (Loom links only into agent folders the project already has).
+- Targets the agents Loom detects on the host plus the shared `.agents/skills` folder. Use `--agent <name>[,<name>…]` to choose (the skills CLI's keys such as `claude-code` still work), or `--agent universal` for the shared folder alone.
 - `update` only touches locations that already hold the skill; `install` adds it, including for newly detected agents.
 - `--dry-run` prints the plan and its digest without writing. A real run plans again and writes only while the plan still matches.
 - `--json` works for dry runs and real runs. The exit code is 1 when a location failed or changed during the run; folders left alone are warnings.
 
 ## Install and delete from the Skills page
 
-When an in-app install asks for a workspace target, search the picker by workspace name or by kind (**worktree** / **folder**). The agent picker separates directories Orca always includes from additional agent directories you can select, so you can review the exact installation targets before continuing.
+When an in-app install asks for a workspace target, search the picker by workspace name or by kind (**worktree** / **folder**). The agent picker separates directories Loom always includes from additional agent directories you can select, so you can review the exact installation targets before continuing.
 
-To remove a scanned skill, open its actions menu and choose **Delete…**. For several skills, open the page's **More actions** menu, choose **Delete skills…**, and select the eligible results. Orca explains why a copy cannot be deleted—for example because it is bundled, plugin-managed, read-only, or outside a removable skill folder—before you confirm. This is separate from **Manage installs**, which manages copies installed from shared links.
+To remove a scanned skill, open its actions menu and choose **Delete…**. For several skills, open the page's **More actions** menu, choose **Delete skills…**, and select the eligible results. Loom explains why a copy cannot be deleted—for example because it is bundled, plugin-managed, read-only, or outside a removable skill folder—before you confirm. This is separate from **Manage installs**, which manages copies installed from shared links.
 
 ## Install from a shared link
 
-Open **Skills → Install from link** to review a published skill bundle and choose what to install. **Skills → Manage installs** can update, roll back, or remove copies Orca installed.
+Open **Skills → Install from link** to review a published skill bundle and choose what to install. **Skills → Manage installs** can update, roll back, or remove copies Loom installed.
 
-## orca-cli
+## loom-cli
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-cli --global
+npx skills add https://github.com/iifor/Loom --skill loom-cli --global
 ```
 
-After install, load the version-matched command guide with `orca skills get orca-cli`. See [Orca CLI](/docs/cli/overview).
+After install, load the version-matched command guide with `loom skills get loom-cli`. See [Loom CLI](/docs/cli/overview).
 
 ## orchestration
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orchestration --global
+npx skills add https://github.com/iifor/Loom --skill orchestration --global
 ```
 
-Use this when an agent should coordinate other agents through Runs, tasks, supervised workers, and decision gates. See [Orchestration](/docs/cli/orchestration). Always load `orca skills get orchestration --full` before mutating orchestration state — the legacy `orchestration run` command is retired.
+Use this when an agent should coordinate other agents through Runs, tasks, supervised workers, and decision gates. See [Orchestration](/docs/cli/orchestration). Always load `loom skills get orchestration --full` before mutating orchestration state — the legacy `orchestration run` command is retired.
 
 <span id="computer-use" />
 
-## orca-computer-use
+## loom-computer-use
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-computer-use --global
+npx skills add https://github.com/iifor/Loom --skill loom-computer-use --global
 ```
 
 Use this when an agent needs to inspect and operate local desktop app windows. See [Computer use](/docs/cli/computer-use).
 
-## orca-linear
+## loom-linear
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-linear --global
+npx skills add https://github.com/iifor/Loom --skill loom-linear --global
 ```
 
-Agents should load `orca skills get orca-linear` before mutating tickets. Covers `issue --full`, `save-issue`, `list-issues`, relations, completion attach+comment flow, and untrusted-ticket rules. Existing `linear-tickets` installs still resolve. See [CLI reference → Linear](/docs/cli/reference#linear).
+Agents should load `loom skills get loom-linear` before mutating tickets. Covers `issue --full`, `save-issue`, `list-issues`, relations, completion attach+comment flow, and untrusted-ticket rules. Existing `linear-tickets` installs still resolve. See [CLI reference → Linear](/docs/cli/reference#linear).
 
-## orca-emulator
+## loom-emulator
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-emulator --global
+npx skills add https://github.com/iifor/Loom --skill loom-emulator --global
 ```
 
-Use this when an agent should control an iOS Simulator from inside Orca through `orca emulator` commands.
+Use this when an agent should control an iOS Simulator from inside Loom through `loom emulator` commands.
 
-## orca-emulator-android
+## loom-emulator-android
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-emulator-android --global
+npx skills add https://github.com/iifor/Loom --skill loom-emulator-android --global
 ```
 
-Use for adb-connected Android AVDs/devices: list/boot, tap/swipe/type, hardware buttons, install/launch, permissions, accessibility tree, logcat. Load details with `orca skills get orca-emulator-android`.
+Use for adb-connected Android AVDs/devices: list/boot, tap/swipe/type, hardware buttons, install/launch, permissions, accessibility tree, logcat. Load details with `loom skills get loom-emulator-android`.
 
-## orca-per-workspace-env
+## loom-per-workspace-env
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-per-workspace-env --global
+npx skills add https://github.com/iifor/Loom --skill loom-per-workspace-env --global
 ```
 
-Use when setting up or debugging per-workspace environment recipes in `orca.yaml`. See [Ways to run Orca](/docs/ways-to-run#4-cloud-vms-per-workspace-environments).
+Use when setting up or debugging per-workspace environment recipes in `loom.yaml`. See [Ways to run Loom](/docs/ways-to-run#4-cloud-vms-per-workspace-environments).
 
-## orca-plugin-authoring
+## loom-plugin-authoring
 
 ```bash
-npx skills add https://github.com/stablyai/orca --skill orca-plugin-authoring --global
+npx skills add https://github.com/iifor/Loom --skill loom-plugin-authoring --global
 ```
 
-Use when an agent should make, debug, test or publish an Orca plugin: themes, syntaxes, custom editors, TSX components panels and worker commands. Load it with `orca skills get orca-plugin-authoring`; its references (components, host API, events, manifest fields, CLI) are generated from the running Orca.
+Use when an agent should make, debug, test or publish a Loom plugin: themes, syntaxes, custom editors, TSX components panels and worker commands. Load it with `loom skills get loom-plugin-authoring`; its references (components, host API, events, manifest fields, CLI) are generated from the running Loom.
 
 ## Discovery sources
 
-Orca's skill UI scans installed skill homes for Claude, Codex, Agent Skills, and **OMP** (`~/.omp/agent/skills`), so skills placed there show up without a manual symlink.
+Loom's skill UI scans installed skill homes for Claude, Codex, Agent Skills, and **OMP** (`~/.omp/agent/skills`), so skills placed there show up without a manual symlink.
 
 ## Add your own skills
 

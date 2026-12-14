@@ -34,7 +34,7 @@ import { tookOverPrompt } from '../../native-chat/took-over-notice'
 import { BOT_CREATED_STATUS_LABEL } from '../../bot-created-kickoff'
 import { isQuietBotResult, stripQuietBotMarker } from '../../bot-quiet-result'
 import { antigravityMailEchoDisplayText } from '../view/messages/antigravity-mail-echo-display-text'
-import { antigravityUserDisplayText } from '../view/messages/antigravity-orca-context-prefix'
+import { antigravityUserDisplayText } from '../view/messages/antigravity-loom-context-prefix'
 
 export type StructuredAgentSessionLatestRequest = {
   kind: 'turn' | 'refused-send'
@@ -201,7 +201,7 @@ export function latestStructuredAgentSessionPrompt(
   if (!item || body?.kind !== 'message') {
     return ''
   }
-  // Orca's kickoff to a new bot is not the owner's words; a hand-over's goal is.
+  // Loom's kickoff to a new bot is not the owner's words; a hand-over's goal is.
   if (body.origin === 'bot-created') {
     return BOT_CREATED_STATUS_LABEL
   }

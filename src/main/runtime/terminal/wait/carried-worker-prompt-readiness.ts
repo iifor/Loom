@@ -1,7 +1,7 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalWait } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeTerminalPromptDelivery } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import {
   waitForLaunchTuiIdle,
   type AntigravityAnnouncementDismissRuntime
@@ -19,7 +19,7 @@ export type CarriedWorkerPromptReadiness = {
   onObservedPrompt?: (prompt: RuntimeTerminalPromptDelivery) => void
 }
 
-export type CarriedWorkerReadinessRuntime = Pick<OrcaRuntimeService, 'waitForTerminal'> &
+export type CarriedWorkerReadinessRuntime = Pick<LoomRuntimeService, 'waitForTerminal'> &
   Partial<AntigravityAnnouncementDismissRuntime>
 
 /**

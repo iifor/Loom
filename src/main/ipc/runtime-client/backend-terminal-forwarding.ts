@@ -35,7 +35,7 @@ function isCurrentMainFrame(event: IpcMainInvokeEvent | IpcMainEvent): boolean {
 
 /**
  * Forwards Row 5 terminal process identity, spawn/attach, inspection, and restoration IPC channels
- * from Electron main to the backend utility process behind `ORCA_DESKTOP_CORE_OWNER=backend`.
+ * from Electron main to the backend utility process behind `LOOM_DESKTOP_CORE_OWNER=backend`.
  * In-flight calls fail once when the backend dies and are never replayed.
  */
 export function createBackendTerminalForwarder(

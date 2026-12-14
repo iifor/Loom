@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@loom/process-host'
 import {
   isWindowsProcessStartTimeAvailable,
   readWindowsProcessCreationTime
@@ -16,7 +16,7 @@ import {
 } from './worker-thread-child-process-server'
 import { WorkerThreadChildProcess } from './worker-thread-child-stdin'
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@loom/process-host', () => ({
   spawnProcess: vi.fn()
 }))
 

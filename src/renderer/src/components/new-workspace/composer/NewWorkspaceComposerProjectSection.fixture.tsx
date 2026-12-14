@@ -4,10 +4,10 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { NewWorkspaceProjectOption } from '@/lib/workspace/creation/new-workspace-project-options'
 import { NewWorkspaceComposerProjectSection } from './NewWorkspaceComposerProjectSection'
 
-const orcaRepo: Repo = {
-  id: 'orca-local',
-  path: '/Users/alice/Projects/orca',
-  displayName: 'orca',
+const loomRepo: Repo = {
+  id: 'loom-local',
+  path: '/Users/alice/Projects/loom',
+  displayName: 'loom',
   badgeColor: '#8b5cf6',
   repoIcon: {
     type: 'image',
@@ -17,10 +17,10 @@ const orcaRepo: Repo = {
   addedAt: 1
 }
 
-const personalOrcaRepo: Repo = {
-  id: 'personal-orca-local',
-  path: '/Users/alice/Projects/personal-orca',
-  displayName: 'orca-cloud',
+const personalLoomRepo: Repo = {
+  id: 'personal-loom-local',
+  path: '/Users/alice/Projects/personal-loom',
+  displayName: 'loom-cloud',
   badgeColor: '#14b8a6',
   repoIcon: null,
   addedAt: 2
@@ -35,26 +35,26 @@ const apiRepo: Repo = {
   addedAt: 3
 }
 
-const fixtureRepos = [orcaRepo, personalOrcaRepo, apiRepo]
+const fixtureRepos = [loomRepo, personalLoomRepo, apiRepo]
 
 const projects: NewWorkspaceProjectOption[] = [
   {
     kind: 'project',
-    id: 'orca',
-    projectId: 'orca',
-    displayName: 'orca',
-    badgeColor: orcaRepo.badgeColor,
-    repo: orcaRepo,
-    detail: 'stablyai/orca'
+    id: 'loom',
+    projectId: 'loom',
+    displayName: 'loom',
+    badgeColor: loomRepo.badgeColor,
+    repo: loomRepo,
+    detail: 'stablyai/loom'
   },
   {
     kind: 'project',
-    id: 'personal-orca',
-    projectId: 'personal-orca',
-    displayName: 'orca-cloud',
-    badgeColor: personalOrcaRepo.badgeColor,
-    repo: personalOrcaRepo,
-    detail: 'stablyai/orca-cloud'
+    id: 'personal-loom',
+    projectId: 'personal-loom',
+    displayName: 'loom-cloud',
+    badgeColor: personalLoomRepo.badgeColor,
+    repo: personalLoomRepo,
+    detail: 'stablyai/loom-cloud'
   },
   {
     kind: 'project',
@@ -77,7 +77,7 @@ const projects: NewWorkspaceProjectOption[] = [
   }
 ]
 function ProjectPreview({ folderOnly = false }: { folderOnly?: boolean }): React.JSX.Element {
-  const [project, setProject] = useState(folderOnly ? 'folder' : 'orca')
+  const [project, setProject] = useState(folderOnly ? 'folder' : 'loom')
   return (
     <div className="space-y-4 rounded-xl border border-border bg-background p-4">
       <h1 className="text-base font-semibold">New worktree</h1>

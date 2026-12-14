@@ -19,7 +19,7 @@ import { recordPtyConnectDiagnostic } from '../instrumentation/pty-connect-diagn
 import { showPaneStartFailure } from '../spawn/main-pane-start-wait'
 import { writeStartupCwdFallbackNotice } from '../startup/startup-cwd-fallback-notice'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 
 /**
  * Holds the connect while main is still answering who starts the pane; true while it waits. A
@@ -29,7 +29,7 @@ export function waitsForPaneStartOwner(
   session: ConnectPanePtySession,
   connect: () => void
 ): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   if (paneStartOwner(session.cacheKey) !== 'asking') {
@@ -60,14 +60,14 @@ export function waitsForPaneStartOwner(
 }
 
 export function attachesMainStartedPane(session: ConnectPanePtySession): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   return paneStartOwner(session.cacheKey) === 'main'
 }
 
 export function attachMainStartedPane(session: ConnectPanePtySession): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   void reattachMainStartedPane(session)
@@ -75,7 +75,7 @@ export function attachMainStartedPane(session: ConnectPanePtySession): void {
 
 /** Resolves true once the pane is bound to main's terminal. */
 export function reattachMainStartedPane(session: ConnectPanePtySession): Promise<boolean> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return Promise.resolve(false)
   }
   const generation = session.transportStreamGeneration
@@ -103,7 +103,7 @@ export function restartMainStartedPane(
   /** Main ran nothing (a paired server's twin): the window restarts it, as before. */
   asToday?: () => void
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   // Main stops the replaced terminal itself; the window must not kill it on dispose.

@@ -7,7 +7,7 @@ import type {
   ConnectorTurnOrigin
 } from '../../shared/connectors/connector-cloud-contract'
 import type { EndedChatTurn } from './external-conversation-ended-turn'
-import { typedOnAnotherDevice } from '../bots/bot-typed-in-orca'
+import { typedOnAnotherDevice } from '../bots/bot-typed-in-loom'
 import { promptRaisedBy } from './external-conversation-prompt-audience'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 
@@ -22,7 +22,7 @@ export function leadOf(row: AgentStatusIpcPayload): {
 /**
  * The one owner of whether a chat's running turn is its conversation's: a delivery started or joined
  * it, or mail finishing its ask (isConversationReport) opened it. A bot's Chat is also its
- * owner's, so what wakes it stays in Orca. Any other turn, begun in Orca, reaches the thread in no way.
+ * owner's, so what wakes it stays in Loom. Any other turn, begun in Loom, reaches the thread in no way.
  */
 export function conversationOwnsTurn(
   link: Pick<ExternalConversationLink, 'sessionId' | 'bot'>,
@@ -42,14 +42,14 @@ export function conversationMailReadAudience(
   link: Pick<ExternalConversationLink, 'source' | 'externalId' | 'sessionId' | 'bot'> | undefined,
   ownedByConversation: boolean,
   opener: AgentJournalRenderItem | null
-): 'conversation' | 'orca' | null {
+): 'conversation' | 'loom' | null {
   if (!link) {
     return null
   }
   if (ownedByConversation || promptRaisedBy(link, opener) === 'conversation') {
     return 'conversation'
   }
-  return link.bot?.kind === 'bot-chat' ? null : 'orca'
+  return link.bot?.kind === 'bot-chat' ? null : 'loom'
 }
 
 /** A chat's turn is its lead's; background work alone is no turn. */
@@ -57,10 +57,10 @@ export function conversationWorking(row: AgentStatusIpcPayload | null): boolean 
   return row ? leadOf(row).state === 'working' : false
 }
 
-/** Whom an ended chat turn acts for, as its final post tells Orca Cloud: none for a delivery's turn,
- *  whose person the cloud reads from its own record; else the owner only when Orca recorded that the
+/** Whom an ended chat turn acts for, as its final post tells Loom Cloud: none for a delivery's turn,
+ *  whose person the cloud reads from its own record; else the owner only when Loom recorded that the
  *  conversation acts for them (bot-turn-for.ts says why). A delivery is remembered only until a
- *  restart, so the journal must also prove Orca began the turn; unproven, it is someone else's, as a
+ *  restart, so the journal must also prove Loom began the turn; unproven, it is someone else's, as a
  *  failed read in bot-turn-for.ts is, never the owner's. */
 export function chatTurnFor(
   origin: ConnectorTurnOrigin,
@@ -73,7 +73,7 @@ export function chatTurnFor(
     if (opened === 'delivery') {
       return {}
     }
-    // A paired device Orca can't place as the owner opened it or steered into it: never the
+    // A paired device Loom can't place as the owner opened it or steered into it: never the
     // owner's, as bot-turn-for.ts.
     const owner =
       opened === 'local' &&
@@ -85,7 +85,7 @@ export function chatTurnFor(
 }
 
 /** What the turn's journal proves began it: a delivery (a connector's message opened it or it
- *  answered one), Orca (any other message opened it and it answered none), or nothing it can read. */
+ *  answered one), Loom (any other message opened it and it answered none), or nothing it can read. */
 function journalTurnOpening({
   opener,
   stamps

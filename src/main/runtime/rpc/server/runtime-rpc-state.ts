@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import {
   DEFAULT_LAZY_RPC_METHOD_GROUPS,
@@ -33,7 +33,7 @@ import { errorResponse } from '../responses/rpc-response'
 import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '../../../../shared/remote-runtime/loomd-lifecycle/loomd-idle-stop-signal'
 
 import {
   type RuntimeMetadataOwnershipWatch,
@@ -49,8 +49,8 @@ import {
 } from './runtime-rpc-long-poll'
 
 import {
-  type MobileRelayPairingProvider,
-  type OrcaRuntimeRpcServerOptions,
+  type RelayPairingProvider,
+  type LoomRuntimeRpcServerOptions,
   type PairingOfferUnavailable,
   DEFAULT_WS_PORT
 } from './runtime-rpc-pairing-types'
@@ -61,7 +61,7 @@ import type { ServeNetworkSourceOptions } from './serve-network-source-policy'
 import type { WebSocketSourceGuard } from '../transports/websocket/source-admission/ws-network-source-guard'
 
 export class RuntimeRpcState {
-  protected readonly runtime: OrcaRuntimeService
+  protected readonly runtime: LoomRuntimeService
   protected readonly dispatcher: RpcDispatcher
   protected readonly streamingMethods: ReadonlySet<string>
   protected readonly userDataPath: string
@@ -74,7 +74,7 @@ export class RuntimeRpcState {
   protected readonly exposeNetworkByDefault: boolean
   protected readonly pinnedBindHost: string | null
   protected readonly serveNetworkSources: ServeNetworkSourceOptions | null
-  protected readonly onRemoteRuntimeClientReady: OrcaRuntimeRpcServerOptions['onRemoteRuntimeClientReady']
+  protected readonly onRemoteRuntimeClientReady: LoomRuntimeRpcServerOptions['onRemoteRuntimeClientReady']
   protected webSocketSourceGuard: WebSocketSourceGuard | null = null
   protected readonly webClientRoot: string | undefined
   // Track actual WS bind host for pairing exposure transitions (STA-2370).
@@ -107,7 +107,7 @@ export class RuntimeRpcState {
   protected clientConnectionLog: RuntimeClientConnectionLog | null = null
   // Rebind swaps transports inside session wiring so captured relay sockets remain attached.
   protected detachWebSocketWiring: (() => void) | null = null
-  protected mobileRelayPairingProvider: MobileRelayPairingProvider | null = null
+  protected relayPairingProvider: RelayPairingProvider | null = null
   // Why nullable: launch sets both for every runtime process; in-process test servers may not.
   protected mobileDesktopRelay: MobileDesktopRelay | null = null
   protected mobileRelayHostCatalog: MobileRelayHostCatalog | null = null
@@ -117,7 +117,7 @@ export class RuntimeRpcState {
   protected readonly relayedRuntimeClients = new RelayedRuntimeClients()
   protected readonly authenticatedSourceRecorder: AuthenticatedSourceRecorder
   // Why: lets an automatic mint install a provider whose launch-time construction failed.
-  protected mobileRelayPairingProviderInstaller: (() => Promise<unknown>) | null = null
+  protected relayPairingProviderInstaller: (() => Promise<unknown>) | null = null
   protected onUnpairedDeviceAuthFailure: (() => void) | null = null
   protected onDesktopPairingNotification:
     | ((notification: DesktopPairingNotification) => void)
@@ -171,7 +171,7 @@ export class RuntimeRpcState {
     fenceUntilCommitted = false,
     lazyMethodGroups = DEFAULT_LAZY_RPC_METHOD_GROUPS,
     methods
-  }: OrcaRuntimeRpcServerOptions) {
+  }: LoomRuntimeRpcServerOptions) {
     this.runtime = runtime
     const registeredMethods = methods ?? EAGER_RPC_METHODS
     const lazyGroups = methods ? [] : lazyMethodGroups

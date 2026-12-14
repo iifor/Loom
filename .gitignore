@@ -1,4 +1,4 @@
-tsconfig.*.tsbuildinfo
+*.tsbuildinfo
 
 # Exclude accidental tsc output; retain hand-authored declarations below.
 src/**/*.js
@@ -43,6 +43,9 @@ package-lock.json
 .env
 .env.local
 .env.*.local
+/.env.development
+/.env.production
+/.env.test
 
 .vscode/
 .idea/
@@ -60,11 +63,8 @@ ehthumbs.db
 desktop.ini
 
 .oxlintcache
-/.cache/vite/
-/.cache/vite.lock/
-/.cache/typecheck/
-/.cache/fixtures/
-/.cache/check-changed.json
+/.cache/
+/.codegraph/
 
 *.log
 *.log.*
@@ -77,7 +77,7 @@ coverage/
 prod-release-scan-*.md
 
 # Benchmark run output
-/tests/tools/benchmarks/results/*.json
+/tests/tools/benchmarks/results/
 /.bench-fixtures/
 
 tmp/
@@ -92,10 +92,14 @@ design-docs/
 # Planning docs stay local; allow durable documentation below.
 docs/**
 !docs/
+!docs/schemas/
+!docs/schemas/plugins/
+!docs/schemas/plugins/*.schema.json
 !docs/site/
 !docs/site/**
 !docs/assets/
 !docs/assets/**
+/docs/assets/readme-feature-showcase.gif
 !docs/readme/
 !docs/readme/**
 !docs/bug-reproductions/
@@ -137,13 +141,7 @@ playwright-report/
 /agent-hooks/
 validation-screenshots/
 
-src/renderer/src/i18n/locales/.zh-catalog-cache.json
-src/renderer/src/i18n/locales/.ko-catalog-cache.json
-src/renderer/src/i18n/locales/.ja-catalog-cache.json
-src/renderer/src/i18n/locales/.es-catalog-cache.json
-src/renderer/src/i18n/locales/.fr-catalog-cache.json
-
-tests/tools/benchmarks/results/terminal-pipeline-*.json
+src/renderer/src/i18n/locales/.*-catalog-cache.json
 
 # Old release trees the cross-version wire harness extracts on demand
 tests/e2e/.cross-version-checkouts/

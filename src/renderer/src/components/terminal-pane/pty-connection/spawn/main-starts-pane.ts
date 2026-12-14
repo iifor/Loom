@@ -1,6 +1,6 @@
 import { useAppStore } from '@/store/index'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import { paneStartOwner } from '@/store/terminals/tabs/creation/pane-start-owner'
 import { tabStartRunsInMain } from '@/store/terminals/tabs/creation/window-tab-start-in-main'
@@ -12,7 +12,7 @@ export function mainStartsPane(session: {
   runtimeEnvironmentId?: string | null
 }): boolean {
   return (
-    ORCA_LAYOUT_OWNER_IS_MAIN &&
+    LOOM_LAYOUT_OWNER_IS_MAIN &&
     !session.runtimeEnvironmentId &&
     // Main handed a twin's start back: the window starts it as today from then on.
     (session.cacheKey === undefined || paneStartOwner(session.cacheKey) !== 'window') &&
@@ -30,7 +30,7 @@ export function mainStartsLocalPane(
   session: ConnectPanePtySession,
   startup: ConnectPanePtySession['paneStartup'] = session.paneStartup
 ): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   if (!mainStartsPane(session) || session.unservedSshTargetId || session.legacyRelayBridgePtyId) {
@@ -59,7 +59,7 @@ export function mainStartsLocalPane(
 
 /** A window tab main was asked to start: its view only attaches, whatever its captured startup. */
 export function mainRunsPaneStart(paneKey: string): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   const owner = paneStartOwner(paneKey)
@@ -68,7 +68,7 @@ export function mainRunsPaneStart(paneKey: string): boolean {
 
 /** A hidden pane's start through main waits for its first view, as a hidden agent resume does (#29459). */
 export function startMainPaneOnFirstView(session: ConnectPanePtySession, start: () => void): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   session.mainPaneStartOnReveal = () => {

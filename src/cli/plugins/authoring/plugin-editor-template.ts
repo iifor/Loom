@@ -9,7 +9,7 @@ import {
   type PluginTemplateInput
 } from './plugin-template-files'
 
-// The rich-editor recipe as a starting point: a TypeScript editor on `orca.document.session`, its
+// The rich-editor recipe as a starting point: a TypeScript editor on `loom.document.session`, its
 // sync tested in Node with `mockEditorHost`. Sandboxed frame code, so loading it needs `--approve`.
 
 const MAIN_TS = `import { start } from './sync'
@@ -20,7 +20,7 @@ const text = document.createElement('textarea')
 text.spellcheck = false
 text.style.cssText =
   'box-sizing:border-box;width:100%;height:100vh;margin:0;padding:12px;border:0;resize:none;' +
-  'font:13px ui-monospace,monospace;color:var(--orca-foreground);background:var(--orca-background)'
+  'font:13px ui-monospace,monospace;color:var(--loom-foreground);background:var(--loom-background)'
 document.body.style.margin = '0'
 document.body.append(text)
 
@@ -45,9 +45,9 @@ export function mergeText(base: string, outside: string, mine: string): string {
   return \`\${outside}\\n\${mine}\`
 }
 
-/** The only code that talks to Orca: sends edits, keeps unsaved typing, merges outside writes. */
+/** The only code that talks to Loom: sends edits, keeps unsaved typing, merges outside writes. */
 export function start() {
-  const document = orca.document
+  const document = loom.document
   if (!document) {
     throw new Error('this file runs as a custom editor')
   }
@@ -55,7 +55,7 @@ export function start() {
 }
 `
 
-const SYNC_TEST_TS = `import { assert, mockEditorHost, test } from 'orca/testing'
+const SYNC_TEST_TS = `import { assert, mockEditorHost, test } from 'loom/testing'
 import { start } from './sync'
 
 test('merges an outside write that lands while an edit waits', async () => {
@@ -76,7 +76,7 @@ export function editor(input: PluginTemplateInput): PluginTemplate {
     description:
       'Custom editor in TypeScript on the document session, with a Node test (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(
+      'loom-plugin.json': manifest(
         input,
         `Edits ${extension} files.`,
         {
@@ -105,7 +105,7 @@ export function editor(input: PluginTemplateInput): PluginTemplate {
       }),
       'README.md': readme(
         input,
-        `A custom editor for \`${extension}\` files, in TypeScript with no build step. \`editor/sync.ts\` keeps the file in step through \`orca.document.session\` (replace its stand-in \`mergeText\` with your format's merge), and \`editor/main.ts\` is the view. \`orca plugin test .\` runs \`editor/sync.test.ts\` in Node with \`mockEditorHost\`; \`orca plugin check .\` reads every file the editor loads; \`orca plugin shot <plugin-key> --editor <file>\` saves a PNG of it. \`"frame": "isolated"\` keeps it to the Orca desktop app. Loading it needs approval: \`orca plugin dev watch .\` prints the exact access and the \`--approve\` fingerprint.`
+        `A custom editor for \`${extension}\` files, in TypeScript with no build step. \`editor/sync.ts\` keeps the file in step through \`loom.document.session\` (replace its stand-in \`mergeText\` with your format's merge), and \`editor/main.ts\` is the view. \`loom plugin test .\` runs \`editor/sync.test.ts\` in Node with \`mockEditorHost\`; \`loom plugin check .\` reads every file the editor loads; \`loom plugin shot <plugin-key> --editor <file>\` saves a PNG of it. \`"frame": "isolated"\` keeps it to the Loom desktop app. Loading it needs approval: \`loom plugin dev watch .\` prints the exact access and the \`--approve\` fingerprint.`
       ),
       ...COMMON_FILES
     }

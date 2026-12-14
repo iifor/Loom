@@ -10,7 +10,7 @@ import {
 let dir: string
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-dnr-ruleset-'))
+  dir = await mkdtemp(join(tmpdir(), 'loom-dnr-ruleset-'))
 })
 
 afterEach(async () => {

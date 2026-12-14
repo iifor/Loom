@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { CODEX_CAPACITY_MESSAGE } from '../../../../shared/agent-status/output/codex-native-notice'
 import {
   createWaitBlockedCheckState,
@@ -8,13 +8,13 @@ import {
 
 // Its fixture registers terminals before any layout binds them, which only the window-owned path allows.
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 const grid = { cols: 80, rows: 24 }
 
-function createRuntime(deps?: ConstructorParameters<typeof OrcaRuntimeService>[2]) {
-  const runtime = new OrcaRuntimeService(null, undefined, deps)
+function createRuntime(deps?: ConstructorParameters<typeof LoomRuntimeService>[2]) {
+  const runtime = new LoomRuntimeService(null, undefined, deps)
   runtime.setPtyController({
     write: () => true,
     kill: () => true,

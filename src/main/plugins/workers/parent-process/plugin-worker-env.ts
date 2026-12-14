@@ -8,7 +8,7 @@ import {
 } from '../../../../shared/runtime/bun-compiled-executable'
 import { resolveDesktopBunAotRuntimePath } from '../../../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/orcad-internal-child'
+import { buildLoomInternalChildArgs } from '../../../../shared/runtime/loomd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../../pty/shell-startup/chromium-session-bus-env'
 
 // Allowlist worker environment to exclude shell/CI credentials from third-party code.
@@ -40,11 +40,11 @@ const WORKER_ENV_ALLOWLIST = [
   'PATHEXT',
   'PROCESSOR_ARCHITECTURE',
   'NUMBER_OF_PROCESSORS',
-  // Windows profile folders (paths, not credentials): the `orca` CLI finds the running app under %APPDATA%.
+  // Windows profile folders (paths, not credentials): the `loom` CLI finds the running app under %APPDATA%.
   'APPDATA',
   'LOCALAPPDATA',
-  // The profile Orca runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
-  'ORCA_USER_DATA_PATH',
+  // The profile Loom runs from (a path, not a credential), so a worker's `loom` CLI reaches this app.
+  'LOOM_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',
@@ -79,7 +79,7 @@ export function buildPluginWorkerEnv(
     }
   }
   if (userDataPath) {
-    env.ORCA_USER_DATA_PATH = userDataPath
+    env.LOOM_USER_DATA_PATH = userDataPath
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.
@@ -91,7 +91,7 @@ export function buildPluginWorkerEnv(
   return env
 }
 
-/** The environment a worker starts with, naming the profile this Orca runs from. */
+/** The environment a worker starts with, naming the profile this Loom runs from. */
 export function pluginWorkerEnv(): Record<string, string> {
   const userDataPath = hasAppEnvironment() ? getAppEnvironment().getPath('userData') : undefined
   return buildPluginWorkerEnv(process.env, process.platform, userDataPath)
@@ -112,7 +112,7 @@ export function resolvePluginHostAotLaunch(): {
   deleteEnvKeys(env, ['ELECTRON_RUN_AS_NODE', 'BUN_BE_BUN', 'BUN_OPTIONS'])
   return {
     program,
-    args: buildOrcaInternalChildArgs('plugin-host-entry'),
+    args: buildLoomInternalChildArgs('plugin-host-entry'),
     env,
     // Node↔Bun IPC uses JSON serialization; Bun↔Bun keeps advanced serialization.
     serialization: desktopAotRuntime ? 'json' : 'advanced'

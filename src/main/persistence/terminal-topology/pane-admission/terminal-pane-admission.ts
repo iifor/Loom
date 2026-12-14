@@ -28,7 +28,7 @@ import {
   followRemoteSessionAfterPaneDetach
 } from '../pane-moves/pane-remote-session-follow'
 import { noteSlicedSessionPatch } from '../../../../shared/workspace-layout/persistence/workspace-layout-session-refs-cache'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { closedIds, heldTabAdmission, takenIds } from './held-tab-pane-admission'
 import { loadPaneChange } from './pane-admission-change'
 import {
@@ -124,7 +124,7 @@ export function admitPaneToSession(
     return { value: 'exists', session: null }
   }
   const held =
-    ORCA_LAYOUT_OWNER_IS_MAIN && admission.type === 'createTerminalTab'
+    LOOM_LAYOUT_OWNER_IS_MAIN && admission.type === 'createTerminalTab'
       ? heldTabAdmission(loaded.layout, admission)
       : null
   if (held) {
@@ -206,7 +206,7 @@ export function applyCommandToSession(
       command,
       followRemoteSessionAfterPaneClose(command, session, pruned.session)
     )
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && sliced && !pruned.pruned && next !== patched) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN && sliced && !pruned.pruned && next !== patched) {
       noteSlicedSessionPatch(patched, next, [])
     }
     if (sliced && !pruned.pruned && next === pruned.session) {
@@ -288,7 +288,7 @@ function applyToSession(
     droppedLeafReason: 'live-edit'
   })
   // An unchanged model writes, publishes and reloads nothing; its effects (a live start) still run.
-  const changed = applied.ok && (!ORCA_LAYOUT_OWNER_IS_MAIN || applied.model !== loaded.layout)
+  const changed = applied.ok && (!LOOM_LAYOUT_OWNER_IS_MAIN || applied.model !== loaded.layout)
   return applied.ok
     ? {
         value: { ok: true, result: applied.result },

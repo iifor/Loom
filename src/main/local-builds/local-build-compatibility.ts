@@ -1,8 +1,8 @@
-import { SCHEMA_VERSION } from '../../shared/orca-profiles/constants'
+import { SCHEMA_VERSION } from '../../shared/loom-profiles/constants'
 import {
   getLocalBuildCompatibilityError,
   type LocalBuildCompatibility
-} from '../../shared/remote-runtime/orcad-distribution/local-build-compatibility'
+} from '../../shared/remote-runtime/loomd-distribution/local-build-compatibility'
 import { DegradedDaemonPtyProvider } from '../daemon/providers/routing/degraded-daemon-pty-provider'
 import { getDaemonProvider } from '../daemon/providers/lifecycle/daemon-provider-state'
 import { getAllDaemonAdapters } from '../daemon/providers/lifecycle/daemon-provider-routing'
@@ -22,7 +22,7 @@ async function getLiveDaemonProtocols(): Promise<{
   if (!provider) {
     const localProvider = getLocalPtyProvider()
     if (!(localProvider instanceof LocalPtyProvider)) {
-      throw new Error('Could not verify terminal preservation. Restart Orca and try again.')
+      throw new Error('Could not verify terminal preservation. Restart Loom and try again.')
     }
     const localProcesses = await localProvider.listProcesses()
     if (localProcesses.length > 0) {
@@ -34,7 +34,7 @@ async function getLiveDaemonProtocols(): Promise<{
   }
   if (provider instanceof DegradedDaemonPtyProvider) {
     throw new Error(
-      'Local build switching is blocked while the terminal service is in fallback mode. Restart Orca first.'
+      'Local build switching is blocked while the terminal service is in fallback mode. Restart Loom first.'
     )
   }
   const sessions = await Promise.all(

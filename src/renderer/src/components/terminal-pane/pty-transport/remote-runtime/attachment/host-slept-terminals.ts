@@ -1,5 +1,5 @@
 import type { RuntimeClientEvent } from '../../../../../../../shared/remote-runtime/session-graph/runtime-client-events'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../../shared/workspace-layout/layout-owner-switch'
 
 // Terminals each paired host put to sleep: the host's proof that the terminal a pane wakes into continues
 // that pane, so keys typed during the wake may follow it. A restart or close never lands here (#10065).
@@ -14,7 +14,7 @@ export function applyHostSleptTerminals(
   environmentId: string,
   event: Extract<RuntimeClientEvent, { type: 'worktreeTerminalSleepState' }>
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   for (const handle of event.terminalHandles) {
@@ -33,7 +33,7 @@ export function applyHostSleptTerminals(
 
 /** The host serves this terminal live again, so a later restart of it is not a wake (#10065). */
 export function forgetHostSleptTerminal(environmentId: string, handle: string): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   slept.delete(keyOf(environmentId, handle))
@@ -41,7 +41,7 @@ export function forgetHostSleptTerminal(environmentId: string, handle: string): 
 
 /** Whether the host committed this terminal to sleep. */
 export function isHostSleptTerminal(environmentId: string, handle: string): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   return slept.has(keyOf(environmentId, handle))

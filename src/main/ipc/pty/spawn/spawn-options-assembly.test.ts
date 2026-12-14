@@ -53,7 +53,7 @@ describe.skipIf(process.platform === 'win32')('root-host Claude spawn', () => {
     vi.spyOn(process, 'getuid').mockReturnValue(0)
     const root = await assemble()
     expect(root.spawnOptions.command).toBe('claude')
-    expect(root.spawnOptions.startupNotice).toContain('[orca]')
+    expect(root.spawnOptions.startupNotice).toContain('[loom]')
     vi.spyOn(process, 'getuid').mockReturnValue(1000)
     const user = await assemble()
     expect(user.spawnOptions.command).toBe('claude --dangerously-skip-permissions')
@@ -91,7 +91,7 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
 
     const result = await assemble({
       launchCommand: 'claude',
-      env: { ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR: "C:\\Users\\dev\\bob's plugin" },
+      env: { LOOM_CLAUDE_AGENT_VIEW_PLUGIN_DIR: "C:\\Users\\dev\\bob's plugin" },
       shellOverride: 'git-bash',
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: assemblePtySpawnLaunchOptions only reads terminalWindowsShell in this test.
       getSettings: () => ({ terminalWindowsShell: 'git-bash' }) as never
@@ -112,7 +112,7 @@ describe('Windows missing Git Bash fallback during spawn preparation', () => {
 
     const result = await assemble({
       launchCommand: 'claude',
-      env: { ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR: "C:\\Users\\dev\\bob's plugin" },
+      env: { LOOM_CLAUDE_AGENT_VIEW_PLUGIN_DIR: "C:\\Users\\dev\\bob's plugin" },
       shellOverride: 'git-bash',
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: assemblePtySpawnLaunchOptions only reads terminalWindowsShell in this test.
       getSettings: () => ({ terminalWindowsShell: 'git-bash' }) as never

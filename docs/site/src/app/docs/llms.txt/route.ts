@@ -8,12 +8,12 @@ export const dynamic = 'force-static'
 export function GET(): Response {
   const pages = source.getPages()
   const lines: string[] = [
-    '# Orca Documentation',
+    '# Loom Documentation',
     '',
-    '> Orca is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents side by side in isolated git worktrees.',
+    '> Loom is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents side by side in isolated git worktrees.',
     '',
     `Canonical site: ${SITE_URL}/docs`,
-    `Source repository: https://github.com/stablyai/orca/tree/main/docs/site`,
+    `Source repository: https://github.com/iifor/Loom/tree/main/docs/site`,
     '',
     '## All documentation pages',
     ''

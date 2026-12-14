@@ -5,11 +5,11 @@ import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { createAgentTrustOwnershipLedger } from './agent-trust-ownership-ledger'
 
 /**
- * Worker-only: removes the `trustedWorkspaces` entries Orca appended for `workspacePath`, keeping
+ * Worker-only: removes the `trustedWorkspaces` entries Loom appended for `workspacePath`, keeping
  * any the user had or changed. Runs on the Codex project trust worker so its reads and Windows
  * rename retries stay off Electron main. Never throws.
  */
-export function removeOrcaCreatedAntigravityTrust(ledgerPath: string, workspacePath: string): void {
+export function removeLoomCreatedAntigravityTrust(ledgerPath: string, workspacePath: string): void {
   // Why resolve, not realpath: removal runs after the worktree directory is gone.
   const ownership = createAgentTrustOwnershipLedger(
     () => ledgerPath,
@@ -24,7 +24,7 @@ export function removeOrcaCreatedAntigravityTrust(ledgerPath: string, workspaceP
       ownership.forget(settingsPath, workspacePath)
     } catch (error) {
       // Why: keep the record so a later removal can retry an unreadable settings file.
-      console.warn('[antigravity-trust] Failed to remove an Orca-created trust entry:', error)
+      console.warn('[antigravity-trust] Failed to remove a Loom-created trust entry:', error)
     }
   }
 }

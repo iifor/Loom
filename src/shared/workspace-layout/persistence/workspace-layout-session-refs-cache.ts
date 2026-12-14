@@ -2,7 +2,7 @@
 
 import { ReverseIndexedMap } from '../../collections/reverse-indexed-map'
 import type { WorkspaceSessionState } from '../../workspace-session/workspace-session-state-types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import { workspaceKeys } from './workspace-layout-load'
 import { workspaceMembership } from './workspace-layout-load-slice'
 
@@ -38,10 +38,10 @@ export function noteSlicedSessionPatch(
   next: WorkspaceSessionState,
   keys: readonly string[]
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN || next === previous) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN || next === previous) {
     return
   }
-  const prevInfo = ORCA_LAYOUT_OWNER_IS_MAIN ? sessionPatchRevisions.get(previous) : undefined
+  const prevInfo = LOOM_LAYOUT_OWNER_IS_MAIN ? sessionPatchRevisions.get(previous) : undefined
   if (prevInfo && prevInfo.revision === prevInfo.log.nextRevision) {
     const revision = ++prevInfo.log.nextRevision
     prevInfo.log.entries.push({ revision, keys })
@@ -175,7 +175,7 @@ export function cachedSessionRefs(
   if (Object.keys(session.terminalSurfaceTombstonesByPaneKey ?? {}).length > 0) {
     return null
   }
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     const order = workspaceKeys(session)
     const fresh = buildFreshSessionRefs(session, order, refsOf)
     return fresh ? { refs: fresh, keys: () => order } : null
@@ -187,7 +187,7 @@ export function cachedSessionRefs(
     const deltaKeys = patchDeltaKeysBetween(lastSession, session)
     const canApplyDelta =
       deltaKeys !== null &&
-      (ORCA_LAYOUT_OWNER_IS_MAIN ||
+      (LOOM_LAYOUT_OWNER_IS_MAIN ||
         (latestDeltaSession === session &&
           [...deltaKeys].every(
             (key) =>

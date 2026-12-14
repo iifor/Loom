@@ -19,7 +19,7 @@ const originalPlatform = process.platform
 let dir: string
 
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'orca-renewal-cache-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'loom-renewal-cache-')))
   Object.defineProperty(process, 'platform', { value: 'darwin' })
 })
 

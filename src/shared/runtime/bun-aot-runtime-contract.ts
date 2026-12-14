@@ -9,7 +9,7 @@ export type BunAotRuntimeInstallState =
 
 export type BunAotRuntimeStatus = {
   state: BunAotRuntimeInstallState
-  /** True when the current Orca session is actively dispatching helpers through the AOT runtime. */
+  /** True when the current Loom session is actively dispatching helpers through the AOT runtime. */
   activeInSession: boolean
   supported: boolean
   downloadedBytes: number

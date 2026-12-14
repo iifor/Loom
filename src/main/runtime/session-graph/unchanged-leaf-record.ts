@@ -3,7 +3,7 @@
 import type { RuntimeSyncedLeaf } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeLeafRecord } from '../terminal/records/runtime-terminal-state-records'
 import { buildSyncedLeafRecord, type SyncLeafRecordInput } from './sync-leaf-record'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { isMainLayoutCacheOracleEnabled } from '../terminal/surface/layout-cache-oracle-gate'
 import {
   verifyLeafKeyCache,
@@ -139,7 +139,7 @@ export class LeafRecordReuse {
   }
 
   keyOf(leaf: RuntimeSyncedLeaf, make: (tabId: string, leafId: string) => string): string {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return make(leaf.tabId, leaf.leafId)
     }
     let key = this.keys.get(leaf)
@@ -168,7 +168,7 @@ export class LeafRecordReuse {
     ) {
       this.noteProcesslessChange(leafKey)
     }
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return buildSyncedLeafRecord(input)
     }
     const kept = this.reusable(input)
@@ -185,7 +185,7 @@ export class LeafRecordReuse {
     built: ReadonlyMap<string, RuntimeLeafRecord>,
     installed: ReadonlyMap<string, RuntimeLeafRecord>
   ): void {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return
     }
     for (const [leafKey, record, leaf] of this.pending) {
@@ -199,7 +199,7 @@ export class LeafRecordReuse {
 
   /** `existing` when the sync would rebuild it field for field; null when it must build a new one. */
   private reusable(input: SyncLeafRecordInput): RuntimeLeafRecord | null {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
       return null
     }
     const { existing, leaf } = input

@@ -113,9 +113,9 @@ it('never falls back to session/load when session/resume fails even if loadSessi
 })
 
 it('opens a session with only the MCP transports the agent advertises', async () => {
-  const orca: McpServer = {
+  const loom: McpServer = {
     type: 'http',
-    name: 'orca',
+    name: 'loom',
     url: 'http://127.0.0.1:9477/api/v1/agent/mcp',
     headers: []
   }
@@ -133,7 +133,7 @@ it('opens a session with only the MCP transports the agent advertises', async ()
     let sent: string[] = []
     await setupAcpSession(
       { ...INITIALIZED, agentCapabilities: { ...INITIALIZED.agentCapabilities, mcpCapabilities } },
-      { cwd: '/workspace', mcpServers: [orca, figma, events], sessionId },
+      { cwd: '/workspace', mcpServers: [loom, figma, events], sessionId },
       async (_method, params, schema) => {
         const { mcpServers } = NewSessionRequestSchema.parse(params)
         sent = mcpServers.map((server) => server.name)
@@ -142,8 +142,8 @@ it('opens a session with only the MCP transports the agent advertises', async ()
     )
     return sent
   }
-  expect(await open(undefined)).toEqual(['orca', 'figma', 'events'])
+  expect(await open(undefined)).toEqual(['loom', 'figma', 'events'])
   expect(await open({})).toEqual(['figma'])
   expect(await open({}, 'conv-1')).toEqual(['figma'])
-  expect(await open({ http: true })).toEqual(['orca', 'figma'])
+  expect(await open({ http: true })).toEqual(['loom', 'figma'])
 })

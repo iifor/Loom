@@ -14,7 +14,7 @@ import {
   DesktopSecretsSealParamsSchema,
   DesktopSecretsUnsealParamsSchema
 } from '../../shared/backend/desktop-secrets-contract'
-import { createOrcadSecretStore } from '../orcad/credentials/orcad-secret-store'
+import { createLoomdSecretStore } from '../loomd/credentials/loomd-secret-store'
 import {
   CredentialDecryptionError,
   readStoredCredentialToken,
@@ -27,16 +27,16 @@ describe('integration-credential-file async secret sealing', () => {
   let syncStore: SecretStore
 
   beforeEach(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-integration-cred-'))
-    const orcadStore = createOrcadSecretStore()
-    await orcadStore.prepare({
+    dir = mkdtempSync(join(tmpdir(), 'loom-integration-cred-'))
+    const loomdStore = createLoomdSecretStore()
+    await loomdStore.prepare({
       keyDir: dir,
       platform: 'linux',
       env: {},
       legacyKeyring: null,
       machineIdentity: () => '0123456789abcdef0123456789abcdef'
     })
-    syncStore = orcadStore
+    syncStore = loomdStore
   })
 
   afterEach(() => {
@@ -61,7 +61,7 @@ describe('integration-credential-file async secret sealing', () => {
             throw new Error('secrets_unavailable: encryption is unavailable')
           }
           if (mode === 'disconnected') {
-            throw new Error('Orca disconnected. Try again after it reconnects.')
+            throw new Error('Loom disconnected. Try again after it reconnects.')
           }
           if (mode === 'abort') {
             const abortError = new Error('Operation cancelled')

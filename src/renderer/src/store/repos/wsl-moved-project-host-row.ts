@@ -69,7 +69,7 @@ function hostRowIndex(catalog: WslMovedHostRowCatalog): HostRowIndex {
       distroByEnvironment.set(
         environment.id,
         isWslHostRuntimeEnvironment(environment)
-          ? environment.orcadDeployment.distro.toLowerCase()
+          ? environment.loomdDeployment.distro.toLowerCase()
           : ''
       )
     }
@@ -130,7 +130,7 @@ export function wslMovedProjectOnHost(
   const environment = environments.find((candidate) => candidate.id === host.environmentId)
   return environment &&
     isWslHostRuntimeEnvironment(environment) &&
-    environment.orcadDeployment.distro.toLowerCase() === project.distro.toLowerCase()
+    environment.loomdDeployment.distro.toLowerCase() === project.distro.toLowerCase()
     ? project
     : null
 }

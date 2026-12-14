@@ -5,7 +5,7 @@ import { sharedBotHostFor } from '@/runtime/hosts/shared-bot-hosts/shared-bot-ho
 import { isPairedWebClientWindow } from '../../../../app-shell/chrome/desktop-window-chrome'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../../ownership/worktree-runtime-owner'
 import { expectsBrowserClientHosting } from '../../../../../../shared/browser/client-hosting/browser-client-hosting-eligibility'
-import { getOrcadSshDeployment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getLoomdSshDeployment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { BrowserClientHostPlacementPreference } from '../../../../../../shared/browser/client-hosting/browser-client-host-placement'
@@ -27,7 +27,7 @@ export const LOCAL_BROWSER_UNAVAILABLE_MESSAGE =
   'Managed browser tabs in the web client must be created by a capable paired runtime.'
 export const MOBILE_EMULATOR_UNAVAILABLE_MESSAGE = 'Mobile Emulator is unavailable.'
 export const SHARED_HOST_EMULATOR_UNAVAILABLE_MESSAGE =
-  "Mobile Emulator needs a newer Orca on this shared workspace's computer."
+  "Mobile Emulator needs a newer Loom on this shared workspace's computer."
 
 export type ClientCreationAction = 'managed-browser' | 'mobile-emulator'
 export type ClientCreationActionProvider = 'local-client' | 'paired-runtime'
@@ -142,11 +142,11 @@ function hostStatusOf<Status>(
 }
 
 export type RuntimeBrowserHostingState = {
-  runtimeEnvironments?: readonly Pick<PublicKnownRuntimeEnvironment, 'id' | 'orcadDeployment'>[]
+  runtimeEnvironments?: readonly Pick<PublicKnownRuntimeEnvironment, 'id' | 'loomdDeployment'>[]
   settings?: Pick<GlobalSettings, 'browserClientHostedRemoteEnabled'> | null
 }
 
-/** Host orcad browser pages on this desktop through runtime tunnels; managed SSH deployments retain the SSH browser route. */
+/** Host loomd browser pages on this desktop through runtime tunnels; managed SSH deployments retain the SSH browser route. */
 export function runtimeHostsPagesOnThisDesktop(
   state: RuntimeBrowserHostingState,
   runtimeEnvironmentId: string,
@@ -157,7 +157,7 @@ export function runtimeHostsPagesOnThisDesktop(
     return false
   }
   const environment = state.runtimeEnvironments?.find((entry) => entry.id === runtimeEnvironmentId)
-  if (environment && getOrcadSshDeployment(environment)) {
+  if (environment && getLoomdSshDeployment(environment)) {
     return false
   }
   const status = hostStatusOf(statuses, runtimeEnvironmentId)

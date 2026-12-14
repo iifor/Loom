@@ -33,7 +33,7 @@ import { BOT_CHAT_TREE_METHODS } from './bots-chat-tree'
 import { BOT_MEMORY_METHODS } from './bots-memory'
 import { BOT_KICKOFF_METHODS } from './bots-kickoff'
 import { newHomeChatOf } from './bots-caller-home'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatLoomSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-loom-session-id'
 import { namedOrCallerBot } from './bots-caller-bot'
 import { deleteBotHandler } from './bots-delete-cleanup'
 import { defineMethod, type RpcContext, notShared } from '../core'
@@ -43,12 +43,12 @@ import { botHomeFolder } from '../../../bots/bot-home'
 import { listedBotsFacts, listedNeedsYouFacts, needsLegacyBotCounts } from './bots-list-facts'
 import { normalizeBotSidebarView } from '../../../../shared/bots/bot-sidebar-view'
 import { OWNER_ACTS_FOR } from '../../../../shared/bots/bot-acts-for'
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
+import { loomSignInServer } from '../../../bots/loom-sign-in-server'
 import { botShareScopeOf, emptyChatReusableBy } from '../../../bots/team-share/bot-share-chats'
 import { startBotShareSession } from '../../../bots/team-share/bot-share-session-start'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 
-/** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
+/** New Home Chat: from Loom, a script, or the bot's own Home Chat, whatever started its turn. */
 async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.bots.assertEnabled()
@@ -58,7 +58,7 @@ async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
     bot,
     caller,
     callerBot,
-    rootOf: createChatOrcaSessionIdResolver()
+    rootOf: createChatLoomSessionIdResolver()
   })
   // Its old Home's queued messages move over; requests it never read are dropped.
   const sessionId = await runtimeBotChats(runtime).reset(bot.id, of)
@@ -72,15 +72,15 @@ export const BOT_METHODS = [
     permission: 'workspace',
     share: SHARE_SCOPED,
     params: null,
-    // webhooks: whether this host's Orca Cloud takes them, so a bot can be offered webhook.call;
+    // webhooks: whether this host's Loom Cloud takes them, so a bot can be offered webhook.call;
     // threadReplies: whether it binds an event's run to its thread, for --results-to thread.
     // githubEvents2: whether it sends GitHub's newer events and label=, for trigger-options.
     // githubWorkflows: whether it sends github.workflow_finished, for trigger-options.
     // githubCiFinished: whether it sends github.ci_finished, for trigger-options and watch-pr.
     // waits: each bot's active waits; needsYou: its visible Needs you items for this caller.
-    // connectorNeedsSignIn: Orca Cloud refused this host's sign-in, so nothing reaches its bots.
+    // connectorNeedsSignIn: Loom Cloud refused this host's sign-in, so nothing reaches its bots.
     // connectorStatus: signed out, needs sign-in (the app is signed in but the connector refuses it),
-    // can't reach Orca Cloud, refused (connectorMessage says why), or ok; absent without Orca Cloud.
+    // can't reach Loom Cloud, refused (connectorMessage says why), or ok; absent without Loom Cloud.
     // signInServer: this host's name when it is a headless server, whose signed-out copy names it;
     // null with a window (an older host omits it, so the CLI can't tell which).
     handler: async (_params, context) => {
@@ -98,7 +98,7 @@ export const BOT_METHODS = [
         }
       }
       const webhooks = runtime.getWebhooks()
-      const signInServer = orcaSignInServer(runtime)
+      const signInServer = loomSignInServer(runtime)
       return {
         ...listing,
         // An empty map, not an absent one, says this host keeps item marks: clients tell it from an older host.
@@ -167,7 +167,7 @@ export const BOT_METHODS = [
         own.push(entry.id === caller?.id ? { ...entry, self: true as const } : entry)
       }
       const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
+      // Computers paired to this one, connected now, and the bots each lets this Loom's agents ask:
       // only for this host's own callers, so a paired computer reading it never lists itself.
       const id = paired ? clientAskCallerBotId(runtime, sid ?? params.callerTerminalHandle) : null
       const clients = paired ? connectedClientRosters(runtime, id) : []

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import type { ActiveOrcaProfileState } from '../orca-profiles/profile-index-store'
+import { ensureActiveLoomProfile } from '../loom-profiles/profile-index-store'
+import type { ActiveLoomProfileState } from '../loom-profiles/profile-index-store'
 import {
   readCloudSession,
   takeCloudSessionTicket
-} from '../orca-profiles/cloud-session/profile-cloud-session-owner'
+} from '../loom-profiles/cloud-session/profile-cloud-session-owner'
 import {
   type ArtifactShareScope,
   captureArtifactShareLifecycle,
@@ -52,7 +52,7 @@ function tokenFingerprint(token: string): string {
 }
 
 function authContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveLoomProfileState,
   scope: ArtifactShareScope,
   userDataPath: string,
   allowance: ArtifactRateLimitAllowance,
@@ -62,7 +62,7 @@ function authContext(
   // Sign-in and sign-out advance this before any network wait; token rotation does not.
   const sessionGeneration = takeCloudSessionTicket(active.profile.id, userDataPath).generation
   const assertCurrent = (): void => {
-    const current = ensureActiveOrcaProfile(userDataPath)
+    const current = ensureActiveLoomProfile(userDataPath)
     const cloudCurrent =
       !expectedCloud ||
       (current.profile.cloud?.userId === expectedCloud.userId &&
@@ -73,7 +73,7 @@ function authContext(
       !cloudCurrent ||
       !isArtifactShareLifecycleCurrent(active.profile.id, userDataPath, lifecycleGeneration)
     ) {
-      throw new Error('The signed-in Orca account changed while the artifact request was running.')
+      throw new Error('The signed-in Loom account changed while the artifact request was running.')
     }
   }
   // Sign-out fences the session generation before awaiting remote logout, and a revoked
@@ -90,7 +90,7 @@ function authContext(
       assertCurrent()
       if (sessionEnded()) {
         throw new Error(
-          'The signed-in Orca account changed while the artifact request was running.'
+          'The signed-in Loom account changed while the artifact request was running.'
         )
       }
     },
@@ -100,7 +100,7 @@ function authContext(
         assertCurrent()
         if (sessionEnded()) {
           throw new Error(
-            'Signed out of Orca while waiting to retry the artifact request. Sign in and try again.'
+            'Signed out of Loom while waiting to retry the artifact request. Sign in and try again.'
           )
         }
       }
@@ -109,13 +109,13 @@ function authContext(
 }
 
 export function storedSessionAuthContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveLoomProfileState,
   apiOrigin: string,
   userDataPath: string,
   allowance: ArtifactRateLimitAllowance
 ): ArtifactAuthContext {
   if (!active.profile.cloud) {
-    throw new Error('The active Orca profile is not linked to a cloud account.')
+    throw new Error('The active Loom profile is not linked to a cloud account.')
   }
   return authContext(
     active,
@@ -136,7 +136,7 @@ export function storedSessionAuthContext(
 }
 
 export function explicitTokenAuthContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveLoomProfileState,
   apiOrigin: string,
   token: string,
   userDataPath: string,

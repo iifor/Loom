@@ -12,7 +12,7 @@ import {
   Terminal,
   Wrench
 } from 'lucide-react'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 import { i18n } from '../../../i18n/i18n'

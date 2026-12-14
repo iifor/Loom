@@ -5,7 +5,7 @@ import { createServerViewReport } from './server-layout-view-report'
 const calls = vi.hoisted((): { method: string; params: unknown }[] => [])
 
 vi.mock('../../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({

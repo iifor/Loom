@@ -3,12 +3,12 @@ import {
   splitWorktreeId
 } from '../../../../shared/worktree/id'
 import {
-  removeOrcaCreatedAntigravityTrustOffMain,
-  removeOrcaCreatedProjectTrustEntries
+  removeLoomCreatedAntigravityTrustOffMain,
+  removeLoomCreatedProjectTrustEntries
 } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 
 /**
- * Drops the workspace trust entries Orca's preflight wrote for a removed
+ * Drops the workspace trust entries Loom's preflight wrote for a removed
  * worktree's path (Codex `[projects."<path>"]`, Antigravity `trustedWorkspaces`).
  *
  * Why: worktree IDs are path-derived and can be recreated, so a stale entry would
@@ -20,15 +20,15 @@ import {
  * Errors degrade to a warning: an unwritable config must not fail an accepted
  * removal, and the ownership record stays for a later pass.
  */
-export function dropOrcaCreatedAgentTrustForRemovedWorktree(worktreeId: string): Promise<void> {
+export function dropLoomCreatedAgentTrustForRemovedWorktree(worktreeId: string): Promise<void> {
   const worktreePath = splitWorktreeId(worktreeId)?.worktreePath
   if (!worktreePath || worktreePath.includes(FOLDER_WORKSPACE_INSTANCE_SEPARATOR)) {
     return Promise.resolve()
   }
   return Promise.all([
-    removeOrcaCreatedAntigravityTrustOffMain(worktreePath),
-    removeOrcaCreatedProjectTrustEntries(worktreePath).catch((error) => {
-      console.warn('[codex-config] Failed to drop an Orca-created project trust entry:', error)
+    removeLoomCreatedAntigravityTrustOffMain(worktreePath),
+    removeLoomCreatedProjectTrustEntries(worktreePath).catch((error) => {
+      console.warn('[codex-config] Failed to drop a Loom-created project trust entry:', error)
     })
   ]).then(() => undefined)
 }

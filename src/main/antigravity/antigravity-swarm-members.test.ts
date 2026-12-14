@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 async function memberState(member: Record<string, unknown>): Promise<string | undefined> {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-agy-swarm-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-agy-swarm-'))
   tempDirs.push(dir)
   const membersPath = join(dir, 'members.json')
   writeFileSync(

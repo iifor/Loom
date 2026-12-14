@@ -1,7 +1,7 @@
 import {
   CODEX_KITTY_WINDOW_ID,
-  ORCA_IMAGE_PROTOCOL_ENV,
-  ORCA_IMAGE_PROTOCOL_VALUE
+  LOOM_IMAGE_PROTOCOL_ENV,
+  LOOM_IMAGE_PROTOCOL_VALUE
 } from '../../terminal/images/terminal-image-protocol'
 import { extractLeadingEnvAssignments } from '../../shell/launch/command-environment'
 import {
@@ -14,13 +14,13 @@ import { withPowerShellCallOperator } from './powershell-call-operator'
 export const CODEX_EXECUTABLE = /^codex(\.(exe|cmd|bat|ps1))?$/i
 
 const POSIX_PREFIX = `/bin/sh -c ${quoteStartupArg(
-  `if [ "$${ORCA_IMAGE_PROTOCOL_ENV}" = ${ORCA_IMAGE_PROTOCOL_VALUE} ] && [ -z "\${KITTY_WINDOW_ID+x}" ]; then export KITTY_WINDOW_ID=${CODEX_KITTY_WINDOW_ID}; fi; exec "$@"`,
+  `if [ "$${LOOM_IMAGE_PROTOCOL_ENV}" = ${LOOM_IMAGE_PROTOCOL_VALUE} ] && [ -z "\${KITTY_WINDOW_ID+x}" ]; then export KITTY_WINDOW_ID=${CODEX_KITTY_WINDOW_ID}; fi; exec "$@"`,
   'posix'
-)} orca-codex `
+)} loom-codex `
 const POWERSHELL_PREFIX =
-  `& { $orcaKitty = $env:${ORCA_IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:KITTY_WINDOW_ID); ` +
-  `if ($orcaKitty) { $env:KITTY_WINDOW_ID = '${CODEX_KITTY_WINDOW_ID}' }; try { `
-const POWERSHELL_SUFFIX = ' } finally { if ($orcaKitty) { Remove-Item Env:KITTY_WINDOW_ID } } }'
+  `& { $loomKitty = $env:${LOOM_IMAGE_PROTOCOL_ENV} -ceq '${LOOM_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:KITTY_WINDOW_ID); ` +
+  `if ($loomKitty) { $env:KITTY_WINDOW_ID = '${CODEX_KITTY_WINDOW_ID}' }; try { `
+const POWERSHELL_SUFFIX = ' } finally { if ($loomKitty) { Remove-Item Env:KITTY_WINDOW_ID } } }'
 
 /** Bare Codex uses the interactive shell function. Scope the hint for literal targets that bypass it. */
 export function withCodexStartupImageCommand(command: string, shell: AgentStartupShell): string {

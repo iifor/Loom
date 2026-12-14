@@ -111,7 +111,7 @@ describe('/new alias for clear', () => {
         [{ name: 'new', kind: 'command', description: 'Agent new' }]
       )
       expect(commands.filter((entry) => entry.name === 'new')).toEqual([
-        { name: 'new', description: 'Start a new chat', orcaOwned: true }
+        { name: 'new', description: 'Start a new chat', loomOwned: true }
       ])
     }
 

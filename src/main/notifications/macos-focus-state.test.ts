@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { isAppSilencedByMacosFocus, type MacosFocusStorePaths } from './macos-focus-state'
 
-const ORCA = 'com.stablyai.orca'
+const LOOM = 'com.stablyai.loom'
 const WORK = 'com.apple.focus.work'
 const PERSONAL = 'com.apple.focus.personal'
 
@@ -86,7 +86,7 @@ describe('isAppSilencedByMacosFocus', () => {
   let paths: MacosFocusStorePaths
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-focus-'))
+    dir = mkdtempSync(join(tmpdir(), 'loom-focus-'))
     paths = {
       assertions: join(dir, 'Assertions.json'),
       modeConfigurations: join(dir, 'ModeConfigurations.json'),
@@ -96,7 +96,7 @@ describe('isAppSilencedByMacosFocus', () => {
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-  const silenced = (): Promise<boolean> => isAppSilencedByMacosFocus(ORCA, paths, 'darwin')
+  const silenced = (): Promise<boolean> => isAppSilencedByMacosFocus(LOOM, paths, 'darwin')
 
   it('does not silence when no Focus is live or the assertion store is unreadable', async () => {
     await expect(silenced()).resolves.toBe(false)
@@ -107,31 +107,31 @@ describe('isAppSilencedByMacosFocus', () => {
   })
 
   it.each([
-    ['allows Orca for all notifications', { listType: 0, allowed: { [ORCA]: 2 } }, false],
-    ['allows Orca for time-sensitive only', { listType: 0, allowed: { [ORCA]: 1 } }, true],
+    ['allows Loom for all notifications', { listType: 0, allowed: { [LOOM]: 2 } }, false],
+    ['allows Loom for time-sensitive only', { listType: 0, allowed: { [LOOM]: 1 } }, true],
     ['allows only other apps', { listType: 0, allowed: { 'com.example.chat': 2 } }, true],
     ['silences only other apps', { listType: 1, silenced: ['com.example.chat'] }, false],
-    ['silences Orca', { listType: 1, silenced: ['com.example.chat', ORCA] }, true],
+    ['silences Loom', { listType: 1, silenced: ['com.example.chat', LOOM] }, true],
     ['silences other apps, intelligent off', { listType: 1, intelligentManagement: 1 }, false],
     ['silences other apps, intelligent on', { listType: 1, intelligentManagement: 2 }, true],
     [
-      'allows Orca, intelligent on',
-      { listType: 0, intelligentManagement: 2, allowed: { [ORCA]: 2 } },
+      'allows Loom, intelligent on',
+      { listType: 0, intelligentManagement: 2, allowed: { [LOOM]: 2 } },
       false
     ],
-    ['has an unknown list type', { listType: 2, allowed: { [ORCA]: 2 } }, true]
+    ['has an unknown list type', { listType: 2, allowed: { [LOOM]: 2 } }, true]
   ])('when the live Focus %s, silenced is %s', async (_label, mode, expected) => {
     writeStore(paths, [WORK], { [WORK]: mode })
     await expect(silenced()).resolves.toBe(expected)
   })
 
-  it('silences unless every live Focus allows Orca', async () => {
-    const allowsOrca = { listType: 0, allowed: { [ORCA]: 2 } }
-    writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsOrca, [PERSONAL]: allowsOrca })
+  it('silences unless every live Focus allows Loom', async () => {
+    const allowsLoom = { listType: 0, allowed: { [LOOM]: 2 } }
+    writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsLoom, [PERSONAL]: allowsLoom })
     await expect(silenced()).resolves.toBe(false)
-    writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsOrca, [PERSONAL]: { listType: 0 } })
+    writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsLoom, [PERSONAL]: { listType: 0 } })
     await expect(silenced()).resolves.toBe(true)
-    writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsOrca })
+    writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsLoom })
     await expect(silenced()).resolves.toBe(true)
   })
 
@@ -151,16 +151,16 @@ describe('isAppSilencedByMacosFocus', () => {
   })
 
   it('keeps silencing a live Focus whose app lists cannot be read', async () => {
-    writeStore(paths, [WORK], { [WORK]: { listType: 0, allowed: { [ORCA]: 2 } } })
+    writeStore(paths, [WORK], { [WORK]: { listType: 0, allowed: { [LOOM]: 2 } } })
     writeFileSync(paths.secureModeConfigurations, '{not json')
     await expect(silenced()).resolves.toBe(true)
-    writeStore(paths, [WORK], { [WORK]: { listType: 0, allowed: { [ORCA]: 2 } } })
+    writeStore(paths, [WORK], { [WORK]: { listType: 0, allowed: { [LOOM]: 2 } } })
     rmSync(paths.modeConfigurations)
     await expect(silenced()).resolves.toBe(true)
   })
 
   it('never silences off macOS', async () => {
     writeStore(paths, [WORK], { [WORK]: { listType: 0 } })
-    await expect(isAppSilencedByMacosFocus(ORCA, paths, 'linux')).resolves.toBe(false)
+    await expect(isAppSilencedByMacosFocus(LOOM, paths, 'linux')).resolves.toBe(false)
   })
 })

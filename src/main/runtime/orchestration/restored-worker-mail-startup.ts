@@ -1,11 +1,11 @@
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { LoomRuntimeService } from '../loom-runtime'
 import type { agentQuestionNotices } from '../rpc/methods/orchestration/messaging/agent-question-notices'
 import type { OrchestrationDb } from './db/orchestration-db'
 
 type AgentQuestionNoticeArgs = Parameters<typeof agentQuestionNotices>
 
 export function startRestoredWorkerMailLazy(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   isCurrent: () => boolean
 ): void {
@@ -19,7 +19,7 @@ export function startRestoredWorkerMailLazy(
 }
 
 export async function notifyAgentQuestionLazy(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   taker: AgentQuestionNoticeArgs[1],
   ids: AgentQuestionNoticeArgs[2],
   chat: AgentQuestionNoticeArgs[3]

@@ -2,8 +2,8 @@ import { agentMessageSenderName } from '../../../../../shared/agent-session/jour
 import { parseBotAvatar } from '../../../../../shared/bot-avatar'
 import type { PeerMailSender } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 
-/** The card's sender for mail from a paired Orca, kept on the message: its label is the party, named by
- *  what that Orca sent. Display only; the sender's fields grant nothing here. */
+/** The card's sender for mail from a paired Loom, kept on the message: its label is the party, named by
+ *  what that Loom sent. Display only; the sender's fields grant nothing here. */
 export function peerMailSenderSnapshot(
   label: string,
   sender: PeerMailSender | undefined
@@ -15,7 +15,7 @@ export function peerMailSenderSnapshot(
   return JSON.stringify({
     version: 1,
     sender: {
-      party: { address: label, terminalHandle: null, orcaSessionId: null },
+      party: { address: label, terminalHandle: null, loomSessionId: null },
       name: agentMessageSenderName(sender.bot?.name ?? sender.name ?? label),
       ...(sender.agent ? { agent: sender.agent } : {}),
       ...(sender.bot ? { bot: true } : {}),

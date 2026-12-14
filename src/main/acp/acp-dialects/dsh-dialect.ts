@@ -105,7 +105,7 @@ export const DSH_ACP_DIALECT: AcpDialect = {
   // DSH advertises model-specific reasoning_effort options and uses '' for Provider default.
   probesModelEfforts: 'eager',
   wireEffortValue: {
-    toOrca: (value) => (value === '' ? DSH_PROVIDER_DEFAULT_EFFORT : value),
+    toLoom: (value) => (value === '' ? DSH_PROVIDER_DEFAULT_EFFORT : value),
     toWire: (value) => (value === DSH_PROVIDER_DEFAULT_EFFORT ? '' : value)
   },
   // DSH ACP renders resource links directly as [resource_link name=... uri=...] references.

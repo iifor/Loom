@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { activeProviderContext } from '../../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testLoomSessionId } from '../../../../../shared/agent-session/identity/loom-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { deferred } from '../../../../acp/process/testing/acp-scripted-agent.test-support'
@@ -42,7 +42,7 @@ import {
   USAGE_LIMIT_UNKNOWN_RESET_STALL_MS
 } from './chat-worker-usage-limit-stall'
 
-const SESSION = testOrcaSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
+const SESSION = testLoomSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
 const HANDLE = mintStructuredWorkerHandle()
 const RUNTIME = 'runtime-under-test'
 let db: OrchestrationDb | undefined
@@ -131,7 +131,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** Orca quits: its timers go with it. */
+  /** Loom quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }
@@ -414,37 +414,37 @@ it('wakes on a proven exit when the journal detail read fails and leaves an expl
   expect(await worker.readReports()).toHaveLength(1)
 })
 
-it('escalates a usage limit once while Orca keeps continuing the worker, and again once it stops', async () => {
+it('escalates a usage limit once while Loom keeps continuing the worker, and again once it stops', async () => {
   const autoContinue = { enabled: true }
   const worker = await startWorker({ autoContinue })
   const resetsAt = new Date(NOW + 60_000).toISOString()
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, orcaContinues: true }
+    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, loomContinues: true }
   ])
 
-  // The continued turn meets the same limit while Orca still continues it: no second escalation.
+  // The continued turn meets the same limit while Loom still continues it: no second escalation.
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('continued')
   expect(await worker.readReports()).toHaveLength(1)
 
-  // Orca no longer continues it: the next limit escalates once more, with the reset.
+  // Loom no longer continues it: the next limit escalates once more, with the reset.
   autoContinue.enabled = false
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('stopped')
   const reports = await worker.readReports()
   expect(reports).toHaveLength(2)
   expect(reports[1]).toMatchObject({ failureKind: 'usageLimitReached', resetsAt })
-  expect(reports[1]).not.toHaveProperty('orcaContinues')
+  expect(reports[1]).not.toHaveProperty('loomContinues')
 })
 
-// Invariant: a coordinator whose worker Orca promised to continue is woken again within a bounded
+// Invariant: a coordinator whose worker Loom promised to continue is woken again within a bounded
 // time if the hold never lifts, exactly once per limit, across a restart too.
-it('wakes the coordinator once when a usage-limit hold outlasts the continue Orca promised', async () => {
+it('wakes the coordinator once when a usage-limit hold outlasts the continue Loom promised', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
-  // Orca's continue meets the limit again with a later reset: quiet, and the promise still stands.
+  // Loom's continue meets the limit again with a later reset: quiet, and the promise still stands.
   observeChatWorkerWorking(SESSION, worker.deps)
   const later = NOW + 3 * 60 * 60_000
   await worker.finishAtUsageLimit('continued', { resetsAt: later })
@@ -458,16 +458,16 @@ it('wakes the coordinator once when a usage-limit hold outlasts the continue Orc
   await worker.advanceTo(due)
   const reports = await worker.readReports()
   expect(reports).toHaveLength(2)
-  // It names the later continue Orca now has scheduled, read from the turn it is held on now.
+  // It names the later continue Loom now has scheduled, read from the turn it is held on now.
   expect(reports[1]).toMatchObject({
     failureKind: 'usageLimitReached',
     continuesAt: new Date(later).toISOString()
   })
   expect(reports[1]).toHaveProperty('stalledSince')
-  expect(reports[1]).not.toHaveProperty('orcaContinues')
+  expect(reports[1]).not.toHaveProperty('loomContinues')
 
   // That later continue is the next promise, armed as the reminder went out: if it never comes
-  // either, one last reminder, with Orca running throughout.
+  // either, one last reminder, with Loom running throughout.
   await worker.advanceTo(later + USAGE_LIMIT_STALL_MARGIN_MS - 1)
   expect(await worker.readReports()).toHaveLength(2)
   await worker.advanceTo(later + USAGE_LIMIT_STALL_MARGIN_MS)
@@ -530,7 +530,7 @@ it('allows a Task retry when a usage-limited chat closes and its exit report rol
   const { database, dispatch, deps, task } = worker
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', orcaContinues: true }
+    { failureKind: 'usageLimitReached', loomContinues: true }
   ])
   deps.notify.mockClear()
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -689,7 +689,7 @@ it('keeps one hourly probe for a reminder whose saves gave up, and delivers it o
   expect(worker.pendingTimers()).toBe(0)
 })
 
-it('holds a deadline that passed while Orca was down until its continue sweep had its chance', async () => {
+it('holds a deadline that passed while Loom was down until its continue sweep had its chance', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
@@ -697,7 +697,7 @@ it('holds a deadline that passed while Orca was down until its continue sweep ha
   const back = NOW + 60_000 + USAGE_LIMIT_STALL_MARGIN_MS + 60 * 60_000
   await worker.advanceTo(back)
   worker.restart()
-  // Orca still has this continue due: the reminder waits for the sweep, then a bounded while more.
+  // Loom still has this continue due: the reminder waits for the sweep, then a bounded while more.
   for (let at = back; at < back + USAGE_LIMIT_STALL_STARTUP_DEFER_MS; at += 30_000) {
     await worker.advanceTo(at)
   }
@@ -717,7 +717,7 @@ it('owes no stall wake for a usage limit with no reset time: its one escalation 
   await worker.finishAtUsageLimit('work', {})
   const [first] = await worker.readReports()
   expect(first).toMatchObject({ failureKind: 'usageLimitReached' })
-  expect(first).not.toHaveProperty('orcaContinues')
+  expect(first).not.toHaveProperty('loomContinues')
   worker.restart()
   await worker.advanceTo(NOW + 2 * USAGE_LIMIT_UNKNOWN_RESET_STALL_MS)
   expect(await worker.readReports()).toHaveLength(1)
@@ -747,11 +747,11 @@ async function leaveStopUnproven(
 
 it.each([
   [
-    'an Orca eviction',
+    'a Loom eviction',
     (worker: Awaited<ReturnType<typeof startWorker>>) => worker.current.host.close(SESSION, 'evict')
   ],
   [
-    'an Orca eviction that joins a workspace sleep stop',
+    'a Loom eviction that joins a workspace sleep stop',
     async (worker: Awaited<ReturnType<typeof startWorker>>) => {
       // Sleep's stop is left unproven, so the eviction joins its 'user-close' on the live provider.
       await leaveStopUnproven(worker, () =>
@@ -777,7 +777,7 @@ it.each([
     }
   ],
   [
-    'quitting Orca',
+    'quitting Loom',
     (worker: Awaited<ReturnType<typeof startWorker>>) =>
       worker.current.host.flushAllStreamedEvents({ trigger: 'quit' })
   ]

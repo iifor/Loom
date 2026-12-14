@@ -112,7 +112,7 @@ const chats = [
   chat(docs, {
     state: 'done',
     updatedAt: now - 60 * MIN,
-    lastAssistantMessage: 'Fixed the typo, opened orca#3412'
+    lastAssistantMessage: 'Fixed the typo, opened loom#3412'
   })
 ]
 
@@ -128,8 +128,8 @@ function repo(id: string, displayName: string, executionHostId: ExecutionHostId)
 }
 
 const REPOS = {
-  orcaHere: repo('orca-local', 'orca', 'local'),
-  orcaM4: repo('orca-m4', 'orca', M4),
+  loomHere: repo('loom-local', 'loom', 'local'),
+  loomM4: repo('loom-m4', 'loom', M4),
   webLinux: repo('web-linux', 'web', LINUX),
   docsLinux: repo('docs-linux', 'docs', LINUX)
 }
@@ -170,14 +170,14 @@ const WORKERS: Record<string, Line[]> = {
     {
       id: 'notes',
       title: 'Draft release notes',
-      repo: REPOS.orcaM4,
+      repo: REPOS.loomM4,
       agent: 'codex',
       state: 'done'
     },
     {
       id: 'bump',
       title: 'Bump version to 1.4.231',
-      repo: REPOS.orcaHere,
+      repo: REPOS.loomHere,
       agent: 'codex',
       state: 'done'
     }
@@ -186,7 +186,7 @@ const WORKERS: Record<string, Line[]> = {
     {
       id: 'flaky',
       title: 'Fix flaky sidebar test',
-      repo: REPOS.orcaM4,
+      repo: REPOS.loomM4,
       agent: 'claude',
       state: 'working'
     },
@@ -197,7 +197,7 @@ const WORKERS: Record<string, Line[]> = {
       agent: 'claude',
       state: 'working'
     },
-    { id: 'label', title: 'Label new issues', repo: REPOS.orcaHere, agent: 'claude', state: 'done' }
+    { id: 'label', title: 'Label new issues', repo: REPOS.loomHere, agent: 'claude', state: 'done' }
   ],
   builder: [
     {
@@ -258,7 +258,7 @@ function homeOf(owner: Bot) {
   return makeFolderWorkspace({
     id: owner.folderWorkspaceId,
     name: owner.name,
-    folderPath: `~/orca-bots/${owner.folder}`,
+    folderPath: `~/loom-bots/${owner.folder}`,
     executionHostId: owner.hostId,
     isUnread: owner === release
   })
@@ -320,7 +320,7 @@ function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
   )
 }
 
-/** `linuxOld`: linux 1 runs an Orca without bot listing, so its bots aren't read. */
+/** `linuxOld`: linux 1 runs a Loom without bot listing, so its bots aren't read. */
 function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean } = {}) {
   const { m4Down = false, linuxOld = false } = options
   return defineFixture({
@@ -424,5 +424,5 @@ export const expanded = scene([
   { width: 220, expanded: ['triage', 'release'], active: 'triage' }
 ])
 
-/** 5 · linux 1 runs an older Orca: its bots aren't listed; New bot's computer picker asks for the update. */
+/** 5 · linux 1 runs an older Loom: its bots aren't listed; New bot's computer picker asks for the update. */
 export const olderServer = scene([{ width: 280 }, { width: 220 }], { linuxOld: true })

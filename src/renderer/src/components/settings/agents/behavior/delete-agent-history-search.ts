@@ -32,14 +32,14 @@ export const getDeleteAgentHistorySearchEntry = createLocalizedCatalog(() => ({
   ]
 }))
 
-export const getDeleteOrcaChatsSearchEntry = createLocalizedCatalog(() => ({
+export const getDeleteLoomChatsSearchEntry = createLocalizedCatalog(() => ({
   title: translate(
-    'components.settings.agents.deleteHistoryWithWorkspace.orcaTitle',
-    'Delete Orca chats when a workspace is deleted'
+    'components.settings.agents.deleteHistoryWithWorkspace.loomTitle',
+    'Delete Loom chats when a workspace is deleted'
   ),
   description: translate(
-    'components.settings.agents.deleteHistoryWithWorkspace.orcaDescription',
-    "Orca chats from deleted workspaces are removed automatically to free disk space. They can't be recovered."
+    'components.settings.agents.deleteHistoryWithWorkspace.loomDescription',
+    "Loom chats from deleted workspaces are removed automatically to free disk space. They can't be recovered."
   ),
   keywords: getDeleteAgentHistorySearchEntry().keywords
 }))

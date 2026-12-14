@@ -1,5 +1,5 @@
-// Settings › MCP servers: the picked host's servers by where they come from. Yours (added in Orca),
-// From plugins, and In your agents (set up inside an agent, with Move to Orca).
+// Settings › MCP servers: the picked host's servers by where they come from. Yours (added in Loom),
+// From plugins, and In your agents (set up inside an agent, with Move to Loom).
 import React, { useRef, useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
@@ -194,16 +194,16 @@ export function McpServersPane({
       }
       const title =
         mode === 'copy'
-          ? t('settings.mcpServers.found.copied', 'Copied {{name}} to Orca', {
+          ? t('settings.mcpServers.found.copied', 'Copied {{name}} to Loom', {
               name: mcpServerTitle(servers[0]?.name ?? '')
             })
           : imported === 1
-            ? t('settings.mcpServers.found.moved', 'Moved {{name}} to Orca', {
+            ? t('settings.mcpServers.found.moved', 'Moved {{name}} to Loom', {
                 name: mcpServerTitle(servers[0]?.name ?? '')
               })
-            : t('settings.mcpServers.found.movedMany', 'Moved {{count}} servers to Orca', {
+            : t('settings.mcpServers.found.movedMany', 'Moved {{count}} servers to Loom', {
                 count: imported,
-                defaultValue_one: 'Moved {{count}} server to Orca'
+                defaultValue_one: 'Moved {{count}} server to Loom'
               })
       await showMcpServerChangeToast(target, title)
     })()
@@ -235,22 +235,22 @@ export function McpServersPane({
     )
     const ok = await confirm({
       title: one
-        ? t('settings.mcpServers.move.title', 'Move {{name}} to Orca?', {
+        ? t('settings.mcpServers.move.title', 'Move {{name}} to Loom?', {
             name: mcpServerTitle(one.name)
           })
-        : t('settings.mcpServers.move.allTitle', 'Move {{count}} servers to Orca?', {
+        : t('settings.mcpServers.move.allTitle', 'Move {{count}} servers to Loom?', {
             count: servers.length,
-            defaultValue_one: 'Move {{count}} server to Orca?'
+            defaultValue_one: 'Move {{count}} server to Loom?'
           }),
       description: one
         ? t(
             'settings.mcpServers.move.line',
-            'Orca uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.',
+            'Loom uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Loom backs up that file.',
             { agents: agentNames }
           )
         : t(
             'settings.mcpServers.move.allLine',
-            'Orca moves servers one at a time, stopping if one fails. For each server it reaches, it uses a new or existing entry on this host’s MCP server list and tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.',
+            'Loom moves servers one at a time, stopping if one fails. For each server it reaches, it uses a new or existing entry on this host’s MCP server list and tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Loom backs up that file.',
             { agents: agentNames }
           ),
       confirmLabel: t('settings.mcpServers.move.confirm', 'Move')
@@ -297,7 +297,7 @@ export function McpServersPane({
               disabled={moving.size > 0}
               onClick={() => void move(movable)}
             >
-              {t('settings.mcpServers.found.moveAll', 'Move all to Orca')}
+              {t('settings.mcpServers.found.moveAll', 'Move all to Loom')}
             </Button>
           ) : undefined
         }

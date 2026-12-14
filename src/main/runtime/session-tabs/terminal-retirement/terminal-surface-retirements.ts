@@ -1,12 +1,12 @@
-import type { OrcaRuntimeWithBindPtyIncarnationHandle as BindPtyIncarnationHandleMethods } from '../../terminal/identity/terminal-handle-bindings'
-import { OrcaRuntimeWithTouchMobileSessionTabsForWorktree } from '../restoration/mobile-session-membership'
+import type { LoomRuntimeWithBindPtyIncarnationHandle as BindPtyIncarnationHandleMethods } from '../../terminal/identity/terminal-handle-bindings'
+import { LoomRuntimeWithTouchMobileSessionTabsForWorktree } from '../restoration/mobile-session-membership'
 import type { RetiredTerminalSurface } from '../../terminal/surface/mobile-session-terminal-retirement'
 import type { RuntimeMobileSessionRetiredTerminalSurface } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { keepsExitedPane } from '../../terminal/lifecycle/exited-split-pane-layout-close'
 import type { ExitedSplitPaneFacts } from '../../terminal/lifecycle/exited-split-pane-rule'
 import {
@@ -20,7 +20,7 @@ import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { fenceExitClosedPane } from '../../../persistence/terminal-topology/pane-ownership/closed-pane-binding-fence'
 import { rowShareRef } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-slice'
 
-export abstract class OrcaRuntimeWithPersistTerminalSurfaceRetirements extends OrcaRuntimeWithTouchMobileSessionTabsForWorktree {
+export abstract class LoomRuntimeWithPersistTerminalSurfaceRetirements extends LoomRuntimeWithTouchMobileSessionTabsForWorktree {
   protected abstract findHandleForPtyRecord(
     ...args: Parameters<BindPtyIncarnationHandleMethods['findHandleForPtyRecord']>
   ): ReturnType<BindPtyIncarnationHandleMethods['findHandleForPtyRecord']>
@@ -48,7 +48,7 @@ export abstract class OrcaRuntimeWithPersistTerminalSurfaceRetirements extends O
       }
       // Main retains exited panes matching window retention rules; retire all others normally.
       if (
-        ORCA_LAYOUT_OWNER_IS_MAIN &&
+        LOOM_LAYOUT_OWNER_IS_MAIN &&
         exit &&
         parseExecutionHostId(hostId)?.kind !== 'runtime' &&
         keepsExitedPane(current, surface, exit)
@@ -71,7 +71,7 @@ export abstract class OrcaRuntimeWithPersistTerminalSurfaceRetirements extends O
           refs: new Set([rowShareRef(surface.parentTabId)])
         })
         accepted.push(surface)
-        if (ORCA_LAYOUT_OWNER_IS_MAIN && exit) {
+        if (LOOM_LAYOUT_OWNER_IS_MAIN && exit) {
           fenceExitClosedPane(`${surface.parentTabId}:${surface.leafId}`)
         }
       } catch (error) {

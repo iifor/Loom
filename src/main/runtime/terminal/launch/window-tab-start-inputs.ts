@@ -1,5 +1,5 @@
 // Layout-owner build: a window tab's agent launch and startup draft, run by main as its pane would.
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   beginPaneAgentLaunch,
   endPaneAgentLaunch,
@@ -15,7 +15,7 @@ import { AgentLaunchTabClosedError } from '../../../../shared/agent-launch/contr
 import { agentLaunchFailureCode } from '../../rpc/methods/agent-launch/agent-launch-failure-code'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { TerminalCreateOptions } from './terminal-create-options'
 import type {
@@ -53,7 +53,7 @@ export async function writeWindowTab(
   pane: { worktreeId: string; tabId: string; leafId: string },
   tabCreate: CommandOf<'createTerminalTab'> | undefined
 ): Promise<void> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN || !tabCreate) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN || !tabCreate) {
     return
   }
   if (
@@ -76,7 +76,7 @@ export async function writeWindowTab(
 export async function windowTabCreateReply(
   start: Promise<RuntimeTerminalCreate>
 ): Promise<WindowTabCreateReply> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { terminal: await start }
   }
   try {
@@ -120,7 +120,7 @@ export function windowTabStartOptions(
   | 'startupPromptCarry'
 > &
   WindowTabStartInputs {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return {}
   }
   return {
@@ -147,7 +147,7 @@ export type WindowTabCreateOptions = Omit<
 type Create = (opts: WindowTabCreateOptions) => Promise<RuntimeTerminalCreate>
 
 export type WindowTabStartHost = {
-  runtime: OrcaRuntimeService
+  runtime: LoomRuntimeService
   store: { getWorkspaceSession?: Store['getWorkspaceSession'] } | null | undefined
   pasteDraft: (handle: string, draft: { agent: TuiAgent; content: string }) => void
   /** Main will not paste this draft, and the window armed no paste of its own. */
@@ -166,7 +166,7 @@ export async function startWindowTabWithInputs(
   }: WindowTabCreateOptions & WindowTabStartInputs,
   create: Create
 ): Promise<RuntimeTerminalCreate> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     throw new Error('host_not_owned')
   }
   if (opts.startupAgent && opts.resumeProviderSession) {

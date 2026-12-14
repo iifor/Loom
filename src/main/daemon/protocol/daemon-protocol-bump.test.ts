@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import contractJson from '../../../shared/remote-runtime/orcad-distribution/local-build-compatibility-contract.json'
-import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../shared/remote-runtime/orcad-distribution/local-build-compatibility-contract'
+import contractJson from '../../../shared/remote-runtime/loomd-distribution/local-build-compatibility-contract.json'
+import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../shared/remote-runtime/loomd-distribution/local-build-compatibility-contract'
 import {
   MAX_LOCAL_BUILD_COMPATIBILITY_VERSIONS,
   parseLocalBuildCompatibility
-} from '../../../shared/remote-runtime/orcad-distribution/local-build-compatibility'
+} from '../../../shared/remote-runtime/loomd-distribution/local-build-compatibility'
 import { PREVIOUS_DAEMON_PROTOCOL_VERSIONS, PROTOCOL_VERSION } from './daemon-protocol-version'
 import {
   PROVIDER_RELAY_CAPABILITIES_BY_PROTOCOL,
@@ -85,11 +85,11 @@ it("the parser accepts our own build's compatibility metadata", () => {
   }
 })
 
-// Keep native/orca-terminal-host a thin OS PTY bridge free of Orca domain or VT emulation state.
-it('native/orca-terminal-host stays free of Orca domain logic and VT emulators', () => {
-  const srcDir = resolve(__dirname, '../../../../native/orca-terminal-host/src')
+// Keep native/loom-terminal-host a thin OS PTY bridge free of Loom domain or VT emulation state.
+it('native/loom-terminal-host stays free of Loom domain logic and VT emulators', () => {
+  const srcDir = resolve(__dirname, '../../../../native/loom-terminal-host/src')
   const cargoToml = readFileSync(
-    resolve(__dirname, '../../../../native/orca-terminal-host/Cargo.toml'),
+    resolve(__dirname, '../../../../native/loom-terminal-host/Cargo.toml'),
     'utf8'
   )
   expect(cargoToml).not.toContain('alacritty_terminal')

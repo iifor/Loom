@@ -25,7 +25,7 @@ import { clearFailedWorktreeRemovalRecord } from '../../../workspaces/removal/wo
 import { cleanupUnusedWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
 import {
   assertWorktreeDoesNotContainRegisteredWorktree,
-  canCleanupUnregisteredOrcaWorktreeDirectory,
+  canCleanupUnregisteredLoomWorktreeDirectory,
   isDangerousWorktreeRemovalPath,
   ORPHANED_WORKTREE_DIRECTORY_MESSAGE,
   UNREGISTERED_MISSING_WORKTREE_MESSAGE
@@ -61,7 +61,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
   let orphanGuard: ProvenOrphanCheckoutGuard | null = null
   if (
     !args.requireMissingCheckout &&
-    canCleanupUnregisteredOrcaWorktreeDirectory({ meta: removedMeta })
+    canCleanupUnregisteredLoomWorktreeDirectory({ meta: removedMeta })
   ) {
     if (!isDangerousWorktreeRemovalPath(target.path, repo.path, removalHome)) {
       orphanGuard = await proveOrphanedCheckoutGuard(target.path, args.localOptions, () =>

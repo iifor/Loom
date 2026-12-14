@@ -25,7 +25,7 @@ import { JournalSqlStatusContext } from './journal-sql-status-context'
 import {
   readJournalSqlUsageLimitCut,
   readJournalSqlUsageLimitCutBounded,
-  readJournalSqlOrcaStopCut
+  readJournalSqlLoomStopCut
 } from './journal-sql-status-cuts'
 import { readJournalSqlSweepCut } from './journal-sql-signed-out-continue'
 import { readJournalSqlStatusState } from './journal-sql-status-state'
@@ -188,7 +188,7 @@ function read(
     case 'usage-limit-cut':
     case 'usage-limit-sweep-cut':
     case 'usage-limit-cut-bounded':
-    case 'orca-stop-cut': {
+    case 'loom-stop-cut': {
       const state = new JournalSqlStatusContext(scope)
       if (operation.kind === 'usage-limit-cut-bounded') {
         return {
@@ -201,7 +201,7 @@ function read(
       }
       return operation.kind === 'usage-limit-cut'
         ? { kind: 'usage-limit-cut', cut: readJournalSqlUsageLimitCut(state) }
-        : { kind: 'orca-stop-cut', cut: readJournalSqlOrcaStopCut(state) }
+        : { kind: 'loom-stop-cut', cut: readJournalSqlLoomStopCut(state) }
     }
     case 'input-read':
       return { kind: 'input-read', result: readJournalSqlInput(scope, operation.operation) }

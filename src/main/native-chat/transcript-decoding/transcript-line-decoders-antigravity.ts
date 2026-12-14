@@ -1,6 +1,6 @@
 import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
 import { extractAntigravityUserRequest } from '../../../shared/agent-hook-listener/transcript-lines'
-import { stripAntigravityOrcaContextPrefix } from '../../../shared/agent-session/view/messages/antigravity-orca-context-prefix'
+import { stripAntigravityLoomContextPrefix } from '../../../shared/agent-session/view/messages/antigravity-loom-context-prefix'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
 import { timestampMs } from '../../ai-vault/parsing/session-record-time'
@@ -34,9 +34,9 @@ export function decodeAntigravityTranscriptRecord(
     (type === 'USER_INPUT' || type === 'REQUEST')
   ) {
     const raw = extractAntigravityUserRequest(content)
-    // Retain raw text when only Orca context exists so at-rest reconciliation keeps turn alignment;
+    // Retain raw text when only Loom context exists so at-rest reconciliation keeps turn alignment;
     // display projection hides pure-context imported user items.
-    const text = raw ? stripAntigravityOrcaContextPrefix(raw) || raw : ''
+    const text = raw ? stripAntigravityLoomContextPrefix(raw) || raw : ''
     return text
       ? {
           recordId,

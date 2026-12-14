@@ -30,7 +30,7 @@ describe('materializeServeSimRuntime', () => {
   }
 
   it('keys materialized copies by version and architecture so same-version arch swaps do not reuse wrong-arch binaries', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-serve-sim-mat-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loom-serve-sim-mat-'))
     const targetRootDir = join(rootDir, 'serve-sim-runtime')
     const bundleDir = join(rootDir, 'bundle')
     const bundledPackageDir = createBundledServeSim(bundleDir, 'x64-slice')

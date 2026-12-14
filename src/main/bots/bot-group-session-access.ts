@@ -1,11 +1,11 @@
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { InvalidArgumentError } from '../runtime/rpc/core'
 import { runtimeBotGroups } from './bot-group-runtime'
 
 /** True for every non-group session, and for a group member session while it is still a member. */
 export function botGroupSessionMembershipCurrent(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   sessionId: string
 ): boolean {
   return (
@@ -15,7 +15,7 @@ export function botGroupSessionMembershipCurrent(
 }
 
 /** Any caller, a person or an agent, may operate a group member session while it is still a member. */
-export function assertBotGroupSessionAccess(runtime: OrcaRuntimeService, sessionId: string): void {
+export function assertBotGroupSessionAccess(runtime: LoomRuntimeService, sessionId: string): void {
   if (!botGroupSessionMembershipCurrent(runtime, sessionId)) {
     throw new Error('This bot is no longer a member of the group.')
   }

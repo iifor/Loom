@@ -25,7 +25,7 @@ import type { WorkspaceTabOwnerCatalog } from '../../../../../shared/workspace-s
 import type { WorkspaceRuntimeOwnerProjection } from '../ownership/workspace-runtime-host-ownership'
 import type { DesktopRelayApi } from './desktop-relay-writes'
 import type { WindowViewRecord } from '../../../../../shared/workspace-layout/persistence/window-view-record'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { entriesWithMainOwnedView, patchWithMainOwnedView } from './main-owned-session-saves'
 import type { TeammateViewFocusState } from './workspace-session-view-routing'
 
@@ -127,14 +127,14 @@ export function patchHostSlice(
 ): Promise<CarriedRelayStatus | void> {
   if (!acknowledged || !api.patchEntries) {
     const target = hostId === LOCAL_EXECUTION_HOST_ID ? undefined : hostId
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+    if (LOOM_LAYOUT_OWNER_IS_MAIN) {
       const whole = patchWithMainOwnedView(hostId, slice)
       return api.patch(whole.patch, target, whole.view)
     }
     return api.patch(slice, target)
   }
   const diff = acknowledged.diff(hostId, slice)
-  const { patch, view } = ORCA_LAYOUT_OWNER_IS_MAIN
+  const { patch, view } = LOOM_LAYOUT_OWNER_IS_MAIN
     ? entriesWithMainOwnedView(hostId, slice, diff.patch)
     : { patch: diff.patch, view: undefined }
   return sendHostEntries(api.patchEntries, { ...diff, patch }, hostId, acknowledged, relays, view)
@@ -154,7 +154,7 @@ export function sendHostEntries(
   const target = hostId === LOCAL_EXECUTION_HOST_ID ? undefined : hostId
   // Sent even when empty: main's unchanged-save handling still has to see this partition's save.
   return (
-    ORCA_LAYOUT_OWNER_IS_MAIN
+    LOOM_LAYOUT_OWNER_IS_MAIN
       ? patchEntries(patch, target, relays, view)
       : patchEntries(patch, target, relays)
   ).then(

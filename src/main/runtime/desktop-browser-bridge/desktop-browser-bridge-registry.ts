@@ -1,4 +1,4 @@
-/** orcad forwards through its newest desktop attachment; older ones resume only after it detaches. */
+/** loomd forwards through its newest desktop attachment; older ones resume only after it detaches. */
 import { randomUUID } from 'node:crypto'
 import { BrowserError } from '../../browser/browser-error'
 import {
@@ -17,8 +17,8 @@ import type {
   DesktopBrowserBridgeFileReadParams
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-file-transfer-protocol'
 import { readLocalFileRange } from '../../filesystem/local-file-io/local-file-range-read'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { LOOMD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loomd-managed-launch-env'
+import { LOOMD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loomd-server-launch-env'
 import { DesktopBrowserBridgeHostDownloads } from './desktop-browser-bridge-host-downloads'
 
 // Stay below the subscription's 32-unacknowledged-request bound or completed results could strand.
@@ -173,7 +173,7 @@ export class DesktopBrowserBridgeRegistry {
           requestId,
           method: request.method,
           params: request.params,
-          // Leave transit margin for desktop refusal before orcad's deadline.
+          // Leave transit margin for desktop refusal before loomd's deadline.
           timeoutMs: Math.max(
             MIN_DESKTOP_DEADLINE_MS,
             options.timeoutMs - DESKTOP_DEADLINE_MARGIN_MS
@@ -273,7 +273,7 @@ export class DesktopBrowserBridgeRegistry {
         pending.reject(
           new BrowserError(
             DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
-            'The Orca desktop stopped sharing its browser before it answered.'
+            'The Loom desktop stopped sharing its browser before it answered.'
           )
         )
       }
@@ -305,7 +305,7 @@ let hostEnabled = false
 export function isManagedDesktopBrowserBridgeHostEnv(
   env: NodeJS.ProcessEnv = process.env
 ): boolean {
-  return Boolean(env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]) && env[ORCAD_WSL_HOST_ENV] !== '1'
+  return Boolean(env[LOOMD_MANAGED_ACTIVATION_ROOT_ENV]) && env[LOOMD_WSL_HOST_ENV] !== '1'
 }
 
 export function setDesktopBrowserBridgeHostEnabled(enabled: boolean): void {

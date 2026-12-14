@@ -1,4 +1,4 @@
-// An admin's removal on disk must stop authentication within a second, not at orcad's next save.
+// An admin's removal on disk must stop authentication within a second, not at loomd's next save.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTreeSync } from '../../../../../shared/file-write/windows-transient-lock-removal'
 import * as secureFile from '../../../../../shared/secure-storage/secure-file'
 import { DeviceRegistry } from './device-registry'
-import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
+import { DEVICE_REGISTRY_FILENAME } from './pairing-files'
 
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-registry-auth-'))
+  dir = mkdtempSync(join(tmpdir(), 'loom-device-registry-auth-'))
   vi.useFakeTimers({ toFake: ['performance'] })
 })
 

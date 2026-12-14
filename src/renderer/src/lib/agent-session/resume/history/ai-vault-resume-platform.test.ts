@@ -46,6 +46,9 @@ function stateWithShell(
     worktreesByRepo: {},
     settings: {
       terminalWindowsShell,
+      localWindowsRuntimeDefault: options?.terminalWindowsWslDistro
+        ? { kind: 'wsl', distro: options.terminalWindowsWslDistro }
+        : undefined,
       terminalWindowsWslDistro: options?.terminalWindowsWslDistro ?? null
     }
   } as unknown as AiVaultResumePlatformState

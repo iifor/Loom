@@ -110,7 +110,7 @@ export class PluginPanelBridge {
     const events = this.subscriptions.get(panelId) ?? new Set<PluginEventName>()
     events.add(event)
     this.subscriptions.set(panelId, events)
-    // Why: a panel that subscribes after the last change (or before Orca focused a workspace)
+    // Why: a panel that subscribes after the last change (or before Loom focused a workspace)
     // would otherwise show nothing until the next one.
     if (event === 'workspace.changed') {
       const owed = this.replays.get(panelId) ?? new Set<PluginEventName>()
@@ -188,14 +188,14 @@ export class PluginPanelBridge {
     return json.data
   }
 
-  /** `orca.panels.post`: dropped (and logged) past the plugin's size and rate budget. */
+  /** `loom.panels.post`: dropped (and logged) past the plugin's size and rate budget. */
   onWorkerPost(pluginKey: string, post: PluginWorkerPanelPost): void {
     const budget = this.postBudget(pluginKey)
     const bytes = structuredCloneMessageBytes(post.payload ?? null, PLUGIN_PANEL_POST_MAX_BYTES)
     const refusal = budget.admit(this.deps.now?.() ?? Date.now(), bytes)
     if (refusal) {
       this.deps.log(pluginKey)(
-        `orca.panels.post("${post.event}") dropped: ${refusal === 'oversized' ? 'payload over 256 KiB' : 'too many posts'}`
+        `loom.panels.post("${post.event}") dropped: ${refusal === 'oversized' ? 'payload over 256 KiB' : 'too many posts'}`
       )
       return
     }

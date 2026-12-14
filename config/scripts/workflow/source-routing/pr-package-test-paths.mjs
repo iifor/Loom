@@ -54,9 +54,9 @@ const SHARED_PACKAGE_PREFIXES = [
   'config/scripts/native-build/macos/build-',
   'config/scripts/desktop-distribution/macos/',
   'config/scripts/native-build/composition/build-',
-  'config/scripts/orcad-distribution/prebuilds/build-',
-  'config/scripts/orcad-distribution/template/build-',
-  'config/scripts/orcad-distribution/server-bundle/build-',
+  'config/scripts/loomd-distribution/prebuilds/build-',
+  'config/scripts/loomd-distribution/template/build-',
+  'config/scripts/loomd-distribution/server-bundle/build-',
   'config/scripts/plugin-build/declarative-runtime/build-',
   'config/scripts/terminal-dependencies/serialize-addon/build-',
   'config/scripts/build-identity/build-',
@@ -69,7 +69,7 @@ const SHARED_PACKAGE_PREFIXES = [
   'config/scripts/electron-installation/platform-layout/install-electron-package-binary',
   'config/scripts/verify-packaged',
   'config/scripts/desktop-distribution/runtime-verification/verify-packaged',
-  'config/scripts/orcad-distribution/template/verify-packaged',
+  'config/scripts/loomd-distribution/template/verify-packaged',
   'config/scripts/verify-skills-cli-runtime',
   'config/scripts/runtime-verification/skills-cli/verify-skills-cli-runtime',
   'config/scripts/run-electron-vite',
@@ -84,14 +84,14 @@ const SHARED_PACKAGE_PREFIXES = [
   'resources/skills/',
   // The packaged CLI ships tsc output beside node_modules, so any CLI module's imports can break it (#48778).
   'src/cli/',
-  // The MCP SDK is a bundled devDependency here: `orca mcp connect`'s bridge and the shared server
+  // The MCP SDK is a bundled devDependency here: `loom mcp connect`'s bridge and the shared server
   // processes import it, and only the packaged app checks what that pulls in (#48770 shipped ajv).
   'src/main/mcp-servers/',
   // Packaged CLI launch and Electron entry/native loading.
   'src/main/cli/',
   'src/main/index.ts',
   'src/main/node-runtime/',
-  'src/main/orcad/native-runtime/',
+  'src/main/loomd/native-runtime/',
   'src/main/startup/cli-launch/',
   'src/main/startup/configure-process.ts',
   'src/main/startup/main-process-preflight',
@@ -101,7 +101,7 @@ const SHARED_PACKAGE_PREFIXES = [
   'src/preload/',
   'src/shared/cli/',
   'src/shared/desktop-distribution/',
-  'src/shared/remote-runtime/orcad-distribution/',
+  'src/shared/remote-runtime/loomd-distribution/',
   'src/wsl-guest/',
   ...NATIVE_RUNTIME_PREFIXES
 ]
@@ -140,9 +140,9 @@ export const LINUX_PACKAGE_PREFIXES = [
   // The Linux package job also exercises AppImage launch, daemon teardown, and watchdog startup.
   'src/main/daemon/',
   'src/main/hang-watchdog/',
-  'src/main/orcad/orcad-local-serve-selection-entry.ts',
-  'src/main/orcad/runtime-launch/',
-  'src/main/orcad/serve-startup/',
+  'src/main/loomd/loomd-local-serve-selection-entry.ts',
+  'src/main/loomd/runtime-launch/',
+  'src/main/loomd/serve-startup/',
   'src/main/providers/local-pty/',
   'src/main/pty/',
   'src/main/startup/linux-display/',
@@ -208,7 +208,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/daemon/provider-relay/testing/provider-relay-windows-exit.win32.test.ts',
   'src/main/git/worktrees/removal/worktree-removal-real-git.test.ts',
   'src/main/cli/wsl/wsl-cli-powershell-boundary.test.ts',
-  'src/main/orca-profiles/profile-index-store.test.ts',
+  'src/main/loom-profiles/profile-index-store.test.ts',
   'src/shared/secure-storage/secure-path-windows-acl.win32.test.ts',
   'src/main/runtime/terminal/input/windows-antigravity-prompt-file.win32.test.ts',
   'src/main/runtime/rpc/server/pairing/unreadable-secret-store-preservation.win32.test.ts',
@@ -270,7 +270,7 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   'src/main/external-editors/external-editor-launch',
   'src/main/managed-server/install/remote-install-lock-',
   'src/main/managed-server/install/remote-windows-script-file',
-  'src/main/orca-profiles/',
+  'src/main/loom-profiles/',
   'src/main/persistence/profile-state/',
   'src/main/runtime/files/watch/windows-file-watch',
   'src/main/runtime/rpc/server/pairing/',
@@ -280,7 +280,7 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   'src/shared/agent-session/lifecycle/launch/agent-session-setup-commands',
   'src/shared/file-watch/windows-',
   'src/shared/file-write/windows-',
-  'src/shared/orca-profiles/',
+  'src/shared/loom-profiles/',
   'src/shared/secure-storage/'
 ]
 

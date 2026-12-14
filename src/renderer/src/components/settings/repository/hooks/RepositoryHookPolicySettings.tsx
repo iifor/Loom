@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LoomHooks,
   SetupAgentStartupPolicy,
   SetupRunPolicy
-} from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../../shared/workspace-setup/loom-yaml-hook-types'
 import { Trans } from 'react-i18next'
 import { i18n, translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -76,7 +76,7 @@ function getCommandSourcePolicyOptions(
   return [
     {
       policy: 'shared-only',
-      label: t('auto.components.settings.RepositoryHooksSection.d88b6ff88f', 'orca.yaml only'),
+      label: t('auto.components.settings.RepositoryHooksSection.d88b6ff88f', 'loom.yaml only'),
       description: t(
         'auto.components.settings.RepositoryHooksSection.29397e8bbc',
         'Run only committed repo commands; ignore local commands.'
@@ -87,7 +87,7 @@ function getCommandSourcePolicyOptions(
       label: t('auto.components.settings.RepositoryHooksSection.83dc78202a', 'Local only'),
       description: t(
         'auto.components.settings.RepositoryHooksSection.0e8b2a520d',
-        'Ignore orca.yaml; run only your local commands.'
+        'Ignore loom.yaml; run only your local commands.'
       )
     },
     {
@@ -95,7 +95,7 @@ function getCommandSourcePolicyOptions(
       label: t('auto.components.settings.RepositoryHooksSection.8d6c56bff8', 'Run both'),
       description: t(
         'auto.components.settings.RepositoryHooksSection.8561b0665f',
-        'orca.yaml first, then your local commands.'
+        'loom.yaml first, then your local commands.'
       )
     }
   ]
@@ -166,7 +166,7 @@ export function RepositorySetupAgentStartupSetting({
 
 function getCommandSourceLabel(policy: HookCommandSourcePolicy, t: Translate = translate): string {
   if (policy === 'shared-only') {
-    return t('auto.components.settings.RepositoryHooksSection.d88b6ff88f', 'orca.yaml only')
+    return t('auto.components.settings.RepositoryHooksSection.d88b6ff88f', 'loom.yaml only')
   }
   if (policy === 'local-only') {
     return t('auto.components.settings.RepositoryHooksSection.83dc78202a', 'Local only')
@@ -192,7 +192,7 @@ export function RepositoryHookCommandSourceSetting({
   setupOnly?: boolean
   yamlPresentation?: HookYamlPresentation
   yamlState: string
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LoomHooks | null
   copiedTemplate: boolean
   isAdvancedOpen: boolean
   onSelectPolicy: (policy: HookCommandSourcePolicy) => void
@@ -206,12 +206,12 @@ export function RepositoryHookCommandSourceSetting({
       title: t('auto.components.settings.RepositoryHooksSection.c9bc1bfd8f', 'Advanced'),
       description: t(
         'auto.components.settings.RepositoryHooksSection.610d90fdbd',
-        'Command source and orca.yaml details.'
+        'Command source and loom.yaml details.'
       ),
       keywords: [
         t('auto.components.settings.RepositoryHooksSection.c5a55a2d2e', 'advanced'),
         t('auto.components.settings.RepositoryHooksSection.4611b78617', 'command source'),
-        t('auto.components.settings.RepositoryHooksSection.39da2ae12f', 'orca.yaml'),
+        t('auto.components.settings.RepositoryHooksSection.39da2ae12f', 'loom.yaml'),
         t('auto.components.settings.RepositoryHooksSection.d2b3016c20', 'shared'),
         t('auto.components.settings.RepositoryHooksSection.2d03a514db', 'local'),
         t('auto.components.settings.RepositoryHooksSection.0518758f38', 'both'),
@@ -248,7 +248,7 @@ export function RepositoryHookCommandSourceSetting({
             <span className="text-xs font-normal text-muted-foreground">
               {t(
                 'auto.components.settings.RepositoryHooksSection.bbbd6e0bc4',
-                'Command source & orca.yaml'
+                'Command source & loom.yaml'
               )}
             </span>
           </span>
@@ -268,7 +268,7 @@ export function RepositoryHookCommandSourceSetting({
                 i18n={i18n}
                 defaults={t(
                   'auto.components.settings.RepositoryHooksSection.commandSourceDescription',
-                  'When both <yaml>orca.yaml</yaml> and local commands exist, choose which run.'
+                  'When both <yaml>loom.yaml</yaml> and local commands exist, choose which run.'
                 )}
                 components={{ yaml: <code className="rounded bg-muted px-1 py-0.5" /> }}
               />

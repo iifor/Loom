@@ -90,7 +90,7 @@ export async function captureOpenEditor(
     return refuse(
       requestId,
       'editor_flush_failed',
-      'The open editor did not hand over its latest edits, so Orca did not reload it for the shot. Save or wait, then shoot again.'
+      'The open editor did not hand over its latest edits, so Loom did not reload it for the shot. Save or wait, then shoot again.'
     )
   }
   const wantDark = capture.colorScheme === undefined ? null : capture.colorScheme === 'dark'
@@ -127,7 +127,7 @@ export async function captureOpenEditor(
       message:
         frame === 'error'
           ? 'The editor could not be loaded.'
-          : 'The editor stopped responding to Orca.'
+          : 'The editor stopped responding to Loom.'
     }
   }
   const subscription = load.met
@@ -159,7 +159,7 @@ export async function captureOpenEditor(
         ? 'The editor did not load its document in time.'
         : subscription.met
           ? null
-          : `The editor never asked for its document (orca.document.get or onDidChange) within ${PLUGIN_EDITOR_SUBSCRIBE_TIMEOUT_MS / 1000}s.`,
+          : `The editor never asked for its document (loom.document.get or onDidChange) within ${PLUGIN_EDITOR_SUBSCRIBE_TIMEOUT_MS / 1000}s.`,
       colorScheme: dark ? 'dark' : 'light',
       themeApplied: wantDark !== null && dark === wantDark,
       settled: load.met,

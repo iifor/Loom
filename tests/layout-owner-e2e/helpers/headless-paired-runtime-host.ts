@@ -7,7 +7,7 @@ import path from 'node:path'
 import { _electron as electron, type ElectronApplication } from '@stablyai/playwright-test'
 import { RuntimeClient } from '../../../src/cli/runtime/client'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
-import { getOrcaElectronLaunchArgs } from './electron-launch-args'
+import { getLoomElectronLaunchArgs } from './electron-launch-args'
 import { expectServerTookLayoutOwner } from './layout-owner-build'
 import {
   cleanupE2EDaemons,
@@ -47,7 +47,7 @@ const PROFILE_REMOVAL: RmOptions = { recursive: true, force: true, maxRetries: 5
 
 /** CI diagnostics: the profile's logs outlive its deletion when this names a directory. */
 function preserveProfileLogs(userDataDir: string): void {
-  const target = process.env.ORCA_E2E_PRESERVE_PROFILE_LOGS_DIR
+  const target = process.env.LOOM_E2E_PRESERVE_PROFILE_LOGS_DIR
   const logs = path.join(userDataDir, 'logs')
   if (target && existsSync(logs)) {
     cpSync(logs, path.join(target, path.basename(userDataDir)), { recursive: true })
@@ -70,7 +70,7 @@ async function cleanupHeadlessHostResources(cleanups: HeadlessHostCleanup[]): Pr
 
 // Stderr and exit only: stdout carries the pairing offer. A serve host that dies mid-spec is otherwise silent.
 function forwardServeProcessLogs(app: ElectronApplication): void {
-  if (process.env.ORCA_E2E_FORWARD_APP_LOGS !== '1') {
+  if (process.env.LOOM_E2E_FORWARD_APP_LOGS !== '1') {
     return
   }
   const child = app.process()
@@ -106,8 +106,6 @@ export async function launchHeadlessPairedRuntimeHost(
     executablePath?: string
     /** Host-only env seams (e.g. a forced-unavailable snapshot) the paired client must not inherit. */
     extraEnv?: Record<string, string>
-    // Mobile scope creates the host’s only offer; desktop plus direct-phone pairing is unsupported.
-    pairingScope?: 'runtime' | 'mobile'
     /** Bind a stable loopback port so `restartServeProcess` can reclaim it. */
     pinnedServePort?: boolean
     userDataParent?: string
@@ -116,17 +114,17 @@ export async function launchHeadlessPairedRuntimeHost(
   } = {}
 ): Promise<HeadlessPairedRuntimeHost> {
   const userDataDir = mkdtempSync(
-    path.join(options.userDataParent ?? os.tmpdir(), 'orca-e2e-headless-paired-')
+    path.join(options.userDataParent ?? os.tmpdir(), 'loom-e2e-headless-paired-')
   )
   const servePort = options.pinnedServePort === true ? await reserveFreeLoopbackPort() : 0
   let agentBrowserSocketDir: string | null = null
   let app: ElectronApplication | undefined
   try {
     agentBrowserSocketDir = options.agentBrowserSocketParent
-      ? mkdtempSync(path.join(options.agentBrowserSocketParent, 'orca-ab-'))
+      ? mkdtempSync(path.join(options.agentBrowserSocketParent, 'loom-ab-'))
       : null
     writeFileSync(
-      path.join(userDataDir, 'orca-data.json'),
+      path.join(userDataDir, 'loom-data.json'),
       `${JSON.stringify(getE2ECompletedOnboardingProfile(), null, 2)}\n`
     )
     const { ELECTRON_RUN_AS_NODE: _unused, ...cleanEnv } = process.env
@@ -135,9 +133,9 @@ export async function launchHeadlessPairedRuntimeHost(
       inheritedEnv: cleanEnv,
       launchEnv: {
         NODE_ENV: 'development',
-        ORCA_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
-        ORCA_E2E_HEADLESS: '1',
-        ...(options.withoutBrowser ? { ORCA_E2E_HEADLESS_SERVE_WITHOUT_BROWSER: '1' } : {})
+        LOOM_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
+        LOOM_E2E_HEADLESS: '1',
+        ...(options.withoutBrowser ? { LOOM_E2E_HEADLESS_SERVE_WITHOUT_BROWSER: '1' } : {})
       },
       extraEnv: options.extraEnv ?? {},
       userDataDir
@@ -151,14 +149,13 @@ export async function launchHeadlessPairedRuntimeHost(
         .launch({
           ...(options.executablePath ? { executablePath: options.executablePath } : {}),
           args: [
-            ...(options.executablePath ? [] : getOrcaElectronLaunchArgs(mainPath, false)),
+            ...(options.executablePath ? [] : getLoomElectronLaunchArgs(mainPath, false)),
             '--serve',
             '--serve-json',
             '--serve-port',
             String(servePort),
             '--serve-pairing-address',
-            '127.0.0.1',
-            ...(options.pairingScope === 'mobile' ? ['--serve-mobile-pairing'] : [])
+            '127.0.0.1'
           ],
           env: isolation.env
         })
@@ -187,7 +184,7 @@ export async function launchHeadlessPairedRuntimeHost(
       offer,
       userDataDir,
       env: isolation.env,
-      electronArgs: options.executablePath ? [] : getOrcaElectronLaunchArgs(mainPath, false),
+      electronArgs: options.executablePath ? [] : getLoomElectronLaunchArgs(mainPath, false),
       restartServeProcess: async (restartOptions = {}) => {
         if (options.pinnedServePort !== true) {
           throw new Error(

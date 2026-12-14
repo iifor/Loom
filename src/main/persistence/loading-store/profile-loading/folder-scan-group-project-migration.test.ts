@@ -42,8 +42,8 @@ function buildBaseState(
 
 describe('folder-scan ProjectGroup migration to Multi-Repo Project', () => {
   it('auto-migrates hook-free folder-scan groups, preserves manual groups, and skips groups with custom hooks', () => {
-    const cleanRoot = makeTempDir('orca-mig-clean-')
-    const yamlHookRoot = makeTempDir('orca-mig-yaml-')
+    const cleanRoot = makeTempDir('loom-mig-clean-')
+    const yamlHookRoot = makeTempDir('loom-mig-yaml-')
     const hookedGroup = {
       id: 'grp-yaml-hook',
       name: 'Legacy Hooked',
@@ -59,7 +59,7 @@ describe('folder-scan ProjectGroup migration to Multi-Repo Project', () => {
 
     const state = buildBaseState({
       ui: {
-        trustedOrcaHooks: {
+        trustedLoomHooks: {
           [projectGroupHookTrustKey(hookedGroup)]: {
             setup: { contentHash: 'abc123', approvedAt: 1 }
           }

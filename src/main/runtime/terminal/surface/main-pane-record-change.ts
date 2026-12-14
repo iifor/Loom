@@ -1,6 +1,6 @@
 // A terminal record's update re-composes main's panes that bind it when what they read of it changed.
 
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { startedMainTerminalSurfaces, type SurfacesOwner } from './main-terminal-surfaces'
 
 /** What main's composed panes read from a terminal record (terminalHoldsPane and liveness). */
@@ -14,7 +14,7 @@ export type MainPaneRecordFacts = {
 export function mainPaneRecordFacts(
   record: MainPaneRecordFacts | undefined
 ): MainPaneRecordFacts | undefined {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return undefined
   }
   return (
@@ -32,7 +32,7 @@ export function noteMainPaneRecordChange(
   prior: MainPaneRecordFacts | undefined,
   next: MainPaneRecordFacts & { ptyId: string }
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   if (

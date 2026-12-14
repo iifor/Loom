@@ -6,7 +6,7 @@ import { StringDecoder } from 'node:string_decoder'
 import type { Bot } from '../../shared/bot-types'
 import { botOfHomeWorkspace } from '../../shared/bots/bot-homes'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { botTurns, runtimeBotAutomationSessions } from './bot-automation-sessions'
 import { systemBackgroundRunPower } from './bot-background-run-power'
@@ -106,7 +106,7 @@ async function memoryFiles(folder: string): Promise<TidyUpMemoryFile[]> {
   return files
 }
 
-export function runtimeTidyUpRunner(runtime: OrcaRuntimeService): BotTidyUpRunner {
+export function runtimeTidyUpRunner(runtime: LoomRuntimeService): BotTidyUpRunner {
   const existing = runners.get(runtime)
   if (existing) {
     return existing

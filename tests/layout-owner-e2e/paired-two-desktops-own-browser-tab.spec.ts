@@ -1,17 +1,17 @@
 /**
- * Two switch-on desktops, A and B, paired to one switch-on `orca serve` that draws the workspace
+ * Two switch-on desktops, A and B, paired to one switch-on `loom serve` that draws the workspace
  * from its layout frames. A browser tab whose page runs in A's own webview is recorded by the
  * server as A's (L315): A keeps drawing it through later frames and through a serve restart (A's
  * reconnect), and B never draws it. A page A adds to it is recorded there too, and A closing it
  * closes it there, so no later frame draws it back. Unpairing A removing the record is a unit test
  * (`client-hosted-browser-tab-records.test.ts`): this headless host has no unpair command.
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   pnpm exec playwright test tests/layout-owner-e2e/paired-two-desktops-own-browser-tab.spec.ts \
  *     --config tests/layout-owner-playwright.config.ts --project electron-headless --workers=1
  */
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -63,7 +63,7 @@ function nextFrame(host: HeadlessPairedRuntimeHost, worktreeId: string, title: s
 }
 
 test.describe('a desktop-only browser tab on a server two desktops share', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('survives frames and a serve restart on its desktop, the other desktop never draws it, and its close and pages reach the server', async ({
     testRepoPath

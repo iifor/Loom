@@ -1,5 +1,5 @@
 /**
- * Switch-on paired desktop + windowless `orca serve` (ORCA_LAYOUT_OWNER=main, ORCA_SERVER_LAYOUT_OWNER=main):
+ * Switch-on paired desktop + windowless `loom serve` (LOOM_LAYOUT_OWNER=main, LOOM_SERVER_LAYOUT_OWNER=main):
  * 1) Server closes a tab while desktop has it focused, split (one pane and whole tab), or mid-start.
  * 2) Server closes and then recreates a tab with the exact same id (live and across disconnect).
  */
@@ -8,7 +8,7 @@ import { rmSync } from 'node:fs'
 import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
 import { toWebTerminalSurfaceTabId } from '../../src/shared/workspace-layout/terminal-surface-id'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import {
   createHostCliTerminal,
@@ -74,7 +74,7 @@ async function readTabState(page: Page, worktreeId: string, webTabId: string) {
 }
 
 test.describe('paired desktop handles server tab close and same-id recreate on layout frames', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('server closes a split pane, a focused tab, the last focused tab, and a mid-start tab', async ({
     testRepoPath

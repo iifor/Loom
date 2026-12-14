@@ -13,7 +13,7 @@ import {
   TERMINAL_HANDLE,
   WORKTREE_ID
 } from '../../orchestration/mailbox/terminal-pointer/orchestration-mailbox-notification-test-harness'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 
 vi.mock('electron', () => ({
   app: { getPath: vi.fn(() => tmpdir()), isPackaged: false },
@@ -73,7 +73,7 @@ function seedReadyWorker(
 }
 
 async function replacePaneWithNewProcess(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   nextPtyId: string,
   nextIncarnationId: string
 ): Promise<void> {

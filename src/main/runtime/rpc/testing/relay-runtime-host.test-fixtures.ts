@@ -32,9 +32,9 @@ import type { RelayRevokeOutboxItem } from '../../mobile-cloud-relay/pairing/rel
 import { deriveRelayHostId } from '../../mobile-cloud-relay/director/relay-http-client'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { PAIRING_METHODS } from '../methods/pairing/pairing'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { CloudRelayTransport } from '../transports/relay-transport'
-import { OrcaRuntimeRpcServer } from '../server/runtime-rpc'
+import { LoomRuntimeRpcServer } from '../server/runtime-rpc'
 import { burst, ticks } from './one-link-burst-streams.test-fixtures'
 import { startRelayProtocolCellStandIn } from './relay-protocol-cell-stand-in'
 import { controlLinkOptions } from '../../../ipc/runtime-environments/connections/runtime-environment-relay-link'
@@ -56,14 +56,14 @@ export async function startHostOverRelay(
     resolveRelay?: Parameters<typeof relayRuntimeChannelOpener>[1]['resolveRelay']
     /** The Relay device a dial lands on; the desktop's pairing unless a test names another. */
     relayDeviceId?: () => string
-    runtime?: OrcaRuntimeService
-    methods?: ConstructorParameters<typeof OrcaRuntimeRpcServer>[0]['methods']
+    runtime?: LoomRuntimeService
+    methods?: ConstructorParameters<typeof LoomRuntimeRpcServer>[0]['methods']
   } = {}
 ) {
-  vi.stubEnv('ORCA_TEST_RUNTIME_RELAY_PAIRING', '1')
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-link-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: options.runtime ?? new OrcaRuntimeService(),
+  vi.stubEnv('LOOM_TEST_RUNTIME_RELAY_PAIRING', '1')
+  const userDataPath = mkdtempSync(join(tmpdir(), 'loom-relay-link-'))
+  const server = new LoomRuntimeRpcServer({
+    runtime: options.runtime ?? new LoomRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,
@@ -115,7 +115,7 @@ export async function startHostOverRelay(
     hostOffline: false,
     dialedAt: []
   }
-  server.setMobileRelayPairingProvider({
+  server.setRelayPairingProvider({
     createPairingRelay: () => Promise.reject(new Error('not in this test')),
     onDeviceRevokeQueued: (item) => void revokesQueued.push(item),
     provisionRelay: async (_context, params) => {
@@ -291,5 +291,5 @@ function withoutDirectorIf(strip: boolean, endpoint: string): string {
     return endpoint
   }
   const { directorUrl: _directorUrl, ...rest } = reach
-  return `orca-relay:${btoa(JSON.stringify(rest))}`
+  return `loom-relay:${btoa(JSON.stringify(rest))}`
 }

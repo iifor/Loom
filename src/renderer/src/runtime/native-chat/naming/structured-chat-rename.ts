@@ -19,7 +19,7 @@ import {
   legacyStructuredChatRenameOwner,
   executionHostIdForStructuredTarget
 } from '../session-ownership/structured-agent-session-owner'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { sendTabChangeToLayoutOwner } from '@/store/terminals/tabs/presentation/tab-change-through-layout-owner'
 import {
   captureStructuredChatRename,
@@ -193,7 +193,7 @@ function tellRenameOutcome(
     toast.error(translate('components.tab.bar.chatRename.failed', "Couldn't rename this chat"), {
       description: translate(
         'components.tab.bar.chatRename.hostUnreachable',
-        "Orca couldn't confirm this chat's host can save names. Try again once it's connected."
+        "Loom couldn't confirm this chat's host can save names. Try again once it's connected."
       )
     })
   } else if (outcome === 'rename-unsupported' && owner) {
@@ -210,7 +210,7 @@ function tellRenameOutcome(
         {
           description: translate(
             'components.tab.bar.chatRename.windowOnlyUnavailable',
-            "Saving chat names isn't available on this host or the Orca versions are incompatible, so other windows and devices keep the old name."
+            "Saving chat names isn't available on this host or the Loom versions are incompatible, so other windows and devices keep the old name."
           )
         }
       )
@@ -220,7 +220,7 @@ function tellRenameOutcome(
 
 /**
  * Uploads a tab rename this window saved before names lived on the host. The host takes it only
- * while the chat still has Orca's own name, so a later rename from any window wins; either way the
+ * while the chat still has Loom's own name, so a later rename from any window wins; either way the
  * host's name is the chat's name from then on and the tab stops carrying its own.
  */
 export async function uploadLegacyStructuredChatRename(
@@ -286,7 +286,7 @@ async function dropLegacyAlias(
       get().setTabCustomLabel(tab.id, null, { recordInteraction: false })
     }
   }
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     clear()
     return true
   }

@@ -6,8 +6,8 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { getDefaultWorkspaceSession } from '../../../../../shared/loom-profiles/constants'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   isLayoutSessionField,
   withoutLayoutSessionFields
@@ -36,7 +36,7 @@ import { buildWindowViewRecordFromCopy } from './window-view-record-from-copy'
 
 /** Whether this partition's saves go without layout fields: main-owned layouts, except a paired server's partition. */
 function mainOwnsLayoutOf(hostId: ExecutionHostId | undefined): boolean {
-  return ORCA_LAYOUT_OWNER_IS_MAIN && parseExecutionHostId(hostId ?? null)?.kind !== 'runtime'
+  return LOOM_LAYOUT_OWNER_IS_MAIN && parseExecutionHostId(hostId ?? null)?.kind !== 'runtime'
 }
 
 /**
@@ -62,7 +62,7 @@ function withSortedWorkspaces(record: WindowViewRecord | undefined): WindowViewR
 
 /** A remount starts from whole fields again. */
 export function forgetWindowLayoutCopies(): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   windowLayoutCopies.clear()
@@ -79,7 +79,7 @@ export function settleWindowLayoutCopies(
   slices: Readonly<Record<string, WorkspaceSessionPatch | undefined>>,
   hostIds: ReadonlySet<ExecutionHostId>
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   const fields = Object.keys(patch).filter((field) => isLayoutSessionField(field))
@@ -129,7 +129,7 @@ function windowCopyWith(
 export function withMainOwnedView<
   T extends { state: WorkspaceSessionState; hostId?: ExecutionHostId }
 >(snapshot: T): T & { view?: WindowViewRecord } {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return snapshot
   }
   if (!mainOwnsLayoutOf(snapshot.hostId)) {
@@ -149,7 +149,7 @@ export function patchWithMainOwnedView(
   hostId: ExecutionHostId,
   slice: WorkspaceSessionPatch
 ): { patch: WorkspaceSessionPatch; view?: WindowViewRecord } {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { patch: slice }
   }
   if (!mainOwnsLayoutOf(hostId)) {
@@ -180,7 +180,7 @@ export function entriesWithMainOwnedView(
   slice: WorkspaceSessionPatch,
   patch: WorkspaceSessionEntriesPatch
 ): { patch: WorkspaceSessionEntriesPatch; view?: WindowViewRecord } {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return { patch }
   }
   if (!mainOwnsLayoutOf(hostId)) {

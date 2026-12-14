@@ -13,7 +13,7 @@ import {
 const tempDirs: string[] = []
 
 function createTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-history-meta-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-history-meta-'))
   tempDirs.push(dir)
   return dir
 }

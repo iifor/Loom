@@ -1,6 +1,6 @@
 // A method answering a client's layout-changing request; with the switch on its reply waits for main's commit and names the frame that shows it.
 import type { ZodType } from 'zod'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { isAgentRpcCaller } from './callers/rpc-caller-identity'
 import { defineMethod, type RpcTypedMethod } from './core'
 
@@ -12,7 +12,7 @@ export function defineLayoutWriteMethod<
 >(
   spec: Omit<RpcTypedMethod<TName, TSchema, TResult>, 'answersLayoutWrite'>
 ): RpcTypedMethod<TName, TSchema, TResult> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return defineMethod(spec)
   }
   const { handler } = spec

@@ -4,8 +4,8 @@
 import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { expect, test } from './helpers/loom-app'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import { switchToWorktree, waitForSessionReady } from './helpers/store'
 import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 import { getTerminalContent } from './helpers/terminal-pane-identity'
@@ -50,7 +50,7 @@ if (process.argv[2] === '--version') {
   process.stdout.write('1.18.30\\n')
   process.exit(0)
 }
-const pane = process.env.ORCA_PANE_KEY
+const pane = process.env.LOOM_PANE_KEY
 const line = (value) => fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(value) + '\\n')
 line({ pane, cols: process.stdout.columns, rows: process.stdout.rows, argv: process.argv.slice(2) })
 process.stdout.on('resize', () => line({ pane, resize: [process.stdout.columns, process.stdout.rows] }))
@@ -70,7 +70,7 @@ function writeExitingAgent(dir: string, log: string): string {
   writeFileSync(
     agent,
     `#!/usr/bin/env node
-require('fs').appendFileSync(${JSON.stringify(log)}, JSON.stringify({ pane: process.env.ORCA_PANE_KEY, cols: 0, rows: 0, argv: [] }) + '\\n')
+require('fs').appendFileSync(${JSON.stringify(log)}, JSON.stringify({ pane: process.env.LOOM_PANE_KEY, cols: 0, rows: 0, argv: [] }) + '\\n')
 `
   )
   chmodSync(agent, 0o755)

@@ -17,7 +17,7 @@ import { agentSessionRefusalError } from '../../../../shared/agent-session/failu
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
 import { StructuredSessionWorkspaceScope } from './structured-session-workspace-scope'
 
-export abstract class OrcaRuntimeWithStructuredResumeFolderCheck extends StructuredSessionWorkspaceScope {
+export abstract class LoomRuntimeWithStructuredResumeFolderCheck extends StructuredSessionWorkspaceScope {
   /** Prepare Antigravity history before closing its terminal; create reuses it if unchanged. */
   async assertAntigravityAdoptionTranscript(
     worktreeSelector: string,

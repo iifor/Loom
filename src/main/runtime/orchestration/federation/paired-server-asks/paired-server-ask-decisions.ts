@@ -2,7 +2,7 @@
 // admits every ask waiting behind the server's prompt; Not now (or turning it off) declines them and
 // every later one without asking again. An older phone's "Allow once" delivers that one message and
 // leaves the switch as it was; its always counts as allow, deny as Not now.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
 import {
   admitPairedServerCard,
@@ -27,7 +27,7 @@ const allows = (decision: Exclude<PairedServerDecision, 'once'>): boolean =>
 
 /** The server's name as this computer's own catalog has it, for the decline its askers read. */
 export async function pairedServerName(
-  runtime: Pick<OrcaRuntimeService, 'resolveOrchestrationWorkerServer'>,
+  runtime: Pick<LoomRuntimeService, 'resolveOrchestrationWorkerServer'>,
   environmentId: string
 ): Promise<string> {
   const name = await runtime
@@ -40,7 +40,7 @@ export async function pairedServerName(
 /** Writes the choice and settles what waits behind it, in one write; `stillWaiting` refuses it when
  *  another answer settled the prompt first. */
 function applyAccess(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   route: PairedServerRoute,
   allowed: boolean,
   serverName: string,
@@ -80,7 +80,7 @@ function applyAccess(
 
 /** The server's switch in Settings › Bots; false when the pairing was removed first. */
 export async function setPairedServerAgentAccess(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   route: PairedServerRoute,
   allowed: boolean
 ): Promise<boolean> {
@@ -95,7 +95,7 @@ export async function setPairedServerAgentAccess(
 
 /** A person's answer to a server's prompt; false when another answer got there first. */
 export async function decidePairedServerAsk(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   messageId: string,
   decision: PairedServerDecision
 ): Promise<boolean> {

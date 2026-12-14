@@ -102,7 +102,7 @@ describe('Telegram connector offline E2E', () => {
 
   beforeEach(async () => {
     clearActiveTelegramPairings()
-    dir = await mkdtemp(join(tmpdir(), 'orca-tg-e2e-'))
+    dir = await mkdtemp(join(tmpdir(), 'loom-tg-e2e-'))
     fake = new FakeTelegramServer()
     seamListener = null
     seamStarts = []

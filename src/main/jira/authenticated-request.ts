@@ -12,7 +12,7 @@ import {
 } from '../../shared/network/fetch-response-body'
 
 // Electron's Chrome UA triggers Atlassian XSRF rejection on token-authenticated writes; no-check does not bypass it.
-const JIRA_API_USER_AGENT = 'Orca'
+const JIRA_API_USER_AGENT = 'Loom'
 
 export type JiraClientForSite = {
   site: JiraSite
@@ -55,7 +55,7 @@ function describeErrorCause(error: unknown): string | undefined {
 
 // Node fetch sends `Accept-Language: *`, which Jira Cloud can answer in any language for accounts without a saved locale.
 function withJiraAcceptLanguage(init: RequestInit, usesNodeFetch: boolean): RequestInit {
-  const language = process.env.ORCA_JIRA_ACCEPT_LANGUAGE?.trim() || (usesNodeFetch ? 'en' : '')
+  const language = process.env.LOOM_JIRA_ACCEPT_LANGUAGE?.trim() || (usesNodeFetch ? 'en' : '')
   const headers = new Headers(init.headers)
   if (!language || headers.has('Accept-Language')) {
     return init

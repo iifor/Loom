@@ -55,18 +55,18 @@ const requestSchema = lazyZodSchema(() =>
 )
 
 type StoreSenderLookups = {
-  isOrcaBrowserTab: (webContentsId: number) => boolean
+  isLoomBrowserTab: (webContentsId: number) => boolean
   profileIdForSession: (session: Electron.Session) => string | null
 }
 
 const defaultLookups: StoreSenderLookups = {
-  isOrcaBrowserTab: (webContentsId) =>
+  isLoomBrowserTab: (webContentsId) =>
     browserManager.getTabIdForWebContentsId(webContentsId) !== null,
   profileIdForSession: getBrowserExtensionProfileIdForSession
 }
 
 /**
- * The caller must be the top frame of an Orca browser tab, in a session that runs
+ * The caller must be the top frame of a Loom browser tab, in a session that runs
  * extensions, whose document is exactly https://chromewebstore.google.com.
  */
 export function resolveChromeWebStoreFrame(
@@ -81,7 +81,7 @@ export function resolveChromeWebStoreFrame(
     return null
   }
   const profileId = lookups.profileIdForSession(sender.session)
-  if (!profileId || !lookups.isOrcaBrowserTab(sender.id)) {
+  if (!profileId || !lookups.isLoomBrowserTab(sender.id)) {
     return null
   }
   return {
@@ -94,7 +94,7 @@ export function resolveChromeWebStoreFrame(
       frame.parent === null &&
       isChromeWebStoreUrl(frame.url) &&
       lookups.profileIdForSession(sender.session) === profileId &&
-      lookups.isOrcaBrowserTab(sender.id)
+      lookups.isLoomBrowserTab(sender.id)
   }
 }
 
@@ -144,7 +144,7 @@ async function dispatch(
       // Why: the store only asks to enable; turning extensions on or off stays in Settings.
       return enabled && isBrowserExtensionEnabledInProfile(frame.profileId, extensionId)
         ? {}
-        : { error: 'Turn extensions on or off in Orca Settings' }
+        : { error: 'Turn extensions on or off in Loom Settings' }
     }
   }
 }

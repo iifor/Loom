@@ -5,7 +5,6 @@ import nacl from 'tweetnacl'
 import { z } from 'zod'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SharedBotHosts } from './shared-bot-hosts'
-import { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { UNREADABLE_ANSWER } from '../../connector-cloud/connector-cloud-request'
 import { SharedBotHeldSends } from './shared-bot-held-sends'
 import { SharedBotHeldUploads } from './shared-bot-held-uploads'
@@ -84,7 +83,6 @@ function entry(overrides: Partial<SharedBotHostEntry> = {}): SharedBotHostEntry 
     deviceKey: { publicKeyB64: 'd', secretKeyB64: 'd' },
     sealKey: { publicKeyB64: 's', secretKeyB64: 's' },
     held: [],
-    phones: [],
     ...overrides
   }
 }
@@ -109,8 +107,7 @@ const offer = (inviteExpiresAt: number): NonNullable<SharedBotHostEntry['offer']
 function hosts(
   mine: () => MineShare[] | Promise<MineShare[]>,
   now: () => number,
-  hold: SharedBotsCloud['hold'] = async () => ({ ok: true, value: { status: 'held' } }),
-  phoneSharesChanged?: () => void
+  hold: SharedBotsCloud['hold'] = async () => ({ ok: true, value: { status: 'held' } })
 ) {
   const holds: [string, ConnectorShareHoldRequest][] = []
   const dir = mkdtempSync(join(tmpdir(), 'shared-bot-hosts-'))
@@ -163,7 +160,6 @@ function hosts(
     // As the desktop's publish does (ipc/shared-bot-hosts.ts).
     publish: (state) => {
       published.push(state.hosts.map((view) => view.shareId))
-      service.phones.noteListed(phoneSharesChanged)
     },
     now
   })
@@ -183,37 +179,6 @@ describe('shared agent pairing', () => {
     await service.refresh()
     service.stop()
     expect(published.at(-1)).toEqual(['share-2'])
-  })
-
-  it('tells its phone through botsChanged of a share it reached, with no bots of its own', async () => {
-    const runtime = new OrcaRuntimeService()
-    expect(runtime.bots.list()).toEqual([])
-    const events: unknown[] = []
-    runtime.onClientEvent((event) => void (event.type === 'botsChanged' && events.push(event)))
-    const primitives = NODE_PAIRED_E2EE_PRIMITIVES
-    const hostKey = primitives.publicKeyToBase64(primitives.generateKeyPair().publicKey)
-    let current = share({ state: 'ready', hostKey })
-    const { service } = hosts(
-      () => [current],
-      () => 1_000,
-      undefined,
-      () => runtime.notifySharedBotsChanged()
-    )
-    await service.refresh()
-    // Listed but not reached: the phone can't get a key to it yet, so its list is unchanged.
-    expect(service.phones.phoneShares().shares).toEqual([])
-    const { deviceKey, sealKey } = service.store.get('share-1')!
-    // Expired invite, so nothing dials the relay.
-    const sealedOffer = sealBotTeamShareOffer(primitives, {
-      sealKey: sealKey.publicKeyB64,
-      offer: { ...offer(0), hostPublicKeyB64: hostKey }
-    })
-    current = { ...current, offers: [{ devicePublicKey: deviceKey.publicKeyB64, sealedOffer }] }
-    await service.refresh()
-    service.stop()
-    expect(service.phones.phoneShares().shares.map((listed) => listed.shareId)).toEqual(['share-1'])
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(events).toEqual([{ type: 'botsChanged', kinds: ['bot'] }])
   })
 
   it('accepts again with the same device keys once the invite expired and the host is back', async () => {
@@ -479,7 +444,7 @@ describe('a held message and a cloud read that cross', () => {
   it('settles a message kept from an earlier run that the cloud no longer lists, so its chat goes live', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'shared-bot-aged-'))
     dirs.push(dir)
-    // Held, then Orca quit before any read listed it; the cloud aged it out meanwhile.
+    // Held, then Loom quit before any read listed it; the cloud aged it out meanwhile.
     const kept = entry({
       hostKey: HOST_KEY,
       held: [{ clientMessageId: 'm1', chat: { sessionId: 'chat-0001' }, text: 'Hi', sentAt: 0 }]

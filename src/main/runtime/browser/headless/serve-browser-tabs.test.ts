@@ -10,7 +10,7 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 import { ServeBrowserTabs } from './serve-browser-tabs'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 const WT = 'repo-1::/work/one'

@@ -1,6 +1,6 @@
 // COMPAT(desktop-core-owner): internal startup switch; delete with the main-owned path at flip.
 export type DesktopCoreOwner = 'main' | 'backend'
-export const DESKTOP_CORE_OWNER_ENV = 'ORCA_DESKTOP_CORE_OWNER'
+export const DESKTOP_CORE_OWNER_ENV = 'LOOM_DESKTOP_CORE_OWNER'
 
 export function readDesktopCoreOwner(
   env: Record<string, string | undefined> | undefined = typeof process !== 'undefined'
@@ -19,5 +19,5 @@ export function readDesktopCoreOwner(
   return 'main'
 }
 
-export const ORCA_DESKTOP_CORE_OWNER: DesktopCoreOwner = readDesktopCoreOwner()
-export const ORCA_DESKTOP_CORE_OWNER_IS_BACKEND = ORCA_DESKTOP_CORE_OWNER === 'backend'
+export const LOOM_DESKTOP_CORE_OWNER: DesktopCoreOwner = readDesktopCoreOwner()
+export const LOOM_DESKTOP_CORE_OWNER_IS_BACKEND = LOOM_DESKTOP_CORE_OWNER === 'backend'

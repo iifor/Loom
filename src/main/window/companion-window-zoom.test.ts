@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings, getDefaultUIState } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings, getDefaultUIState } from '../../shared/loom-profiles/constants'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
 import { createOrFocusDashboardPopout } from './dashboard-popout-window'
 import { createOrFocusWorkspaceSpaceWindow } from './workspace-space-window'

@@ -5,7 +5,7 @@ import { useAppStore } from '@/store/index'
 import { TRAILING_ACTIONS_CLASS_NAMES } from '@/components/ui/sonner'
 import { getEffectiveBrowserMemorySaverHours } from '../../../../shared/browser/guest-lifecycle/browser-memory-saver'
 import { formatBytes } from '../../../../shared/text/format-bytes'
-import { getDeleteOrcaChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
+import { getDeleteLoomChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
 import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
 import { recordPerfNoticeShown, snoozePerfNotice } from './perf-notice-ledger'
 import { setPerfNoticeOff } from './perf-notice-opt-out'
@@ -13,7 +13,7 @@ import { setPerfNoticeOff } from './perf-notice-opt-out'
 export type PerfNotice =
   | { id: 'hidden-browser-tabs'; count: number; hours: number }
   | { id: 'disk-almost-full'; freeBytes: number }
-  | { id: 'orca-chat-history'; bytes: number }
+  | { id: 'loom-chat-history'; bytes: number }
 
 type Copy = {
   title: string
@@ -76,18 +76,18 @@ function copyFor(notice: PerfNotice): Copy {
           onClick: () => useAppStore.getState().openModal('workspace-cleanup')
         }
       }
-    case 'orca-chat-history':
+    case 'loom-chat-history':
       return {
-        title: translate('perfNotices.orcaChatHistory.title', 'Free up space from old chats'),
+        title: translate('perfNotices.loomChatHistory.title', 'Free up space from old chats'),
         description: translate(
-          'perfNotices.orcaChatHistory.description',
+          'perfNotices.loomChatHistory.description',
           'Your saved chats use {{size}}. Delete chats from deleted workspaces to free space.',
           { size: formatBytes(notice.bytes) }
         ),
         action: {
           label: (
             <span className="inline-flex items-center gap-1.5">
-              {translate('perfNotices.orcaChatHistory.review', 'Review setting')}
+              {translate('perfNotices.loomChatHistory.review', 'Review setting')}
               <ArrowRight className="size-3.5" aria-hidden />
             </span>
           ),
@@ -97,7 +97,7 @@ function copyFor(notice: PerfNotice): Copy {
               pane: 'agents',
               repoId: null,
               hostScope: { kind: 'local' },
-              sectionId: getSettingsTitleTargetId(getDeleteOrcaChatsSearchEntry().title),
+              sectionId: getSettingsTitleTargetId(getDeleteLoomChatsSearchEntry().title),
               focusFirstControl: true
             })
             openSettingsPage()

@@ -34,7 +34,7 @@ const IS_WINDOWS = navigator.userAgent.includes('Windows')
 
 /** A bot's home, shown from the user's home rather than as a full path. */
 export function botFolderDisplay(folder: string, windows = IS_WINDOWS): string {
-  return windows ? `%USERPROFILE%\\.orca\\bots\\${folder}` : `~/.orca/bots/${folder}`
+  return windows ? `%USERPROFILE%\\.loom\\bots\\${folder}` : `~/.loom/bots/${folder}`
 }
 
 /** A bot chat its agent refused, as native chat words it. Its host calls itself this computer, so
@@ -98,7 +98,7 @@ export function botCreateErrorMessage(
     refusedForOlderHostPurposeLimit(error.code, error.message, purpose)
     ? translate(
         'bots.errors.purposeTooLongForHost',
-        "Orca on {{host}} takes up to 200 characters for what it's for. Shorten it, or update Orca on {{host}}.",
+        "Loom on {{host}} takes up to 200 characters for what it's for. Shorten it, or update Loom on {{host}}.",
         { host }
       )
     : botErrorMessage(error)
@@ -109,7 +109,7 @@ export function botGroupRenameErrorMessage(error: unknown): string {
   return error instanceof RuntimeRpcCallError && error.code === 'method_not_found' && error.target
     ? translate(
         'bots.groups.renameThreadNeedsHostUpdate',
-        'Update Orca on {{host}} to rename threads.',
+        'Update Loom on {{host}} to rename threads.',
         { host: structuredAgentSessionTargetPlace(useAppStore.getState(), error.target, translate) }
       )
     : botErrorMessage(error)

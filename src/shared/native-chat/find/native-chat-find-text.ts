@@ -30,7 +30,7 @@ function createProcessor() {
 export function nativeChatFindSource(message: NativeChatMessage): string | null {
   if (
     (message.role !== 'user' && message.role !== 'assistant') ||
-    message.orcaNotice === 'card-answer' ||
+    message.loomNotice === 'card-answer' ||
     message.automationRun ||
     nativeChatBotMessageCardOf(message) ||
     isNoiseMessage(message)

@@ -2,7 +2,7 @@
 
 import type { MainTerminalSurfacesHost } from './main-terminal-surfaces-host'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { MainSurfacePublisher } from './main-terminal-surface-publisher'
 
 /** The runtime a publisher belongs to; any runtime instance, held weakly. */
@@ -15,7 +15,7 @@ export function mainTerminalSurfaces(
   runtime: SurfacesOwner,
   host: () => MainTerminalSurfacesHost
 ): MainSurfacePublisher {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     throw new Error('layout_owner_disabled')
   }
   let state = byRuntime.get(runtime)
@@ -28,7 +28,7 @@ export function mainTerminalSurfaces(
 
 /** The runtime's publisher when it has installed a graph; null before that. */
 export function startedMainTerminalSurfaces(runtime: SurfacesOwner): MainSurfacePublisher | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   const state = byRuntime.get(runtime)
@@ -41,7 +41,7 @@ export function mainTerminalRegistered(
   ptyId: string,
   worktreeId?: string
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   byRuntime.get(runtime)?.terminalRegistered(ptyId, worktreeId)
@@ -53,7 +53,7 @@ export function windowListsTab(
   tabs: ReadonlyMap<string, unknown>,
   tabId: string
 ): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return tabs.has(tabId)
   }
   return startedMainTerminalSurfaces(runtime)?.windowListsTab(tabId) ?? tabs.has(tabId)
@@ -69,7 +69,7 @@ type PaneClaim = {
 export function withoutPaneClaim<State extends PaneClaim>(
   state: State
 ): Omit<State, keyof PaneClaim> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return state
   }
   const {
@@ -83,7 +83,7 @@ export function withoutPaneClaim<State extends PaneClaim>(
 
 /** Whether main's layout still holds the pane; null before main has published its panes. */
 export function mainLayoutHoldsPane(runtime: SurfacesOwner, paneKey: string): boolean | null {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return null
   }
   const surfaces = startedMainTerminalSurfaces(runtime)
@@ -102,17 +102,17 @@ export function paneHoldsSession(
   if (panePtyIds.length > 0) {
     return panePtyIds.some((ptyId) => !exited(ptyId))
   }
-  return !ORCA_LAYOUT_OWNER_IS_MAIN || mainLayoutHoldsPane(runtime, paneKey) !== false
+  return !LOOM_LAYOUT_OWNER_IS_MAIN || mainLayoutHoldsPane(runtime, paneKey) !== false
 }
 
 /** Main-owned pane existence cannot prove process life; inventory/records decide. Paired-runtime workspaces retain window rules. */
 export function mainDecidesLeafLiveness(runtime: SurfacesOwner, worktreeId: string): boolean {
-  return ORCA_LAYOUT_OWNER_IS_MAIN && mainListsEveryPane(runtime, worktreeId)
+  return LOOM_LAYOUT_OWNER_IS_MAIN && mainListsEveryPane(runtime, worktreeId)
 }
 
 /** Whether main lists the workspace's panes, so terminal.list shows every saved one. */
 export function mainListsEveryPane(runtime: SurfacesOwner, worktreeId: string): boolean {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return false
   }
   return startedMainTerminalSurfaces(runtime)?.ownsWorkspace(worktreeId) === true
@@ -123,7 +123,7 @@ export function withMainBoundLeaves(
   runtime: SurfacesOwner,
   leaves: Iterable<{ worktreeId: string; ptyId: string | null }>
 ): { worktreeId: string; ptyId: string | null }[] {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!LOOM_LAYOUT_OWNER_IS_MAIN) {
     return [...leaves]
   }
   return [...leaves, ...(startedMainTerminalSurfaces(runtime)?.boundLeaves() ?? [])]

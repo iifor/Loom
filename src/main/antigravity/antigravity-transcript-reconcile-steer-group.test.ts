@@ -34,7 +34,7 @@ type Live = Awaited<ReturnType<Awaited<ReturnType<typeof setupHarness>>['openFor
 
 const userMessage = (live: Live, id: string, text: string, turnScope: AgentJournalTurnScope) =>
   live.appendItem(
-    { provider: 'orca', clientMessageId: id },
+    { provider: 'loom', clientMessageId: id },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text }] },
     { fence: 1, turnScope }
   )

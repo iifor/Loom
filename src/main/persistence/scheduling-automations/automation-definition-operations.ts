@@ -12,7 +12,7 @@ import type {
   AutomationCreateInput
 } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../shared/loom-profiles/persisted-state-types'
 import { normalizeAutomationPrecheck } from '../../../shared/automations/launch/automation-precheck'
 import {
   assertAutomationExtraAgentArgs,
@@ -35,7 +35,7 @@ import {
 import { firstAutomationRunAt } from './automation-schedule-operations'
 import { canonicalAutomationSchedule } from '../../../shared/automations/scheduling/automation-schedule-canonical-form'
 import { botAndTriggerFields } from './automation-bot-trigger-fields'
-import { refuseManagedOrcadHost } from '../../automations/ownership/orcad-fenced-automation'
+import { refuseManagedLoomdHost } from '../../automations/ownership/loomd-fenced-automation'
 import {
   automationProjectionContext,
   automationWorkspaceSshPin,
@@ -97,7 +97,7 @@ export function createAutomation(
         ),
         workspaceSshPin
       })
-  refuseManagedOrcadHost(operations.state, executionTarget, workspaceSshPin)
+  refuseManagedLoomdHost(operations.state, executionTarget, workspaceSshPin)
   if (options?.destination) {
     const context = automationProjectionContext(
       operations.state,

@@ -14,8 +14,8 @@ const PLAN = {
 }
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-bot-import-'))
-  vi.stubEnv('ORCA_AGENT_SESSION_ID', 'session-1')
+  dir = await mkdtemp(join(tmpdir(), 'loom-bot-import-'))
+  vi.stubEnv('LOOM_AGENT_SESSION_ID', 'session-1')
 })
 
 afterEach(async () => {

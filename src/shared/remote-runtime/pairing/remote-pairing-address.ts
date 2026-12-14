@@ -1,5 +1,5 @@
 import { parsePairingCode } from './pairing'
-import type { PairingOffer } from './mobile-relay-pairing-offer'
+import type { PairingOffer } from './relay-pairing-offer'
 import { isTailnetIPv4Address } from '../../network/tailnet-address'
 
 export type RemotePairingEndpointKind = 'loopback' | 'tailscale' | 'lan' | 'public' | 'custom'
@@ -12,7 +12,6 @@ export type ParsedHostAccessLink = {
 
 export type HostAccessLinkErrorKind =
   | 'invalid-input'
-  | 'mobile-only'
   | 'invalid-destination'
   | 'unsupported-destination'
   | 'non-connectable-destination'
@@ -97,14 +96,7 @@ export function parseHostAccessLink(input: string): ParseHostAccessLinkResult {
     return {
       ok: false,
       kind: 'invalid-input',
-      message: 'Enter an Orca access link or bare pairing code.'
-    }
-  }
-  if (pairing.scope === 'mobile') {
-    return {
-      ok: false,
-      kind: 'mobile-only',
-      message: 'This link grants mobile-only access. Generate a link for another Orca client.'
+      message: 'Enter a Loom access link or bare pairing code.'
     }
   }
   let endpoint: URL

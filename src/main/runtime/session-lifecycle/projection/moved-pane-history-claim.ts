@@ -1,7 +1,7 @@
 import { getDaemonHistoryDir } from '../../../daemon/launch/daemon-launch-paths'
 import { HistoryReader } from '../../../daemon/history/restoration/history-reader'
-import { servesWslMovedPaneHistory } from '../../../orcad/migration/orcad-migration-wsl-destination'
-import { movedPaneHistorySessionId } from '../../../persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer'
+import { servesWslMovedPaneHistory } from '../../../loomd/migration/loomd-migration-wsl-destination'
+import { movedPaneHistorySessionId } from '../../../persistence/migrating-loomd-catalog/terminal-history/loomd-terminal-history-installer'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { RestoredPane } from '../../terminal/recovery/restored-pane-start'
 

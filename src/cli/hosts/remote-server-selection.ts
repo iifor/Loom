@@ -11,7 +11,7 @@ export function describeRemoteServerSelection(
   const environment = flags.get('environment')
   if (typeof environment === 'string') {
     const selector: unknown = environment
-    // An explicit local route suppresses ambient ORCA_ENVIRONMENT and pairing codes.
+    // An explicit local route suppresses ambient LOOM_ENVIRONMENT and pairing codes.
     const flag = `--environment ${quoteCliCommandArgument(environment)}`
     return isLocalEnvironmentSelector(selector) ? undefined : { label: flag, flag }
   }
@@ -19,10 +19,10 @@ export function describeRemoteServerSelection(
     // Never echo a pairing code into output an agent may log.
     return { label: '--pairing-code', flag: '--pairing-code <same code>' }
   }
-  // Checked before --host: the CLI rewrites an ORCA_ENVIRONMENT selection into --host runtime:<id>.
-  const ambientEnvironment = env.ORCA_ENVIRONMENT?.trim()
+  // Checked before --host: the CLI rewrites an LOOM_ENVIRONMENT selection into --host runtime:<id>.
+  const ambientEnvironment = env.LOOM_ENVIRONMENT?.trim()
   if (ambientEnvironment) {
-    return { label: `ORCA_ENVIRONMENT=${ambientEnvironment}` }
+    return { label: `LOOM_ENVIRONMENT=${ambientEnvironment}` }
   }
   // An explicit runtime host suppresses ambient pairing codes; its id is also an --environment selector.
   const host = flags.get('host')
@@ -33,8 +33,8 @@ export function describeRemoteServerSelection(
       flag: `--environment ${quoteCliCommandArgument(environmentId)}`
     }
   }
-  // Same precedence as RuntimeClient: an empty ORCA_PAIRING_CODE still wins and means local.
+  // Same precedence as RuntimeClient: an empty LOOM_PAIRING_CODE still wins and means local.
   const ambientPairing =
-    env.ORCA_PAIRING_CODE !== undefined ? 'ORCA_PAIRING_CODE' : 'ORCA_REMOTE_PAIRING'
+    env.LOOM_PAIRING_CODE !== undefined ? 'LOOM_PAIRING_CODE' : 'LOOM_REMOTE_PAIRING'
   return env[ambientPairing]?.trim() ? { label: ambientPairing } : undefined
 }

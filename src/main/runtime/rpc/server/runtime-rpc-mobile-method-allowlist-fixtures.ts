@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import type { Mock } from 'vitest'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { LoomRuntimeService } from '../../loom-runtime'
 
 // Loose on purpose: the allowlist suite asserts call arguments, never RPC signatures.
 type MobileRpcMock = Mock<(...args: unknown[]) => unknown>
@@ -178,7 +178,8 @@ export function createMobileRpcSurfaceRuntime() {
     updateClientSettings: vi.fn(() => ({ defaultTaskSource: 'linear' }))
   }
   return {
-    runtime: runtime as unknown as OrcaRuntimeService,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the allowlist harness dispatches only the methods mocked above.
+    runtime: runtime as unknown as LoomRuntimeService,
     mocks: runtime,
     expectedCodexResetScope
   }

@@ -1,14 +1,14 @@
 import type { EmulatorShutdownOptions } from './backends/emulator-backend'
 import { ensureSimulatorBooted, shutdownSimulatorDevice } from './simctl-simulator-devices'
 
-/** The one record of which simulators Orca booted, kept per device rather than per session: a
- *  re-attach or an overlapping attach finds the simulator already Booted, yet Orca still owns it. */
+/** The one record of which simulators Loom booted, kept per device rather than per session: a
+ *  re-attach or an overlapping attach finds the simulator already Booted, yet Loom still owns it. */
 export class SimulatorBootOwnership {
-  private readonly bootedByOrca = new Set<string>()
+  private readonly bootedByLoom = new Set<string>()
 
   async boot(udid: string): Promise<void> {
     if (await ensureSimulatorBooted(udid)) {
-      this.bootedByOrca.add(udid)
+      this.bootedByLoom.add(udid)
     }
   }
 
@@ -19,10 +19,10 @@ export class SimulatorBootOwnership {
   }
 
   async shutdown(udid: string, options: EmulatorShutdownOptions = {}): Promise<void> {
-    if (options.onlyIfBootedByOrca && !this.bootedByOrca.has(udid)) {
+    if (options.onlyIfBootedByLoom && !this.bootedByLoom.has(udid)) {
       return
     }
     await shutdownSimulatorDevice(udid)
-    this.bootedByOrca.delete(udid)
+    this.bootedByLoom.delete(udid)
   }
 }

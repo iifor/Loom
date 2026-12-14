@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@loom/process-host'
 import { resolveOnePasswordBatch } from './onepassword-secret-provider'
 
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn() }))
+vi.mock('@loom/process-host', () => ({ runProcess: vi.fn() }))
 
 const SECRETS: Record<string, string> = {
   'op://Eng/npm/token': 'npm-secret',

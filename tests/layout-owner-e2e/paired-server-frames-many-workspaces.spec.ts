@@ -1,5 +1,5 @@
 /**
- * Switch-on scale check (ORCA_LAYOUT_OWNER=main, ORCA_SERVER_LAYOUT_OWNER=main):
+ * Switch-on scale check (LOOM_LAYOUT_OWNER=main, LOOM_SERVER_LAYOUT_OWNER=main):
  * A paired server with 200 workspaces keeps desktop startup and frame apply reasonable, and
  * starts nothing (no PTY spawns, no pane managers, no live bindings) in unopened workspaces.
  */
@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type { RuntimeTerminalListResult } from '../../src/shared/terminal/runtime/runtime-terminal-contracts'
 import { toWebTerminalSurfaceTabId } from '../../src/shared/workspace-layout/terminal-surface-id'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
 import {
   launchPairedElectronClient,
@@ -21,14 +21,14 @@ import { LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 const WORKSPACE_COUNT = 200
 
 test.describe('paired desktop with 200 server workspaces stays responsive and lazy', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('startup and frame apply stay reasonable and nothing starts in unopened workspaces', async ({
     testRepoPath: _unused
   }, testInfo) => {
     void _unused
     test.setTimeout(360_000)
-    const rootDir = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-200-ws-'))
+    const rootDir = mkdtempSync(path.join(os.tmpdir(), 'loom-e2e-200-ws-'))
     const host = await launchHeadlessPairedRuntimeHost()
     let client: PairedElectronClient | null = null
     try {

@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { SessionNotFoundError } from '../../../daemon/protocol/daemon-errors'
 import { PANE_NOT_LIVE_ERROR } from '../../../../shared/terminal/pty/lifecycle/pane-attach-only-view'
 import {
@@ -32,7 +32,7 @@ export async function attachViewWithoutOwner(
 }
 
 export function attachOnlyViewOf(args: { attachOnlyView?: unknown }): true | undefined {
-  return ORCA_LAYOUT_OWNER_IS_MAIN && args.attachOnlyView === true ? true : undefined
+  return LOOM_LAYOUT_OWNER_IS_MAIN && args.attachOnlyView === true ? true : undefined
 }
 
 /** Visible attaches keep main-started PTYs unhidden before snapshot capture, covering dropped bytes in one paint. */

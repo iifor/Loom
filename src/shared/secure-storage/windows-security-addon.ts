@@ -3,8 +3,8 @@ import { realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, toNamespacedPath } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type * as WindowsSecurityModule from '@orca/windows-security'
-import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/orcad-distribution/orcad-artifacts'
+import type * as WindowsSecurityModule from '@loom/windows-security'
+import { LOOMD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/loomd-distribution/loomd-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
 
 export type WindowsSecurityAddon = typeof WindowsSecurityModule
@@ -53,7 +53,7 @@ const requireFromHere = createRequire(
 
 let loaded: WindowsSecurity | { error: string } | null = null
 
-/** Load orcad’s staged binary at its slot root; desktop/CLI packages must resolve inside the app.
+/** Load loomd’s staged binary at its slot root; desktop/CLI packages must resolve inside the app.
  * Bare package lookup could escape to C:\node_modules, which another local user can create. */
 export function loadWindowsSecurity(): WindowsSecurity | { error: string } {
   loaded ??= loadOnce()
@@ -82,11 +82,11 @@ async function loadOnceAsync(): Promise<WindowsSecurity | { error: string }> {
   }
   const failures: string[] = []
   const candidates = [
-    () => join(nativeLookupDirectory, ORCAD_WINDOWS_SECURITY_FILENAME),
+    () => join(nativeLookupDirectory, LOOMD_WINDOWS_SECURITY_FILENAME),
     ...(compiledExecutable
       ? []
-      : [() => join(nativeLookupDirectory, '..', '..', ORCAD_WINDOWS_SECURITY_FILENAME)]),
-    () => trustedPackagePathAsync(requireFromHere.resolve('@orca/windows-security'), appRoots())
+      : [() => join(nativeLookupDirectory, '..', '..', LOOMD_WINDOWS_SECURITY_FILENAME)]),
+    () => trustedPackagePathAsync(requireFromHere.resolve('@loom/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {
     try {
@@ -109,7 +109,7 @@ export async function trustedPackagePathAsync(
       return real
     }
   }
-  throw new Error(`refusing @orca/windows-security outside the app: ${real}`)
+  throw new Error(`refusing @loom/windows-security outside the app: ${real}`)
 }
 
 function loadOnce(): WindowsSecurity | { error: string } {
@@ -118,11 +118,11 @@ function loadOnce(): WindowsSecurity | { error: string } {
   }
   const failures: string[] = []
   const candidates = [
-    () => join(nativeLookupDirectory, ORCAD_WINDOWS_SECURITY_FILENAME),
+    () => join(nativeLookupDirectory, LOOMD_WINDOWS_SECURITY_FILENAME),
     ...(compiledExecutable
       ? []
-      : [() => join(nativeLookupDirectory, '..', '..', ORCAD_WINDOWS_SECURITY_FILENAME)]),
-    () => trustedPackagePath(requireFromHere.resolve('@orca/windows-security'), appRoots())
+      : [() => join(nativeLookupDirectory, '..', '..', LOOMD_WINDOWS_SECURITY_FILENAME)]),
+    () => trustedPackagePath(requireFromHere.resolve('@loom/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {
     try {
@@ -157,7 +157,7 @@ export function trustedPackagePath(resolved: string, roots: readonly string[]): 
   if (roots.some((root) => isInsidePackageRoot(real, realpathSync(root)))) {
     return real
   }
-  throw new Error(`refusing @orca/windows-security outside the app: ${real}`)
+  throw new Error(`refusing @loom/windows-security outside the app: ${real}`)
 }
 
 function isInsidePackageRoot(real: string, root: string): boolean {
@@ -234,7 +234,7 @@ function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
         }
         return raw.dpapiProtectData(data)
       },
-      // Staged orcad binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
+      // Staged loomd binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
       hasNativeExport: (name) =>
         typeof raw.hasNativeExport === 'function'
           ? raw.hasNativeExport(name)

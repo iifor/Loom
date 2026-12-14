@@ -25,12 +25,12 @@ function readSettings(path: string): unknown {
 
 describe('markQwenWorkspaceTrusted', () => {
   it('writes the workspace into QWEN_CONFIG_DIR, then QWEN_CLI_HOME, ahead of QWEN_HOME', () => {
-    const home = makeTempDir('orca-qwen-trust-home-')
-    const workspace = makeTempDir('orca-qwen-trust-ws-')
+    const home = makeTempDir('loom-qwen-trust-home-')
+    const workspace = makeTempDir('loom-qwen-trust-ws-')
     const canonical = realpathSync.native(workspace)
-    const qwenHome = join(makeTempDir('orca-qwen-trust-account-'), 'account')
-    const configDir = join(makeTempDir('orca-qwen-trust-config-'), 'cfg')
-    const cliHome = join(makeTempDir('orca-qwen-trust-cli-'), 'cli')
+    const qwenHome = join(makeTempDir('loom-qwen-trust-account-'), 'account')
+    const configDir = join(makeTempDir('loom-qwen-trust-config-'), 'cfg')
+    const cliHome = join(makeTempDir('loom-qwen-trust-cli-'), 'cli')
 
     markQwenWorkspaceTrusted(
       workspace,
@@ -51,9 +51,9 @@ describe('markQwenWorkspaceTrusted', () => {
   })
 
   it('writes the workspace into QWEN_HOME when it is the only override', () => {
-    const home = makeTempDir('orca-qwen-trust-home-')
-    const workspace = makeTempDir('orca-qwen-trust-ws-')
-    const qwenHome = join(makeTempDir('orca-qwen-trust-account-'), 'account')
+    const home = makeTempDir('loom-qwen-trust-home-')
+    const workspace = makeTempDir('loom-qwen-trust-ws-')
+    const qwenHome = join(makeTempDir('loom-qwen-trust-account-'), 'account')
 
     markQwenWorkspaceTrusted(workspace, { QWEN_HOME: qwenHome }, home)
 
@@ -64,8 +64,8 @@ describe('markQwenWorkspaceTrusted', () => {
   })
 
   it('falls back to ~/.qwen when QWEN_HOME is relative', () => {
-    const home = makeTempDir('orca-qwen-trust-fallback-home-')
-    const workspace = makeTempDir('orca-qwen-trust-fallback-ws-')
+    const home = makeTempDir('loom-qwen-trust-fallback-home-')
+    const workspace = makeTempDir('loom-qwen-trust-fallback-ws-')
 
     markQwenWorkspaceTrusted(workspace, { QWEN_HOME: 'relative-qwen' }, home)
 

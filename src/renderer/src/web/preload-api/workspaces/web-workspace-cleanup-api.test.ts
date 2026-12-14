@@ -85,7 +85,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, '__ORCA_WEB_CLIENT__')
+  Reflect.deleteProperty(globalThis, '__LOOM_WEB_CLIENT__')
   Reflect.deleteProperty(globalThis, 'window')
 })
 
@@ -243,9 +243,9 @@ describe('createWorkspaceCleanupApi', () => {
       }
     )
 
-    Reflect.set(globalThis, '__ORCA_WEB_CLIENT__', true)
+    Reflect.set(globalThis, '__LOOM_WEB_CLIENT__', true)
     Reflect.set(globalThis, 'window', {
-      __ORCA_WEB_CLIENT__: true,
+      __LOOM_WEB_CLIENT__: true,
       api: { workspaceCleanup: createWorkspaceCleanupApi() }
     })
 

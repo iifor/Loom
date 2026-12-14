@@ -18,7 +18,7 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 import { isTeammatePty, ptyWorkspaceOf } from '../../terminal/records/pty-audience'
 import { botShareUsable } from '../../../../shared/bots/bot-team-shares'
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { OrcaRuntimeWithScheduleMobileSessionTabsChanged } from '../publication/session-tabs-change-publication'
+import { LoomRuntimeWithScheduleMobileSessionTabsChanged } from '../publication/session-tabs-change-publication'
 import type { RpcCallerScope } from '../../rpc/callers/rpc-caller-scope'
 import {
   teammateTabListKey,
@@ -37,7 +37,7 @@ import { openEditorFileThroughLayoutOwner } from '../../files/editor-open-throug
 import { isSafeMobileRelativePath } from '../../files/mobile-file-kind'
 import { joinWorktreeRelativePath } from '../../files/paths/runtime-relative-paths'
 
-export abstract class OrcaRuntimeWithTeammateWorkspaceFrame extends OrcaRuntimeWithScheduleMobileSessionTabsChanged {
+export abstract class LoomRuntimeWithTeammateWorkspaceFrame extends LoomRuntimeWithScheduleMobileSessionTabsChanged {
   /** The workspace a terminal's hook row is filed under: its terminal's, which is a teammate's own
    *  for theirs. A row from a terminal not known here, in an agent's Home (any host) or naming no
    *  workspace while agents exist, is dropped: it may be a teammate's, and the owner's is never told
@@ -293,9 +293,9 @@ export abstract class OrcaRuntimeWithTeammateWorkspaceFrame extends OrcaRuntimeW
    *  their Home (`toWireTabList`). */
   override async activateMobileSessionTab(
     ...[worktreeSelector, tabId, leafId, opts]: Parameters<
-      OrcaRuntimeWithScheduleMobileSessionTabsChanged['activateMobileSessionTab']
+      LoomRuntimeWithScheduleMobileSessionTabsChanged['activateMobileSessionTab']
     >
-  ): ReturnType<OrcaRuntimeWithScheduleMobileSessionTabsChanged['activateMobileSessionTab']> {
+  ): ReturnType<LoomRuntimeWithScheduleMobileSessionTabsChanged['activateMobileSessionTab']> {
     const worktreeId =
       this.getExplicitSessionWorktreeIdSelector(worktreeSelector) ??
       (await this.resolveWorkspaceSelector(worktreeSelector)).id
@@ -308,9 +308,9 @@ export abstract class OrcaRuntimeWithTeammateWorkspaceFrame extends OrcaRuntimeW
    *  chat there, or a tab closed already, goes to its one owner. */
   override async closeMobileSessionTab(
     ...[worktreeSelector, tabId, options]: Parameters<
-      OrcaRuntimeWithScheduleMobileSessionTabsChanged['closeMobileSessionTab']
+      LoomRuntimeWithScheduleMobileSessionTabsChanged['closeMobileSessionTab']
     >
-  ): ReturnType<OrcaRuntimeWithScheduleMobileSessionTabsChanged['closeMobileSessionTab']> {
+  ): ReturnType<LoomRuntimeWithScheduleMobileSessionTabsChanged['closeMobileSessionTab']> {
     const named =
       this.getExplicitSessionWorktreeIdSelector(worktreeSelector) ??
       (await this.resolveWorkspaceSelector(worktreeSelector)).id

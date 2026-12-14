@@ -16,7 +16,7 @@ import {
   parseAgentJournalItemKey
 } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalProducerLinkage } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { isOrcaWorkerStartTool } from '../../../shared/cli/orca-cli-invocations'
+import { isLoomWorkerStartTool } from '../../../shared/cli/loom-cli-invocations'
 import { claudeToolIdentity } from '../../claude/structured/journal/claude-structured-item-translation'
 
 /** Selected scalars and name memberships only: the last alias per parent, the floored highest attempt, the roster. */
@@ -116,7 +116,7 @@ export function readJournalDomainClaudeIdentities(
         : undefined
     try {
       return (
-        typeof row?.input === 'string' && isOrcaWorkerStartTool(row.name, JSON.parse(row.input))
+        typeof row?.input === 'string' && isLoomWorkerStartTool(row.name, JSON.parse(row.input))
       )
     } catch {
       return false

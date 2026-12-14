@@ -1,15 +1,15 @@
 /**
- * Two switch-on desktops, A and B, paired to one switch-on `orca serve`. An empty split group A makes
+ * Two switch-on desktops, A and B, paired to one switch-on `loom serve`. An empty split group A makes
  * (Source Control, a chat split's chooser) is the server's: B draws it too, and B's divider drag, a
  * file B opens into it and a tab B moves into another work on it as on any group.
  *
- * Run (switch-on: ORCA_LAYOUT_OWNER=main ORCA_SERVER_LAYOUT_OWNER=main in the env):
+ * Run (switch-on: LOOM_LAYOUT_OWNER=main LOOM_SERVER_LAYOUT_OWNER=main in the env):
  *   pnpm exec playwright test tests/layout-owner-e2e/paired-two-desktops-empty-split-group.spec.ts \
  *     --config tests/layout-owner-playwright.config.ts --project electron-headless --workers=1
  */
 import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -65,7 +65,7 @@ function nextFrame(host: HeadlessPairedRuntimeHost, worktreeId: string, title: s
 }
 
 test.describe('an empty split group on a server two desktops share', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('shows on both desktops, and the other desktop resizes it, opens into it and moves a tab into one', async ({
     testRepoPath

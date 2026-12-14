@@ -3,7 +3,7 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 import { PaneGridRecorder, startGridToRecord } from './pane-grid-recording'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: true
+  LOOM_LAYOUT_OWNER_IS_MAIN: true
 }))
 
 type Grid = { cols: number; rows: number }

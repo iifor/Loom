@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('readBashStartupEnvVar', () => {
   it('joins adjacent quoted and bare parts into one word, as the shell does', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-shell-startup-env-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-shell-startup-env-'))
     home = dir
     const values = [
       '"$HOME/.config"',

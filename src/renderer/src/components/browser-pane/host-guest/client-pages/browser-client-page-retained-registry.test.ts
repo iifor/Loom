@@ -35,7 +35,7 @@ afterEach(() => {
 })
 
 function page(pageHostGeneration: number) {
-  return { partition: 'persist:orca-browser', browserPageId: 'page-a', pageHostGeneration }
+  return { partition: 'persist:loom-browser', browserPageId: 'page-a', pageHostGeneration }
 }
 
 async function mountAndPublish(

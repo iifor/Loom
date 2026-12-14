@@ -2,6 +2,7 @@ import { BOT_GROUP_METHODS } from './bot-groups'
 import { BOT_METHODS } from './bots'
 import { BOT_TAKE_OVER_METHOD } from './bots-take-over'
 import { BOT_RUN_SEND_AGAIN_METHOD } from './bots-run-send-again'
+import { BOT_TEAM_SHARES_METHODS } from './bots-team-shares'
 import { BOT_ACCESS_METHODS } from './bots-access'
 import { BOT_TELEGRAM_METHODS } from './bots-telegram'
 import { BOT_LARK_METHODS } from './bots-lark'
@@ -35,6 +36,7 @@ export const BOT_RPC_METHODS = [
   BOT_RUN_SEND_AGAIN_METHOD,
   ...BOT_GROUP_METHODS,
   ...BOT_ACCESS_METHODS,
+  ...BOT_TEAM_SHARES_METHODS,
   ...BOT_TELEGRAM_METHODS,
   ...BOT_LARK_METHODS,
   ...BOT_CONNECT_METHODS,

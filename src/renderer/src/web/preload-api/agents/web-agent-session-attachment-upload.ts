@@ -29,7 +29,7 @@ import { resolveEnvironment } from '../../runtime/client/web-runtime-session'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 
 const ATTACHMENT_CALL_TIMEOUT_MS = 30_000
-const SERVER_CHANGED = 'The paired Orca server changed while the request was in progress.'
+const SERVER_CHANGED = 'The paired Loom server changed while the request was in progress.'
 const activeWebUploads = new Map<string, AbortController>()
 const webProgressListeners = new Set<(event: AgentSessionAttachmentUploadProgressEvent) => void>()
 

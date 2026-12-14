@@ -6,7 +6,7 @@ import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
 } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { LoomRuntimeService } from '../../../../../loom-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { peerCoordinatorCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
@@ -33,10 +33,10 @@ import {
 } from '../release/worker-release.test-fixture'
 
 const COORDINATOR_WORKSPACE = 'folder:coord-home'
-const WORKER_WORKSPACE = '32a0226d-0000-4000-8000-000000000001::/workspaces/orca/feature-wt'
+const WORKER_WORKSPACE = '32a0226d-0000-4000-8000-000000000001::/workspaces/loom/feature-wt'
 const WORKER_FOLDER_WORKSPACE = 'folder:worker-project'
-const OTHER_WORKSPACE = '32a0226d-0000-4000-8000-000000000002::/workspaces/orca/other-branch'
-const TERMINAL_WORKSPACE = '32a0226d-0000-4000-8000-000000000003::/workspaces/orca/terminal-wt'
+const OTHER_WORKSPACE = '32a0226d-0000-4000-8000-000000000002::/workspaces/loom/other-branch'
+const TERMINAL_WORKSPACE = '32a0226d-0000-4000-8000-000000000003::/workspaces/loom/terminal-wt'
 
 function requireStartReceipt(value: unknown): {
   dispatchId: string
@@ -54,10 +54,10 @@ function createRetryWorkspaceFixture() {
   const { db, runtime, activeRunId } = base
   const existingWorkspaces = new Map<string, { id: string; repoId: string }>([
     [COORDINATOR_WORKSPACE, { id: COORDINATOR_WORKSPACE, repoId: 'folder-repo' }],
-    [WORKER_WORKSPACE, { id: WORKER_WORKSPACE, repoId: 'repo-orca' }],
+    [WORKER_WORKSPACE, { id: WORKER_WORKSPACE, repoId: 'repo-loom' }],
     [WORKER_FOLDER_WORKSPACE, { id: WORKER_FOLDER_WORKSPACE, repoId: 'folder-worker' }],
-    [OTHER_WORKSPACE, { id: OTHER_WORKSPACE, repoId: 'repo-orca' }],
-    [TERMINAL_WORKSPACE, { id: TERMINAL_WORKSPACE, repoId: 'repo-orca' }]
+    [OTHER_WORKSPACE, { id: OTHER_WORKSPACE, repoId: 'repo-loom' }],
+    [TERMINAL_WORKSPACE, { id: TERMINAL_WORKSPACE, repoId: 'repo-loom' }]
   ])
   let seq = 0
 
@@ -780,7 +780,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
   it('resolves the live renamed server name through a real runtime-bound method call', async () => {
     const db = new OrchestrationDb(':memory:')
     activeDb = db
-    const runtime = new OrcaRuntimeService(null, undefined, {
+    const runtime = new LoomRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: {
         resolve: async () => ({
           environmentId: 'env_renamed',
@@ -819,7 +819,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
       worktreeId: WORKER_WORKSPACE
     })
 
-    // Calls the real OrcaRuntimeService.prototype.resolveOrchestrationWorkerServer (not a spy);
+    // Calls the real LoomRuntimeService.prototype.resolveOrchestrationWorkerServer (not a spy);
     // a detached call loses `this`, swallows the TypeError, and falls back to 'old-server-name'.
     await expect(
       withRetryWorkerLaunchDefaults(runtime, db, task.id, {

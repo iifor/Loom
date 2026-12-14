@@ -1,17 +1,17 @@
 import * as z from 'zod'
 import { unshippedTestSwitchOn } from '../../app-lifecycle/unshipped-test-switch'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
-import { PAIRING_RELAY_OFFER_FIELDS, type PairingRelay } from './mobile-relay-pairing-offer'
+import { PAIRING_RELAY_OFFER_FIELDS, type PairingRelay } from './relay-pairing-offer'
 import { encodePairingOffer, parsePairingCode } from './pairing'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 /**
- * Test-only Relay reach for a paired runtime (dev builds, `ORCA_TEST_RUNTIME_RELAY_PAIRING`): the
+ * Test-only Relay reach for a paired runtime (dev builds, `LOOM_TEST_RUNTIME_RELAY_PAIRING`): the
  * host's cell, Relay host id and first invite, kept where a paired server keeps its address. No
  * socket opener can dial it, so a host reached this way is reached only over its Relay link.
  */
-const RELAY_ENDPOINT_PREFIX = 'orca-relay:'
-const RUNTIME_RELAY_PAIRING_TEST_SWITCH = 'ORCA_TEST_RUNTIME_RELAY_PAIRING'
+const RELAY_ENDPOINT_PREFIX = 'loom-relay:'
+const RUNTIME_RELAY_PAIRING_TEST_SWITCH = 'LOOM_TEST_RUNTIME_RELAY_PAIRING'
 
 /** Both sides: a host mints runtime offers with a Relay invite, a client pairs over it. */
 export function runtimeRelayPairingTestSwitchOn(): boolean {

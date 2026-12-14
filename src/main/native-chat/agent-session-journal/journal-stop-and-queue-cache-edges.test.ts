@@ -82,7 +82,7 @@ async function createLiveRecord(
 }
 
 async function openFreshJournal(prefix: string, sessionId: string, operationSuffix = '1') {
-  const root = await mkdtemp(join(tmpdir(), `orca-m2-${prefix}-`))
+  const root = await mkdtemp(join(tmpdir(), `loom-m2-${prefix}-`))
   roots.push(root)
   const clock = {
     value: BASE_TIME,
@@ -305,7 +305,7 @@ describe('journal stop cache and waiting-card gate edge transitions', () => {
       })
       const turn = await source.appendItem(
         { provider: 'claude', sessionId: sourceSessionId, uuid: 'src-turn-1' },
-        { kind: 'turn', turnId: 'src-turn-1', state: 'running', userItemId: 'orca:src-msg-1' },
+        { kind: 'turn', turnId: 'src-turn-1', state: 'running', userItemId: 'loom:src-msg-1' },
         { fence: sourceFence, ownerFence: sourceFence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
       const assistant = await source.appendItem(
@@ -329,7 +329,7 @@ describe('journal stop cache and waiting-card gate edge transitions', () => {
           turnId: 'src-turn-1',
           state: 'completed',
           outcome: 'success',
-          userItemId: 'orca:src-msg-1',
+          userItemId: 'loom:src-msg-1',
           completedAt: clock.tick()
         },
         { fence: sourceFence, ownerFence: sourceFence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
@@ -445,7 +445,7 @@ describe('journal stop cache and waiting-card gate edge transitions', () => {
       })
       await journal.appendItem(
         { provider: 'claude', sessionId, uuid: 'turn-running' },
-        { kind: 'turn', turnId: 'turn-running', state: 'running', userItemId: 'orca:msg-running' },
+        { kind: 'turn', turnId: 'turn-running', state: 'running', userItemId: 'loom:msg-running' },
         { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
       const unopenedPrompt = {

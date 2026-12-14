@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatOrcaSessionAddress as address } from '../../../../shared/agent-session/identity/orca-session-address'
+import { formatLoomSessionAddress as address } from '../../../../shared/agent-session/identity/loom-session-address'
 import { CrewReadModel } from './crew-read-model'
 import {
   crewRecord,

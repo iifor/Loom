@@ -11,7 +11,7 @@ import {
   CONNECTOR_REPLY_HTML_PAGE_AS_FILE
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import { defineMethod } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
 import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
@@ -35,7 +35,7 @@ import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-ses
 import { requireStructuredHost } from '../../../../bots/bot-chat-session'
 
 export function requireSeam(
-  runtime: Pick<OrcaRuntimeService, 'getExternalConversationSeam'>
+  runtime: Pick<LoomRuntimeService, 'getExternalConversationSeam'>
 ): ExternalConversationSeam {
   const seam = runtime.getExternalConversationSeam()
   if (!seam) {
@@ -45,7 +45,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
+  // `loom bot reply`: the calling pane names its cloud conversation and turn; Loom Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
@@ -83,7 +83,7 @@ export const CONNECTOR_METHODS = [
           ? await botTurnFor(context.runtime, params.sessionId, {
               verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId
             })
-          : // A terminal pane's reply names no chat whose turn Orca can read.
+          : // A terminal pane's reply names no chat whose turn Loom can read.
             'someone_else'
       // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
       const features = cloud?.cloudFeatures()
@@ -146,7 +146,7 @@ export const CONNECTOR_METHODS = [
       return { ...sent.value, place: target.place }
     }
   }),
-  // `orca orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
+  // `loom orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
   defineMethod({
     name: 'connector.wakeReplyPlace',
     permission: 'workspace',
@@ -183,7 +183,7 @@ export const CONNECTOR_METHODS = [
 /** Whether the chat's running turn answered a message of `conversation`, checked on the journal
  *  reader (opener first, stopping at the first matching steer); false when no turn runs. */
 async function runningTurnAnswersConversation(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   sessionId: string,
   conversation: { source: string; externalId: string }
 ): Promise<boolean> {

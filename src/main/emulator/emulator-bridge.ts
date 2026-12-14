@@ -284,7 +284,7 @@ export class EmulatorBridge {
           ?.stopHelperForDevice(session.deviceUdid, { helperPid: session.pid })
           .catch(() => {})
         await backend
-          ?.shutdownDevice(session.deviceUdid, { onlyIfBootedByOrca: true })
+          ?.shutdownDevice(session.deviceUdid, { onlyIfBootedByLoom: true })
           .catch(() => {})
       })
     )
@@ -307,7 +307,7 @@ export class EmulatorBridge {
     }
     throw new EmulatorError(
       'emulator_no_active',
-      'No active emulator for this worktree — use orca emulator attach or open the pane'
+      'No active emulator for this worktree — use loom emulator attach or open the pane'
     )
   }
 

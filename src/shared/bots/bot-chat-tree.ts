@@ -41,7 +41,7 @@ export type BotChatTreeWorker = {
   whose?: BotChatWhose
 }
 
-/** A teammate the bot is shared with, by Orca account, as their share names them (name, else email). */
+/** A teammate the bot is shared with, by Loom account, as their share names them (name, else email). */
 export type BotChatPerson = { accountId: string; name: string }
 
 /** Whose work a chat or worker is: one teammate's, else the owner's (whose workspace runs it). */
@@ -51,7 +51,7 @@ export type BotChatTreeChat = {
   chatId: string
   title: string
   origin: BotChatOrigin
-  /** The thread's place or the automation's name, e.g. '#orca'. */
+  /** The thread's place or the automation's name, e.g. '#loom'. */
   originLabel?: string
   /** Another person's Home Chat, by their name; the row draws a house. Absent from older hosts. */
   homeOf?: string

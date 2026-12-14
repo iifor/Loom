@@ -43,13 +43,13 @@ export function MilestonesMenuItemContent({
 
 export function HelpMenuItems({
   milestones,
-  isRestartingOrca,
-  onRestartOrca,
+  isRestartingLoom,
+  onRestartLoom,
   lastShowOnboardingAtRef
 }: {
   milestones: SetupMilestones | null
-  isRestartingOrca: boolean
-  onRestartOrca: () => void
+  isRestartingLoom: boolean
+  onRestartLoom: () => void
   lastShowOnboardingAtRef: React.RefObject<number>
 }): React.JSX.Element {
   const t = useTranslate()
@@ -86,7 +86,7 @@ export function HelpMenuItems({
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
+      <DropdownMenuItem onSelect={onRestartLoom} disabled={isRestartingLoom}>
         <RotateCw className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Loom')}
       </DropdownMenuItem>

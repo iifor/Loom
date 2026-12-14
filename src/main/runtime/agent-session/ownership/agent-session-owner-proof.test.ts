@@ -4,7 +4,7 @@ import { launchedAgentSessionAccount, withMovedAccountHome } from './agent-sessi
 import { isOptionalAgentSessionLaunchedAccount } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 
 const agyHome = { variable: 'GEMINI_HOME', path: '/home/u/.gemini' }
-const orcaHome = { variable: 'GEMINI_HOME', path: '/data/antigravity-agy-chat' }
+const loomHome = { variable: 'GEMINI_HOME', path: '/data/antigravity-agy-chat' }
 
 function record(providerHandleChain: unknown[]): AgentSessionRecord {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the two fields the rule reads matter here.
@@ -13,9 +13,9 @@ function record(providerHandleChain: unknown[]): AgentSessionRecord {
 
 it('moves only a chat with no conversation yet; one with history stays where it lives', () => {
   const fresh = record([])
-  expect(withMovedAccountHome(fresh, fresh, orcaHome).accountHome).toEqual(orcaHome)
+  expect(withMovedAccountHome(fresh, fresh, loomHome).accountHome).toEqual(loomHome)
   const started = record([{ handle: { nativeId: 's1' } }])
-  expect(withMovedAccountHome(started, started, orcaHome).accountHome).toEqual(agyHome)
+  expect(withMovedAccountHome(started, started, loomHome).accountHome).toEqual(agyHome)
   expect(withMovedAccountHome(fresh, fresh, undefined).accountHome).toEqual(agyHome)
 })
 
@@ -28,9 +28,9 @@ it('keeps the saved account a launch ran on, in the home it ran in, as a record 
     launchedAgentSessionAccount(fresh, {
       fence: 4,
       launchedAccountId: 'work',
-      movedAccountHome: orcaHome
+      movedAccountHome: loomHome
     })
-  ).toEqual({ fence: 4, accountHome: orcaHome, accountId: 'work' })
+  ).toEqual({ fence: 4, accountHome: loomHome, accountId: 'work' })
   expect(isOptionalAgentSessionLaunchedAccount(JSON.parse(JSON.stringify(launched)))).toBe(true)
   // Neither a home nor a saved account: nothing is claimed about where this fence ran.
   expect(launchedAgentSessionAccount(started, { fence: 5 })).toBeUndefined()

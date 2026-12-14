@@ -1,5 +1,5 @@
 import { claudeModelCatalogInputStamp } from './claude-model-catalog-inputs'
-import { withOrcaClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
+import { withLoomClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import type { ClaudeCliLaunch } from '../cli-capabilities/claude-cli-flag-support'
 import {
@@ -107,7 +107,7 @@ export async function runClaudeListing(
       },
       {
         site: request.site,
-        inheritedEnv: withOrcaClaudeChatEntrypoint(env, process.platform),
+        inheritedEnv: withLoomClaudeChatEntrypoint(env, process.platform),
         signal: request.signal
       }
     )
@@ -220,9 +220,9 @@ export function createClaudeModelCatalogProbe(
             assertStructuredAgentResolutionCurrent(runOperation)
             signal?.throwIfAborted()
             const requests = [
-              'orca-model-discovery',
-              'orca-model-settings',
-              'orca-signin-discovery'
+              'loom-model-discovery',
+              'loom-model-settings',
+              'loom-signin-discovery'
             ]
             const settled = new Set<string>()
             const replies = new Map<string, unknown>()
@@ -232,12 +232,12 @@ export function createClaudeModelCatalogProbe(
                 command,
                 args: [...prefixArgs, ...argsFor(strictMcp, settingSources)],
                 ...(listIn ? { cwd: listIn } : {}),
-                stdin: `${CLAUDE_MODEL_LIST_STDIN}${JSON.stringify({ type: 'control_request', request_id: 'orca-model-settings', request: { subtype: 'get_settings' } })}\n${JSON.stringify({ type: 'control_request', request_id: 'orca-signin-discovery', request: { subtype: 'initialize' } })}\n`
+                stdin: `${CLAUDE_MODEL_LIST_STDIN}${JSON.stringify({ type: 'control_request', request_id: 'loom-model-settings', request: { subtype: 'get_settings' } })}\n${JSON.stringify({ type: 'control_request', request_id: 'loom-signin-discovery', request: { subtype: 'initialize' } })}\n`
               },
               {
                 site: 'claude-model-catalog-probe',
                 // The listing runs from the account folder; relative PATH entries still mean the chat's.
-                inheritedEnv: withOrcaClaudeChatEntrypoint(
+                inheritedEnv: withLoomClaudeChatEntrypoint(
                   launchDirectory ? envWithPathRelativeTo(env, launchDirectory) : env,
                   process.platform
                 ),
@@ -263,7 +263,7 @@ export function createClaudeModelCatalogProbe(
                   }
                   if (
                     settled.size > previous &&
-                    listedModels(replies.get('orca-model-discovery')).length > 0
+                    listedModels(replies.get('loom-model-discovery')).length > 0
                   ) {
                     const observation = readClaudeCatalogObservation(replies, env, account)
                     publish?.(observation, observation.accountKnown)

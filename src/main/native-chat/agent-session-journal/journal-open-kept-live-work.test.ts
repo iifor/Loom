@@ -16,7 +16,7 @@ afterEach(async () => {
 })
 
 async function reopenedTaskState(keptWriter: boolean): Promise<string | undefined> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-kept-live-work-'))
+  const root = await mkdtemp(join(tmpdir(), 'loom-kept-live-work-'))
   roots.push(root)
   const options = {
     identity: {
@@ -31,7 +31,7 @@ async function reopenedTaskState(keptWriter: boolean): Promise<string | undefine
   }
   const first = await journals.open(options)
   await first.appendItem(
-    { provider: 'orca', clientMessageId: 'task-row' },
+    { provider: 'loom', clientMessageId: 'task-row' },
     {
       kind: 'message',
       role: 'assistant',

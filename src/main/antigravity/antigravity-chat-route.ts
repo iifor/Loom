@@ -24,7 +24,7 @@ import { agentModelCatalogStore } from '../native-chat/agent-model-catalog/agent
 export type AntigravityAgySignIn = 'signedIn' | 'signedOut' | 'unknown' | 'notInstalled'
 
 /** Whether new chats run on agy's own home and login: only the Google account method. Every other
- *  choice, a malformed one, or one still being saved runs on Orca's home, whose settings.json
+ *  choice, a malformed one, or one still being saved runs on Loom's home, whose settings.json
  *  names the method agy then uses. */
 function savedChatAuthMethod(value: unknown): string | null {
   try {
@@ -189,32 +189,32 @@ export function noteAntigravityAgySignedIn(
     })
   }
 }
-let lastRunsInOrcaHome = false
+let lastRunsInLoomHome = false
 
-/** Whether the latest new-chat answer runs chats in a home Orca owns, which loads skill folders but
+/** Whether the latest new-chat answer runs chats in a home Loom owns, which loads skill folders but
  *  not `~/.gemini`'s plugins; false before any. */
-export function lastAntigravityChatRunsInOrcaHome(): boolean {
-  return lastRunsInOrcaHome
+export function lastAntigravityChatRunsInLoomHome(): boolean {
+  return lastRunsInLoomHome
 }
 
-/** Where new chats run on this host for the saved method: agy's own home (true) or Orca's. */
+/** Where new chats run on this host for the saved method: agy's own home (true) or Loom's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
-  lastRunsInOrcaHome = !personal
+  lastRunsInLoomHome = !personal
   return personal
 }
-let agyOrcaHomeRevision = 0
-const agyOrcaHomeListeners = new Set<() => void>()
+let agyLoomHomeRevision = 0
+const agyLoomHomeListeners = new Set<() => void>()
 const chatAuthChangeListeners = new Set<() => void>()
 
 /** Changes whenever a saved key changes, which decides whether key chats and their listings run. */
-export function antigravityAgyOrcaHomeRevision(): number {
-  return agyOrcaHomeRevision
+export function antigravityAgyLoomHomeRevision(): number {
+  return agyLoomHomeRevision
 }
 
-export function onAntigravityAgyOrcaHomeChanged(listener: () => void): () => void {
-  agyOrcaHomeListeners.add(listener)
-  return () => agyOrcaHomeListeners.delete(listener)
+export function onAntigravityAgyLoomHomeChanged(listener: () => void): () => void {
+  agyLoomHomeListeners.add(listener)
+  return () => agyLoomHomeListeners.delete(listener)
 }
 
 /** Fires when `antigravityChatAuth` is saved to a different method. */
@@ -231,8 +231,8 @@ export function notifyAntigravityChatAuthChanged(): void {
 
 /** A saved Gemini API key was added or removed. */
 export function onAntigravityChatApiKeyChanged(): void {
-  agyOrcaHomeRevision += 1
-  agyOrcaHomeListeners.forEach((listener) => listener())
+  agyLoomHomeRevision += 1
+  agyLoomHomeListeners.forEach((listener) => listener())
 }
 
 /** Whether agy on its own home is definitely signed out, as the latest check (a chat start, an

@@ -1,11 +1,11 @@
 /**
- * Two switch-on desktops paired to a switch-on `orca serve`, plus a paired phone:
+ * Two switch-on desktops paired to a switch-on `loom serve`, plus a paired phone:
  * - Both desktops draw the empty chooser one of them made; phones list it once its first tab lands.
  * - The other desktop splitting a tab off the chooser's anchor group keeps the chooser on both.
  */
 import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import {
   launchHeadlessPairedRuntimeHost,
   type HeadlessPairedRuntimeHost
@@ -54,7 +54,7 @@ function nextFrame(host: HeadlessPairedRuntimeHost, worktreeId: string, title: s
 }
 
 test.describe('paired desktops and phone with an empty chooser', () => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
 
   test('both desktops draw the chooser, phones list it after its first tab, and the other desktop splitting beside it keeps it', async ({
     testRepoPath

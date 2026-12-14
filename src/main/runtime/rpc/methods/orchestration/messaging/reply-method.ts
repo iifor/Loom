@@ -2,10 +2,10 @@ import { acceptedAnswerSender } from '../../../../orchestration/mailbox/senders/
 import { resolveTerminalAgentRecipient, type TerminalAgentRecipient } from './session-recipient'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import { resolveBareOrchestrationRecipient } from './recipient-routing'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { isLoomSessionId } from '../../../../../../shared/agent-session/identity/loom-session-address'
+import { LOOM_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/loom-session-address-prefix'
 import { answerSenderRelayReport } from '../../../../orchestration/mailbox/senders/answer-sender-relay-report'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { deliverQuestionAnswer } from '../../../../orchestration/mailbox/questions/question-answer-delivery'
@@ -153,7 +153,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
     if (params.on !== undefined) {
       throw new OrchestrationError(
         'invalid_argument',
-        `${params.id} did not come from another server, so its reply stays on this Orca. Drop --on. No reply was sent.`,
+        `${params.id} did not come from another server, so its reply stays on this Loom. Drop --on. No reply was sent.`,
         { effectsApplied: false }
       )
     }
@@ -227,16 +227,16 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
   }
 })
 
-// The answer turn awaited: a bare sender may have taken another Orca's Task meanwhile, wherever it routed.
+// The answer turn awaited: a bare sender may have taken another Loom's Task meanwhile, wherever it routed.
 function refuseNewlyLegacyAttachedSender(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   original: MessageRow,
   terminalRecipient: TerminalAgentRecipient
 ): void {
   const from = original.from_handle
   // Cheap first for a terminal handle; a session address names its terminal only through the resolver.
-  const session = from.startsWith(ORCA_SESSION_ADDRESS_PREFIX) || isOrcaSessionId(from)
+  const session = from.startsWith(LOOM_SESSION_ADDRESS_PREFIX) || isLoomSessionId(from)
   if (!session && !legacyAttachmentRefusal(db, from, runtime.getLiveTerminalPaneKey(from))) {
     return
   }

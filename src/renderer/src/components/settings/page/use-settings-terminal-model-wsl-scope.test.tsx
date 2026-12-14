@@ -2,7 +2,7 @@
 
 import { cleanup, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/loom-profiles/constants'
 import type { Project } from '../../../../../shared/project/project-types'
 import { ProjectWindowsRuntimeSetting } from '../repository/runtime/ProjectWindowsRuntimeSetting'
 import type { SettingsStoreModel } from './use-settings-store-model'

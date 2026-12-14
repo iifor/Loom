@@ -54,7 +54,7 @@ async function main(): Promise<void> {
   const nonce = randomUUID()
   let router: DaemonPtyRouter | undefined
   try {
-    const original = await waitForCanary(seed, `ORCA_GENERATION_CANARY_READY saved ${nonce}`, () =>
+    const original = await waitForCanary(seed, `LOOM_GENERATION_CANARY_READY saved ${nonce}`, () =>
       seed.spawn({
         ...geometry,
         sessionId,
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
         terminalShellArgs: [
           '-c',
           'exec "$@"',
-          'orca-fixture',
+          'loom-fixture',
           nodeExecutable,
           canaryPath,
           'saved',
@@ -151,7 +151,7 @@ async function main(): Promise<void> {
     assert.equal(result.pid, original.pid)
 
     const reconnectNonce = randomUUID()
-    await waitForCanary(reconnect, `ORCA_GENERATION_CANARY_ACK saved ${reconnectNonce}`, () => {
+    await waitForCanary(reconnect, `LOOM_GENERATION_CANARY_ACK saved ${reconnectNonce}`, () => {
       reconnect.write(sessionId, `PING saved ${reconnectNonce}\r`)
     })
   } finally {

@@ -10,7 +10,7 @@ export async function resolveHookCommand(
   if (process.platform !== 'win32' || !/[\r\n]/.test(script)) {
     return { command: script }
   }
-  const dir = await mkdtemp(join(tmpdir(), 'orca-hook-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loom-hook-'))
   const cleanup = (): Promise<void> => rm(dir, { recursive: true, force: true }).catch(() => {})
   const runnerPath = join(dir, 'runner.cmd')
   try {

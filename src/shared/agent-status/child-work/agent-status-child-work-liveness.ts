@@ -1,4 +1,4 @@
-import { ORCA_ORCHESTRATION_WAIT_COMMAND } from '../../cli/orca-cli-invocations'
+import { LOOM_ORCHESTRATION_WAIT_COMMAND } from '../../cli/loom-cli-invocations'
 import type {
   AgentChildWorkKind,
   AgentChildWorkMembership,
@@ -29,7 +29,7 @@ export function isAgentChildWorkKind(kind: AgentChildWorkKind): boolean {
 
 export function isAgentChildWork(child: AgentChildWorkLivenessCandidate): boolean {
   return (
-    isAgentChildWorkKind(child.kind) || child.operation?.input === ORCA_ORCHESTRATION_WAIT_COMMAND
+    isAgentChildWorkKind(child.kind) || child.operation?.input === LOOM_ORCHESTRATION_WAIT_COMMAND
   )
 }
 

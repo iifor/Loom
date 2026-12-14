@@ -126,12 +126,12 @@ describe('redactor — server-mode path redaction', () => {
     const sample = {
       attributes: {
         cwd: '/Users/alice/work/secret-repo',
-        'worktree.path': 'C:\\Users\\alice\\orca\\private-app',
+        'worktree.path': 'C:\\Users\\alice\\loom\\private-app',
         targetPath: '\\\\wsl$\\Ubuntu\\home\\alice\\repo',
-        socketPath: '/tmp/orca-alice/daemon.sock',
+        socketPath: '/tmp/loom-alice/daemon.sock',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
         endpoint: 'https://orca.dev/v1/feedback',
-        note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\orca"
+        note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\loom"
       }
     }
 
@@ -139,7 +139,7 @@ describe('redactor — server-mode path redaction', () => {
     expect(redactValue(sample, 'client')).toMatchObject({
       attributes: {
         cwd: '/Users/alice/work/secret-repo',
-        'worktree.path': 'C:\\Users\\alice\\orca\\private-app'
+        'worktree.path': 'C:\\Users\\alice\\loom\\private-app'
       }
     })
 

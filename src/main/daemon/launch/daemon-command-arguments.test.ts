@@ -12,16 +12,16 @@ import { liveHandoverDeclineReason } from './daemon-live-handover'
 describe('daemon command arguments', () => {
   const baseOptions = {
     entryPath: '/app/out/main/daemon-entry.js',
-    userDataPath: '/tmp/orca-user-data',
-    socketPath: '/tmp/orca-runtime/.ho-1234abcd.sock',
-    tokenPath: '/tmp/orca-runtime/.ho-1234abcd.tok',
-    pidPath: '/tmp/orca-runtime/.ho-1234abcd.pid',
+    userDataPath: '/tmp/loom-user-data',
+    socketPath: '/tmp/loom-runtime/.ho-1234abcd.sock',
+    tokenPath: '/tmp/loom-runtime/.ho-1234abcd.tok',
+    pidPath: '/tmp/loom-runtime/.ho-1234abcd.pid',
     launchNonce: 'nonce-handover-1',
     macosLoginSessionWatch: false
   }
 
   it('round-trips staged handover launch arguments through buildDaemonScriptArgs and parseArgs', () => {
-    const argv = buildDaemonScriptArgs(baseOptions, '/app/orca')
+    const argv = buildDaemonScriptArgs(baseOptions, '/app/loom')
     const parsed = parseArgs(argv)
 
     expect(parsed.socketPath).toBe(baseOptions.socketPath)
@@ -29,21 +29,21 @@ describe('daemon command arguments', () => {
     expect(parsed.pidPath).toBe(baseOptions.pidPath)
     expect(parsed.launchNonce).toBe(baseOptions.launchNonce)
     expect(parsed.entryPath).toBe(baseOptions.entryPath)
-    expect(parsed.spawnerExecPath).toBe('/app/orca')
+    expect(parsed.spawnerExecPath).toBe('/app/loom')
   })
 
   it('rejects empty pidPath or launchNonce in buildDaemonScriptArgs', () => {
-    expect(() => buildDaemonScriptArgs({ ...baseOptions, pidPath: '' }, '/app/orca')).toThrow(
+    expect(() => buildDaemonScriptArgs({ ...baseOptions, pidPath: '' }, '/app/loom')).toThrow(
       /pidPath/
     )
-    expect(() => buildDaemonScriptArgs({ ...baseOptions, pidPath: '   ' }, '/app/orca')).toThrow(
+    expect(() => buildDaemonScriptArgs({ ...baseOptions, pidPath: '   ' }, '/app/loom')).toThrow(
       /pidPath/
     )
-    expect(() => buildDaemonScriptArgs({ ...baseOptions, launchNonce: '' }, '/app/orca')).toThrow(
+    expect(() => buildDaemonScriptArgs({ ...baseOptions, launchNonce: '' }, '/app/loom')).toThrow(
       /launchNonce/
     )
     expect(() =>
-      buildDaemonScriptArgs({ ...baseOptions, launchNonce: '   ' }, '/app/orca')
+      buildDaemonScriptArgs({ ...baseOptions, launchNonce: '   ' }, '/app/loom')
     ).toThrow(/launchNonce/)
   })
 
@@ -119,7 +119,7 @@ describe('daemon command arguments', () => {
   })
 
   it('preserves running automatic-work marker across rebind, counts adopted sessions in growth and gate', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-handover-invariants-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-handover-invariants-'))
     try {
       const boot = { bootTimeMs: 1_000, bootId: 'boot-1' }
       const canonical = join(dir, 'daemon.automatic-work-run.json')

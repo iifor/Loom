@@ -9,16 +9,10 @@ export function notifyRuntimeScopeForbiddenIfNeeded(error: unknown): boolean {
   }
   toast.error(
     translate(
-      'auto.store.slices.worktrees.runtimeScopeForbiddenTitle',
-      'This connection has limited (mobile) access'
+      'auto.components.settings.RuntimeHostAccessForm.invalidLinkHelp',
+      'Generate a new access link on the other host and try again.'
     ),
-    {
-      id: RUNTIME_SCOPE_FORBIDDEN_TOAST_ID,
-      description: translate(
-        'auto.store.slices.worktrees.runtimeScopeForbiddenDescription',
-        'Workspaces are unavailable on a mobile-scope pairing. Reconnect using the browser access link from Settings → Runtime Environments → Share this Orca server.'
-      )
-    }
+    { id: RUNTIME_SCOPE_FORBIDDEN_TOAST_ID }
   )
   return true
 }

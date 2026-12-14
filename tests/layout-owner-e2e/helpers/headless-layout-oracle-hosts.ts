@@ -1,19 +1,19 @@
-// Keep profile and pairing port stable across Node-orcad/Electron-serve restarts so existing client streams reconnect.
+// Keep profile and pairing port stable across Node-loomd/Electron-serve restarts so existing client streams reconnect.
 
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { RuntimeClient } from '../../../src/cli/runtime/client'
-import { resolveBundledOrcadRuntime } from '../../../src/main/orcad/runtime-launch/orcad-bundled-runtime'
-import { runProcess } from '@orca/process-host'
+import { resolveBundledLoomdRuntime } from '../../../src/main/loomd/runtime-launch/loomd-bundled-runtime'
+import { runProcess } from '@loom/process-host'
 import { NODE_RUNTIME_PIN } from '../../../src/shared/node-runtime/node-runtime-pin'
 import { cleanupE2EDaemons } from './electron-process-shutdown'
 import { launchHeadlessPairedRuntimeHost } from './headless-paired-runtime-host'
 import { expectRuntimeTookLayoutOwner } from './layout-owner-build'
-import { cliServeProfile, spawnUntilReady, type ReadyProcess } from './orca-serve-cli-host'
+import { cliServeProfile, spawnUntilReady, type ReadyProcess } from './loom-serve-cli-host'
 
-export type HeadlessHostKind = 'orcad' | 'electron'
+export type HeadlessHostKind = 'loomd' | 'electron'
 
 type RestartOptions = { cold?: boolean; whileStopped?: () => void | Promise<void> }
 
@@ -33,15 +33,15 @@ export type HeadlessOracleHost = {
   dispose: () => Promise<void>
 }
 
-const ORCAD_SLOT = path.resolve('out/orcad')
+const LOOMD_SLOT = path.resolve('out/loomd')
 const PROFILE_REMOVAL = { recursive: true, force: true, maxRetries: 50, retryDelay: 100 }
 
-/** The pinned Node an unpackaged `out/orcad` runs on (its natives are built for it). */
-export function orcadNodeExecutable(): string | null {
-  if (!existsSync(path.join(ORCAD_SLOT, 'orcad.js'))) {
+/** The pinned Node an unpackaged `out/loomd` runs on (its natives are built for it). */
+export function loomdNodeExecutable(): string | null {
+  if (!existsSync(path.join(LOOMD_SLOT, 'loomd.js'))) {
     return null
   }
-  const packaged = resolveBundledOrcadRuntime(ORCAD_SLOT)
+  const packaged = resolveBundledLoomdRuntime(LOOMD_SLOT)
   if (packaged) {
     return packaged
   }
@@ -65,7 +65,7 @@ async function reserveLoopbackPort(): Promise<number> {
   return port
 }
 
-function parseOrcadReadiness(stdout: string): { pairingUrl: string; daemon: string } | null {
+function parseLoomdReadiness(stdout: string): { pairingUrl: string; daemon: string } | null {
   const newline = stdout.indexOf('\n')
   if (newline === -1) {
     return null
@@ -83,44 +83,41 @@ function parseOrcadReadiness(stdout: string): { pairingUrl: string; daemon: stri
 
 type StartedHost = Omit<HeadlessOracleHost, 'cleanups'>
 
-/** `mobilePairing`: the host's only offer is mobile-scoped, for a phone client. */
-type HostOptions = { extraEnv?: Record<string, string>; mobilePairing?: boolean }
+type HostOptions = { extraEnv?: Record<string, string> }
 
-async function startOrcadHost(
+async function startLoomdHost(
   scratch: string,
   node: string,
-  { extraEnv = {}, mobilePairing }: HostOptions
+  { extraEnv = {} }: HostOptions
 ): Promise<StartedHost> {
   const profile = cliServeProfile(scratch)
   const port = await reserveLoopbackPort()
-  const env = { ...profile.env, ...extraEnv, ORCA_USER_DATA: profile.userDataDir }
+  const env = { ...profile.env, ...extraEnv, LOOM_USER_DATA: profile.userDataDir }
   const launch = (): Promise<ReadyProcess<{ pairingUrl: string; daemon: string }>> =>
     spawnUntilReady({
-      label: 'orcad serve',
+      label: 'loomd serve',
       program: node,
       args: [
-        path.join(ORCAD_SLOT, 'orcad.js'),
-        // A mobile offer needs every interface; the offer still names loopback for this machine's client.
-        ...(mobilePairing
-          ? ['--mobile-pairing', '--pairing-address', '127.0.0.1']
-          : ['--bind', '127.0.0.1']),
+        path.join(LOOMD_SLOT, 'loomd.js'),
+        '--bind',
+        '127.0.0.1',
         '--port',
         String(port),
         '--json'
       ],
       env,
       timeoutMs: 120_000,
-      parseReady: parseOrcadReadiness
+      parseReady: parseLoomdReadiness
     })
   let serve: ReadyProcess<{ pairingUrl: string; daemon: string }> | null = await launch()
   if (!serve.ready.pairingUrl || !serve.ready.daemon.includes('"live"')) {
     await serve.stop()
     await cleanupE2EDaemons(profile.userDataDir)
-    throw new Error(`orcad serve is not usable: ${serve.ready.daemon}\n${serve.stderr()}`)
+    throw new Error(`loomd serve is not usable: ${serve.ready.daemon}\n${serve.stderr()}`)
   }
   const client = new RuntimeClient(profile.userDataDir, 30_000, null, null)
   try {
-    await expectRuntimeTookLayoutOwner(client, env, 'orcad')
+    await expectRuntimeTookLayoutOwner(client, env, 'loomd')
   } catch (error) {
     // The caller gets no host to dispose, so the started serve and its daemon stop here.
     await serve.stop()
@@ -128,12 +125,12 @@ async function startOrcadHost(
     throw error
   }
   return {
-    kind: 'orcad',
+    kind: 'loomd',
     userDataDir: profile.userDataDir,
     scratch,
     pairingUrl: serve.ready.pairingUrl,
     restart: async ({ cold, whileStopped } = {}) => {
-      // SIGTERM is orcad's graceful stop and leaves the PTY daemon running.
+      // SIGTERM is loomd's graceful stop and leaves the PTY daemon running.
       await serve?.stop()
       serve = null
       if (cold) {
@@ -141,7 +138,7 @@ async function startOrcadHost(
       }
       await whileStopped?.()
       serve = await launch()
-      await expectRuntimeTookLayoutOwner(client, env, 'orcad')
+      await expectRuntimeTookLayoutOwner(client, env, 'loomd')
     },
     dispose: async () => {
       await serve?.stop()
@@ -154,11 +151,10 @@ async function startOrcadHost(
 
 async function startElectronHost(
   scratch: string,
-  { extraEnv = {}, mobilePairing }: HostOptions
+  { extraEnv = {} }: HostOptions
 ): Promise<StartedHost> {
   const host = await launchHeadlessPairedRuntimeHost({
     extraEnv,
-    ...(mobilePairing ? { pairingScope: 'mobile' as const } : {}),
     pinnedServePort: true,
     userDataParent: scratch
   })
@@ -189,7 +185,7 @@ function profileParent(): string {
   if (process.platform === 'win32' || tmp.length <= 32) {
     return tmp
   }
-  const parent = path.join(os.homedir(), '.orca-lo')
+  const parent = path.join(os.homedir(), '.loom-lo')
   mkdirSync(parent, { recursive: true })
   return parent
 }
@@ -200,12 +196,12 @@ export async function startHeadlessOracleHost(
 ): Promise<HeadlessOracleHost> {
   const scratch = mkdtempSync(path.join(profileParent(), 'lo-'))
   try {
-    const node = kind === 'orcad' ? orcadNodeExecutable() : null
-    if (kind === 'orcad' && !node) {
-      throw new Error('out/orcad or its pinned Node is missing (pnpm build:orcad)')
+    const node = kind === 'loomd' ? loomdNodeExecutable() : null
+    if (kind === 'loomd' && !node) {
+      throw new Error('out/loomd or its pinned Node is missing (pnpm build:loomd)')
     }
     const started = node
-      ? await startOrcadHost(scratch, node, options)
+      ? await startLoomdHost(scratch, node, options)
       : await startElectronHost(scratch, options)
     const cleanups: (() => void)[] = []
     return {

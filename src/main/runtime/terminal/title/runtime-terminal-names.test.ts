@@ -3,7 +3,7 @@ import { setRuntimeDesktopSurface } from '../../construction/runtime-desktop-sur
 import {
   setupLayoutOwnerRuntime,
   WORKTREE_ID
-} from '../layout/orca-runtime-layout-owner-start-fixture'
+} from '../layout/loom-runtime-layout-owner-start-fixture'
 import { registerBoundPty, withBoundPane } from '../layout/bind-first-pane.test-fixture'
 import { storeOf } from '../layout/profile-session-store.test-fixture'
 

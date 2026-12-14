@@ -260,7 +260,7 @@ export async function cleanupLinkedRootEntriesAndEmptyParents(
   }
 }
 
-/** Safely removes `<taskFolderRoot>/.orca` (only if a real directory, never following symlinks), manifest, and empty root. */
+/** Safely removes `<taskFolderRoot>/.loom` (only if a real directory, never following symlinks), manifest, and empty root. */
 export async function finalizeTaskFolderRootRemoval(
   identity: TaskFolderRootIdentity | null,
   taskFolderRoot: string,
@@ -269,10 +269,10 @@ export async function finalizeTaskFolderRootRemoval(
   if (!identity || !(await verifyTaskFolderRootIdentity(identity))) {
     return
   }
-  const orcaDir = path.join(taskFolderRoot, '.orca')
-  const orcaDirStat = await fs.lstat(orcaDir).catch(() => null)
-  if (orcaDirStat && !orcaDirStat.isSymbolicLink() && orcaDirStat.isDirectory()) {
-    await fs.rm(orcaDir, { recursive: true, force: true }).catch(() => undefined)
+  const loomDir = path.join(taskFolderRoot, '.loom')
+  const loomDirStat = await fs.lstat(loomDir).catch(() => null)
+  if (loomDirStat && !loomDirStat.isSymbolicLink() && loomDirStat.isDirectory()) {
+    await fs.rm(loomDir, { recursive: true, force: true }).catch(() => undefined)
   }
   const manifestStat = await fs.lstat(manifestPath).catch(() => null)
   if (manifestStat && !manifestStat.isSymbolicLink() && manifestStat.isFile()) {

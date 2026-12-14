@@ -1,5 +1,5 @@
-// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Orca's chat home,
-// so its session lands in no history anyone reads; Orca removes the home once agy exits.
+// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Loom's chat home,
+// so its session lands in no history anyone reads; Loom removes the home once agy exits.
 
 import { stat } from 'node:fs/promises'
 import type { AcpLaunchSpec, AcpTextTaskHome } from '../acp/launch/acp-launch-contract'
@@ -13,25 +13,25 @@ import { antigravityKeyringFallbackMarker } from './native-credential-backend'
 import { agySignsInWithPersonalGoogle, isAntigravityHostAccountHome } from './antigravity-host-acp'
 import { agyHomeMayUseFileGateway } from './agy-non-google-auth'
 import {
-  agyOrcaHomeArgs,
+  agyLoomHomeArgs,
   antigravityAgyNamingAccount,
-  antigravityOrcaHomeFolder
-} from './antigravity-agy-orca-home'
+  antigravityLoomHomeFolder
+} from './antigravity-agy-loom-home'
 import {
   isAgySignInSelector,
-  scrubAgyOrcaHomeEnvironment
-} from './antigravity-agy-orca-home-environment'
+  scrubAgyLoomHomeEnvironment
+} from './antigravity-agy-loom-home-environment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { antigravityCanonicalAppDataDir } from './antigravity-session-store'
 
-/** A naming run for a chat on agy's own home or one Orca owns, signed in as that chat is. */
+/** A naming run for a chat on agy's own home or one Loom owns, signed in as that chat is. */
 export function antigravityChatNamingHome(
-  orcaHomeSpec: AcpLaunchSpec,
+  loomHomeSpec: AcpLaunchSpec,
   chatHome: AgentSessionAccountHome,
   folder: string
 ): AcpTextTaskHome | null {
   const onAgyHome = isAntigravityHostAccountHome(chatHome)
-  if (!onAgyHome && !antigravityOrcaHomeFolder(chatHome)) {
+  if (!onAgyHome && !antigravityLoomHomeFolder(chatHome)) {
     return null
   }
   const home = { variable: 'GEMINI_HOME', path: folder }
@@ -42,12 +42,12 @@ export function antigravityChatNamingHome(
   return {
     home,
     spec: {
-      ...orcaHomeSpec,
-      scrubEnvironment: scrubAgyOrcaHomeEnvironment,
+      ...loomHomeSpec,
+      scrubEnvironment: scrubAgyLoomHomeEnvironment,
       prepareSessionStore: undefined,
       prepareCopyStore: undefined,
       account: antigravityAgyNamingAccount(folder, chatAppDataDir),
-      args: (options) => [...orcaHomeSpec.args(options), ...agyOrcaHomeArgs(home)]
+      args: (options) => [...loomHomeSpec.args(options), ...agyLoomHomeArgs(home)]
     },
     admits: (launch) => admitsAntigravityNaming(onAgyHome, launch)
   }

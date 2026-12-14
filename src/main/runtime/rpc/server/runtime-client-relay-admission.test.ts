@@ -8,14 +8,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import { defineMethod } from '../core'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { devicePrincipalOf } from './pairing/device-principal'
 import type { DeviceEntry } from './pairing/device-entry'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LoomRuntimeRpcServer } from './runtime-rpc'
 import { admitRuntimeClientRelay } from './runtime-client-relay-admission'
 
 const method = (name: string, permission: 'workspace' | 'pairing-admin' | 'desktop-control') =>
@@ -48,8 +48,8 @@ const OWN_WSL = 'runtime:wsl-ubuntu'
 const OTHER_SERVER = 'runtime:paired-mac'
 
 function desktop(options: { relays?: boolean } = {}) {
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LoomRuntimeRpcServer({
+    runtime: new LoomRuntimeService(),
     methods,
     userDataPath: mkdtempSync(join(tmpdir(), 'runtime-client-relay-'))
   })
@@ -153,8 +153,8 @@ describe('relay admission for paired clients', () => {
       scope === 'mobile'
         ? registry.addDevice('Phone', 'mobile')
         : scope === 'runtime-child'
-          ? registry.upsertDelegatedMobileDevices(parent, [
-              { phoneKey: 'k', name: 'Child', scope: 'runtime' }
+          ? registry.upsertDelegatedRuntimeDevices(parent, [
+              { clientKey: 'k', name: 'Child', scope: 'runtime' }
             ])[0]!
           : scope === 'runtime+desktop-control'
             ? registry.addDevice('Granted', 'runtime', 'network', ['desktop-control'])
@@ -231,9 +231,9 @@ describe('relay admission for paired clients', () => {
     const { registry, forward, call } = desktop()
     const laptop = registry.addDevice('Laptop', 'runtime')
     await call(laptop, 'test.workspace', OWN_WSL, true, true)
-    expect(forward.mock.calls[0]![0]).toMatchObject({ phoneKey: `browser:${laptop.deviceId}` })
+    expect(forward.mock.calls[0]![0]).toMatchObject({ clientKey: `browser:${laptop.deviceId}` })
     await call(laptop, 'test.workspace', OWN_WSL)
-    expect(forward.mock.calls[1]![0]).toMatchObject({ phoneKey: laptop.deviceId })
+    expect(forward.mock.calls[1]![0]).toMatchObject({ clientKey: laptop.deviceId })
 
     forward.mockClear()
     const reply = await call(laptop, 'settings.update', OWN_WSL, true, true, {

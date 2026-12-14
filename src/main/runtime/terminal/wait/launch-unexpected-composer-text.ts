@@ -1,7 +1,7 @@
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeHeadlessTerminal } from '../records/runtime-terminal-state-records'
 
-// Why String.raw: the orcad bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
+// Why String.raw: the loomd bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
 const COMPOSER_RULE_RE = new RegExp(String.raw`^\u2500{8,}$`)
 const ANTIGRAVITY_CARET_RE = /^>(?:\s|$)/
 const ANTIGRAVITY_CARET_TEXT_RE = /^>\s+\S/

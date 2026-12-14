@@ -9,28 +9,28 @@ import { join, resolve } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import { parseArchesArg } from './windows-inner-signing-batch.mjs'
 
-const UNINSTALLER_REL_PATH = 'uninstaller/orca-uninstaller.exe'
+const UNINSTALLER_REL_PATH = 'uninstaller/loom-uninstaller.exe'
 
 const DEFAULT_ARCH_LAYOUTS = [
   {
     arch: 'x64',
     unpackedDir: 'dist/win-unpacked',
     updateManifest: 'dist/latest.yml',
-    installerName: 'orca-windows-setup.exe'
+    installerName: 'loom-windows-setup.exe'
   },
   {
     arch: 'arm64',
     unpackedDir: 'dist/win-arm64-unpacked',
     updateManifest: 'dist/latest-arm64.yml',
-    installerName: 'orca-windows-setup-arm64.exe'
+    installerName: 'loom-windows-setup-arm64.exe'
   }
 ]
 
 const REQUIRED_UNPACKED_FILES = [
-  'Orca.exe',
-  'resources/bin/orca.exe',
-  'resources/bin/orca-agent-hook.exe',
-  'resources/bin/orca-terminal-host.exe',
+  'Loom.exe',
+  'resources/bin/loom.exe',
+  'resources/bin/loom-agent-hook.exe',
+  'resources/bin/loom-terminal-host.exe',
   'resources/elevate.exe'
 ]
 
@@ -137,7 +137,7 @@ export function runWindowsSigningPreflight({
   combinedStageDir = join(workspaceDir, 'combined-inner-stage'),
   manifestPath = join(workspaceDir, 'inner-signing-manifest.json'),
   cacheDir,
-  shipsOrcadTemplate = false,
+  shipsLoomdTemplate = false,
   archLayouts = DEFAULT_ARCH_LAYOUTS,
   checkRepoScripts = true
 }) {
@@ -149,19 +149,19 @@ export function runWindowsSigningPreflight({
         errors.push(`Missing required repack/verification script: ${relScript}`)
       }
     }
-    if (shipsOrcadTemplate) {
+    if (shipsLoomdTemplate) {
       const hasNew = existsSync(
         fromPosix(
           workspaceDir,
-          'config/scripts/orcad-distribution/template/packaged-orcad-template.cjs'
+          'config/scripts/loomd-distribution/template/packaged-loomd-template.cjs'
         )
       )
       const hasLegacy = existsSync(
-        fromPosix(workspaceDir, 'config/scripts/packaged-orcad-template.cjs')
+        fromPosix(workspaceDir, 'config/scripts/packaged-loomd-template.cjs')
       )
       if (!hasNew && !hasLegacy) {
         errors.push(
-          'Missing packaged-orcad-template.cjs reseal script while ships_orcad_template=true'
+          'Missing packaged-loomd-template.cjs reseal script while ships_loomd_template=true'
         )
       }
     }
@@ -191,11 +191,11 @@ export function runWindowsSigningPreflight({
       }
     }
 
-    if (shipsOrcadTemplate) {
-      const templateDir = fromPosix(absUnpackedDir, 'resources/orcad-template')
+    if (shipsLoomdTemplate) {
+      const templateDir = fromPosix(absUnpackedDir, 'resources/loomd-template')
       if (!existsSync(templateDir)) {
         errors.push(
-          `[${arch}] Missing unpacked orcad-template directory: ${unpackedDir}/resources/orcad-template`
+          `[${arch}] Missing unpacked loomd-template directory: ${unpackedDir}/resources/loomd-template`
         )
       }
     }
@@ -207,8 +207,8 @@ export function runWindowsSigningPreflight({
     }
 
     const listedRelPaths = readSigningList(listPath)
-    if (!listedRelPaths.includes('Orca.exe')) {
-      errors.push(`[${arch}] inner-signing-list-${arch}.txt does not include Orca.exe`)
+    if (!listedRelPaths.includes('Loom.exe')) {
+      errors.push(`[${arch}] inner-signing-list-${arch}.txt does not include Loom.exe`)
     }
     if (!listedRelPaths.some((p) => p.endsWith('conpty_console_list.node'))) {
       errors.push(
@@ -300,13 +300,13 @@ if (isCliInvocation) {
   }
   const workspaceDir = resolve(getArg('--workspace') ?? process.cwd())
   const cacheDir = getArg('--cache-dir') ? resolve(getArg('--cache-dir')) : undefined
-  const shipsOrcadTemplate = getArg('--ships-orcad-template') === 'true'
+  const shipsLoomdTemplate = getArg('--ships-loomd-template') === 'true'
   const archLayouts = resolveArchLayouts(getArg('--arches'))
 
   const result = runWindowsSigningPreflight({
     workspaceDir,
     cacheDir,
-    shipsOrcadTemplate,
+    shipsLoomdTemplate,
     archLayouts
   })
 

@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../../shared/workspace/identity/floating-workspace-id'
 import { useAppStore } from '@/store'
-import { ORCA_EDITOR_SAVE_FILE_EVENT } from '@/components/editor/autosave/editor-autosave'
+import { LOOM_EDITOR_SAVE_FILE_EVENT } from '@/components/editor/autosave/editor-autosave'
 import type { EditorSaveFileDetail } from '@/components/editor/autosave/editor-autosave'
 import {
   clearFileExplorerUndoHistory,
@@ -176,11 +176,11 @@ it('redoes a delete only while the file and its open tab hold the text Undo rest
     disk.set('/repo/notes.md', Buffer.from(useAppStore.getState().editorDrafts[detail.fileId]))
     detail.resolve()
   }
-  window.addEventListener(ORCA_EDITOR_SAVE_FILE_EVENT, saveTab)
+  window.addEventListener(LOOM_EDITOR_SAVE_FILE_EVENT, saveTab)
   try {
     await expect(redoFileExplorer()).rejects.toThrow()
   } finally {
-    window.removeEventListener(ORCA_EDITOR_SAVE_FILE_EVENT, saveTab)
+    window.removeEventListener(LOOM_EDITOR_SAVE_FILE_EVENT, saveTab)
   }
   expect(disk.get('/repo/notes.md')?.toString()).toBe('first\ntyped after undo\n')
   expect(closeFile).toHaveBeenCalledTimes(1)

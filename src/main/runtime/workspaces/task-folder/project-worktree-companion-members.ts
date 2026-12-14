@@ -13,7 +13,7 @@ import type {
 import {
   copyCompanionIncludedFiles,
   copyWorktreeIncludedFiles,
-  readWorktreeIncludeFromOrcaYaml
+  readWorktreeIncludeFromLoomYaml
 } from './task-folder-include-copy'
 import {
   assertSafeGitArg,
@@ -197,8 +197,8 @@ export async function materializeCompanionMembersForWorktree(args: {
   const rollbacks: TaskFolderRollbackItem[] = []
 
   try {
-    // Also copy anchor repo's orca.yaml worktree.include files if configured.
-    const anchorInclude = await readWorktreeIncludeFromOrcaYaml(plan.anchor.sourcePath)
+    // Also copy anchor repo's loom.yaml worktree.include files if configured.
+    const anchorInclude = await readWorktreeIncludeFromLoomYaml(plan.anchor.sourcePath)
     await copyWorktreeIncludedFiles(plan.anchor.sourcePath, anchorCheckoutPath, anchorInclude)
 
     for (const companion of plan.companions) {
@@ -281,7 +281,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         branch: branchName,
         ...(gitdirPath ? { gitdirPath } : {}),
         ...(gitMarkerInode ? { gitMarkerInode, gitMarkerIdentityOrigin: 'creation' as const } : {}),
-        branchCreatedByOrca: !existingBranch
+        branchCreatedByLoom: !existingBranch
       })
     }
 
@@ -297,7 +297,7 @@ export async function materializeCompanionMembersForWorktree(args: {
       updatedAt: now
     }
     await fs.writeFile(
-      path.join(taskRootPath, '.orca-task-folder.json'),
+      path.join(taskRootPath, '.loom-task-folder.json'),
       JSON.stringify(record, null, 2),
       'utf8'
     )

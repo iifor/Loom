@@ -152,7 +152,7 @@ export function WslMoveNotFoundLine({
       {missing.length > 0 ? (
         <Line text={missingText(t, distro, missing)}>
           <Button type="button" size="xs" variant="outline" onClick={() => setConfirming(true)}>
-            {t('wslMove.orchestrator.removeNotFound', 'Remove from Orca')}
+            {t('wslMove.orchestrator.removeNotFound', 'Remove from Loom')}
           </Button>
         </Line>
       ) : null}
@@ -160,7 +160,7 @@ export function WslMoveNotFoundLine({
         <DialogContent className="sm:max-w-[440px]">
           <DialogHeader>
             <DialogTitle>
-              {t('wslMove.orchestrator.removeNotFoundTitle', 'Remove these projects from Orca?')}
+              {t('wslMove.orchestrator.removeNotFoundTitle', 'Remove these projects from Loom?')}
             </DialogTitle>
             <DialogDescription>
               {t(
@@ -182,7 +182,7 @@ export function WslMoveNotFoundLine({
                 void removeNotFound(distro).catch(console.error)
               }}
             >
-              {t('wslMove.orchestrator.removeNotFound', 'Remove from Orca')}
+              {t('wslMove.orchestrator.removeNotFound', 'Remove from Loom')}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,4 +1,4 @@
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
 import type { TabGroupLayoutNode } from './tab-types'
 import { buildSplitNode, replaceLeaf } from './tab-group-layout-tree'
 import type { LayoutGroup } from '../workspace-layout-model'
@@ -83,7 +83,7 @@ export function buildHeadlessTabGroupMove(args: {
   // Only the move's own emptied source closes; main's empty split groups stay.
   groups = groups.filter(
     (group) =>
-      group.tabOrder.length > 0 || (ORCA_LAYOUT_OWNER_IS_MAIN && group.id !== sourceGroup.id)
+      group.tabOrder.length > 0 || (LOOM_LAYOUT_OWNER_IS_MAIN && group.id !== sourceGroup.id)
   )
   const liveGroupIds = new Set(groups.map((group) => group.id))
   let layout: TabGroupLayoutNode | null = args.layout ?? null
@@ -143,7 +143,7 @@ export function buildHeadlessTabGroupSplit(args: {
   // Only the move's own emptied source closes; main's empty split groups stay.
   groups = groups.filter(
     (group) =>
-      group.tabOrder.length > 0 || (ORCA_LAYOUT_OWNER_IS_MAIN && group.id !== sourceGroup.id)
+      group.tabOrder.length > 0 || (LOOM_LAYOUT_OWNER_IS_MAIN && group.id !== sourceGroup.id)
   )
   const liveGroupIds = new Set(groups.map((group) => group.id))
   let prunedLayout: TabGroupLayoutNode | null = layout

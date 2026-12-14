@@ -1,8 +1,8 @@
-import type { DelegatedPhoneGrantCache } from './delegated-phone-grant-cache'
+import type { DelegatedClientGrantCache } from './delegated-client-grant-cache'
 import type { RelayedRuntimeClients } from './relayed-runtime-clients'
-import { relayedGrantOf, type DelegatedPhoneGrant } from './delegated-phone-grants'
+import { relayedGrantOf, type DelegatedClientGrant } from './delegated-client-grants'
 import type { MobileDesktopRelayHost, MobileDesktopRelayHosts } from './mobile-desktop-relay-hosts'
-import { linkKey, relayedPhoneKey, unavailable, type RelayLink } from './mobile-desktop-relay-link'
+import { linkKey, relayedClientKey, unavailable, type RelayLink } from './mobile-desktop-relay-link'
 
 const NOT_OWN_WSL_HOST = 'Only this computer’s own WSL hosts are relayed to paired clients.'
 
@@ -21,7 +21,7 @@ export class RuntimeClientHostWatch {
       runtimeClients?: RelayedRuntimeClients
     },
     private readonly links: ReadonlyMap<string, RelayLink>,
-    private readonly grants: DelegatedPhoneGrantCache,
+    private readonly grants: DelegatedClientGrantCache,
     private readonly end: (link: RelayLink, message: string) => void
   ) {
     const { hosts } = options
@@ -56,7 +56,7 @@ export class RuntimeClientHostWatch {
     link: RelayLink,
     host: MobileDesktopRelayHost,
     isCurrent: () => boolean
-  ): Promise<{ grant: DelegatedPhoneGrant; refused: Set<string> }> {
+  ): Promise<{ grant: DelegatedClientGrant; refused: Set<string> }> {
     const { phone } = link
     if (
       phone.delegatedScope === 'runtime' &&
@@ -65,7 +65,7 @@ export class RuntimeClientHostWatch {
       throw unavailable(NOT_OWN_WSL_HOST)
     }
     // One budget covers the whole open, so a phone's open still answers in time.
-    const synced = await link.setup.within(this.grants.get(host, relayedPhoneKey(phone)))
+    const synced = await link.setup.within(this.grants.get(host, relayedClientKey(phone)))
     // Sync can outlive phone departure or server retirement; never open a stale link.
     if (synced.kind === 'ready' && !isCurrent()) {
       throw unavailable('The relayed request was cancelled.')

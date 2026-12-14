@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import type { RpcRequest } from '../../../rpc/core'
 import { isDispatchMutationMessageType } from '../../../../../shared/rpc-contract/orchestration/orchestration-params'
 import { OrchestrationError } from '../../orchestration-error'
@@ -20,7 +20,7 @@ type ItemMailSubject = { link: RemoteRunLinkRow; dispatchId?: string; questionId
  * nothing. The refusal speaks only for this attempt.
  */
 export async function refuseRemoteItemMail(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   request: Pick<RpcRequest, 'method' | 'orchestrationRequestId'>,
   subject: ItemMailSubject,
   values: Record<string, unknown>
@@ -52,7 +52,7 @@ export async function refuseRemoteItemMail(
 
 /** What each intent can do instead; none drops the item, which would change what the mail is for. */
 function refusal(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   subject: ItemMailSubject,
   values: Record<string, unknown>,
   raw: string,

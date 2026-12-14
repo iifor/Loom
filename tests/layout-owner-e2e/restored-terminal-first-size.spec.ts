@@ -4,16 +4,16 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { _electron as electron, type ElectronApplication } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loom-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import {
   cleanupE2EDaemons,
   closeElectronAppForE2E,
   stopServeElectronAppForE2E
 } from './helpers/electron-process-shutdown'
 import { createElectronHomeIsolation } from './helpers/electron-home-isolation'
-import { getOrcaElectronLaunchArgs } from './helpers/electron-launch-args'
+import { getLoomElectronLaunchArgs } from './helpers/electron-launch-args'
 import { readServeReadiness } from './helpers/headless-paired-runtime-serve-readiness'
 import {
   execInTerminal,
@@ -25,7 +25,7 @@ import {
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import { expectServerTookLayoutOwner, LAYOUT_OWNER_SWITCH_ON } from './helpers/layout-owner-build'
 import { readPersistedProfileState } from './helpers/persisted-profile-state'
-import { runCompiledOrcaCli } from './helpers/compiled-orca-cli'
+import { runCompiledLoomCli } from './helpers/compiled-loom-cli'
 
 type Grid = { cols: number; rows: number }
 
@@ -58,15 +58,15 @@ async function launchWindowless(userDataDir: string): Promise<ElectronApplicatio
   void _unused
   const isolation = createElectronHomeIsolation({
     inheritedEnv: cleanEnv,
-    launchEnv: { NODE_ENV: 'development', ORCA_E2E_HEADLESS: '1' },
+    launchEnv: { NODE_ENV: 'development', LOOM_E2E_HEADLESS: '1' },
     // A serve host reads the server setting, not the desktop one.
-    extraEnv: { ORCA_SERVER_LAYOUT_OWNER: 'main' },
+    extraEnv: { LOOM_SERVER_LAYOUT_OWNER: 'main' },
     userDataDir
   })
   const mainPath = path.join(process.cwd(), 'out', 'main', 'index.js')
   const app = await electron.launch({
     args: [
-      ...getOrcaElectronLaunchArgs(mainPath, false),
+      ...getLoomElectronLaunchArgs(mainPath, false),
       '--serve',
       '--serve-json',
       '--serve-port',
@@ -78,7 +78,7 @@ async function launchWindowless(userDataDir: string): Promise<ElectronApplicatio
   try {
     await readServeReadiness(app, { requirePairingOffer: false })
     await expectServerTookLayoutOwner(app, isolation.env)
-    expect(await app.evaluate(() => process.env.ORCA_LAYOUT_OWNER_RESOLVED)).toBe('main')
+    expect(await app.evaluate(() => process.env.LOOM_LAYOUT_OWNER_RESOLVED)).toBe('main')
     expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
   } catch (error) {
     await closeElectronAppForE2E(app)
@@ -93,7 +93,7 @@ async function listedTerminals(userDataDir: string, live: boolean): Promise<stri
   await expect
     .poll(
       async () => {
-        const run = await runCompiledOrcaCli(userDataDir, ['terminal', 'list', '--json'])
+        const run = await runCompiledLoomCli(userDataDir, ['terminal', 'list', '--json'])
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the CLI's documented `terminal list --json` result; the count below checks it.
         const listed = (run.json?.ok ? run.json.result : null) as {
           terminals: { handle: string; connected?: boolean }[]
@@ -111,7 +111,7 @@ async function listedTerminals(userDataDir: string, live: boolean): Promise<stri
 
 test('a restored terminal starts at its last known size before a window attaches', async (// oxlint-disable-next-line no-empty-pattern -- owns every launch
 {}, testInfo) => {
-  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (ORCA_LAYOUT_OWNER=main)')
+  test.skip(!LAYOUT_OWNER_SWITCH_ON, 'Needs the layout-owner path (LOOM_LAYOUT_OWNER=main)')
   test.skip(process.platform === 'win32', 'Uses stty and a POSIX shell rc file')
   test.setTimeout(300_000)
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()
@@ -139,7 +139,7 @@ test('a restored terminal starts at its last known size before a window attaches
     await execInTerminal(
       first.page,
       ptyId,
-      `while :; do echo "$ORCA_PANE_KEY $(stty size)" >> '${programLog}'; sleep 0.2; done`
+      `while :; do echo "$LOOM_PANE_KEY $(stty size)" >> '${programLog}'; sleep 0.2; done`
     )
     await expect.poll(() => readSizes(programLog).length, { timeout: 30_000 }).toBeGreaterThan(3)
     const programPane = readSizes(programLog).at(-1)!.paneKey
@@ -177,15 +177,15 @@ test('a restored terminal starts at its last known size before a window attaches
 
     // 3. Cold, with no saved history (which carries its own size): only main's saved grid knows each pane's size.
     rmSync(path.join(session.userDataDir, 'terminal-history'), { recursive: true, force: true })
-    const rcLine = `echo "$ORCA_PANE_KEY $(stty size)" >> '${shellLog}'\n`
+    const rcLine = `echo "$LOOM_PANE_KEY $(stty size)" >> '${shellLog}'\n`
     writeFileSync(path.join(home, '.zshrc'), rcLine)
-    // Orca starts Bash as a login shell, which reads only the login files.
+    // Loom starts Bash as a login shell, which reads only the login files.
     writeFileSync(path.join(home, '.bash_profile'), rcLine)
     const cold = await launchWindowless(session.userDataDir)
     app = cold
     // A client reading each terminal makes main start it, still with no window.
     for (const handle of await listedTerminals(session.userDataDir, false)) {
-      await runCompiledOrcaCli(session.userDataDir, ['terminal', 'read', '--terminal', handle])
+      await runCompiledLoomCli(session.userDataDir, ['terminal', 'read', '--terminal', handle])
     }
     await expect
       .poll(() => new Set(readSizes(shellLog).map((line) => line.paneKey)).size, {

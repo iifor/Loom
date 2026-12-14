@@ -5,7 +5,7 @@ import {
   readPairingInputFromLocation,
   type WebPairingOffer
 } from './web-pairing'
-import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
+import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/pairing-protocol-limits'
 
 describe('web pairing input', () => {
   const offer: WebPairingOffer = {
@@ -31,14 +31,14 @@ describe('web pairing input', () => {
 
     expect(parseWebPairingInput(oversizedRawCode)).toBeNull()
     expect(
-      parseWebPairingInput(`orca://pair${oversizedQuery.replace('pairing=', 'code=')}`)
+      parseWebPairingInput(`loom://pair${oversizedQuery.replace('pairing=', 'code=')}`)
     ).toBeNull()
     expect(readPairingInputFromLocation(location)).toBeNull()
   })
 
-  it('rejects orca URLs outside the exact pairing route', () => {
-    expect(parseWebPairingInput(`orca://pairing?code=${encodeOffer()}`)).toBeNull()
-    expect(parseWebPairingInput(`orca://pair-extra?code=${encodeOffer()}`)).toBeNull()
+  it('rejects loom URLs outside the exact pairing route', () => {
+    expect(parseWebPairingInput(`loom://pairing?code=${encodeOffer()}`)).toBeNull()
+    expect(parseWebPairingInput(`loom://pair-extra?code=${encodeOffer()}`)).toBeNull()
   })
 
   it('auto-saves a runtime link only when it targets the saved server', () => {

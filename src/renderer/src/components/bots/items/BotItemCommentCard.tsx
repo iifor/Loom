@@ -131,7 +131,7 @@ export function BotItemCommentCard({
     stripSentImagePromptMarkers(entry.beside ?? shape.body, images.length)
   )
   const { files } = botItemCommentFiles(typeof event.data.text === 'string' ? event.data.text : '')
-  const viewerAccountId = useAppStore((state) => state.orcaProfileAuthStatus?.cloud?.userId)
+  const viewerAccountId = useAppStore((state) => state.loomProfileAuthStatus?.cloud?.userId)
   const name = botItemActorName(event, item, t, bot, viewerAccountId)
   const fullTime = useNativeChatMessageTimeLabel(event.at)
   const jump =

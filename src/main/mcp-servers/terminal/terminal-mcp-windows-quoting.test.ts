@@ -119,19 +119,19 @@ describe('subfolder resume prefixes and draft cleanup suffixes', () => {
   })
 
   it('splices into Pi draft launches with trailing clear-env cleanup suffixes', () => {
-    const posixDraft = `pi; ${clearEnvCommand('ORCA_PI_DRAFT', 'posix')}`
-    expect(splice(posixDraft, 'posix', ['pi'], ['--extension', '/mnt/c/orca-pi.ts'])).toBe(
-      `pi '--extension' '/mnt/c/orca-pi.ts'; ${clearEnvCommand('ORCA_PI_DRAFT', 'posix')}`
+    const posixDraft = `pi; ${clearEnvCommand('LOOM_PI_DRAFT', 'posix')}`
+    expect(splice(posixDraft, 'posix', ['pi'], ['--extension', '/mnt/c/loom-pi.ts'])).toBe(
+      `pi '--extension' '/mnt/c/loom-pi.ts'; ${clearEnvCommand('LOOM_PI_DRAFT', 'posix')}`
     )
 
-    const psDraft = `pi; ${clearEnvCommand('ORCA_PI_DRAFT', 'powershell')}`
-    expect(splice(psDraft, 'powershell', ['pi'], ['--extension', 'C:\\orca-pi.ts'])).toBe(
-      `pi '--extension' 'C:\\orca-pi.ts'; ${clearEnvCommand('ORCA_PI_DRAFT', 'powershell')}`
+    const psDraft = `pi; ${clearEnvCommand('LOOM_PI_DRAFT', 'powershell')}`
+    expect(splice(psDraft, 'powershell', ['pi'], ['--extension', 'C:\\loom-pi.ts'])).toBe(
+      `pi '--extension' 'C:\\loom-pi.ts'; ${clearEnvCommand('LOOM_PI_DRAFT', 'powershell')}`
     )
 
-    const cmdDraft = `pi & ${clearEnvCommand('ORCA_PI_DRAFT', 'cmd')}`
-    expect(splice(cmdDraft, 'cmd', ['pi'], ['--extension', 'C:\\orca-pi.ts'])).toBe(
-      `pi "--extension" "C:\\orca-pi.ts" & ${clearEnvCommand('ORCA_PI_DRAFT', 'cmd')}`
+    const cmdDraft = `pi & ${clearEnvCommand('LOOM_PI_DRAFT', 'cmd')}`
+    expect(splice(cmdDraft, 'cmd', ['pi'], ['--extension', 'C:\\loom-pi.ts'])).toBe(
+      `pi "--extension" "C:\\loom-pi.ts" & ${clearEnvCommand('LOOM_PI_DRAFT', 'cmd')}`
     )
   })
 

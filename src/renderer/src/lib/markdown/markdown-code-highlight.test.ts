@@ -31,11 +31,11 @@ describe('highlightMarkdownCodeSpans', () => {
     const spans = highlightMarkdownCodeSpans('ts', code)
     expect(spans?.[0]).toEqual({
       text: 'const ',
-      style: '--orca-hl-light:#0000ff;--orca-hl-dark:#569cd6'
+      style: '--loom-hl-light:#0000ff;--loom-hl-dark:#569cd6'
     })
     expect(spans?.[3]).toEqual({
       text: 'number ',
-      style: '--orca-hl-light:#267f99;--orca-hl-dark:#4ec9b0'
+      style: '--loom-hl-light:#267f99;--loom-hl-dark:#4ec9b0'
     })
     expect(spans?.map((span) => span.text).join('')).toBe(code)
   })

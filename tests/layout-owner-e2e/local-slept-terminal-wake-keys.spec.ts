@@ -2,12 +2,12 @@
  * Keys typed into a slept local terminal while it wakes reach the woken shell once, in order.
  * The sidebar sleeps the workspace; opening it again and typing at once is the wake.
  */
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/loom-app'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import { focusActiveTerminalInput } from './helpers/terminal'
 
 test('keys typed while a slept local terminal wakes reach its shell', async ({
-  orcaPage: page
+  loomPage: page
 }) => {
   await waitForSessionReady(page)
   const worktreeId = await waitForActiveWorktree(page)

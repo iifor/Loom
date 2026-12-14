@@ -10,12 +10,12 @@ import {
   findActiveJsonNode,
   removeJsonNode
 } from '../../mcp-servers/agent-configs/json-property-removal'
-import { ORCA_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
-import { ORCA_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
-import { ORCA_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
-import { ORCA_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
+import { LOOM_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
+import { LOOM_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
+import { LOOM_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
+import { LOOM_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
 
-/** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
+/** OpenCode and Pi load Loom's status code as plugin files, outside the hook registry. */
 export type PluginHookAgent = 'opencode' | 'pi' | 'omp' | 'prime-agent'
 
 export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
@@ -24,14 +24,14 @@ export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 
 type Locations = { homeDir?: string; openCodeConfigDir?: string }
 
-// Every generated OpenCode plugin reads Orca's hook endpoint variables.
-const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
-const PI_MARKER = '@orca-managed-pi-extension'
-const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'orca-opencode2-status.js']
+// Every generated OpenCode plugin reads Loom's hook endpoint variables.
+const OPENCODE_MARKER = 'LOOM_AGENT_HOOK_'
+const PI_MARKER = '@loom-managed-pi-extension'
+const OPENCODE_PLUGIN_FILES = [LOOM_OPENCODE_PLUGIN_FILE, 'loom-opencode2-status.js']
 const PI_EXTENSION_FILES = [
-  ORCA_PI_EXTENSION_FILE,
-  ORCA_PI_PREFILL_EXTENSION_FILE,
-  ORCA_PI_AGENT_STATUS_EXTENSION_FILE
+  LOOM_PI_EXTENSION_FILE,
+  LOOM_PI_PREFILL_EXTENSION_FILE,
+  LOOM_PI_AGENT_STATUS_EXTENSION_FILE
 ]
 const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [
   { agent: 'pi', dir: '.pi' },
@@ -60,7 +60,7 @@ function openCodeCandidates(configDir: string): string[] {
   ])
 }
 
-/** Only files carrying Orca's marker; a user's file with the same name is never listed. */
+/** Only files carrying Loom's marker; a user's file with the same name is never listed. */
 export async function findPluginHookFiles(locations: Locations = {}): Promise<PluginHookFiles[]> {
   const home = locations.homeDir ?? homedir()
   const configDir = locations.openCodeConfigDir ?? resolveOpenCodeConfigDirectory()

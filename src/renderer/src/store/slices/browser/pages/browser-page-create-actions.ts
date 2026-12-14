@@ -16,12 +16,12 @@ import {
   findWorkspace,
   mirrorWorkspaceFromActivePage
 } from './browser-page-records'
-import '../../../../../../shared/orca-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import '../../../../../../shared/loom-profiles/constants'
+import { LOOM_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import { closeRemoteBrowserPageInOwningEnvironment } from '../hosts/browser-remote-close'
 import { releaseDocPreviewGrant } from '@/lib/browser/documents/doc-preview-grants'
 import { admitBrowserPageMount } from '@/components/browser-pane/host-guest/retention/browser-page-mount-admission'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { sendBrowserLayoutCommand } from '../tabs/browser-layout-owner-commands'
 import { forgetBrowserAgentPage } from '@/components/browser-pane/agent-cursor/browser-agent-activity-state'
 
@@ -35,7 +35,7 @@ export function createBrowserPageCreateActions(
       if (!workspace) {
         return null
       }
-      if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+      if (LOOM_LAYOUT_OWNER_IS_MAIN) {
         assertBrowserPageIdUnused(get(), options?.browserPageId)
       }
       const page = buildBrowserPage(
@@ -44,7 +44,7 @@ export function createBrowserPageCreateActions(
         url,
         options?.title,
         options?.browserRuntimeEnvironmentId,
-        ORCA_LAYOUT_OWNER_IS_MAIN ? options?.browserPageId : undefined,
+        LOOM_LAYOUT_OWNER_IS_MAIN ? options?.browserPageId : undefined,
         options?.docLocation
       )
       if (!options?.browserRuntimeEnvironmentId && !options?.docLocation) {
@@ -78,7 +78,7 @@ export function createBrowserPageCreateActions(
           const shouldFocusAddressBar =
             shouldUpdateGlobalActiveSurface &&
             !page.docLocation &&
-            (page.url === 'about:blank' || page.url === ORCA_BROWSER_BLANK_URL)
+            (page.url === 'about:blank' || page.url === LOOM_BROWSER_BLANK_URL)
 
           return {
             browserPagesByWorkspace: {
@@ -118,7 +118,7 @@ export function createBrowserPageCreateActions(
       }
       // Switch point: main adds the page to the tab first; the window shows it once main did.
       if (
-        ORCA_LAYOUT_OWNER_IS_MAIN &&
+        LOOM_LAYOUT_OWNER_IS_MAIN &&
         sendBrowserLayoutCommand(
           get,
           workspace.worktreeId,
@@ -244,7 +244,7 @@ export function createBrowserPageCreateActions(
           get().setTabLabel(item.id, workspace.title)
         }
       }
-      const page = ORCA_LAYOUT_OWNER_IS_MAIN
+      const page = LOOM_LAYOUT_OWNER_IS_MAIN
         ? findPage(get().browserPagesByWorkspace, pageId)
         : null
       const owner = page ? findWorkspace(get().browserTabsByWorktree, page.workspaceId) : null

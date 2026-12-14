@@ -170,7 +170,7 @@ async function writeV2Session(cliDir: string): Promise<string> {
 
 describe('parseKiroV3SessionFile', () => {
   it('parses manifest, user/Say turns, Windows resume command, and skips Reasoning/Summary', async () => {
-    const root = await makeTempDir('orca-kiro-v3-')
+    const root = await makeTempDir('loom-kiro-v3-')
     const manifestPath = await writeV3Session(root)
     const session = await parseKiroV3SessionFile(fileAt(manifestPath), 'win32')
 
@@ -202,7 +202,7 @@ describe('parseKiroV3SessionFile', () => {
   })
 
   it('ignores malicious manifest id and falls back to first non-empty user turn for title', async () => {
-    const root = await makeTempDir('orca-kiro-v3-sec-')
+    const root = await makeTempDir('loom-kiro-v3-sec-')
     const manifestPath = await writeV3Session(root, {
       manifest: { ...V3_MANIFEST, id: "sess_x'; rm -rf ~; '", title: '' },
       messages: [
@@ -230,7 +230,7 @@ describe('parseKiroV3SessionFile', () => {
   })
 
   it('handles corrupt/0-byte/subagent manifests, missing/malformed/oversized transcripts, and read errors', async () => {
-    const root = await makeTempDir('orca-kiro-v3-edge-')
+    const root = await makeTempDir('loom-kiro-v3-edge-')
 
     // 0-byte and malformed manifests return null gracefully.
     const emptyManifest = await writeV3Session(root, { hash: 'h1', manifest: '' })
@@ -323,7 +323,7 @@ describe('Kiro V3 paths, scope cwd, and KIRO_HOME discovery', () => {
   })
 
   it('resolves Windows workspacePaths for scope matching across drive casing and slashes', async () => {
-    const root = await makeTempDir('orca-kiro-v3-scope-')
+    const root = await makeTempDir('loom-kiro-v3-scope-')
     const manifestPath = await writeV3Session(root)
     const source = AI_VAULT_SCOPE_CWD_SOURCES.kiro
     const read =
@@ -337,7 +337,7 @@ describe('Kiro V3 paths, scope cwd, and KIRO_HOME discovery', () => {
   })
 
   it('scans both $KIRO_HOME/sessions and ~/.kiro/sessions without duplicates', () => {
-    const customHome = join(tmpdir(), 'orca-custom-kiro-home')
+    const customHome = join(tmpdir(), 'loom-custom-kiro-home')
     vi.stubEnv('KIRO_HOME', customHome)
     expect(KIRO_AGENT_SOURCE.rootDirs({}, ['/wsl/home/ada'])).toEqual([
       join(customHome, 'sessions', 'cli'),
@@ -357,7 +357,7 @@ describe('Kiro V3 paths, scope cwd, and KIRO_HOME discovery', () => {
 
 describe('Kiro V3 end-to-end discovery, search indexing, dedup, and native chat ownership', () => {
   it('lists V2+V3 once, skips decoys/symlinks, indexes for search, and links native chat ownership', async () => {
-    const root = await makeTempDir('orca-kiro-v3-e2e-')
+    const root = await makeTempDir('loom-kiro-v3-e2e-')
     const sessionsDir = join(root, 'kiro-home', 'sessions')
     const cliDir = join(sessionsDir, 'cli')
     const roots = {

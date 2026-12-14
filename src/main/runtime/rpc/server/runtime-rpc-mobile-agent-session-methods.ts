@@ -8,7 +8,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.reveal',
   'agentSession.send',
   'agentSession.cancel',
-  // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
+  // Continue a turn Loom's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
   'agentSession.continueInterrupted',
   'agentSession.queuedMessageSend',
   'agentSession.queuedMessageDelete',
@@ -44,7 +44,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.liveTextShown',
   // Every session's status on one stream: the phone's chat reads the host's "Stopping…" from it.
   'agentSession.subscribeStatus',
-  // One visual from the chat's own scratch folder, for the transcript's `::orca-visual` lines.
+  // One visual from the chat's own scratch folder, for the transcript's `::loom-visual` lines.
   'agentSession.readVisual',
   // An image that visual names by path, inlined by the phone.
   'agentSession.readVisualImage',

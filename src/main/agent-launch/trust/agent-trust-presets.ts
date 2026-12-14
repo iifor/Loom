@@ -8,7 +8,7 @@ import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { grantCodexProjectTrustOffMain } from '../../codex/trust/project-trust/codex-project-trust-worker-client'
 import { runExclusivelyForCodexTrustConfig } from '../../codex/trust/toml/codex-trust-config-mutation-queue'
 import { canonicalizeAgentTrustPath as canonicalize } from './agent-trust-path-canonicalization'
-import { recordOrcaCreatedAntigravityTrust } from './antigravity-workspace-trust-ownership'
+import { recordLoomCreatedAntigravityTrust } from './antigravity-workspace-trust-ownership'
 import type { TuiAgentConfig } from '../../../shared/agent-launch/catalog/tui-agent-config-types'
 import { cursorWorkspaceSlug } from '../../../shared/agent-launch/cursor-workspace-slug'
 
@@ -135,7 +135,7 @@ export function markAntigravityWorkspaceTrusted(
     mkdirSync(configDir, { recursive: true, mode: 0o700 })
   }
   writeFileAtomically(configPath, `${JSON.stringify(config, null, 2)}\n`)
-  recordOrcaCreatedAntigravityTrust(configPath, workspacePath, absPath)
+  recordLoomCreatedAntigravityTrust(configPath, workspacePath, absPath)
 }
 
 /** Kimi Code 2.3.1 keeps one exact-folder record per cwd (workspaceTrust/trustRecord.ts). */

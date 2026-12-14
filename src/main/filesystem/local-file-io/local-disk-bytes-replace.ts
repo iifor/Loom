@@ -78,7 +78,7 @@ export async function replaceLocalFileBytesIfUnchanged(
       () => null
     )
     // Not derived from the basename: a valid long name plus a suffix can exceed NAME_MAX.
-    const temp = join(dirname(target), `.orca-save-${randomUUID()}`)
+    const temp = join(dirname(target), `.loom-save-${randomUUID()}`)
     try {
       await writeTemp(temp)
       if (mode !== null) {

@@ -63,10 +63,10 @@ describe('git-cat-file-batch-pool & git read-cache invalidation invariants', () 
   })
 
   it('reads exact bytes across main/linked worktrees and subdirectories, handles aborts and racy/settled index updates', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-batch-pool-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-batch-pool-'))
     dirs.push(dir)
     git(dir, ['init', '-b', 'main'])
-    git(dir, ['config', 'user.email', 'test@orca.test'])
+    git(dir, ['config', 'user.email', 'test@loom.test'])
     git(dir, ['config', 'user.name', 'Test'])
 
     const binBytes = Buffer.from([0x00, 0x01, 0x0a, 0x0d, 0xff, 0x42])
@@ -140,7 +140,7 @@ describe('git-cat-file-batch-pool & git read-cache invalidation invariants', () 
     ).toBe('too-large')
 
     // Linked worktree reads via --git-dir work identically.
-    const linkedDir = mkdtempSync(join(tmpdir(), 'orca-batch-linked-'))
+    const linkedDir = mkdtempSync(join(tmpdir(), 'loom-batch-linked-'))
     dirs.push(linkedDir)
     const linkedCheckout = join(linkedDir, 'wt')
     git(dir, ['worktree', 'add', '-b', 'wt-branch', linkedCheckout])
@@ -309,8 +309,8 @@ describe('git-cat-file-batch-pool & git read-cache invalidation invariants', () 
   it.skipIf(process.platform === 'win32')(
     'findEnclosingGitDir resolves symlinked subdirectories from their physical path',
     async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-batch-symlink-repo-'))
-      const outsideDir = mkdtempSync(join(tmpdir(), 'orca-outside-target-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loom-batch-symlink-repo-'))
+      const outsideDir = mkdtempSync(join(tmpdir(), 'loom-outside-target-'))
       dirs.push(dir, outsideDir)
       git(dir, ['init', '-b', 'main'])
       const linkDir = join(dir, 'symlink-to-outside')
@@ -384,7 +384,7 @@ describe('git-cat-file-batch-pool & git read-cache invalidation invariants', () 
   })
 
   it('invalidates warm textconv, global insteadOf remote-verbose, and custom origin/HEAD default-base caches', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-git-cache-inv-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loom-git-cache-inv-'))
     const globalCfg = join(dir, 'global.gitconfig')
     dirs.push(dir)
     writeFileSync(globalCfg, '')
@@ -392,7 +392,7 @@ describe('git-cat-file-batch-pool & git read-cache invalidation invariants', () 
     vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
 
     git(dir, ['init', '-b', 'main'])
-    git(dir, ['config', 'user.email', 'test@orca.test'])
+    git(dir, ['config', 'user.email', 'test@loom.test'])
     git(dir, ['config', 'user.name', 'Test'])
     writeFileSync(join(dir, '.gitattributes'), '*.secret diff=MyConv\n')
     writeFileSync(join(dir, 'a.secret'), 'hello\n')

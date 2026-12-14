@@ -4,8 +4,8 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
 import type { Store } from '../persistence/loading-store/store'
 import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
-import { getActiveTeamCapabilities } from '../orca-profiles/cloud-auth/active-team-capabilities'
-import { getActiveManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
+import { getActiveTeamCapabilities } from '../loom-profiles/cloud-auth/active-team-capabilities'
+import { getActiveManagedPolicy } from '../loom-profiles/managed-policy/managed-policy-state'
 
 // Retain pending-banner vs explicit-disabled reasons for UI; shared types cross IPC while this re-export preserves main callers.
 export type ConsentState = TelemetryConsentState
@@ -54,13 +54,13 @@ function resolveEnvOverride(): ConsentState | null {
     getActiveManagedPolicy()?.disableTelemetry === true ||
     getActiveTeamCapabilities()?.teamPolicy?.disableTelemetry === true
   ) {
-    return { effective: 'disabled', reason: 'orca_disabled' }
+    return { effective: 'disabled', reason: 'loom_disabled' }
   }
   if (isEnvVarTruthy('DO_NOT_TRACK')) {
     return { effective: 'disabled', reason: 'do_not_track' }
   }
-  if (isEnvVarTruthy('ORCA_TELEMETRY_DISABLED')) {
-    return { effective: 'disabled', reason: 'orca_disabled' }
+  if (isEnvVarTruthy('LOOM_TELEMETRY_DISABLED')) {
+    return { effective: 'disabled', reason: 'loom_disabled' }
   }
   // Any nonempty CI marker disables transmission, including non-boolean build IDs.
   if (CI_ENV_VARS.some((v) => process.env[v] !== undefined && process.env[v] !== '')) {

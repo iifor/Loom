@@ -3,7 +3,7 @@ import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import { installConnectorHost } from '../../connector-cloud/connector-host-install'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { installGoogleSetupHostWatch } from '../../google/google-setup-host-watch'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../loom-profiles/profile-storage-paths'
 import { onSystemResume } from '../../power/system-power-lifecycle'
 import { mainProcessState as state } from '../main-process-state'
 import { stopQuitService } from '../quit/quit-service-stop'
@@ -13,7 +13,7 @@ let cloudExitCommitted = false
 export const isMainProcessCloudFenced = (): boolean => cloudExitCommitted
 
 /**
- * The desktop's connector, as this process's own Orca account.
+ * The desktop's connector, as this process's own Loom account.
  * Created before the window exists, so its sign-in and sign-out hooks always find it.
  */
 export function installMainProcessConnectorCloud(): void {

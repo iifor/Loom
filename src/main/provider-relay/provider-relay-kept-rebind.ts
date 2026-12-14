@@ -1,29 +1,29 @@
 import { providerDiagnostic } from '../../shared/agent-session/failures/agent-session-failure'
 const KEPT_UNREACHABLE_START_DETAIL =
-  "Orca can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Orca reconnects to it."
-const KEPT_UNDER_NEWER_ORCA_START_DETAIL =
-  "This chat's agent may still be running under a newer version of Orca, so this version won't start a second one. Update Orca to reconnect to it."
+  "Loom can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Loom reconnects to it."
+const KEPT_UNDER_NEWER_LOOM_START_DETAIL =
+  "This chat's agent may still be running under a newer version of Loom, so this version won't start a second one. Update Loom to reconnect to it."
 const KEPT_UNROUTED_START_DETAIL =
   "This chat's agent may still be running from an earlier session. Send again once it stops."
 const KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL =
-  "This chat's previous agent exited, but Orca couldn't confirm all of its subprocesses stopped, so it won't start a second one yet. Send again in a moment. If it keeps happening, restart the terminal daemon on the computer running this chat."
+  "This chat's previous agent exited, but Loom couldn't confirm all of its subprocesses stopped, so it won't start a second one yet. Send again in a moment. If it keeps happening, restart the terminal daemon on the computer running this chat."
 
 export type KeptProviderRelayUnreachableReason =
   | 'unreachable'
-  | 'newer-orca'
+  | 'newer-loom'
   | 'unrouted'
   | 'tree-close-unproven'
   | 'held-by-other'
   | 'attach-failed'
 
-/** Chats whose run a newer Orca holds out of this build's reach; cleared with their run verdict. */
-const underNewerOrca = new Set<string>()
+/** Chats whose run a newer Loom holds out of this build's reach; cleared with their run verdict. */
+const underNewerLoom = new Set<string>()
 
-export function noteKeptProviderRelayUnderNewerOrca(chatKey: string, held: boolean): void {
+export function noteKeptProviderRelayUnderNewerLoom(chatKey: string, held: boolean): void {
   if (held) {
-    underNewerOrca.add(chatKey)
+    underNewerLoom.add(chatKey)
   } else {
-    underNewerOrca.delete(chatKey)
+    underNewerLoom.delete(chatKey)
   }
 }
 
@@ -42,14 +42,14 @@ export class KeptProviderRelayUnreachableError extends Error {
     this.code =
       reason === 'unrouted'
         ? 'unrouted'
-        : reason === 'newer-orca' || underNewerOrca.has(chatKey)
-          ? 'newer-orca'
+        : reason === 'newer-loom' || underNewerLoom.has(chatKey)
+          ? 'newer-loom'
           : reason
     this.providerDiagnostic = providerDiagnostic(
       this.code === 'unrouted'
         ? KEPT_UNROUTED_START_DETAIL
-        : this.code === 'newer-orca'
-          ? KEPT_UNDER_NEWER_ORCA_START_DETAIL
+        : this.code === 'newer-loom'
+          ? KEPT_UNDER_NEWER_LOOM_START_DETAIL
           : this.code === 'tree-close-unproven'
             ? KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL
             : KEPT_UNREACHABLE_START_DETAIL,

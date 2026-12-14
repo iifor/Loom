@@ -2,12 +2,12 @@
 // before a sign-in takes it, and the page its tab shows. Nothing here fetches a returned address.
 import { HOST_ACCOUNT_SIGN_IN_FAILURE_COPY } from '../../shared/agent-accounts/host-account-sign-in-types'
 import type { GoogleSignInPrompt } from '../../shared/google/google-connect-types'
-import type { LoopbackCallbackHold } from '../orca-profiles/cloud-auth/loopback-callback'
+import type { LoopbackCallbackHold } from '../loom-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
-} from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
+  loomCallbackOutcome,
+  loomCallbackReceivedPage
+} from '../loom-profiles/cloud-auth/profile-cloud-callback-page'
 
 export const GOOGLE_CALLBACK_PATH = '/google/callback'
 
@@ -17,22 +17,22 @@ export function googleRedirectUri(port: number): string {
 
 /** How the tab Google returned to ends, once the host has the account saved (or failed). */
 export const GOOGLE_RETURN_PAGES = {
-  signedIn: orcaCallbackOutcome({
+  signedIn: loomCallbackOutcome({
     ok: true,
     heading: 'Signed in to Google',
-    line: 'You can close this tab and return to Orca.'
+    line: 'You can close this tab and return to Loom.'
   }),
-  /** Says why, in the same words Orca and the CLI show. */
+  /** Says why, in the same words Loom and the CLI show. */
   notSignedIn: (reason: string) =>
-    orcaCallbackOutcome({ ok: false, heading: 'Couldn’t sign in to Google', line: reason }),
+    loomCallbackOutcome({ ok: false, heading: 'Couldn’t sign in to Google', line: reason }),
   // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
-  cancelled: orcaCallbackOutcome({
+  cancelled: loomCallbackOutcome({
     ok: false,
     heading: 'Google sign-in was cancelled',
-    line: 'Orca stopped waiting for this sign-in. Return to Orca to sign in again.'
+    line: 'Loom stopped waiting for this sign-in. Return to Loom to sign in again.'
   })
 } as const
-/** A tab whose sign-in ended without an account says what Orca and the CLI say: a silent stop wins over the step that failed. */
+/** A tab whose sign-in ended without an account says what Loom and the CLI say: a silent stop wins over the step that failed. */
 export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: unknown): string {
   if (stopped === 'cancelled') {
     return GOOGLE_RETURN_PAGES.cancelled
@@ -42,16 +42,16 @@ export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: un
       ? HOST_ACCOUNT_SIGN_IN_FAILURE_COPY[stopped === 'silent' ? 'ownerSilent' : 'noPrompt']
       : error instanceof Error
         ? error.message
-        : 'Return to Orca and try again.'
+        : 'Return to Loom and try again.'
   )
 }
 
 export const GOOGLE_RETURN_HOLD: LoopbackCallbackHold = {
-  received: orcaCallbackReceivedPage(),
-  pending: orcaCallbackOutcome({
+  received: loomCallbackReceivedPage(),
+  pending: loomCallbackOutcome({
     ok: null,
     heading: 'Finishing sign-in…',
-    line: 'Return to Orca to finish.'
+    line: 'Return to Loom to finish.'
   }),
   ms: 15_000
 }
@@ -69,7 +69,7 @@ export function googlePromptExpectation(prompt: GoogleSignInPrompt): GoogleSignI
 }
 
 const NOT_THIS_SIGN_IN =
-  "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca."
+  "That address isn't from the Google sign-in Loom just started on this computer. Start again in Loom."
 
 const GOOGLE_REFUSALS: Record<string, string> = {
   access_denied: 'Google sign-in was cancelled, or access was not allowed.',

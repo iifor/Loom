@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../../../shared/loom-profiles/persisted-ui-state-types'
 import {
   capturePersistedUIWriteBaseline,
   diffPersistedUIWriteFields,
@@ -82,7 +82,7 @@ describe('useBotPanelMemory', () => {
         .hydratePersistedUI(makePersistedUI({ rightSidebarOpen: false }), 'sync')
     )
     expect(useAppStore.getState().rightSidebarOpen).toBe(true)
-    expect(window.localStorage.getItem('orca.bots.panelClosed')).toBeNull()
+    expect(window.localStorage.getItem('loom.bots.panelClosed')).toBeNull()
 
     navigate('ws')
     expect(useAppStore.getState().rightSidebarOpen).toBe(false)

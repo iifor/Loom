@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { PeerMailDeliverParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../../loom-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { routeBotMail } from '../messaging/bot-chat-address'
 import { botAddressReach, receivingBot } from '../messaging/bot-recipient'
@@ -10,20 +10,20 @@ import { pairedLabelComputer } from '../../../../../../shared/orchestration/mail
 import { readPeerMailAskers } from './peer-mail-askers'
 import { agentMessageSenderName } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 
-// Deliveries being admitted on this Orca, by message id.
+// Deliveries being admitted on this Loom, by message id.
 const admitting = new Set<string>()
 
-/** Peer mail that reaches a bot is admitted as this Orca's own bot mail is, for the owner and whoever
- *  else the sending turn acts for: a paired computer has full access here. A teammate's Orca, over
+/** Peer mail that reaches a bot is admitted as this Loom's own bot mail is, for the owner and whoever
+ *  else the sending turn acts for: a paired computer has full access here. A teammate's Loom, over
  *  the share of one bot, reaches only that bot, and its mail is that teammate's ask, in their Home.
  *  `{ to }` is mail for an agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   params: z.infer<typeof PeerMailDeliverParams>,
   peerFingerprint: string,
   senderSnapshot: string | undefined,
   teammate: Pick<BotShareCallerScope, 'botId' | 'accountId'> | null,
-  /** Mail a server this Orca dials queued for it: its conversation names that server, and
+  /** Mail a server this Loom dials queued for it: its conversation names that server, and
    *  `alsoOnAdmitted` commits with the request's admission. */
   pulled?: { environmentId: string; serverName: string; alsoOnAdmitted: () => void }
 ): Promise<'delivered' | { to: string; body?: string }> {
@@ -33,7 +33,7 @@ export async function deliverPeerMailToBot(
     address: params.senderLabel,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: null
+    loomSessionId: null
   }
   const named = params.chat !== undefined || params.item !== undefined
   // A reply carries no type and is stored as a local reply is, never as a new request.
@@ -97,7 +97,7 @@ export async function deliverPeerMailToBot(
         carriedAskers: readPeerMailAskers(params.askers ?? []),
         ...(teammate ? { teammate: { accountId: teammate.accountId } } : {}),
         // Who it is from, either side of the pairing: a server this computer pulls from by this
-        // computer's catalog name for it, a client by its Orca's name for itself. It grants nothing here.
+        // computer's catalog name for it, a client by its Loom's name for itself. It grants nothing here.
         pairedSender: {
           computer: pulled
             ? pulled.serverName
@@ -122,7 +122,7 @@ export async function deliverPeerMailToBot(
 
 /** A teammate's mail reaches the bot shared with them, one of its chats, or the Run one coordinates. */
 async function requireSharedBot(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   db: OrchestrationDb,
   to: string,
   sender: Parameters<typeof botAddressReach>[3],

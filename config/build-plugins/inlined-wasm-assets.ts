@@ -111,7 +111,7 @@ const INLINED_WASM_TARGETS: readonly InlinedWasmTarget[] = [
     id: 'shiki-onig',
     moduleSuffix: '/@shikijs/engine-oniguruma/dist/wasm-inlined.mjs',
     assetName: 'shiki-onig.wasm',
-    devUrlPath: '/@orca-shiki-onig.wasm',
+    devUrlPath: '/@loom-shiki-onig.wasm',
     resolvePath: () => require.resolve('@shikijs/engine-oniguruma/wasm-inlined'),
     extract: extractShikiOnigWasmBytes,
     buildLoader: buildShikiLoaderModule
@@ -120,7 +120,7 @@ const INLINED_WASM_TARGETS: readonly InlinedWasmTarget[] = [
     id: 'pierre-highlights',
     moduleSuffix: '/@pierre/highlights/dist/highlights.wasm.mjs',
     assetName: 'pierre-highlights.wasm',
-    devUrlPath: '/@orca-pierre-highlights.wasm',
+    devUrlPath: '/@loom-pierre-highlights.wasm',
     resolvePath: () => resolvePierreHighlightsDistFile('highlights.wasm.mjs'),
     extract: (source) => extractBase64WasmExportBytes(source, 'pierre-highlights-wasm-asset'),
     buildLoader: (wasmUrlExpression) =>
@@ -130,7 +130,7 @@ const INLINED_WASM_TARGETS: readonly InlinedWasmTarget[] = [
     id: 'pierre-highlights-emitter',
     moduleSuffix: '/@pierre/highlights/dist/emitter.wasm.mjs',
     assetName: 'pierre-highlights-emitter.wasm',
-    devUrlPath: '/@orca-pierre-highlights-emitter.wasm',
+    devUrlPath: '/@loom-pierre-highlights-emitter.wasm',
     resolvePath: () => resolvePierreHighlightsDistFile('emitter.wasm.mjs'),
     extract: (source) => extractBase64WasmExportBytes(source, 'pierre-highlights-emitter-asset'),
     buildLoader: (wasmUrlExpression) =>
@@ -162,7 +162,7 @@ export function createInlinedWasmAssetsPlugin(
   }
 
   return {
-    name: 'orca-inlined-wasm-assets',
+    name: 'loom-inlined-wasm-assets',
     enforce: 'pre',
     configResolved(config) {
       command = config.command

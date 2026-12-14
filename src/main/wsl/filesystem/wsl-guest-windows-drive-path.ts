@@ -1,4 +1,4 @@
-// WSL-host orcad must ignore Windows CLI shims; identify mounts by type because the automount root is configurable.
+// WSL-host loomd must ignore Windows CLI shims; identify mounts by type because the automount root is configurable.
 import { existsSync, readFileSync } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
 import { dirname, isAbsolute } from 'node:path'
@@ -10,7 +10,7 @@ import {
 
 const WINDOWS_DRIVE_MOUNT_TYPES = new Set(['drvfs', '9p', 'virtiofs'])
 
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { LOOMD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loomd-server-launch-env'
 
 let cachedGuestMounts: readonly string[] | null = null
 
@@ -48,12 +48,12 @@ export async function isWslGuestProcessAsync(
   )
 }
 
-export function isWslHostOrcadProcess(
+export function isWslHostLoomdProcess(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
   interopRegistered?: () => boolean
 ): boolean {
-  return env[ORCAD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
+  return env[LOOMD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
 }
 
 /** Decode /proc/mounts octal escapes, including whitespace and backslashes. */
@@ -95,7 +95,7 @@ export function readGuestWindowsDriveMounts(): readonly string[] {
     return cachedGuestMounts
   }
   let mounts: string[] = []
-  if (isWslHostOrcadProcess()) {
+  if (isWslHostLoomdProcess()) {
     try {
       mounts = parseWindowsDriveMountPoints(readFileSync('/proc/mounts', 'utf8'))
     } catch {
@@ -111,7 +111,7 @@ export async function readGuestWindowsDriveMountsAsync(): Promise<readonly strin
     return cachedGuestMounts
   }
   let mounts: string[] = []
-  if (process.env[ORCAD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync())) {
+  if (process.env[LOOMD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync())) {
     try {
       mounts = parseWindowsDriveMountPoints(await readFile('/proc/mounts', 'utf8'))
     } catch {
@@ -122,7 +122,7 @@ export async function readGuestWindowsDriveMountsAsync(): Promise<readonly strin
   return mounts
 }
 
-/** Keep CLI launches consistent with detection by removing Windows drive PATH entries only in WSL-host orcad. */
+/** Keep CLI launches consistent with detection by removing Windows drive PATH entries only in WSL-host loomd. */
 export function guestNativePathEnv(
   pathEnv: string | null | undefined,
   mounts: readonly string[] = readGuestWindowsDriveMounts()
@@ -134,7 +134,7 @@ export function guestNativePathEnv(
   return value === null ? null : withoutWindowsDriveMountDirs(value, mounts)
 }
 
-/** A one-shot agent child's env on a WSL-host orcad: its PATH lookup can't reach a Windows shim. */
+/** A one-shot agent child's env on a WSL-host loomd: its PATH lookup can't reach a Windows shim. */
 export function guestNativeSpawnEnv(
   env: NodeJS.ProcessEnv,
   mounts: readonly string[] = readGuestWindowsDriveMounts()
@@ -147,7 +147,7 @@ export function guestNativeSpawnEnv(
 }
 
 /**
- * Resolve an agent program as a WSL-host orcad must: never a Windows-drive copy. `null` means only a
+ * Resolve an agent program as a WSL-host loomd must: never a Windows-drive copy. `null` means only a
  * Windows copy exists; a bare name would reach it through the spawn's own PATH lookup.
  */
 export function resolveGuestNativeProgram(

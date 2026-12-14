@@ -365,7 +365,7 @@ it('keeps the agent when the journal moves under its work read, without holding 
     if (request.operation.kind === 'child-work' && moving > 0) {
       moving -= 1
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: `streamed-${moving}` },
+        { provider: 'loom', clientMessageId: `streamed-${moving}` },
         {
           kind: 'status',
           ...agentSessionFailureWords(agentSessionFailureFact('providerRetrying'), {
@@ -571,7 +571,7 @@ it('replaces an idle agent whose latest turn hit a usage limit on the next send,
   expect(session.child!.fence).toBeGreaterThan(limitedFence)
 
   await session.journal.appendItem(
-    { provider: 'orca', clientMessageId: 'recovered' },
+    { provider: 'loom', clientMessageId: 'recovered' },
     { kind: 'turn', turnId: 'recovered', state: 'completed', outcome: 'success', completedAt: NOW },
     { fence: session.child!.fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )

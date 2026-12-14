@@ -90,7 +90,7 @@ const successResult = (uuid: string) => ({ type: 'result', subtype: 'success', u
 
 /** Drives real ClaudeChildWorkDecoder + real AgentHookServer + real StatusFeed signal + real SQLite journal + watchBotTurnEnds. */
 function createRunHarness(provider: 'claude' | 'codex' | 'acp' = 'claude') {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-bot-bg-work-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loom-bot-bg-work-'))
   const db = new Database(join(dir, 'journal.sqlite'))
   migrateJournalDomainSchema(db)
   ensureAgentSessionAttachmentClaimTables(db)
@@ -818,7 +818,7 @@ describe('automation runs with late Claude background work', () => {
             id: 'toolu_cw_ps',
             name: 'PowerShell',
             input: {
-              command: 'timeout 60 orca orchestration check --wait',
+              command: 'timeout 60 loom orchestration check --wait',
               run_in_background: true
             }
           },
@@ -827,7 +827,7 @@ describe('automation runs with late Claude background work', () => {
             id: 'toolu_ws_wrap',
             name: 'Bash',
             input: {
-              command: 'timeout 30 orca orchestration worker-start --spec "a"',
+              command: 'timeout 30 loom orchestration worker-start --spec "a"',
               run_in_background: true
             }
           }

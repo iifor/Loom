@@ -180,7 +180,7 @@ function Harness({
     () => rows.map((row) => ({ ...row, hasModel: Boolean(row.model) })),
     [rows]
   )
-  const owner = useWorkerDockOwnerActions(LOCAL, `orca_session_id:${SOURCE}`, identities)
+  const owner = useWorkerDockOwnerActions(LOCAL, `loom_session_id:${SOURCE}`, identities)
   return (
     <>
       <NativeChatBackgroundTasksStatus

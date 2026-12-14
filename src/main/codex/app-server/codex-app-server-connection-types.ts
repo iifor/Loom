@@ -49,7 +49,7 @@ export type CodexAppServerConnection = {
   readonly processTreeUnproven?: boolean
   /** Present when the terminal daemon runs this app-server for the chat. */
   readonly relay?: {
-    /** Stable per-app-server daemon relay id, preserved across Orca restarts while the server lives. */
+    /** Stable per-app-server daemon relay id, preserved across Loom restarts while the server lives. */
     readonly relayId?: string
     /** It kept running from before this app started; its thread is already loaded and live. */
     readonly reattached: boolean

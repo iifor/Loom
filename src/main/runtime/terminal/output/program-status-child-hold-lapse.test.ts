@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { LoomRuntimeService } from '../../loom-runtime'
 import type { RuntimeTerminalAgentStatusEvent } from './terminal-agent-status-events'
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  ORCA_LAYOUT_OWNER_IS_MAIN: false
+  LOOM_LAYOUT_OWNER_IS_MAIN: false
 }))
 
 afterEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
 it('marks the done a lease tick settles from an unrefreshed child hold as a lapse', async () => {
   vi.useFakeTimers()
   const events: RuntimeTerminalAgentStatusEvent[] = []
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new LoomRuntimeService(null, undefined, {
     onTerminalAgentStatus: (event) => events.push(event)
   })
   runtime.setPtyController({

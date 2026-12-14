@@ -1,5 +1,5 @@
 // Google's own client file format, read and written only on the host that keeps the client: what an
-// admin downloads (a "Desktop app" client), and what `orca google client export` hands a teammate.
+// admin downloads (a "Desktop app" client), and what `loom google client export` hands a teammate.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
@@ -49,7 +49,7 @@ export function parseGoogleClientFile(text: string): ParsedGoogleClient {
   }
   if (type === 'authorized_user' || 'refresh_token' in json || 'access_token' in json) {
     return refuse(
-      `This is a saved Google sign-in, not a client file. Don't share it; Orca signs you in itself. ${DESKTOP_CLIENT_STEPS}`
+      `This is a saved Google sign-in, not a client file. Don't share it; Loom signs you in itself. ${DESKTOP_CLIENT_STEPS}`
     )
   }
   if ('web' in json) {

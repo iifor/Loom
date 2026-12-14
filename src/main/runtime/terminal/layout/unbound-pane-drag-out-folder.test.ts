@@ -1,13 +1,13 @@
 // #30861: a pane dragged out before its terminal started kept the source tab's folder, not its own.
 import { expect, it } from 'vitest'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
-import { setupLayoutOwnerRuntime, WORKTREE_ID } from './orca-runtime-layout-owner-start-fixture'
+import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { setupLayoutOwnerRuntime, WORKTREE_ID } from './loom-runtime-layout-owner-start-fixture'
 
 const SPLIT_LEAF_ID = '33333333-3333-4333-8333-333333333333'
 const PANE_FOLDER = '/workspace/packages/app'
 
-it.runIf(ORCA_LAYOUT_OWNER_IS_MAIN)(
+it.runIf(LOOM_LAYOUT_OWNER_IS_MAIN)(
   "starts a dragged-out pane's first shell in the pane's folder",
   async () => {
     const { runtime, spawn, session } = setupLayoutOwnerRuntime()

@@ -2,28 +2,28 @@ import { readFileSync, existsSync } from 'node:fs'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import { parseLoomYaml } from '../../shared/workspace-setup/loom-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
 import { getSetupEnvVars, type HookWorkspaceIdentity } from './setup-hook-env-vars'
 import { resolveHookCommand } from './windows-hook-command'
-import { applyHostHookOrcaCliEnv, wslHookOrcaCliEnv } from './hook-orca-cli-env'
+import { applyHostHookLoomCliEnv, wslHookLoomCliEnv } from './hook-loom-cli-env'
 import { promptGuardShellEnv } from '../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../pty/shell-startup/conda-activation-env'
 import { toLinuxPath } from '../../shared/file-access/wsl-paths'
 import { runWslProcess } from '../wsl/execution/wsl-runner'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 import type { HookRuntimeTarget } from './hook-runtime-target'
-import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
+import type { LoomHooks } from '../../shared/workspace-setup/loom-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { ProjectExecutionRuntimeResolution } from '../../shared/execution-host/project-execution-runtime'
 import { spawn } from 'node:child_process'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@orca/process-host/process-tree-termination'
-import { createOutputSink } from '@orca/process-host/bounded-output-sink'
+} from '@loom/process-host/process-tree-termination'
+import { createOutputSink } from '@loom/process-host/bounded-output-sink'
 import { decodeWindowsShellOutput } from '../windows/windows-shell-output-decoding'
 
 const HOOK_TIMEOUT = 120_000
@@ -105,48 +105,48 @@ async function getHookShell(): Promise<string> {
 }
 
 // A UNC drive-mount repo's file opens only through its drive path.
-export function orcaYamlPath(repoPath: string): string {
-  return windowsFsPath(join(repoPath, 'orca.yaml'))
+export function loomYamlPath(repoPath: string): string {
+  return windowsFsPath(join(repoPath, 'loom.yaml'))
 }
 
-export function loadHooks(repoPath: string): OrcaHooks | null {
-  // An offline bridge project's orca.yaml is reached only over 9P (slice 10): it has no hooks now.
+export function loadHooks(repoPath: string): LoomHooks | null {
+  // An offline bridge project's loom.yaml is reached only over 9P (slice 10): it has no hooks now.
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
-  const yamlPath = orcaYamlPath(repoPath)
+  const yamlPath = loomYamlPath(repoPath)
   if (!existsSync(yamlPath)) {
     return null
   }
 
   try {
     const content = readFileSync(yamlPath, 'utf-8')
-    return parseOrcaYaml(content)
+    return parseLoomYaml(content)
   } catch {
     return null
   }
 }
 
 /** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
-export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
+export async function loadHooksAsync(repoPath: string): Promise<LoomHooks | null> {
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
   try {
-    return parseOrcaYaml(await readFile(orcaYamlPath(repoPath), 'utf-8'))
+    return parseLoomYaml(await readFile(loomYamlPath(repoPath), 'utf-8'))
   } catch {
     return null
   }
 }
 
 export function hasHooksFile(repoPath: string): boolean {
-  return existsSync(orcaYamlPath(repoPath))
+  return existsSync(loomYamlPath(repoPath))
 }
 
 export function getEffectiveHooks(
   repo: WorkspaceHookOwner,
   worktreePath?: string
-): OrcaHooks | null {
+): LoomHooks | null {
   const hooksRoot = worktreePath ?? repo.path
   return getEffectiveHooksFromConfig(repo, loadHooks(hooksRoot))
 }
@@ -154,7 +154,7 @@ export function getEffectiveHooks(
 export async function getEffectiveHooksAsync(
   repo: WorkspaceHookOwner,
   worktreePath?: string
-): Promise<OrcaHooks | null> {
+): Promise<LoomHooks | null> {
   return getEffectiveHooksFromConfig(repo, await loadHooksAsync(worktreePath ?? repo.path))
 }
 
@@ -195,13 +195,13 @@ export function runHook(
   options: {
     identity?: HookWorkspaceIdentity
     timeoutMs?: number
-    hooks?: OrcaHooks
+    hooks?: LoomHooks
     extraEnv?: Record<string, string>
   } = {}
   // Failed hooks without an observed exit are unverifiable to the removal gate (#19334).
 ): Promise<{ success: boolean; output: string; exitCode?: number }> {
   const timeoutMs = options.timeoutMs ?? HOOK_TIMEOUT
-  // A caller that already resolved the hooks passes them, so orca.yaml is read once.
+  // A caller that already resolved the hooks passes them, so loom.yaml is read once.
   const hooks = options.hooks ?? getEffectiveHooks(repo, hooksPath)
   const script = hooks?.scripts[hookName]
 
@@ -213,7 +213,7 @@ export function runHook(
   const wslInfo = getHookWslContext(cwd, runtimeTarget)
 
   if (wslInfo) {
-    // WSL hooks need Linux paths for ORCA_* values, including Windows UNC paths.
+    // WSL hooks need Linux paths for LOOM_* values, including Windows UNC paths.
     const envVars = getSetupEnvVars(repo, cwd, options.identity)
     const wslEnv: Record<string, string> = {}
     for (const [key, value] of Object.entries(envVars)) {
@@ -221,7 +221,7 @@ export function runHook(
     }
     // Forward unattended Git flags to WSL; keep host askpass out of the guest.
     const guardedEnv = promptGuardShellEnv(wslEnv)
-    const wslCli = wslHookOrcaCliEnv()
+    const wslCli = wslHookLoomCliEnv()
     const guestEnv: Record<string, string> = {
       ...options.extraEnv,
       ...wslCli.env,
@@ -248,7 +248,7 @@ export function runHook(
   }
 
   const shellHookEnv: NodeJS.ProcessEnv = { ...process.env, ...options.extraEnv }
-  applyHostHookOrcaCliEnv(shellHookEnv)
+  applyHostHookLoomCliEnv(shellHookEnv)
   Object.assign(shellHookEnv, getSetupEnvVars(repo, cwd, options.identity))
   dropIncoherentCondaActivationEnv(shellHookEnv)
 

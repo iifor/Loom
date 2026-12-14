@@ -1,14 +1,14 @@
 // Manual census: main's event-loop delay and typing key-to-parsed time while an outside CLI client
 // creates background terminals in another workspace of a large profile. Run it with
-// ORCA_LAYOUT_OWNER=main and without, in turn (ORCA_CLI_BURST_CENSUS=1).
+// LOOM_LAYOUT_OWNER=main and without, in turn (LOOM_CLI_BURST_CENSUS=1).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { loadavg } from 'node:os'
 import path from 'node:path'
 import type { ElectronApplication as App, Page } from '@stablyai/playwright-test'
 import { RuntimeClient } from '../../src/cli/runtime/client'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/loom-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
-import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
+import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/loom-restart'
 import {
   focusActiveTerminalInput,
   waitForActivePanePtyId,
@@ -23,15 +23,15 @@ import {
 } from './helpers/event-loop-delay-report'
 
 const env = process.env
-const OUT = env.ORCA_CLI_BURST_OUT ?? path.resolve('cli-create-burst-census')
+const OUT = env.LOOM_CLI_BURST_OUT ?? path.resolve('cli-create-burst-census')
 /** A repo with many git worktrees; each becomes a workspace. */
-const FLEET_REPO = env.ORCA_CLI_BURST_FLEET_REPO
+const FLEET_REPO = env.LOOM_CLI_BURST_FLEET_REPO
 /** How many workspaces get a saved terminal tab, as a long-used profile has. */
-const SEEDED_TAB_WORKSPACES = Number(env.ORCA_CLI_BURST_TAB_WORKSPACES ?? 0)
-const BURST_MS = Number(env.ORCA_CLI_BURST_MS ?? 2_600)
-const KEYS = Number(env.ORCA_CLI_BURST_KEYS ?? 20)
+const SEEDED_TAB_WORKSPACES = Number(env.LOOM_CLI_BURST_TAB_WORKSPACES ?? 0)
+const BURST_MS = Number(env.LOOM_CLI_BURST_MS ?? 2_600)
+const KEYS = Number(env.LOOM_CLI_BURST_KEYS ?? 20)
 /** Renames of the active tab before the burst, for main's net CPU per layout write. */
-const RENAMES = Number(env.ORCA_CLI_BURST_RENAMES ?? 0)
+const RENAMES = Number(env.LOOM_CLI_BURST_RENAMES ?? 0)
 
 declare global {
   // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface
@@ -42,7 +42,7 @@ declare global {
   var __cliBurstProfileStop: (() => Promise<string>) | undefined
 }
 
-test.skip(!env.ORCA_CLI_BURST_CENSUS, 'manual census; set ORCA_CLI_BURST_CENSUS=1')
+test.skip(!env.LOOM_CLI_BURST_CENSUS, 'manual census; set LOOM_CLI_BURST_CENSUS=1')
 
 function percentile(values: number[], p: number): number {
   const sorted = [...values].sort((a, b) => a - b)
@@ -55,9 +55,9 @@ test('CLI terminal.create burst', async (// oxlint-disable-next-line no-empty-pa
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()
   const session = createRestartSession(testInfo, {
     NODE_ENV: 'production',
-    ORCA_LAYOUT_SAVE_DIVERGENCE_LOG: '',
-    // Off for timing; ORCA_CLI_BURST_ORACLE=1 checks every main cache the burst reads instead.
-    ORCA_LAYOUT_CACHE_ORACLE: env.ORCA_CLI_BURST_ORACLE ?? ''
+    LOOM_LAYOUT_SAVE_DIVERGENCE_LOG: '',
+    // Off for timing; LOOM_CLI_BURST_ORACLE=1 checks every main cache the burst reads instead.
+    LOOM_LAYOUT_CACHE_ORACLE: env.LOOM_CLI_BURST_ORACLE ?? ''
   })
   const layoutOwner = LAYOUT_OWNER_SWITCH_ON ? 'on' : 'off'
   let launched = await session.launch()
@@ -186,7 +186,7 @@ test('CLI terminal.create burst', async (// oxlint-disable-next-line no-empty-pa
     })
     const handles: string[] = [warm.result.terminal.handle]
     await page.waitForTimeout(3_000)
-    if (env.ORCA_CLI_BURST_PROFILE) {
+    if (env.LOOM_CLI_BURST_PROFILE) {
       await startMainProfile(launched.app)
     }
     const loopFrom = Date.now()
@@ -220,8 +220,8 @@ test('CLI terminal.create burst', async (// oxlint-disable-next-line no-empty-pa
     await page.waitForTimeout(500)
     await waitForEventLoopDelayWindow(session.userDataDir, loopTo)
     result.loop = summarizeEventLoopDelay(session.userDataDir, 'main', loopFrom, loopTo)
-    if (env.ORCA_CLI_BURST_PROFILE) {
-      await stopMainProfile(launched.app, env.ORCA_CLI_BURST_PROFILE)
+    if (env.LOOM_CLI_BURST_PROFILE) {
+      await stopMainProfile(launched.app, env.LOOM_CLI_BURST_PROFILE)
     }
     const keyToParsed = await page.evaluate(() => window.__cliBurstKeyProbe?.results ?? [])
     result.creates = creates
@@ -239,7 +239,7 @@ test('CLI terminal.create burst', async (// oxlint-disable-next-line no-empty-pa
     result.loadEnd = loadavg()
     mkdirSync(OUT, { recursive: true })
     writeFileSync(
-      path.join(OUT, `${env.ORCA_CLI_BURST_TAG ?? 'run'}-${layoutOwner}-${Date.now()}.json`),
+      path.join(OUT, `${env.LOOM_CLI_BURST_TAG ?? 'run'}-${layoutOwner}-${Date.now()}.json`),
       JSON.stringify(result, null, 1)
     )
     console.log(JSON.stringify(result))
@@ -295,7 +295,7 @@ async function renameMainCpu(app: App, page: Page, count: number): Promise<numbe
   const idle0 = await mainCpuMs(app)
   await page.waitForTimeout(count * gapMs)
   const idle = (await mainCpuMs(app)) - idle0
-  const profilePath = process.env.ORCA_CLI_BURST_RENAME_PROFILE
+  const profilePath = process.env.LOOM_CLI_BURST_RENAME_PROFILE
   if (profilePath) {
     await startMainProfile(app)
   }

@@ -4,7 +4,7 @@ import {
   testConnectionProbes
 } from './ssh-connect-attempt-registry'
 import { connectionManager, portForwardManager } from './ssh-ipc-context'
-import { shutdownOrcadManagedTunnels } from '../../managed-server/lifecycle/orcad-managed-tunnel'
+import { shutdownLoomdManagedTunnels } from '../../managed-server/lifecycle/loomd-managed-tunnel'
 import { closeAllPlainSshTerminals } from '../../ssh/plain-ssh-terminal/plain-ssh-terminal-sessions'
 
 // One absolute deadline bounds all phases, including connects stuck before their next cancellation checkpoint.
@@ -66,10 +66,10 @@ function sshShutdownTasks(): SshShutdownTask[] {
     {
       // Independent ssh -L children survive app exit and retain ports needed by the next launch.
       targetId: '*forwards',
-      promise: Promise.all([portForwardManager?.closeAll(), shutdownOrcadManagedTunnels()])
+      promise: Promise.all([portForwardManager?.closeAll(), shutdownLoomdManagedTunnels()])
     },
     {
-      // Plain SSH terminals have no restoration owner and must end with Orca.
+      // Plain SSH terminals have no restoration owner and must end with Loom.
       targetId: '*plain-ssh',
       promise: closeAllPlainSshTerminals()
     }

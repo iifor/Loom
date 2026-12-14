@@ -10,7 +10,7 @@ import {
   readAgentJournalTurn,
   readAgentJournalTurnOutcome
 } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { readAutomationRunReceipt } from '../launch/automation-run-receipt'
 import { automationRunOperationId } from '../launch/automation-run-operation'
@@ -20,7 +20,7 @@ import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-ag
 /** `sentByRun`: the run sent its prompt into an existing or new chat itself, under its run-derived
  *  message id, rather than through a launch that leaves a receipt. */
 export async function observeAutomationChatRun(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   run: AutomationRun,
   signal: AbortSignal,
   sentByRun = false

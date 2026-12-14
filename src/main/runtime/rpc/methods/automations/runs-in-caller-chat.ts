@@ -4,14 +4,14 @@ import { botGroupRoomChat } from '../../../../bots/bot-group-automation-run'
 import { runtimeBotGroups } from '../../../../bots/bot-group-runtime'
 import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import { runtimeChatHost } from '../../../../external-conversations/external-conversation-chat'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { LoomRuntimeService } from '../../../loom-runtime'
 import { callerBotChat } from '../bots-chats'
 import { botHomeOfChat } from '../../../../bots/bot-conversation-acts-for'
 
 /** An automation made from a teammate's chat of its agent is theirs, whatever it runs in: stamped with
  *  their account, so its runs use their Home and act for them. The owner's are left as they are. */
 export function withCallerHome(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   caller: string | undefined,
   target: AutomationBotTarget
 ): AutomationBotTarget {
@@ -31,7 +31,7 @@ export function withCallerHome(
  * made from a group room the bot is a member of runs in that room, and is refused once it left.
  */
 export async function targetInCallerChat(
-  runtime: OrcaRuntimeService,
+  runtime: LoomRuntimeService,
   caller: string | undefined,
   target: AutomationBotTarget,
   once: boolean
