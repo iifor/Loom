@@ -6,7 +6,7 @@ import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-a
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
 import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
-import { wrapWindowsGuardedBatchHookCommand } from '../agent-hooks/installation/commands/windows-guarded-cmd-hook-command'
+import { wrapWindowsTuiHookCommand } from '../agent-hooks/installation/commands/windows-guarded-cmd-hook-command'
 import {
   isPlainObject,
   parseHooksJsonText,
@@ -136,7 +136,7 @@ export async function installLocalAntigravityTuiStateSettings(options?: {
   const markerPath = getMarkerPath()
   const command =
     process.platform === 'win32'
-      ? wrapWindowsGuardedBatchHookCommand(scriptPath, { stdinMayStayOpen: true })
+      ? wrapWindowsTuiHookCommand(scriptPath)
       : getAntigravityTuiStatePosixCommand(scriptPath)
   let scriptWritten = false
   let cancelled = false

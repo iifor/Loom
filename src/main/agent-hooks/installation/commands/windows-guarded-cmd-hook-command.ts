@@ -13,6 +13,7 @@ const GUARDED_CMD_PATTERN =
   /^([^\s;&|<>\r\n"']+)\s+\/d\s+\/v:off\s+\/c\s+"if exist ([^\s;&|<>\r\n"'()^%!]+) \(call ([^\s;&|<>\r\n"'()^%!]+) 2>nul \|\| exit \/b 0\)(?: else \(echo \{\}\))?"$/i
 
 const ENCODED_POWERSHELL_PAYLOAD = /-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
+const TUI_CMD_PATTERN = /^(\S+) \/d \/v:off \/c if exist (\S+) call (\S+)$/i
 
 function resolveSafeWindowsCmdExe(env: NodeJS.ProcessEnv = process.env): string | null {
   const candidate = getSystem32ExePath('cmd.exe', env)
@@ -65,9 +66,18 @@ export function wrapWindowsGuardedBatchHookCommand(
   )
 }
 
+// agy passes title/statusLine through Windows argv escaping, which turns quoted /c bodies into literal quotes.
+export function wrapWindowsTuiHookCommand(scriptPath: string): string {
+  const cmdExe = resolveSafeWindowsCmdExe()
+  if (cmdExe && SAFE_WINDOWS_CMD_FILE_PATH.test(scriptPath)) {
+    return [cmdExe, '/d /v:off /c if exist', scriptPath, 'call', scriptPath].join(' ')
+  }
+  return wrapWindowsGuardedBatchHookCommand(scriptPath, { stdinMayStayOpen: true })
+}
+
 /** Recovers the guarded script path only when the entire command is Loom's guarded cmd wrapper. */
 export function parseWindowsGuardedCmdHookCommand(command: string): string | null {
-  const match = command.trim().match(GUARDED_CMD_PATTERN)
+  const match = command.trim().match(GUARDED_CMD_PATTERN) ?? command.trim().match(TUI_CMD_PATTERN)
   if (!match) {
     return null
   }

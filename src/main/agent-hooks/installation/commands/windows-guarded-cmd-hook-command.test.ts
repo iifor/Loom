@@ -7,7 +7,8 @@ import {
   buildWindowsGuardedCmdHookCommand,
   parseWindowsGuardedCmdHookCommand,
   shouldRepairOrphanedWindowsHookCommand,
-  wrapWindowsGuardedBatchHookCommand
+  wrapWindowsGuardedBatchHookCommand,
+  wrapWindowsTuiHookCommand
 } from './windows-guarded-cmd-hook-command'
 import { createManagedCommandMatcher } from './managed-hook-command-matching'
 import { wrapWindowsHookCommand } from './windows-hook-command'
@@ -21,6 +22,18 @@ function decodeEncodedPowerShell(command: string): string {
 }
 
 describe('Windows guarded cmd.exe batch hook command', () => {
+  it.skipIf(process.platform !== 'win32')(
+    'keeps the agy TUI guard safe across argv splitting',
+    () => {
+      const script = 'C:\\Users\\Alice\\.loom\\agent-hooks\\antigravity-tui-state.cmd'
+      const command = wrapWindowsTuiHookCommand(script)
+      expect(command).not.toContain('"')
+      expect(parseWindowsGuardedCmdHookCommand(command)).toBe(script)
+      expect(parseWindowsGuardedCmdHookCommand(`${command} & echo extra`)).toBeNull()
+      expect(parseWindowsGuardedCmdHookCommand(command.replace('Alice', 'Bob'))).toBeNull()
+    }
+  )
+
   it('wraps cmd-safe drive paths with an existence guard and round-trips through ownership parsing', () => {
     const preToolPath = 'C:\\Users\\Alice_1\\.loom\\agent-hooks\\antigravity-pre-tool-use.cmd'
     const stopPath = 'D:\\Users\\RUN~1\\.loom\\agent-hooks\\antigravity-stop.cmd'
