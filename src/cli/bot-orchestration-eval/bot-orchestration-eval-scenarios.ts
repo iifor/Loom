@@ -110,11 +110,11 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
     checks: [[startsIn([LOOM_REPO]), handsOffFirst]]
   },
   {
-    id: 'cloud-and-desktop',
+    id: 'protocol-and-desktop',
     turns: [
       {
         message:
-          "Add a `region` field to the connector hello message: the cloud connector (loom's cloud/ folder) should accept and store it, and the desktop app should send it."
+          'Add a `region` field to the connector hello message: the shared contract in src/shared should accept it, and the desktop app should send it.'
       }
     ],
     state: EMPTY_WORLD,

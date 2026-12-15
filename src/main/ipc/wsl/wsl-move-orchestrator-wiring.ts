@@ -34,12 +34,7 @@ import { prepareWslMoveHost } from '../../persistence/moving-wsl-projects/quiesc
 import { defaultWslLoomdEnvironmentId } from '../../wsl/loomd/wsl-loomd-deploy'
 import { createWslMoveOrchestratorStore } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
-import {
-  trackWslMoveOrchestrator,
-  wslMoveOrchestratorEventProps
-} from '../../telemetry/wsl-move-orchestrator-telemetry'
-import { runTrackedWslMove } from '../../telemetry/wsl-move-telemetry'
-import { followWslMovedHostHealth } from '../../telemetry/wsl-move-host-health-telemetry'
+
 import { readWslDistroRegistrations } from '../../wsl/discovery/wsl-distro-registry-id'
 import {
   wslHostsAcceptNewWork,
@@ -177,8 +172,9 @@ function createOrchestrator(
         return { outcome: 'refused', code: 'wsl_move_cancelled' }
       }
       await prepare?.()
-      return runTrackedWslMove(driverDeps(), initiator, (deps) =>
-        moveProjectsToWslHost(deps, { distro, sleptPanes, ...fromPreview })
+      return moveProjectsToWslHost(
+        { ...driverDeps(), initiator },
+        { distro, sleptPanes, ...fromPreview }
       )
     },
     finishedMove: (distro) => finishedWslMove(userDataPath, distro),
@@ -197,8 +193,6 @@ function createOrchestrator(
       timer.unref?.()
       return () => clearTimeout(timer)
     },
-    track: (trigger, record, cause) =>
-      trackWslMoveOrchestrator(wslMoveOrchestratorEventProps(trigger, record, cause)),
     publish,
     runAsUserAct: runAsWslUserAct
   })
@@ -296,7 +290,6 @@ export function registerWslMoveOrchestrator(
       void created
         .recheckMovedDistros()
         .catch((error: unknown) => console.warn('[wsl-move] Could not check moved distros', error))
-      followWslMovedHostHealth(app.getPath('userData'))
       // A Remove is the user declining the host; only their own Add (or Retry) takes it back.
       onWslHostUserAction(async ({ kind, distro }) =>
         kind === 'removed'

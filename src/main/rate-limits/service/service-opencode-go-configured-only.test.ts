@@ -4,9 +4,7 @@ import { DEFAULT_STATUS_BAR_ITEMS } from '../../../shared/status-bar/status-bar-
 import type { StatusBarItem } from '../../../shared/ui-chrome/ui-chrome-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { resolveProviderUsagePolicy } from '../../providers/accounts/provider-usage-policy'
-import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-usage-fetch'
 import { fetchAntigravityRateLimits } from '../providers/antigravity/antigravity-usage-fetcher'
-import { fetchInactiveClaudeAccountUsage } from '../providers/claude/claude-managed-account-usage'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchCopilotRateLimits } from '../providers/copilot/copilot-fetcher'
 import { fetchCursorRateLimits } from '../providers/cursor/cursor-fetcher'
@@ -31,14 +29,8 @@ const { okReading } = vi.hoisted(() => ({
   })
 }))
 
-vi.mock('../providers/claude/claude-active-usage-fetch', () => ({
-  fetchActiveClaudeRateLimits: vi.fn()
-}))
 vi.mock('../providers/antigravity/antigravity-usage-fetcher', () => ({
   fetchAntigravityRateLimits: vi.fn()
-}))
-vi.mock('../providers/claude/claude-managed-account-usage', () => ({
-  fetchInactiveClaudeAccountUsage: vi.fn()
 }))
 vi.mock('../providers/codex/codex-fetcher', () => ({
   fetchCodexRateLimits: vi.fn()
@@ -115,15 +107,9 @@ describe('OpenCode Go under the configured-only policy', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(START_MS)
-    vi.mocked(fetchActiveClaudeRateLimits)
-      .mockReset()
-      .mockImplementation(async () => okReading('claude', 11))
     vi.mocked(fetchAntigravityRateLimits)
       .mockReset()
       .mockImplementation(async () => okReading('antigravity', 15))
-    vi.mocked(fetchInactiveClaudeAccountUsage)
-      .mockReset()
-      .mockImplementation(async () => okReading('claude', 12))
     vi.mocked(fetchCodexRateLimits)
       .mockReset()
       .mockImplementation(async () => okReading('codex', 22))

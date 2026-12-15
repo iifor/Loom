@@ -6,8 +6,6 @@ import {
 } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { shouldRecoverRendererAfterProcessGone } from '../../crash-reporting/process-exits/process-gone-classification'
-import { resolveConsent } from '../../telemetry/consent'
-import { trackAppOpenedOnce } from '../../telemetry/client'
 import { ensureWindowsUserDataAclGrant } from '../windows-startup/windows-user-data-acl'
 import { probeWindowsInstallDirAcl } from '../windows-install-permissions/windows-install-dir-acl-probe'
 import {
@@ -201,10 +199,6 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     logStartupMilestone('did-finish-load')
     // Reload removes the listener; hold pushes until the fresh renderer pulls to prove readiness.
     state.osDocumentOpenListenerReady = false
-    const currentStore = state.store
-    if (currentStore && resolveConsent(currentStore.getSettings()).effective === 'enabled') {
-      trackAppOpenedOnce()
-    }
   }
   window.webContents.on('did-finish-load', onFirstWindowLoad)
   state.mainWindow = window

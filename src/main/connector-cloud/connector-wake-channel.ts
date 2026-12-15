@@ -4,7 +4,7 @@ import {
   CONNECTOR_WAKE_KEEPALIVE_INTERVAL_MS,
   CONNECTOR_WAKE_MAX_HOLD_MS,
   type ConnectorWakeOffer
-} from '../../../cloud/packages/connector-contract/src/wake-messages'
+} from '../../shared/connector-contract/wake-messages'
 import type { ConnectorWakeTokenResult } from './connector-transport'
 import {
   openConnectorWakeSocket,

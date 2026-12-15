@@ -6,6 +6,7 @@ import type { PendingEditorReveal } from '@/store/slices/editor/types/pending-ed
 import type { GitDiffResult } from '../../../../shared/git/diff/git-diff-compare-types'
 import type { GitStatusEntry } from '../../../../shared/git/status/git-status-types'
 import { CheckRunDetailsPanel } from './check-details/panel/CheckRunDetailsPanel'
+import { OrchestrationRunTab } from '../orchestration/run-view/OrchestrationRunTab'
 import { CombinedDiffViewer, MarkdownPreview } from './editor-lazy-views'
 import { EditorConflictReviewSurface } from './conflict-review/EditorConflictReviewSurface'
 import { EditorDiffFileSurface } from './panel/EditorDiffFileSurface'
@@ -147,6 +148,18 @@ export function EditorContent({
         key={activeFile.worktreeId}
         worktreeId={activeFile.worktreeId}
         tabId={viewStateScopeId}
+      />
+    )
+  }
+
+  if (activeFile.mode === 'orchestration-run') {
+    return (
+      <OrchestrationRunTab
+        key={activeFile.id}
+        runId={activeFile.orchestrationRunId}
+        coordinatorSessionId={activeFile.orchestrationCoordinatorSessionId}
+        runtimeEnvironmentId={activeFile.runtimeEnvironmentId}
+        worktreeId={activeFile.worktreeId}
       />
     )
   }

@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge'
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
 import type { ReactNode } from 'react'
@@ -115,6 +116,11 @@ export function NativeChatWorkingStatus({
     <>
       {identity}
       {bot?.showName ? <span className="mr-1 text-chat-foreground">{bot.name}</span> : null}
+      {bot?.showName && bot.badge ? (
+        <Badge variant="paneLabel" className="mr-1.5">
+          {bot.badge}
+        </Badge>
+      ) : null}
       <span>{label}</span>
       {caret}
     </>

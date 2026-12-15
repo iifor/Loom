@@ -55,10 +55,14 @@ export function getHeaderCreateWorkspaceTarget(
   return { initialWorkspaceTarget: targetHint }
 }
 
-/** A project header's Create: the composer seeded with its repo, pinned to its host when its rows all sit there. */
+/** A project header's Create: creates from defaults, or opens the composer seeded with its repo; pinned to its host when its rows all sit there. */
 export function openHeaderCreateComposer(
   repo: Repo,
-  { pinHost, hostLocalized }: { pinHost: boolean; hostLocalized?: boolean }
+  {
+    pinHost,
+    hostLocalized,
+    openDialog = false
+  }: { pinHost: boolean; hostLocalized?: boolean; openDialog?: boolean }
 ): void {
   const { repos, projectHostSetups, settings, openModal } = useAppStore.getState()
   const hasDefaultWorktreeHost =
@@ -71,6 +75,7 @@ export function openHeaderCreateComposer(
           hasDefaultWorktreeHost
         })
       : {}),
-    telemetrySource: 'sidebar'
+    telemetrySource: 'sidebar',
+    ...(openDialog ? {} : { autoSubmit: true })
   })
 }

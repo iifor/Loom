@@ -65,7 +65,6 @@
 1 src/renderer/src/components/comment-markdown/chat-markdown-math-rendering.ts
 2 src/renderer/src/components/comment-markdown/comment-markdown-block-pipeline.tsx
 1 src/renderer/src/components/crash-report/CrashReportDialog.tsx
-1 src/renderer/src/components/crash-report/CrashReportDialogSurface.tsx
 3 src/renderer/src/components/crash-report/use-crash-report-copy.ts
 1 src/renderer/src/components/dashboard/board/use-agent-kanban-lane-virtualizer.ts
 1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts
@@ -117,7 +116,6 @@
 1 src/renderer/src/components/emulator-pane/session/use-emulator-pane-shutdown.ts
 1 src/renderer/src/components/emulator-pane/streaming/emulator-screen-stream-content.tsx
 1 src/renderer/src/components/emulator-pane/streaming/use-emulator-video-stream.ts
-1 src/renderer/src/components/feature-tips/FeatureTipsModal.tsx
 1 src/renderer/src/components/feature-wall/FeatureWallTourSurface.tsx
 1 src/renderer/src/components/feature-wall/agents-orchestration/OrchestrationPage.tsx
 2 src/renderer/src/components/feature-wall/agents-orchestration/UsageAccountsCard.tsx
@@ -129,7 +127,6 @@
 1 src/renderer/src/components/feature-wall/setup/FullDiskAccessSetupPrompt.tsx
 1 src/renderer/src/components/feature-wall/setup/agent-capabilities/AgentCapabilitiesSetupAction.tsx
 1 src/renderer/src/components/feature-wall/setup/browser/FeatureWallBrowserAction.tsx
-2 src/renderer/src/components/feature-wall/tour/use-feature-wall-tour-telemetry.ts
 1 src/renderer/src/components/feature-wall/workbench-storyboard/WorkbenchTerminalSplitMenu.tsx
 1 src/renderer/src/components/file-actions/quick-open/QuickOpen.tsx
 1 src/renderer/src/components/file-actions/quick-open/quick-open-file-list.ts
@@ -214,13 +211,12 @@
 3 src/renderer/src/components/new-workspace/project-location/SetProjectLocationDialog.tsx
 1 src/renderer/src/components/new-workspace/source-search/use-smart-workspace-secondary-searches.ts
 2 src/renderer/src/components/onboarding/AgentStep.tsx
-2 src/renderer/src/components/onboarding/NotificationStep.tsx
+1 src/renderer/src/components/onboarding/NotificationStep.tsx
 3 src/renderer/src/components/onboarding/OnboardingFlow.tsx
 1 src/renderer/src/components/onboarding/ThemeLookCarousel.tsx
 1 src/renderer/src/components/onboarding/ThemeLookGallery.tsx
 1 src/renderer/src/components/onboarding/ThemeStep.tsx
 2 src/renderer/src/components/onboarding/YoloPermissionsControl.tsx
-2 src/renderer/src/components/onboarding/telemetry/FirstLaunchBanner.tsx
 2 src/renderer/src/components/onboarding/use-onboarding-flow-actions.ts
 11 src/renderer/src/components/onboarding/use-onboarding-flow.ts
 2 src/renderer/src/components/onboarding/use-onboarding-yolo-permissions.ts
@@ -320,10 +316,7 @@
 1 src/renderer/src/components/settings/general/WorkspaceDirectorySetting.tsx
 1 src/renderer/src/components/settings/navigation/use-settings-navigation-model.ts
 1 src/renderer/src/components/settings/navigation/useSettingsNavigationMetadata.ts
-1 src/renderer/src/components/settings/notifications/NotificationSoundSection.tsx
 1 src/renderer/src/components/settings/page/use-settings-interaction-controller.ts
-6 src/renderer/src/components/settings/privacy/PrivacyDiagnosticsSection.tsx
-1 src/renderer/src/components/settings/privacy/PrivacyPane.tsx
 1 src/renderer/src/components/settings/quick-commands/QuickCommandsPane.tsx
 1 src/renderer/src/components/settings/repository/RepositoryFormatterSection.tsx
 2 src/renderer/src/components/settings/repository/source-control/RepositoryForkSyncSection.tsx
@@ -345,7 +338,6 @@
 1 src/renderer/src/components/settings/terminal/themes/useWarpThemeImport.ts
 1 src/renderer/src/components/settings/wsl/hosts/WslHostsSection.tsx
 1 src/renderer/src/components/setup-guide/use-setup-guide-progress.ts
-2 src/renderer/src/components/setup-guide/use-setup-guide-telemetry.ts
 2 src/renderer/src/components/shared/useDaemonActions.tsx
 15 src/renderer/src/components/sidebar/project-admission/create/useCreateProjectDefaults.ts
 2 src/renderer/src/components/sidebar/project-admission/create/useCreateRepo.ts
@@ -393,8 +385,6 @@
 2 src/renderer/src/components/skills/sharing/use-owned-skill-shares.ts
 1 src/renderer/src/components/sparse/SparseCheckoutPresetSelect.tsx
 1 src/renderer/src/components/ssh-host-recovery/SshHostMoveAnywayAction.tsx
-2 src/renderer/src/components/star-nag/StarNagAgentValueMomentObserver.tsx
-1 src/renderer/src/components/stats/ShareUsageButton.tsx
 1 src/renderer/src/components/status-bar/resources/use-resource-view-visible.ts
 1 src/renderer/src/components/status-bar/usage/use-owner-usage-rate-limits.ts
 2 src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntry.tsx

@@ -1,7 +1,8 @@
 import { TUI_AGENT_CONFIG } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 
-// Use agy print-mode /usage: only agy can authenticate daily-cloudcode-pa using its OS-keyring Google credential.
-// agy 1.2.11 verified zero quota/tokens/turns and empty conversation_id; /usage and /quota resolve identically, but help lists /usage.
+export const ANTIGRAVITY_USAGE_SUBCOMMAND_VERSION = '1.5.22'
+export const ANTIGRAVITY_USAGE_SUBCOMMAND = ['usage', '--json'] as const
+
 export const ANTIGRAVITY_USAGE_ARGS: readonly string[] = [
   '-p',
   '/usage',

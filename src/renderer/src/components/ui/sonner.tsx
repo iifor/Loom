@@ -65,12 +65,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const theme = useAppStore((s) => s.settings?.theme) || 'system'
   const wrapperRef = useRef<HTMLDivElement>(null)
   useNotificationCardLayoutVarReader(wrapperRef)
-  const { raised, trackActionOverModal } = useToasterModalLayer(wrapperRef)
+  const { raised } = useToasterModalLayer(wrapperRef)
   // Lowered behind a modal, toasts keep #32065's close-only gate; raised, their actions run.
   const gateModalToastInteraction = (event: SyntheticEvent): void => {
-    if (raised) {
-      trackActionOverModal(event)
-    } else {
+    if (!raised) {
       blockModalToastInteraction(event)
     }
   }

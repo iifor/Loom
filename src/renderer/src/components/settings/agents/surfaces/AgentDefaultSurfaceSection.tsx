@@ -11,7 +11,6 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import { trackAgentDefaultSurfaceChanged } from '../../../feature-tips/feature-tip-telemetry'
 import {
   ChatSurfacePreview,
   TerminalSurfacePreview
@@ -160,11 +159,6 @@ export function AgentDefaultSurfaceSection({
     void mutation.run('default-surface', {
       mutate: () => saveAgentDefaultSurface({ surface: next, ...writer }),
       onSuccess: () => {
-        trackAgentDefaultSurfaceChanged({
-          from_mode: normalizeAgentDefaultSurface(settings.agentDefaultSurface),
-          to_mode: next,
-          source: 'settings'
-        })
         notify(next, writer)
       },
       onError: agentSettingsSaveFailed

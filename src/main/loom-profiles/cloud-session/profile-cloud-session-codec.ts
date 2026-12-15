@@ -1,5 +1,4 @@
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
-import { allowsPlaintextLoomCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import type { LoomCloudSession, LoomCloudSessionReadResult } from './profile-cloud-session-store'
 import type { LoomCloudOrgSummary } from '../../../shared/loom-profiles/loom-profiles'
 
@@ -17,13 +16,6 @@ export type PersistedEncryptedSession = {
   format: SealedSessionFormat
   savedAt: number
   ciphertext: string
-}
-
-export type PersistedPlaintextSession = {
-  version: 1
-  format: 'dev-plaintext-v1'
-  savedAt: number
-  session: LoomCloudSession
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -110,12 +102,6 @@ export function decodeStoredLoomCloudSession(contents: string): LoomCloudSession
       return { status: 'decrypt-failed', persistence: 'none', error: 'Invalid saved session.' }
     }
     return { status: 'found', session, persistence: 'encrypted' }
-  }
-  if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextLoomCloudSession()) {
-    if (!isLoomCloudSession(parsed.session)) {
-      return { status: 'decrypt-failed', persistence: 'none', error: 'Invalid saved session.' }
-    }
-    return { status: 'found', session: parsed.session, persistence: 'dev-plaintext' }
   }
   return { status: 'decrypt-failed', persistence: 'none', error: 'Unsafe session format.' }
 }

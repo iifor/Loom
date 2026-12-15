@@ -294,7 +294,7 @@ export const HOST_OWNED_SETTING_UPDATE_SHAPE = {
   ...HostOwnedSettingsSchema.partial().shape,
   // COMPAT: accept legacy opt-out writes from older desktops (null or experimentalAccountSwitching: false).
   automaticAccountSwitching: lazyZodSchema(() =>
-    z.union([z.boolean(), z.null().transform(() => false)]).optional()
+    z.union([z.literal(false), z.null().transform(() => false)]).optional()
   ),
   experimentalAccountSwitching: lazyZodSchema(() => z.literal(false).optional()),
   providerAccountOrder: lazyZodSchema(() => ProviderAccountOrderUpdateSchema.optional()),
@@ -326,17 +326,17 @@ export function projectHostOwnedSettings(
 ): ReportedHostOwnedSettings {
   const withheldKeys: ReadonlySet<string> = new Set(withheld)
   const reported = HOST_OWNED_SETTING_KEYS.filter((key) => !withheldKeys.has(key))
-  const automaticAccountSwitching = resolveHostOwnedSetting(settings, 'automaticAccountSwitching')
+
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every key but the withheld ones is resolved to its schema type.
     ...(Object.fromEntries(
       reported.map((key) => [key, resolveHostOwnedSetting(settings, key)])
     ) as Omit<HostOwnedSettings, WithholdableHostOwnedSettingKey>),
-    experimentalAccountSwitching: automaticAccountSwitching,
+    automaticAccountSwitching: false,
+    experimentalAccountSwitching: false,
     hostSettingWrites: [
-      ...reported,
-      ...HOST_OWNED_INTEGRATIONS,
-      ...(automaticAccountSwitching ? (['experimentalAccountSwitching'] as const) : [])
+      ...reported.filter((key) => key !== 'automaticAccountSwitching'),
+      ...HOST_OWNED_INTEGRATIONS
     ]
   }
 }

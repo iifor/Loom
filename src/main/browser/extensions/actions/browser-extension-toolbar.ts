@@ -1,4 +1,3 @@
-import { recordBrowserExtensionUsed } from '../../../telemetry/browser-extensions-banner'
 import { browserExtensionSourceProfileId } from '../profile-sessions/browser-extension-route-profiles'
 import { webContents } from 'electron'
 import { noteBrowserExtensionUserGesture } from '../permissions/browser-extension-user-gesture'
@@ -202,7 +201,6 @@ export function activateBrowserExtensionAction(args: {
       !args.popupOnly &&
       toggleBrowserExtensionSidePanelFromAction(page.profileId, extension, page.contents.id)
     ) {
-      recordBrowserExtensionUsed()
       return { ok: true }
     }
     if (!args.popupOnly) {
@@ -216,9 +214,7 @@ export function activateBrowserExtensionAction(args: {
     } else {
       emitActionClicked(page.session, extension, page.contents.id)
     }
-    if (!args.popupOnly) {
-      recordBrowserExtensionUsed()
-    }
+
     return { ok: true }
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }

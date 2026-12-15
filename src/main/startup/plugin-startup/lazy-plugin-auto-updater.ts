@@ -106,7 +106,7 @@ export class LazyPluginAutoUpdater {
             if (!marketplaceServices) {
               throw new Error('Plugin marketplace installer is not initialized')
             }
-            const { marketplace, installer } = marketplaceServices
+            const { installer } = marketplaceServices
             const updater = new PluginAutoUpdater({
               pluginService,
               installer,
@@ -115,8 +115,7 @@ export class LazyPluginAutoUpdater {
                 const settings = store.getSettings()
                 return settings.pluginSystemEnabled === true && isPluginAutoUpdateOn(settings)
               },
-              refreshCatalogs: () => marketplace.refreshAll(),
-              refreshKillList: () => core.pluginKillListService?.refresh() ?? Promise.resolve(),
+              refreshKillList: () => core.pluginKillListService?.initialize() ?? Promise.resolve(),
               approve: (pluginKey, reviewedFingerprint) =>
                 applyPluginConsent({
                   store,

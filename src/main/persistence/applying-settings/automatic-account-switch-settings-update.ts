@@ -1,8 +1,5 @@
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import {
-  AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS,
-  dismissAutomaticAccountSwitchCuts
-} from '../../../shared/settings/host-owned-settings'
+import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../../../shared/settings/host-owned-settings'
 import {
   normalizePausedAccounts,
   samePausedAccountIds,
@@ -16,7 +13,6 @@ const MANAGED_ROSTER_KEYS = {
 
 export function applyAutomaticAccountSwitchSettingsUpdate(
   current: GlobalSettings,
-  requested: Partial<GlobalSettings> & { experimentalAccountSwitching?: boolean },
   updates: Partial<GlobalSettings>
 ): void {
   delete updates.automaticAccountSwitchHistory
@@ -62,17 +58,5 @@ export function applyAutomaticAccountSwitchSettingsUpdate(
     } else if (hasPausedWrite) {
       delete updates.pausedAccounts
     }
-  }
-  const legacyOptOut = requested.experimentalAccountSwitching === false
-  if (requested.automaticAccountSwitching === undefined && !legacyOptOut) {
-    return
-  }
-  const enabled = !legacyOptOut && requested.automaticAccountSwitching === true
-  updates.automaticAccountSwitching = enabled
-  if (current.automaticAccountSwitching === true && !enabled) {
-    Object.assign(
-      updates,
-      dismissAutomaticAccountSwitchCuts(current, AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS)
-    )
   }
 }

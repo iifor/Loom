@@ -304,7 +304,6 @@ const JA_AUDIT_OVERRIDES = {
   'e.g. ollama run llama3.1 {prompt}': '例: ollama run llama3.1 {prompt}',
   'e.g. ollama run llama3.1 {{value0}}': '例: ollama run llama3.1 {{value0}}',
   'Connecting terminal...': 'ターミナルに接続中…',
-  'Starring…': 'スターを付けています…',
   'self-hosted': 'セルフホスト',
   'not-authenticated': '未認証',
   'side-by-side': '左右に並べて',

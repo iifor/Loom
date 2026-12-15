@@ -7,7 +7,7 @@ import {
   type BotSlackResult
 } from '../../shared/connector-bot-slack-contract'
 import type { ConnectorConnectSource } from '../../shared/connectors/connector-cloud-contract'
-import type { ConnectorConnectRedeem } from '../../../cloud/packages/connector-contract/src/connect-messages'
+import type { ConnectorConnectRedeem } from '../../shared/connector-contract/connect-messages'
 import {
   type ConnectAddAccess,
   connectConnector,

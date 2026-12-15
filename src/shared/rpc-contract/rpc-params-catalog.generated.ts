@@ -646,6 +646,13 @@ import {
   TaskListParams,
   WorkerTranscriptParams
 } from './orchestration/orchestration-params'
+import {
+  CoordinatorSessionRunParams,
+  DispatchListParams,
+  QuestionListParams,
+  RunActivitySubscribeParams,
+  RunMessagesParams
+} from './orchestration/orchestration-run-activity-params'
 import { RequestShowParams } from './orchestration/orchestration-runs-mutation-request-show-params'
 import {
   RunCreateParams,
@@ -654,6 +661,7 @@ import {
   RunShowParams,
   RunUseParams
 } from './orchestration/orchestration-runs-params'
+import { TaskSendBackParams } from './orchestration/orchestration-send-back-params'
 import {
   WorkerDispatchParams,
   WorkerReadParams
@@ -1830,7 +1838,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.brief': BriefParams,
   'orchestration.callerShow': null,
   'orchestration.check': CheckParams,
+  'orchestration.coordinatorSessionRun': CoordinatorSessionRunParams,
   'orchestration.dispatch': DispatchParams,
+  'orchestration.dispatchList': DispatchListParams,
   'orchestration.dispatchShow': DispatchShowParams,
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
@@ -1838,13 +1848,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.inbox': InboxParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
+  'orchestration.questionList': QuestionListParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,
   'orchestration.run': RunParams,
+  'orchestration.runActivitySubscribe': RunActivitySubscribeParams,
   'orchestration.runCreate': RunCreateParams,
   'orchestration.runCurrent': RunCurrentParams,
   'orchestration.runList': RunListParams,
+  'orchestration.runMessages': RunMessagesParams,
   'orchestration.runShow': RunShowParams,
   'orchestration.runStop': RunStopParams,
   'orchestration.runUse': RunUseParams,
@@ -1852,6 +1865,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
+  'orchestration.taskSendBack': TaskSendBackParams,
   'orchestration.workerAbandon': WorkerDispatchParams,
   'orchestration.workerApprovalsSubscribe': WorkerApprovalsSubscribeParams,
   'orchestration.workerApprovalsUnsubscribe': WorkerApprovalsUnsubscribeParams,

@@ -1,4 +1,3 @@
-import { codexOpenCodeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
 import type {
   OpenCodeUsageBreakdownKind,
@@ -44,10 +43,6 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
 > {
   constructor(host: UsageStoreHost) {
     super(host, {
-      tokenUsage: {
-        provider: 'opencode',
-        selectDays: (state) => codexOpenCodeTokenDays(state.dailyAggregates)
-      },
       logTag: '[opencode-usage]',
       resolveCacheFile: () => join(host.userDataPath, 'loom-opencode-usage.json'),
       createDefaultState: getDefaultState,

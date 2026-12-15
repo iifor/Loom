@@ -3,7 +3,6 @@ import {
   ONBOARDING_FLOW_VERSION
 } from '../../../../src/shared/onboarding/onboarding-defaults'
 import { FEATURE_INTERACTION_IDS } from '../../../../src/shared/feature-education/interactions/feature-interaction-catalog'
-import { FEATURE_TIP_IDS } from '../../../../src/shared/feature-education/feature-tips'
 
 const SEEN_FIRST_RUN_CONTEXTUAL_TOUR_IDS = [
   'workspace-board',
@@ -17,13 +16,7 @@ const SEEN_FIRST_RUN_FEATURE_INTERACTION_TIMESTAMP = Date.parse('2026-01-01T00:0
 
 export function getE2ECompletedOnboardingProfile() {
   return {
-    settings: {
-      telemetry: {
-        optedIn: true,
-        installId: '00000000-0000-4000-8000-000000000000',
-        existedBeforeTelemetryRelease: false
-      }
-    },
+    settings: {},
     onboarding: {
       flowVersion: ONBOARDING_FLOW_VERSION,
       closedAt: 1,
@@ -32,7 +25,6 @@ export function getE2ECompletedOnboardingProfile() {
     },
     ui: {
       // Suppress first-run education overlays in completed-user fixtures.
-      featureTipsSeenIds: [...FEATURE_TIP_IDS],
       featureInteractions: Object.fromEntries(
         FEATURE_INTERACTION_IDS.map((id) => [
           id,

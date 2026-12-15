@@ -25,6 +25,7 @@ import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrom
 import { OrchestrationHostWorkerSettings } from './OrchestrationHostWorkerSettings'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { CollaborationFlowsSettings } from './CollaborationFlowsSettings'
 
 const EXAMPLE_ICONS = {
   handoff: ArrowRightLeft,
@@ -156,6 +157,8 @@ export function OrchestrationPane({
           />
         ) : null}
       </SettingsGroup>
+
+      <CollaborationFlowsSettings settings={settings} updateSettings={updateSettings} />
 
       {/* COMPAT(wsl-bridge): removed when WSL runs as an loomd host. */}
       {activeSkillRuntime.agentRuntime?.runtime === 'wsl' ? (

@@ -1,4 +1,3 @@
-import { trackTerminalPaneSplit } from '@/diagnostics/telemetry/feature-education-telemetry'
 import { useAppStore } from '@/store/index'
 import type { TerminalPaneSplitSource } from '../../../../../../shared/feature-education/feature-education-telemetry'
 
@@ -10,17 +9,12 @@ export type TerminalPaneSplitCompletion = {
 
 export function recordCreatedTerminalPaneSplit(
   createdPane: unknown,
-  completion: TerminalPaneSplitCompletion
+  _completion: TerminalPaneSplitCompletion
 ): boolean {
   if (!createdPane) {
     return false
   }
   useAppStore.getState().recordFeatureInteraction('terminal-pane-split')
-  if (!completion.telemetrySuppressed) {
-    trackTerminalPaneSplit({
-      source: completion.source,
-      direction: completion.direction
-    })
-  }
+
   return true
 }

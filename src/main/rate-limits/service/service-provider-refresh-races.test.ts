@@ -7,9 +7,7 @@ import { DEFAULT_STATUS_BAR_ITEMS } from '../../../shared/status-bar/status-bar-
 import type { StatusBarItem } from '../../../shared/ui-chrome/ui-chrome-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { resolveProviderUsagePolicy } from '../../providers/accounts/provider-usage-policy'
-import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-usage-fetch'
 import { fetchAntigravityRateLimits } from '../providers/antigravity/antigravity-usage-fetcher'
-import { fetchInactiveClaudeAccountUsage } from '../providers/claude/claude-managed-account-usage'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchCopilotRateLimits } from '../providers/copilot/copilot-fetcher'
 import { fetchCursorRateLimits } from '../providers/cursor/cursor-fetcher'
@@ -23,7 +21,6 @@ import { fetchOpenCodeGoUsage } from '../providers/opencode-go/opencode-go-usage
 import { fetchZcodeRateLimits } from '../providers/zcode/zcode-usage-fetcher'
 import { isZcodeUsageCredentialCurrent } from '../providers/zcode/zcode-usage-credentials'
 import { RateLimitService } from './rate-limit-service'
-import { CLAUDE_NON_SUBSCRIPTION_USAGE_MESSAGE } from '../providers/claude/claude-usage-result'
 
 const { okReading } = vi.hoisted(() => ({
   okReading: (provider: ProviderRateLimits['provider'], usedPercent = 25): ProviderRateLimits => ({
@@ -36,14 +33,8 @@ const { okReading } = vi.hoisted(() => ({
   })
 }))
 
-vi.mock('../providers/claude/claude-active-usage-fetch', () => ({
-  fetchActiveClaudeRateLimits: vi.fn()
-}))
 vi.mock('../providers/antigravity/antigravity-usage-fetcher', () => ({
   fetchAntigravityRateLimits: vi.fn()
-}))
-vi.mock('../providers/claude/claude-managed-account-usage', () => ({
-  fetchInactiveClaudeAccountUsage: vi.fn()
 }))
 vi.mock('../providers/codex/codex-fetcher', () => ({
   fetchCodexRateLimits: vi.fn()
@@ -124,15 +115,9 @@ describe('RateLimitService provider refresh races', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(START_MS)
-    vi.mocked(fetchActiveClaudeRateLimits)
-      .mockReset()
-      .mockImplementation(async () => okReading('claude', 11))
     vi.mocked(fetchAntigravityRateLimits)
       .mockReset()
       .mockImplementation(async () => okReading('antigravity', 15))
-    vi.mocked(fetchInactiveClaudeAccountUsage)
-      .mockReset()
-      .mockImplementation(async () => okReading('claude', 12))
     vi.mocked(fetchCodexRateLimits)
       .mockReset()
       .mockImplementation(async () => okReading('codex', 22))
@@ -171,39 +156,6 @@ describe('RateLimitService provider refresh races', () => {
     vi.useRealTimers()
   })
 
-  it('clears live subscription windows once Claude switches to API-key billing', async () => {
-    vi.stubEnv('CLAUDE_CONFIG_DIR', '')
-    const service = new RateLimitService()
-    wirePolicy(service, { disabledTuiAgents: [] })
-    await service.refresh(['claude'])
-    const resetsAt = START_MS / 1000 + 3600
-    service.ingestLiveClaudeRateLimits({
-      configDir: null,
-      fiveHour: { used_percentage: 40, resets_at: resetsAt },
-      sevenDay: { used_percentage: 10, resets_at: resetsAt }
-    })
-    expect((await service.getState()).claude?.usageMetadata?.source).toBe('live-session')
-    vi.mocked(fetchActiveClaudeRateLimits).mockResolvedValueOnce({
-      provider: 'claude',
-      session: null,
-      weekly: null,
-      updatedAt: Date.now(),
-      error: CLAUDE_NON_SUBSCRIPTION_USAGE_MESSAGE,
-      status: 'error',
-      usageMetadata: {
-        failureKind: 'usage-unavailable',
-        authProvenance: 'system',
-        attemptedSources: []
-      }
-    })
-    expect((await service.refresh(['claude'])).claude).toMatchObject({
-      status: 'error',
-      session: null,
-      weekly: null
-    })
-    vi.unstubAllEnvs()
-  })
-
   it('drains scoped System-default refreshes queued behind a global refresh', async () => {
     const service = new RateLimitService()
     wirePolicy(service, {
@@ -217,15 +169,14 @@ describe('RateLimitService provider refresh races', () => {
     kimi.resolve(okReading('kimi', 44))
     await global
     expect(await scoped).toMatchObject({
-      claude: { session: { usedPercent: 11 } },
+      claude: { status: 'unavailable' },
       codex: { session: { usedPercent: 22 } }
     })
 
     expect(await service.refresh()).toMatchObject({
-      claude: { session: { usedPercent: 11 } },
+      claude: { status: 'unavailable' },
       codex: { session: { usedPercent: 22 } }
     })
-    expect(fetchActiveClaudeRateLimits).toHaveBeenCalledTimes(1)
     expect(fetchCodexRateLimits).toHaveBeenCalledTimes(1)
   })
 
@@ -249,22 +200,6 @@ describe('RateLimitService provider refresh races', () => {
     expect(fetchGrokRateLimits).toHaveBeenCalledTimes(1)
     expect(fetchOpenCodeGoUsage).toHaveBeenCalledTimes(1)
     expect(fetchZcodeRateLimits).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not probe hidden native-chat previews with the Claude TUI and paired stream enabled', async () => {
-    const service = new RateLimitService()
-    wirePolicy(service, { disabledTuiAgents: [], statusBarVisible: false })
-    const release = service.addUsageViewer()
-    service.setInactiveClaudeAccountsResolver(() => [{ id: 'saved' }])
-    await service.fetchInactiveClaudeAccountsOnOpen(true)
-    expect((await service.getState()).inactiveClaudeAccounts).toEqual([])
-    expect(fetchInactiveClaudeAccountUsage).not.toHaveBeenCalled()
-
-    await service.fetchInactiveClaudeAccountsOnOpen()
-    expect((await service.getState()).inactiveClaudeAccounts).toMatchObject([
-      { accountId: 'saved', rateLimits: { session: { usedPercent: 12 } } }
-    ])
-    release()
   })
 
   it('settles queued refreshes if the current cycle loses its resolver', async () => {

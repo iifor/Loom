@@ -128,8 +128,7 @@ export const BACKEND_USAGE_CAPABILITIES = [
   'usage',
   'usage.catalog',
   'usage.claudeProfileDirs',
-  'usage.openCodeAccountDataDirs',
-  'usage.telemetry'
+  'usage.openCodeAccountDataDirs'
 ] as const
 export const BACKEND_CAPABILITIES = [...BACKEND_USAGE_CAPABILITIES, 'runtime'] as const
 

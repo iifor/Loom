@@ -32,7 +32,6 @@ type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
 
 export class ClaudeAccountService {
   private readonly mutations: HostAccountMutationQueue
-  readonly accountMutationIdle = () => this.mutations.idle()
 
   private serializeMutation<T>(operation: () => Promise<T>): Promise<T> {
     return this.mutations.person(operation)
@@ -63,7 +62,7 @@ export class ClaudeAccountService {
       },
     private readonly runLoginCommand = runClaudeCommandProcess
   ) {
-    this.mutations = new HostAccountMutationQueue('claude', store)
+    this.mutations = new HostAccountMutationQueue()
     this.selection = new ClaudeAccountSelection(store, rateLimits, runtimeAuth, (outcome) =>
       this.selectionSettled(outcome)
     )
@@ -207,14 +206,6 @@ export class ClaudeAccountService {
     this.supersedePendingLogin()
     return this.serializeMutation(() =>
       this.trackSelection(() => this.selection.select(accountId, target))
-    )
-  }
-
-  selectHostAccountIfIdle(accountId: string, beforeCommit: (stillIdle: () => boolean) => void) {
-    return this.mutations.automaticSwitchIfIdle((stillIdle) =>
-      this.trackSelection(() =>
-        this.selection.select(accountId, { runtime: 'host' }, () => beforeCommit(stillIdle))
-      )
     )
   }
 

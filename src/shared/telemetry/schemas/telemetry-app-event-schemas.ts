@@ -1,18 +1,11 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { appStarSourceSchema } from '../../github/repositories/gh-star-source'
 import {
   FEATURE_INTERACTION_CATEGORIES,
   getFeatureInteractionCategory
 } from '../../feature-education/interactions/feature-interaction-categories'
 import { FEATURE_INTERACTION_IDS } from '../../feature-education/interactions/feature-interaction-catalog'
 import { FEATURE_INTERACTION_USAGE_BUCKETS } from '../../feature-education/interactions/feature-interaction-usage-buckets'
-import {
-  starNagAgentBucketSchema,
-  starNagOutcomeSchema,
-  starNagPromptModeSchema,
-  starNagPromptSourceSchema
-} from '../star-nag-telemetry'
 import {
   agentKindSchema,
   errorClassSchema,
@@ -74,51 +67,6 @@ export const repoAddedSchema = lazyZodSchema(() =>
       nth_repo_added: nthRepoAddedSchema
     })
     .strict()
-)
-
-export const appStarredLoomSchema = lazyZodSchema(() =>
-  z
-    .object({
-      source: appStarSourceSchema,
-      nth_repo_added: nthRepoAddedSchema
-    })
-    .strict()
-)
-
-export const starNagOutcomeEventSchema = lazyZodSchema(() =>
-  z
-    .object({
-      outcome: starNagOutcomeSchema,
-      source: starNagPromptSourceSchema,
-      mode: starNagPromptModeSchema,
-      threshold: z.number().int().positive(),
-      agents_since_baseline: z.number().int().nonnegative(),
-      agents_since_baseline_bucket: starNagAgentBucketSchema,
-      nth_repo_added: nthRepoAddedSchema,
-      next_threshold: z.number().int().positive().optional(),
-      cooldown_days: z.number().int().positive().optional()
-    })
-    .strict()
-    .refine(
-      (payload) =>
-        payload.next_threshold === undefined ||
-        payload.outcome === 'dismissed' ||
-        payload.outcome === 'later',
-      {
-        message: 'next_threshold is only valid for later or dismissed outcomes',
-        path: ['next_threshold']
-      }
-    )
-    .refine(
-      (payload) =>
-        payload.cooldown_days === undefined ||
-        payload.outcome === 'later' ||
-        payload.outcome === 'dismissed',
-      {
-        message: 'cooldown_days is only valid for later or dismissed outcomes',
-        path: ['cooldown_days']
-      }
-    )
 )
 
 export const workspaceCreatedSchema = lazyZodSchema(() =>

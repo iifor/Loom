@@ -39,7 +39,7 @@ import {
   ConnectorConnectRedeemSchema,
   ConnectorConnectStartRequestSchema,
   ConnectorConnectStartSchema
-} from '../../../cloud/packages/connector-contract/src/connect-messages'
+} from '../../shared/connector-contract/connect-messages'
 import { botsCloudAnswer as answer, offAnswer } from './bots-cloud-answer'
 import { connectorLinksClient } from './connector-links-cloud-client'
 import type { ConnectorCallOptions } from './connector-transport'

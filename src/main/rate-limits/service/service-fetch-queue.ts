@@ -215,10 +215,6 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
   }): Promise<void> {
     this.isAntigravityFetching = true
     try {
-      if (this.inactiveAntigravityQueue.inFlight) {
-        await this.inactiveAntigravityQueue.inFlight.catch(() => {})
-      }
-      this.isAntigravityCycleRunning = true
       let next: { force: boolean; allowDisabled?: boolean } | null = first
       while (next && !this.publicationStopped) {
         this.antigravityInFlightAborted = false
@@ -231,7 +227,6 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
         this.antigravityFetchQueued = null
       }
     } finally {
-      this.isAntigravityCycleRunning = false
       this.isAntigravityFetching = false
       this.antigravityInFlightAborted = false
       // A request queued after stop() or before a throw would otherwise strand its waiters.

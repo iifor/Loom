@@ -1,15 +1,11 @@
 import { ipcMain } from 'electron'
 import { readFile, stat } from 'node:fs/promises'
-import { extname, normalize } from 'node:path'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   NotificationSoundDataResult,
   NotificationSoundPathResult
 } from '../../../shared/notifications/notification-settings-types'
-import {
-  getSelectedNotificationSoundPath,
-  NOTIFICATION_SOUND_MIME_BY_EXTENSION
-} from './notification-sound-selection'
+import { getSelectedNotificationSoundPath } from './notification-sound-selection'
 import { isLoomSilencedByFocus } from '../../notifications/notification-focus-state'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
@@ -26,19 +22,12 @@ export function registerNotificationSoundHandlers(
   ipc.handle(
     'notifications:resolveSoundPath',
     async (_event, options?: { force?: boolean }): Promise<NotificationSoundPathResult> => {
-      // Custom audio bypasses OS notification muting; explicit previews bypass this gate.
+      // In-app playback bypasses OS notification muting; explicit previews bypass this gate.
       if (options?.force !== true && (await isLoomSilencedByFocus())) {
         return { ok: false, reason: 'focus-active' }
       }
-      const selectedSound = getSelectedNotificationSoundPath(store.getSettings().notifications)
-      if (!selectedSound.path) {
-        return { ok: false, reason: selectedSound.reason ?? 'missing-path' }
-      }
-      const normalizedPath = normalize(selectedSound.path)
-      if (!NOTIFICATION_SOUND_MIME_BY_EXTENSION.has(extname(normalizedPath).toLowerCase())) {
-        return { ok: false, reason: 'unsupported-type' }
-      }
-      return { ok: true, path: normalizedPath }
+      const path = getSelectedNotificationSoundPath(store.getSettings().notifications)
+      return path ? { ok: true, path } : { ok: false, reason: 'missing-path' }
     }
   )
 
@@ -46,20 +35,12 @@ export function registerNotificationSoundHandlers(
     ipcMain.removeHandler('notifications:loadSound')
   }
   ipc.handle('notifications:loadSound', async (): Promise<NotificationSoundDataResult> => {
-    const selectedSound = getSelectedNotificationSoundPath(store.getSettings().notifications)
-    if (!selectedSound.path) {
-      return { ok: false, reason: selectedSound.reason ?? 'missing-path' }
+    const path = getSelectedNotificationSoundPath(store.getSettings().notifications)
+    if (!path) {
+      return { ok: false, reason: 'missing-path' }
     }
-
-    const normalizedPath = normalize(selectedSound.path)
-
-    const mimeType = NOTIFICATION_SOUND_MIME_BY_EXTENSION.get(extname(normalizedPath).toLowerCase())
-    if (!mimeType) {
-      return { ok: false, reason: 'unsupported-type' }
-    }
-
     try {
-      const fileStat = await stat(normalizedPath)
+      const fileStat = await stat(path)
       if (!fileStat.isFile()) {
         return { ok: false, reason: 'invalid-path' }
       }
@@ -67,8 +48,8 @@ export function registerNotificationSoundHandlers(
         return { ok: false, reason: 'too-large' }
       }
 
-      const data = await readFile(normalizedPath)
-      return { ok: true, data: new Uint8Array(data), mimeType, path: normalizedPath }
+      const data = await readFile(path)
+      return { ok: true, data: new Uint8Array(data), mimeType: 'audio/mpeg', path }
     } catch {
       return { ok: false, reason: 'read-failed' }
     }

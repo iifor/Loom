@@ -90,13 +90,13 @@ describe('workspace board availability cohort', () => {
   })
 
   it('carries an existing person’s board into a profile they create, and only theirs', () => {
-    initializeNewLoomProfileState('from-existing', undefined, testState.dir, {
+    initializeNewLoomProfileState('from-existing', testState.dir, {
       workspaceBoardAvailable: true
     })
-    initializeNewLoomProfileState('from-new', undefined, testState.dir, {
+    initializeNewLoomProfileState('from-new', testState.dir, {
       workspaceBoardAvailable: false
     })
-    initializeNewLoomProfileState('no-creator', undefined, testState.dir)
+    initializeNewLoomProfileState('no-creator', testState.dir)
     const read = (id: string): boolean | undefined =>
       readPersistedState(getLoomProfileDataFile(id, testState.dir), id).settings
         .workspaceBoardAvailable

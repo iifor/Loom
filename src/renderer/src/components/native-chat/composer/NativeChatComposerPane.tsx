@@ -22,11 +22,11 @@ import { useNativeChatComposerKeyDown } from './editor/use-native-chat-composer-
 import { useNativeChatSendLifecycle } from '../session/terminal/send/use-native-chat-send-lifecycle'
 import { useNativeChatComposerSessionOptions } from './controls/use-native-chat-composer-session-options'
 import { useNativeChatPtyComposerSend } from './submit/use-native-chat-pty-composer-send'
-import { useNativeChatStructuredComposerSend } from './submit/use-native-chat-structured-composer-send'
 import { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useNativeChatComposerAppMenuSelection } from './focus/use-native-chat-composer-app-menu-selection'
 import { useNativeChatComposerSubmit } from './submit/use-native-chat-composer-submit'
 import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-composer-command-picker'
+import { useNativeChatCollaborationMode } from './submit/use-native-chat-collaboration-mode'
 import type * as C from './native-chat-composer-types'
 
 type ComposerHandle = C.NativeChatComposerHandle
@@ -226,14 +226,15 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
 
     // What every send does to the box once it takes the draft.
     const draftEdits = { setDraft, setCaret, clearSkillOrigin }
-    const sendStructured = useNativeChatStructuredComposerSend({
+    const collab = useNativeChatCollaborationMode({
       agent,
       draftScopeKey,
       imageAttachments,
       structuredTransport,
       isComposing: imeEnterGesture.isComposing,
       classifySend,
-      ...draftEdits
+      ...draftEdits,
+      textareaRef
     })
 
     const ptyCommandRouting = {
@@ -268,7 +269,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       disabled,
       ...mentions.submitHold,
       sendPty,
-      sendStructured,
+      sendStructured: collab.send,
       submitEmpty: launchPrompt?.onEmptySubmit,
       loomCommands: pending || launchPrompt ? undefined : loomCommands,
       setDraft,
@@ -305,7 +306,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         sendHeld,
         ...picker,
         structuredTransport,
-        sendStructured,
+        sendStructured: collab.send,
         ptyCommandRouting: { ...ptyCommandRouting, setActiveSuggestion },
         setNotice,
         submission: { ...submission, goalActive: goalMode.active }
@@ -329,10 +330,12 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       draft,
       recall: editSession ? undefined : recall.recall,
       isComposing: imeEnterGesture.isComposing,
-      completePickerItem: editSession ? chooseEditItem : goalMode.interceptPick(completeItem),
+      completePickerItem: editSession
+        ? chooseEditItem
+        : collab.via(goalMode.interceptPick(completeItem)),
       dispatchPickerCommand: editSession
         ? chooseEditItem
-        : goalMode.interceptPick(loomCommands.interceptPick(dispatchPickerCommand)),
+        : collab.via(goalMode.interceptPick(loomCommands.interceptPick(dispatchPickerCommand))),
       dismissPicker: dismiss,
       interrupt: editSession?.cancel ?? (escapeStops ? interrupt : undefined),
       send,
@@ -391,7 +394,10 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             onKeyDown={handleKeyDown}
             onPaste={handlePasteEvent}
             pickerListboxId={picker.listboxId}
-            onChoosePickerItem={goalMode.interceptPick(loomCommands.interceptPick(completeItem))}
+            onChoosePickerItem={collab.via(
+              goalMode.interceptPick(loomCommands.interceptPick(completeItem))
+            )}
+            collaboration={collab.chip}
             goalMode={goalMode}
             onRetrySkills={picker.retrySkills}
             onChooseMentionFile={mentions.chooseMention}

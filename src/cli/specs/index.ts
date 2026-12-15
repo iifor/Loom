@@ -13,7 +13,6 @@ import { withFullRecordFlag } from './orchestration-full-record-flag'
 import { COMPUTER_COMMAND_SPECS } from './computer'
 import { AGENT_HOOK_COMMAND_SPECS } from './agent-hooks'
 import { AGENT_LAUNCH_COMMAND_SPECS } from './agent-launch'
-import { SLACK_COMMAND_SPECS } from './slack'
 import { GOOGLE_COMMAND_SPECS } from './google'
 import { GOOGLE_READ_COMMAND_SPECS } from './google-read'
 import { GOOGLE_FILES_COMMAND_SPECS } from './google-files'
@@ -58,7 +57,6 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...AGENT_LAUNCH_COMMAND_SPECS,
   ...AGENT_CONVERSATION_COMMAND_SPECS,
   ...CHAT_COMMAND_SPECS,
-  ...SLACK_COMMAND_SPECS,
   ...GOOGLE_COMMAND_SPECS,
   ...GOOGLE_READ_COMMAND_SPECS,
   ...GOOGLE_FILES_COMMAND_SPECS,

@@ -11,7 +11,6 @@ import { SharedBotHosts } from './shared-bot-hosts'
 import { newSharedBotHostEntry, SharedBotHostStore } from './shared-bot-host-store'
 import type { MineShare } from './shared-bot-pairing'
 import { sharedBotsCloud, type SharedBotOfferWait, type SharedBotsCloud } from './shared-bots-cloud'
-import { reportingSharedBotsCloud, SharedBotHostFailures } from './shared-bot-host-failures'
 import { requestConnector } from '../../connector-cloud/connector-cloud-request'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 
@@ -207,14 +206,11 @@ describe('a share offered to this account', () => {
           },
           schema
         )
-      const cloud = reportingSharedBotsCloud(
-        sharedBotsCloud({
-          call,
-          readShares: (path, schema, options) =>
-            call(path, undefined, schema, { ...options, method: 'GET' })
-        }),
-        new SharedBotHostFailures()
-      )
+      const cloud = sharedBotsCloud({
+        call,
+        readShares: (path, schema, options) =>
+          call(path, undefined, schema, { ...options, method: 'GET' })
+      })
       const dir = mkdtempSync(join(tmpdir(), 'shared-bot-accept-'))
       dirs.push(dir)
       const service = new SharedBotHosts({

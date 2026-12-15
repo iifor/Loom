@@ -1,4 +1,3 @@
-import { trackEmptyPaneKeyHook } from './server-transport-rules'
 import { MAX_PANE_KEY_LEN } from '../../../shared/agent-hook-listener/listener-limits'
 import {
   parseLegacyNumericPaneKey,
@@ -70,7 +69,6 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
     const parsedPaneKey = parsePaneKey(paneKey)
     const legacyPaneKey = parseLegacyNumericPaneKey(paneKey)
     if (paneKey.length === 0) {
-      trackEmptyPaneKeyHook(event, this.attributionDiagnostics)
       return
     }
     const reportedTabId =

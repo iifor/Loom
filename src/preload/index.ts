@@ -26,7 +26,6 @@ import { workspaceSpaceApi } from './api/workspaces/workspace-space-bridge'
 import { workspacePortsApi } from './api/workspaces/workspace-ports-bridge'
 import { linkPreviewApi } from './api/link-preview/link-preview-bridge'
 import { ptyApi } from './api/terminal/pty-bridge'
-import { feedbackApi } from './api/diagnostics/feedback-bridge'
 import { crashReportsApi } from './api/diagnostics/crash-reports-bridge'
 import { exportApi } from './api/document-preview/export-bridge'
 import { ghApi } from './api/github/gh-bridge'
@@ -35,7 +34,6 @@ import { glApi } from './api/gitlab/gitlab'
 import { bitbucketApi } from './api/hosted-review/bitbucket-bridge'
 import { linearApi } from './api/work-items/linear-bridge'
 import { jiraApi } from './api/work-items/jira-bridge'
-import { starNagApi } from './api/onboarding/star-nag-bridge'
 import { diagnosticsApi } from './api/diagnostics/diagnostics-bridge'
 import { settingsApi } from './api/preferences/settings-bridge'
 import { agentAwakeApi } from './api/agent-status/agent-awake-bridge'
@@ -64,7 +62,6 @@ import { slackHandOffApi } from './api/slack-hand-off-bridge'
 import { sharedBotHostsApi } from './api/shared-bot-hosts-bridge'
 import { avatarGenerationApi } from './api/avatar-generation-bridge'
 import { skillsApi } from './api/skills/skills-bridge'
-import { petApi } from './api/pets/pet-bridge'
 import { appIconApi } from './api/window-ui/app-icon-bridge'
 import { browserPasswordsApi } from './api/browser/browser-passwords-bridge'
 import { browserApi } from './api/browser/browser-bridge'
@@ -106,17 +103,6 @@ import { agentStatusApi } from './api/agent-status/agent-status-bridge'
 
 installBrowserFindListener()
 
-const telemetryTrackApi: PreloadApi['telemetryTrack'] = (name, props) =>
-  ipcRenderer.invoke('telemetry:track', name, props)
-const telemetrySetOptInApi: PreloadApi['telemetrySetOptIn'] = (optedIn) =>
-  ipcRenderer.invoke('telemetry:setOptIn', optedIn)
-const telemetryAcknowledgeBannerApi: PreloadApi['telemetryAcknowledgeBanner'] = () =>
-  ipcRenderer.invoke('telemetry:acknowledgeBanner')
-const telemetryAssignBrowserExtensionsBannerApi: PreloadApi['telemetryAssignBrowserExtensionsBanner'] =
-  () => ipcRenderer.invoke('telemetry:assignBrowserExtensionsBanner')
-const telemetryGetConsentStateApi: PreloadApi['telemetryGetConsentState'] = () =>
-  ipcRenderer.invoke('telemetry:getConsentState')
-
 const api = {
   app: appApi,
   loomProfiles: loomProfilesApi,
@@ -139,7 +125,6 @@ const api = {
   workspacePorts: workspacePortsApi,
   linkPreview: linkPreviewApi,
   pty: ptyApi,
-  feedback: feedbackApi,
   crashReports: crashReportsApi,
   export: exportApi,
   gh: ghApi,
@@ -148,12 +133,6 @@ const api = {
   bitbucket: bitbucketApi,
   linear: linearApi,
   jira: jiraApi,
-  starNag: starNagApi,
-  telemetryTrack: telemetryTrackApi,
-  telemetrySetOptIn: telemetrySetOptInApi,
-  telemetryAcknowledgeBanner: telemetryAcknowledgeBannerApi,
-  telemetryGetConsentState: telemetryGetConsentStateApi,
-  telemetryAssignBrowserExtensionsBanner: telemetryAssignBrowserExtensionsBannerApi,
   diagnostics: diagnosticsApi,
   settings: settingsApi,
   agentAwake: agentAwakeApi,
@@ -182,7 +161,6 @@ const api = {
   sharedBotHosts: sharedBotHostsApi,
   avatarGeneration: avatarGenerationApi,
   skills: skillsApi,
-  pet: petApi,
   appIcon: appIconApi,
   browser: browserApi,
   browserPasswords: browserPasswordsApi,

@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { createDefaultLocalLoomProfile } from '../../../shared/loom-profiles/loom-profiles'
 import {
   isLoomCloudTeamFeatureBlocked,
@@ -8,11 +8,8 @@ import {
   initializeActiveTeamProfile,
   isActiveCloudFlagOn,
   isTeamFeatureBlocked,
-  observeActiveTeamProfile,
-  observeActiveTeamSession
+  observeActiveTeamProfile
 } from './active-team-capabilities'
-import type { LoomAccountService } from '../loom-account-service'
-import { scheduleTeamPolicyRefresh } from './team-policy-refresh'
 
 it('keeps membership policy on the personal account without carrying it across account identities', () => {
   const cloud = {
@@ -57,63 +54,6 @@ it('keeps membership policy on the personal account without carrying it across a
 
   observeActiveTeamProfile('/loom', { ...profile, cloud: { ...cloud, userId: 'user_b' } })
   expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(false)
-})
-
-it('discovers new policies on a connected account and cancels discovery at sign-out', async () => {
-  vi.useFakeTimers()
-  const cloud = {
-    userId: 'user_a',
-    cloudProfileId: 'cloud_a',
-    email: 'a@example.test',
-    linkedAt: 1
-  }
-  const profile = { ...createDefaultLocalLoomProfile(1), cloud }
-  const connect = initializeActiveTeamProfile('/loom', profile)
-  const session = {
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    expiresAt: 2,
-    identity: cloud,
-    capabilities: { flags: {}, refreshedAt: 1 },
-    organizations: [{ orgId: 'org_a', name: 'Acme' }]
-  }
-  const governed = {
-    flags: { team_settings: true, 'relay.use': false },
-    teamPolicy: { orgIds: ['org_a'] },
-    refreshedAt: 2
-  }
-  const refreshAuth = vi.fn<LoomAccountService['refreshAuth']>().mockImplementation(async () => {
-    observeActiveTeamSession('/loom', profile.id, { ...session, capabilities: governed })
-    return {
-      status: 'refreshed',
-      activeProfileId: profile.id,
-      profiles: [profile],
-      auth: {
-        activeProfileId: profile.id,
-        configured: true,
-        state: 'connected',
-        persistence: 'encrypted',
-        cloud,
-        capabilities: governed
-      }
-    }
-  })
-  const stop = scheduleTeamPolicyRefresh({ refreshAuth })
-  try {
-    connect(session)
-    await vi.advanceTimersByTimeAsync(15_000)
-    expect(refreshAuth).toHaveBeenCalledTimes(1)
-    expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(true)
-    await vi.advanceTimersByTimeAsync(15 * 60_000)
-    expect(refreshAuth).toHaveBeenCalledTimes(2)
-
-    observeActiveTeamSession('/loom', profile.id, undefined)
-    await vi.advanceTimersByTimeAsync(60 * 60_000)
-    expect(refreshAuth).toHaveBeenCalledTimes(2)
-  } finally {
-    stop()
-    vi.useRealTimers()
-  }
 })
 
 it('reads an account flag as off when the session has no flags', () => {

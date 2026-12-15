@@ -135,7 +135,6 @@ export type RuntimeStore = {
   getMobileClientTabSelections?: Store['getMobileClientTabSelections']
   setMobileClientTabSelections?: Store['setMobileClientTabSelections']
   getSettings(): {
-    telemetry?: GlobalSettings['telemetry']
     browserClientHostedRemoteEnabled?: GlobalSettings['browserClientHostedRemoteEnabled']
     autoRenameBranchFromWork?: GlobalSettings['autoRenameBranchFromWork']
     nativeChatAutoName?: GlobalSettings['nativeChatAutoName']
@@ -228,6 +227,7 @@ export type RuntimeStore = {
     sourceControlGroupOrder?: GlobalSettings['sourceControlGroupOrder']
     sourceControlCompareAgainstUpstream?: GlobalSettings['sourceControlCompareAgainstUpstream']
     prAutoRefresh?: GlobalSettings['prAutoRefresh']
+    githubCliEnabled?: GlobalSettings['githubCliEnabled']
     diffShowWhitespace?: GlobalSettings['diffShowWhitespace']
     newTabMenuLayout?: GlobalSettings['newTabMenuLayout']
     floatingTerminalNewTabMenuLayout?: GlobalSettings['floatingTerminalNewTabMenuLayout']

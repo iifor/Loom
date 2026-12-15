@@ -62,11 +62,8 @@
 3 src/main/antigravity/native-credential-backend.ts
 1 src/main/antigravity/native-file-credentials.ts
 1 src/main/antigravity/native-wsl-credentials.ts
-6 src/main/artifacts/artifact-cloud-auth-context.ts
-7 src/main/artifacts/artifact-cloud-service.ts
 2 src/main/artifacts/artifact-create-intent-store.ts # sign-out clear (bestEffortFsyncDirectorySync) plus writeArtifactFileWhileCurrent, whose only sync step is the fenced renameSync; was 8
 1 src/main/artifacts/artifact-guarded-secure-write.ts # per artifact write: writeSecureFileAsync keeps only its renameSync in the fence-check turn so a sign-out clear cannot land between; replaces sync reads, stage and fsync
-1 src/main/artifacts/artifact-publisher.ts
 8 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/automations/external-managers/external-manager-discovery.ts
 1 src/main/automations/external-managers/scoped-external-automations.ts
@@ -92,7 +89,6 @@
 4 src/main/bots/bot-tools-sign-in.ts
 1 src/main/bots/bot-tools-snapshot.ts # moved from bot-tools-file.ts with the snapshot read of the credential store
 1 src/main/bots/shared-with-me/shared-bot-host-store.ts # per pairing or held-message change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
-1 src/main/bots/sharing/bot-share-client.ts
 1 src/main/bots/sharing/bot-share-picks-store.ts
 3 src/main/bots/sharing/bot-share-sources.ts
 1 src/main/bots/team-share/bot-share-phone-credentials.ts # per phone key removal writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
@@ -231,7 +227,7 @@
 19 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
-9 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts # Codex launch prep from #43365 already merged; unblocks main, async follow-up owed
+6 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts # Codex launch prep from #43365 already merged; unblocks main, async follow-up owed
 9 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
 8 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-paths.ts
@@ -333,10 +329,6 @@
 6 src/main/computer/macos-permissions/macos-computer-use-permission-status.ts
 5 src/main/computer/macos-permissions/macos-computer-use-permissions.ts
 7 src/main/computer/sidecar-transport/sidecar-client.ts
-2 src/main/connector-cloud/connector-cloud-install.ts
-1 src/main/connector-cloud/connector-cloud.ts
-3 src/main/connector-cloud/connector-host-install.ts
-7 src/main/connector-cloud/connector-token-mint.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 6 src/main/copilot/hook-service.ts
 3 src/main/core-desktop/desktop-core-composition.ts # moved unchanged from main-process-ready-runtime.ts (one-shot startup composition)
@@ -345,7 +337,6 @@
 1 src/main/crash-reporting/capture/crashpad-capture.ts
 2 src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
 1 src/main/crash-reporting/process-exits/process-gone-recorder.ts
-2 src/main/crash-reporting/reports/crash-feedback-diagnostic-bundle.ts
 1 src/main/crash-reporting/reports/crash-report-store.ts
 6 src/main/cursor/hook-service.ts
 2 src/main/daemon/admission/automatic-work-run-marker-store.ts
@@ -401,7 +392,7 @@
 3 src/main/daemon/providers/adapter/daemon-pty-daemon-recovery.ts
 1 src/main/daemon/providers/adapter/daemon-pty-runtime-state.ts
 5 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
-15 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
+12 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
 8 src/main/daemon/providers/lifecycle/daemon-provider-restart.ts # one-shot manual restart also stops the provider-relay daemon (second cleanupDaemonForProtocol call)
 4 src/main/daemon/providers/lifecycle/daemon-provider-state.ts
 4 src/main/daemon/providers/lifecycle/daemon-severed-restart.ts
@@ -526,7 +517,6 @@
 1 src/main/ipc/command-path/command-path-directory-worker-client.ts
 2 src/main/ipc/computer-use-permissions.ts
 2 src/main/ipc/custom-app-icon.ts
-22 src/main/ipc/diagnostics.ts
 5 src/main/ipc/ephemeral-vm/ephemeral-vm-provision-handler.ts # split out of ephemeral-vm.ts; runs only on invoked provisions, never at boot
 6 src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts
 7 src/main/ipc/ephemeral-vm/ephemeral-vm-runtime-handlers.ts
@@ -588,10 +578,9 @@
 1 src/main/ipc/pty/register-headless-runtime.ts
 1 src/main/ipc/pty/spawn/spawn-begin.ts
 1 src/main/ipc/pty/spawn/spawn-options-assembly.ts
-1 src/main/ipc/register-core-handlers/lazy-account-and-diagnostic-ipc-handlers.ts # diagnostics charge moved from direct registration; the module imports on first invoke, so mkdirSync never runs at boot
 2 src/main/ipc/register-core-handlers/lazy-rare-ipc-handlers.ts # charges moved from register-core-handlers; handlers import on first invoke, so the blocking helpers never run at boot
 2 src/main/ipc/register-core-handlers/lazy-setup-ipc-handlers.ts # cli and shell handler charges moved from register-core-handlers; modules import on first invoke, never at boot
-5 src/main/ipc/register-core-handlers/register-core-handlers.ts # clipboard path authorization moved here from window/clipboard/clipboard-ipc-handlers.ts
+4 src/main/ipc/register-core-handlers/register-core-handlers.ts # clipboard path authorization moved here from window/clipboard/clipboard-ipc-handlers.ts
 5 src/main/ipc/repos.ts
 1 src/main/ipc/repos/local-repo-registration.ts
 1 src/main/ipc/repos/nested-repo-import-handler.ts
@@ -602,7 +591,6 @@
 1 src/main/ipc/repos/repo-update-handler.ts
 2 src/main/ipc/runtime-environments/catalog/runtime-environment-preference.ts
 1 src/main/ipc/runtime-environments/catalog/runtime-environment-removed-transports.ts # one statSync in watchRuntimeEnvironmentRegistry when headless serve installs its registry watch at startup
-2 src/main/ipc/runtime-environments/connections/paired-desktop-account-declaration.ts
 1 src/main/ipc/runtime-environments/managed-loomd/managed-loomd-actions.ts
 1 src/main/ipc/runtime-environments/managed-loomd/loomd-runtime-lifecycle-handlers.ts
 1 src/main/ipc/runtime-environments/managed-loomd/runtime-environment-recipe-vm-wake.ts
@@ -747,8 +735,7 @@
 1 src/main/node-runtime/managed-runtime-release-users.ts # the windows-process-tree loader: one cached readFileSync per process (relay addon check); read only when a launch runs from a managed release
 1 src/main/node-runtime/managed-runtime-release.ts
 9 src/main/notebook/python-environments.ts
-4 src/main/observability/bundle.ts
-4 src/main/observability/index.ts
+2 src/main/observability/index.ts
 4 src/main/observability/local-file-sink.ts
 2 src/main/omp/omp-transcript-import.ts
 2 src/main/opencode-usage/store.ts # scanOpenCodeUsageDatabasesViaWorker moved here from the deleted opencode-usage-provider.ts; net-neutral, matches claude-usage/store.ts
@@ -769,22 +756,10 @@
 2 src/main/opencode/transcripts/opencode-transcript-import.ts
 7 src/main/loom-profiles/catalog/other-profile-workspace-catalog.ts
 2 src/main/loom-profiles/catalog/profile-project-presence.ts
-3 src/main/loom-profiles/cloud-auth/account-deletion-service.ts # click-time account deletion reads the profile index once
 11 src/main/loom-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
-1 src/main/loom-profiles/cloud-auth/profile-cloud-auth-status.ts
-3 src/main/loom-profiles/cloud-auth/profile-cloud-capability-refresh.ts
-3 src/main/loom-profiles/cloud-auth/profile-cloud-code-sign-in.ts
-11 src/main/loom-profiles/cloud-auth/profile-cloud-dev-service.ts
 19 src/main/loom-profiles/cloud-auth/profile-cloud-index.ts
-30 src/main/loom-profiles/cloud-auth/profile-cloud-service.ts
-1 src/main/loom-profiles/cloud-console/cloud-console-link.ts # click-time console link reads the profile index once
-5 src/main/loom-profiles/cloud-org/profile-cloud-org-members-service.ts
-2 src/main/loom-profiles/cloud-org/profile-cloud-org-selection.ts
-9 src/main/loom-profiles/cloud-session/profile-cloud-session-commit.ts
-21 src/main/loom-profiles/cloud-session/profile-cloud-session-owner.ts
-6 src/main/loom-profiles/cloud-session/profile-cloud-session-refresh.ts
-6 src/main/loom-profiles/cloud-session/profile-cloud-session-store.ts
-10 src/main/loom-profiles/loom-account-service.ts # +1 openConsole, +2 accountDeletionPreview/Start: click-time actions read the profile index once
+17 src/main/loom-profiles/cloud-session/profile-cloud-session-owner.ts
+5 src/main/loom-profiles/cloud-session/profile-cloud-session-store.ts
 1 src/main/loom-profiles/profile-account-user-id.ts
 21 src/main/loom-profiles/profile-index-store.ts # writeRollingFileBackup replaces copyFileSync (main-sync-fs 12 -> 11)
 1 src/main/loom-profiles/profile-storage-paths.ts
@@ -852,7 +827,6 @@
 2 src/main/loomd/native-runtime/node-pty-precondition.ts
 4 src/main/loomd/native-runtime/loomd-native-preflight.ts # +1 one-shot: evaluateLoomdNativePreflightReport is the `--loomd-native-preflight` probe process's node-pty fallback, moved here from main.ts
 9 src/main/loomd/native-runtime/loomd-runtime-native-preflight.ts
-1 src/main/loomd/loomd-connector.ts
 2 src/main/loomd/profile-state/loomd-host-identity-reset.ts
 1 src/main/loomd/profile-state/loomd-profile-state-startup.ts
 6 src/main/loomd/runtime-launch/loomd-bundled-runtime.ts
@@ -1012,7 +986,7 @@
 2 src/main/qoder/workspace-trust.ts
 3 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
 1 src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts # Restored opt-in WSL usage probe calls runWslProcess (which resolves wsl.exe via wsl-executable-path.ts)
-10 src/main/rate-limits/providers/codex/codex-fetcher.ts # app-server-first consume and System default share existing Codex app-server probe helpers
+9 src/main/rate-limits/providers/codex/codex-fetcher.ts # app-server-first consume and System default share existing Codex app-server probe helpers
 3 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
 1 src/main/rate-limits/providers/copilot/copilot-wsl-usage.ts # WSL host Copilot usage read calls runWslProcess; its only sync call is the once-cached wsl.exe path probe
 1 src/main/rate-limits/providers/muse/muse-usage-fetcher.ts
@@ -1024,7 +998,6 @@
 1 src/main/rate-limits/service/service-fetch-targets.ts
 1 src/main/rate-limits/service/service-full-cycle-application.ts
 1 src/main/rate-limits/service/service-full-cycle-preparation.ts
-1 src/main/rate-limits/service/service-inactive-accounts.ts
 1 src/main/rate-limits/service/service-state.ts
 1 src/main/rate-limits/service/service-target-usage-read.ts # the same sync Codex state-db read the poller already does, reached only when the WSL HTTP read fails; bounded by the renderer TTL and Retry-After
 2 src/main/remote-policies/release-asset-policy-live-update.ts
@@ -1063,10 +1036,7 @@
 1 src/main/runtime/integrations/git/runtime-git-command-target.ts
 3 src/main/runtime/integrations/git/runtime-git-generation-commands.ts
 1 src/main/runtime/integrations/linear/runtime-linear-connection-commands.ts
-2 src/main/runtime/mobile-cloud-relay/authentication/relay-auth-context.ts
-1 src/main/runtime/mobile-cloud-relay/desktop-relay-service.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
-4 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
 2 src/main/runtime/loom-runtime-bots.ts
 1 src/main/runtime/loom-runtime.ts
 1 src/main/runtime/orchestration/crew/orchestration-projection-debt.ts # scoped revision and the existing TEMP debt share a read
@@ -1207,8 +1177,6 @@
 1 src/main/runtime/workspaces/removal/workspace-registration-removal.ts
 1 src/main/runtime/workspaces/workspace-removal-target.ts
 1 src/main/server/serve-pairing-readiness.ts
-2 src/main/skills/cloud/skill-cloud-auth.ts
-1 src/main/skills/cloud/skill-cloud-package-service.ts
 1 src/main/skills/discovery/claude-plugin-skill-sources-wsl.ts
 1 src/main/skills/discovery/skill-discovery-sources.ts
 1 src/main/skills/discovery/skill-discovery-wsl.ts
@@ -1240,7 +1208,6 @@
 3 src/main/ssh/targets/ssh-target-route-resolution.ts
 1 src/main/startup/agent-accounts/codex-launch-preparation.ts
 1 src/main/startup/agent-accounts/codex-session-resume-launch.ts
-1 src/main/startup/cloud-startup/main-process-connector-startup.ts
 7 src/main/startup/configure-process.ts
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 2 src/main/startup/diagnostics/startup-diagnostics.ts

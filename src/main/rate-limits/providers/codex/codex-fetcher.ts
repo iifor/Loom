@@ -5,7 +5,6 @@ import type {
 import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
 import { buildConfiguredProxyEnv } from '../../../../shared/network/network-proxy'
 import { withUsageReadingAccount } from '../usage-reading-account'
-import { isCodexAuthError } from '../../../../shared/agent-accounts/codex/codex-auth-errors'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
 import { resolveCodexCommandAsync } from '../../../codex-cli/command'
@@ -23,30 +22,22 @@ import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-sp
 import {
   codexAuthPresenceFailureMessage,
   isManagedHostCodexHome,
-  resolveManagedCodexAuthFallback,
   runCodexProbeWithProxyPlan
 } from './codex-rpc-proxy-env'
 import { probeCodexAuthPresence } from './codex-auth-presence'
-import { classifyCodexApiKeyUsageRejection } from './codex-api-key-usage-rejection'
 import type { CodexRateLimitFetchOptions } from './codex-rate-limit-fetch-options'
 import { abortedCodexRateLimitResult } from './codex-rate-limit-fetch-result'
-import { consumeCodexRateLimitResetCreditFromBackend } from './codex-reset-credit-client'
 import {
-  CodexRpcMethodUnsupportedError,
   consumeCodexResetCreditViaRpc,
   readCodexRateLimitsViaRpc,
   type CodexRpcRateLimitChild
 } from './codex-rpc-rate-limit-probe'
 import {
   buildWslCodexCommand,
-  fetchBackendUsage,
   processEnvWithoutCodexHome,
-  readCodexUsageDuringStateDbBackfill,
-  requestCodexBackend,
-  supplementBackendMetadata
+  readCodexUsageDuringStateDbBackfill
 } from './codex-app-server-spawn'
 import { codexUnavailable, stoppedWslHomeRefusal } from './codex-rate-limit-unavailable'
-import { readUnselectedSystemDefaultCodexUsage } from './codex-usage-routing'
 
 const RPC_TIMEOUT_MS = 10_000
 const REDEEM_RPC_TIMEOUT_MS = 20_000
@@ -123,8 +114,7 @@ async function runCodexAppServerProbe<T>(
 }
 
 async function fetchViaRpc(
-  options?: CodexRateLimitFetchOptions,
-  canRunLockedAttempt?: () => Promise<boolean>
+  options?: CodexRateLimitFetchOptions
 ): Promise<ProviderRateLimits | null> {
   if (options?.signal?.aborted) {
     return abortedCodexRateLimitResult()
@@ -141,12 +131,6 @@ async function fetchViaRpc(
     options?.signal,
     (attemptEnv) =>
       withCodexHomeProcessLock(lockKey, async () => {
-        if (options?.signal?.aborted) {
-          return abortedCodexRateLimitResult()
-        }
-        if (canRunLockedAttempt && !(await canRunLockedAttempt())) {
-          return options?.signal?.aborted ? abortedCodexRateLimitResult() : null
-        }
         if (options?.signal?.aborted) {
           return abortedCodexRateLimitResult()
         }
@@ -182,34 +166,25 @@ export async function consumeCodexRateLimitResetCredit(options: {
   if (authPresence !== 'present') {
     throw new Error(codexAuthPresenceFailureMessage(authPresence))
   }
-  try {
-    return await withCodexHomeProcessLock(
-      resolveCodexHomeProcessLockKey(options.codexHomePath),
-      async () => {
-        const codexHomePath = options.codexHomePath
-        const isWslHome = Boolean(codexHomePath && parseWslUncPath(codexHomePath))
-        const refusal =
-          isWslHome && codexHomePath ? await stoppedWslHomeRefusal(codexHomePath) : null
-        if (refusal) {
-          throw new Error(refusal.error ?? 'WSL distro is stopped')
-        }
-        return runCodexAppServerProbe(
-          {
-            codexHomePath,
-            networkProxySettings: options.networkProxySettings,
-            rpcTimeoutMs: REDEEM_RPC_TIMEOUT_MS
-          },
-          (ctx) => consumeCodexResetCreditViaRpc({ ...ctx, idempotencyKey: options.idempotencyKey })
-        )
+  return withCodexHomeProcessLock(
+    resolveCodexHomeProcessLockKey(options.codexHomePath),
+    async () => {
+      const codexHomePath = options.codexHomePath
+      const isWslHome = Boolean(codexHomePath && parseWslUncPath(codexHomePath))
+      const refusal = isWslHome && codexHomePath ? await stoppedWslHomeRefusal(codexHomePath) : null
+      if (refusal) {
+        throw new Error(refusal.error ?? 'WSL distro is stopped')
       }
-    )
-  } catch (error) {
-    // Older Codex CLIs lack account/rateLimitResetCredit/consume; fall back to HTTP (#5494).
-    if (error instanceof CodexRpcMethodUnsupportedError) {
-      return consumeCodexRateLimitResetCreditFromBackend(options, requestCodexBackend)
+      return runCodexAppServerProbe(
+        {
+          codexHomePath,
+          networkProxySettings: options.networkProxySettings,
+          rpcTimeoutMs: REDEEM_RPC_TIMEOUT_MS
+        },
+        (ctx) => consumeCodexResetCreditViaRpc({ ...ctx, idempotencyKey: options.idempotencyKey })
+      )
     }
-    throw error
-  }
+  )
 }
 
 export async function fetchCodexRateLimits(
@@ -224,6 +199,9 @@ async function readCodexRateLimits(
   if (options?.signal?.aborted) {
     return abortedCodexRateLimitResult()
   }
+  if (options?.backendUsageOnly) {
+    return codexUnavailable('Select this Codex account to see its usage.', 'unavailable')
+  }
   const authPresence = await probeCodexAuthPresence(options?.codexHomePath, {
     signal: options?.signal
   })
@@ -237,27 +215,14 @@ async function readCodexRateLimits(
     )
   }
 
-  if (options?.backendUsageOnly) {
-    return readUnselectedSystemDefaultCodexUsage(options, fetchViaRpc)
-  }
-
   const home = options?.codexHomePath
   const wslHome = home && parseWslUncPath(home) ? home : null
-  const wslBackendResult = wslHome ? await fetchBackendUsage(options) : null
-  if (options?.signal?.aborted) {
-    return abortedCodexRateLimitResult()
-  }
-  if (wslBackendResult?.status === 'ok') {
-    return wslBackendResult
-  }
-
-  // The pending check reads state.sqlite over UNC after the auth probe and HTTP read.
   const homeRefusal = wslHome ? await stoppedWslHomeRefusal(wslHome) : null
   if (options?.signal?.aborted) {
     return abortedCodexRateLimitResult()
   }
   if (homeRefusal) {
-    return wslBackendResult ?? homeRefusal
+    return homeRefusal
   }
 
   // On the SQLite reader worker: over UNC a sync open stalls main while 9P is busy.
@@ -266,53 +231,20 @@ async function readCodexRateLimits(
     return abortedCodexRateLimitResult()
   }
   if (home && backfillPending === 'pending') {
-    return readCodexUsageDuringStateDbBackfill(home, wslHome, wslBackendResult, options)
+    return readCodexUsageDuringStateDbBackfill(home)
   }
 
-  let rpcFailure: ProviderRateLimits
   try {
-    const rpcResult = (await fetchViaRpc(options)) ?? codexUnavailable('RPC failed', 'error')
-    if (options?.signal?.aborted) {
-      return abortedCodexRateLimitResult()
-    }
-    if (rpcResult.status === 'ok' || rpcResult.status === 'unavailable') {
-      if (rpcResult.status === 'unavailable' && wslBackendResult) {
-        return wslBackendResult
-      }
-      const supplemented = await supplementBackendMetadata(rpcResult, options)
-      return options?.signal?.aborted ? abortedCodexRateLimitResult() : supplemented
-    }
-    if (isCodexAuthError(rpcResult.error)) {
-      const rejection = await classifyCodexApiKeyUsageRejection(rpcResult, options)
-      if (options?.signal?.aborted) {
-        return abortedCodexRateLimitResult()
-      }
-      if (wslBackendResult && rejection.usageMetadata?.failureKind !== 'usage-unavailable') {
-        return wslBackendResult
-      }
-      return await resolveManagedCodexAuthFallback(
-        rejection,
-        Boolean(wslHome),
-        options?.codexHomePath,
-        options?.signal,
-        () => fetchBackendUsage(options)
-      )
-    }
-    rpcFailure = rpcResult
+    const result = await fetchViaRpc(options)
+    return options?.signal?.aborted
+      ? abortedCodexRateLimitResult()
+      : (result ?? codexUnavailable('Codex CLI usage is unavailable', 'error'))
   } catch (error) {
-    if (options?.signal?.aborted) {
-      return abortedCodexRateLimitResult()
-    }
-    rpcFailure = codexUnavailable(
-      error instanceof Error && error.message ? error.message : 'RPC failed',
-      'error'
-    )
+    return options?.signal?.aborted
+      ? abortedCodexRateLimitResult()
+      : codexUnavailable(
+          error instanceof Error ? error.message : 'Codex CLI usage is unavailable',
+          'error'
+        )
   }
-
-  // Interactive Codex keystrokes can accept startup dialogs, including updates; read HTTP usage instead (#17415).
-  const backendResult = wslHome ? wslBackendResult : await fetchBackendUsage(options)
-  if (options?.signal?.aborted) {
-    return abortedCodexRateLimitResult()
-  }
-  return backendResult ?? rpcFailure
 }

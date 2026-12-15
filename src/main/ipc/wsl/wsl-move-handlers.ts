@@ -28,7 +28,6 @@ import { moveProjectsToWslHost } from '../../persistence/moving-wsl-projects/wsl
 import { previewWslMove } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-preview'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import { listUnfinishedWslMoves } from '../../persistence/moving-wsl-projects/desktop-state/wsl-move-host-automations-rewrite'
-import { runTrackedWslMove } from '../../telemetry/wsl-move-telemetry'
 import { currentWslMoveOrchestrator } from './wsl-move-orchestrator-start'
 import { readWslBridgeDistroRegistrations } from '../../wsl/discovery/wsl-bridge-distro-registrations'
 
@@ -151,9 +150,7 @@ function registerWslMoveDriverHandlers(
       if (refused || !parsed || !driverDeps) {
         return refused ?? invalidRequest()
       }
-      const result = await runTrackedWslMove(driverDeps(), 'user', (deps) =>
-        moveProjectsToWslHost(deps, parsed)
-      )
+      const result = await moveProjectsToWslHost({ ...driverDeps(), initiator: 'user' }, parsed)
       // A move from a project's menu bypasses the orchestrator; R38 must still check its distro.
       if (result.outcome === 'moved') {
         currentWslMoveOrchestrator()?.userMoveCommitted(parsed.distro)

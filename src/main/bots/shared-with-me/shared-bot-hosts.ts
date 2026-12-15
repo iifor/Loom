@@ -1,6 +1,5 @@
 // The agents shared with this Loom account: found on Loom Cloud, paired over Loom Relay, and reached by
 // the window as hosts of their own. A message to a host that is away is held in Loom Cloud.
-import type { SharedBotHostFailures } from './shared-bot-host-failures'
 import {
   SHARED_HOSTS_HOLD_WHILE_AWAY,
   sharedBotHostView,
@@ -43,7 +42,6 @@ export type SharedBotHostsDeps = Partial<Pick<SharedBotReadPaceDeps, 'invites' |
   /** The signed-in Loom account the cloud is read as; null signed out. */
   account: () => string | null
   publish: (state: SharedBotHostsState) => void
-  failures?: SharedBotHostFailures
   now?: () => number
 }
 
@@ -303,8 +301,7 @@ export class SharedBotHosts {
         this.offerWaits.accepted(entry)
       }
     } else if (step.kind === 'connect' && (step.credential.kind === 'invite' || share.hostOnline)) {
-      const link = await this.linkFor(entry).connect()
-      this.deps.failures?.linked(entry.shareId, link, share.hostOnline)
+      await this.linkFor(entry).connect()
     }
   }
 

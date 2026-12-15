@@ -385,6 +385,7 @@ export function QuickCommandsPane({
 
       {editor !== null ? (
         <TerminalQuickCommandDialog
+          local={editor.hostId === 'local'}
           open
           mode={editor.mode}
           command={editor.command}

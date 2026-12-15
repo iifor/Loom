@@ -1,4 +1,3 @@
-import { recordBrowserExtensionInstalled } from '../../../telemetry/browser-extensions-banner'
 import { startBrowserExtensionsForSettings } from '../profile-sessions/browser-extension-idle-profiles'
 import { randomUUID } from 'node:crypto'
 import { rename, rm, writeFile } from 'node:fs/promises'
@@ -225,9 +224,7 @@ export async function commitStagedWebStoreExtension(
   if (getHeldBrowserExtensionUpdate(extensionId)?.version === record.version) {
     forgetHeldBrowserExtensionUpdate(extensionId)
   }
-  if (!previous) {
-    recordBrowserExtensionInstalled('web_store')
-  }
+
   if (options?.notifyListChanged !== false) {
     notifyBrowserExtensionListChanged()
   }

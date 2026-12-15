@@ -4,19 +4,17 @@ import { app } from 'electron'
 import { dirname, resolve } from 'node:path'
 import {
   isMacTccFolderClass,
-  type DaemonPtyCwdClass,
   type MacTccFolderClass
 } from '../../../shared/telemetry/daemon-adoption-telemetry'
-import type { EventProps } from '../../../shared/telemetry/telemetry-event-classification'
+
 import { readMacosBundleId, resetMacosTccPermission } from '../../macos-permissions/macos-tcc-reset'
 import { enumerateDirectoryOnce } from './directory-enumeration-probe'
-import { track } from '../../telemetry/client'
+
 import {
   getDaemonFolderAccessMismatch,
   getDaemonFolderAccessTarget,
   refreshDaemonFolderAccessProbe,
-  type DaemonFolderAccessMismatchNotice,
-  type FreshDaemonAccess
+  type DaemonFolderAccessMismatchNotice
 } from './daemon-folder-access-mismatch'
 import type { DaemonEndpointIdentity } from '../protocol/daemon-hello-protocol'
 
@@ -56,23 +54,6 @@ async function promptByReadingFolder(path: string): Promise<boolean> {
   }
 }
 
-const RESET_OUTCOME_ACTION = {
-  allowed: 'reset_outcome_allowed',
-  denied: 'reset_outcome_still_denied',
-  unknown: 'reset_outcome_unknown'
-} as const satisfies Record<FreshDaemonAccess, EventProps<'daemon_folder_access_notice'>['action']>
-
-function emitResetOutcome(cwdClass: DaemonPtyCwdClass, access: FreshDaemonAccess): void {
-  try {
-    track('daemon_folder_access_notice', {
-      action: RESET_OUTCOME_ACTION[access],
-      cwd_class: cwdClass
-    })
-  } catch {
-    // Telemetry failure must not change the reset outcome.
-  }
-}
-
 export async function resetFolderAccessForDaemon(
   identity: DaemonEndpointIdentity | null
 ): Promise<DaemonFolderAccessResetResult> {
@@ -98,6 +79,5 @@ export async function resetFolderAccessForDaemon(
   const mismatch = getDaemonFolderAccessMismatch(identity)
   // The stored verdict predates an unanswered reset, so both event and dialog must report unknown.
   const access = prompted ? (mismatch?.freshDaemonAccess ?? 'unknown') : 'unknown'
-  emitResetOutcome(target.cwdClass, access)
   return { outcome: 'probed', mismatch: mismatch && { ...mismatch, freshDaemonAccess: access } }
 }

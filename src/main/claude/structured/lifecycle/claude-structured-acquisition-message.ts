@@ -78,19 +78,20 @@ export function withClaudeAcquisitionUsage<T extends ClaudeStructuredLaunch>(
     !bind ||
     input.launch?.location.executionHostId !== 'local' ||
     input.launch.location.wslDistro !== null ||
-    launch.configuredProgram ||
     CLAUDE_NON_SUBSCRIPTION_ENV.some((name) => launch.env?.[name]?.trim())
   ) {
     return launch
   }
   const recipe = launch.accountRecipe
-  if (recipe?.route !== 'managed') {
+  if (!recipe || (recipe.route !== 'managed' && recipe.route !== 'system')) {
     return launch
   }
-  const report = bind(recipe.home, recipe.accountId)
+  const report =
+    recipe.route === 'managed' ? bind(recipe.home, recipe.accountId) : bind(recipe.home, null)
   if (!report) {
     return launch
   }
+  const reportConfigDir = recipe.route === 'managed' ? recipe.home : recipe.configDir
   return {
     ...launch,
     reportUsage(message) {
@@ -99,7 +100,7 @@ export function withClaudeAcquisitionUsage<T extends ClaudeStructuredLaunch>(
         if (windows) {
           report({
             ...windows,
-            configDir: recipe.home,
+            configDir: reportConfigDir,
             paneKey: input.identity.sessionId,
             sessionId: launch.providerSessionId
           })

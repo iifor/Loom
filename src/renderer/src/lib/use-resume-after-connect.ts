@@ -12,7 +12,7 @@ import { takeConnectorResume } from './connector-connect-store'
 import type { BotSlackResult } from '../../../shared/connector-bot-slack-contract'
 import type { ConnectorConnectSource } from '../../../shared/connectors/connector-cloud-contract'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
+import type { ConnectorConnectRedeem } from '../../../shared/connector-contract/connect-messages'
 
 /**
  * A setup surface's sign-in trip: `start` and `anotherAccount` run it as `owner`, `onStepAside` runs

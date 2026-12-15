@@ -6,9 +6,6 @@ import { createTerminalAgentStatusProcessor } from '../../../../shared/program-s
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { TerminalAgentTurnNews } from './terminal-agent-turn-news'
 
-vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const TAB_ID = 'tab-agy'
 const PANE_KEY = `${TAB_ID}:11111111-1111-4111-8111-111111111111`
 const WORKTREE_ID = 'repo::/tmp/wt'

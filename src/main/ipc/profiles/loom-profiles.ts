@@ -32,7 +32,6 @@ export function registerLoomProfileHandlers(
     state: 'unconfigured',
     persistence: 'none'
   }))
-  ipcMain.handle('loomProfiles:signInProgress', () => null)
 
   registerLazyIpcHandleGroup(LOCAL_PROFILE_CHANNELS, async (ipc) => {
     const { registerLoomProfileActionHandlers } = await import('./loom-profile-action-handlers')

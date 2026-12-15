@@ -144,6 +144,35 @@ async function resolveAgyCollection(signal?: AbortSignal): Promise<string | null
   return path
 }
 
+export async function hasAntigravityLinuxCredential(signal?: AbortSignal): Promise<boolean> {
+  const collection = await resolveAgyCollection(signal)
+  if (!collection) {
+    return false
+  }
+  const result = await run(
+    'gdbus',
+    [
+      'call',
+      '--session',
+      '--timeout',
+      '5',
+      '--dest',
+      'org.freedesktop.secrets',
+      '--object-path',
+      collection,
+      '--method',
+      'org.freedesktop.Secret.Collection.SearchItems',
+      JSON.stringify({ service: ITEM_ATTRIBUTES[1], username: ITEM_ATTRIBUTES[3] })
+    ],
+    undefined,
+    signal
+  )
+  if (result.code !== 0 || result.timedOut || result.outputTruncated || result.signal) {
+    throw readFailed()
+  }
+  return result.stdout.includes('/org/freedesktop/secrets/')
+}
+
 function readFailed(): Error {
   return new Error('The Antigravity Linux keyring could not be read.')
 }

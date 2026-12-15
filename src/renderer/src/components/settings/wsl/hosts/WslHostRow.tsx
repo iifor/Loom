@@ -10,7 +10,6 @@ import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/rem
 import type { LoomdWslDeploymentLink } from '../../../../../../shared/remote-runtime/host-catalog/wsl-host-deployment-link'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import {
   getWslHostNotConnectedLabel,
@@ -40,7 +39,6 @@ import {
   wslHostUpdateAnywayRequest
 } from './wsl-host-deferred-update-action'
 import { WslHostDeferredUpdateButton } from './WslHostDeferredUpdateButton'
-import { WslHostLoomAccountNotice } from './WslHostLoomAccountNotice'
 
 export function getWslHostRowStatus(
   status: WslHostStatus | undefined,
@@ -112,7 +110,6 @@ export function WslHostRow({
   onConnectOnLaunchChange
 }: WslHostRowProps): React.JSX.Element {
   const t = useTranslate()
-  const desktopSignedIn = useAppStore((s) => s.loomProfileAuthStatus?.state === 'connected')
   const moveRecords = useWslMoveOrchestratorStatus((s) => s.records)
   const ready = status?.state === 'ready'
   const deferred = unavailableLabel ? null : status?.deferredUpdate
@@ -188,9 +185,6 @@ export function WslHostRow({
               onCheckedChange={(enabled) => onConnectOnLaunchChange?.(enabled)}
             />
           )}
-          {desktopSignedIn && !unavailableLabel && ready ? (
-            <WslHostLoomAccountNotice environmentId={environment.id} ready={ready} />
-          ) : null}
           {/* Why: the overflow item alone went unfound (#53572); a running move's line speaks instead. */}
           {extraFooter ?? (offersMove ? <WslMoveHostRowOffer distro={distro} /> : null)}
         </>

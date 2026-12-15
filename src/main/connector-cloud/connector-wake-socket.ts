@@ -11,7 +11,7 @@ import {
   CONNECTOR_WAKE_MAX_INBOUND_FRAME_BYTES,
   connectorWakeCloseAction,
   type ConnectorWakeCloseAction
-} from '../../../cloud/packages/connector-contract/src/wake-messages'
+} from '../../shared/connector-contract/wake-messages'
 
 const HANDSHAKE_TIMEOUT_MS = 15_000
 // A keepalive tick later than this ran after the process was held back (App Nap, sleep).

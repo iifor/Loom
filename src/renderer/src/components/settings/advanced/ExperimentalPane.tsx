@@ -42,7 +42,6 @@ export function ExperimentalPane({
 }: ExperimentalPaneProps): React.JSX.Element {
   const t = useTranslate()
   const searchQuery = useAppStore((s) => s.settingsSearchQuery)
-  const showPet = matchesSettingsSearch(searchQuery, [getExperimentalSearchEntry().pet])
   const showAgentDashboard =
     optInOnlyExperimentRows.agentDashboard &&
     matchesSettingsSearch(searchQuery, [getExperimentalSearchEntry().agentDashboard])
@@ -68,38 +67,6 @@ export function ExperimentalPane({
       <SettingsGroup>
         {showAgentDashboard ? (
           <AgentDashboardExperimentalSetting settings={settings} updateSettings={updateSettings} />
-        ) : null}
-
-        {showPet ? (
-          <SearchableSetting
-            title={t('auto.components.settings.ExperimentalPane.dd6f0a1d45', 'Pet')}
-            description={t(
-              'auto.components.settings.ExperimentalPane.0e89a574ae',
-              'Floating animated pet in the bottom-right corner.'
-            )}
-            keywords={getExperimentalSearchEntry().pet.keywords}
-            className="space-y-3 py-3"
-            id="experimental-pet"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 shrink space-y-1.5">
-                <Label>{t('auto.components.settings.ExperimentalPane.dd6f0a1d45', 'Pet')}</Label>
-                <p className="text-xs text-muted-foreground">
-                  {t(
-                    'auto.components.settings.ExperimentalPane.ca2219fe5e',
-                    'Shows a small animated pet pinned to the bottom-right corner. Pick a character (Claudino, OpenCode, Gremlin) or upload your own PNG, APNG, GIF, WebP, JPG, or SVG from the status-bar pet menu. Hide it any time from the same menu without disabling this setting.'
-                  )}
-                </p>
-              </div>
-              <Switch
-                aria-label={t('auto.components.settings.ExperimentalPane.dd6f0a1d45', 'Pet')}
-                checked={settings.experimentalPet}
-                onCheckedChange={(checked) => {
-                  updateSettings({ experimentalPet: checked })
-                }}
-              />
-            </div>
-          </SearchableSetting>
         ) : null}
 
         {showAgentHibernation ? (

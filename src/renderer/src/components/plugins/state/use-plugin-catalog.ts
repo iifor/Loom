@@ -86,65 +86,58 @@ export function usePluginCatalog({
    * Reads the catalog and resolves the listings it shows, or null when the read failed. A read
    * a newer one superseded resolves that one's result, since only the newer one reaches the page.
    */
-  const readMarketplaceData = useCallback(
-    (waitForRefresh: boolean): Promise<PluginMarketplaceHostListing[] | null> => {
-      const requestId = ++requestRef.current
-      requestPluginInstallCounts()
-      const args = waitForRefresh ? { waitForRefresh: true as const } : {}
-      const read = (async (): Promise<PluginMarketplaceHostListing[] | null> => {
-        try {
-          const [nextSources, nextListings] = await Promise.all([
-            window.api.plugins.listMarketplaces(args),
-            window.api.plugins.listMarketplacePlugins(args)
-          ])
-          if (mountedRef.current && requestId === requestRef.current) {
-            setSources(nextSources)
-            setListings(nextListings)
-            previewCache.retainListed(nextListings)
-            setError(null)
-          }
-          return nextListings
-        } catch (cause) {
-          if (mountedRef.current && requestId === requestRef.current) {
-            setError(
-              marketplaceError(
-                cause,
-                translate(
-                  'auto.components.settings.PluginMarketplaceBrowser.loadFailed',
-                  'Could not load catalog plugins.'
-                )
+  const readMarketplaceData = useCallback((): Promise<PluginMarketplaceHostListing[] | null> => {
+    const requestId = ++requestRef.current
+    requestPluginInstallCounts()
+    const read = (async (): Promise<PluginMarketplaceHostListing[] | null> => {
+      try {
+        const [nextSources, nextListings] = await Promise.all([
+          window.api.plugins.listMarketplaces(),
+          window.api.plugins.listMarketplacePlugins()
+        ])
+        if (mountedRef.current && requestId === requestRef.current) {
+          setSources(nextSources)
+          setListings(nextListings)
+          previewCache.retainListed(nextListings)
+          setError(null)
+        }
+        return nextListings
+      } catch (cause) {
+        if (mountedRef.current && requestId === requestRef.current) {
+          setError(
+            marketplaceError(
+              cause,
+              translate(
+                'auto.components.settings.PluginMarketplaceBrowser.loadFailed',
+                'Could not load catalog plugins.'
               )
             )
-          }
-          return null
-        } finally {
-          if (mountedRef.current && requestId === requestRef.current) {
-            setLoading(false)
-          }
+          )
         }
-      })()
-      const settled: Promise<PluginMarketplaceHostListing[] | null> = read.then((result) => {
-        if (pendingLatestReadRef.current === settled) {
-          pendingLatestReadRef.current = null
+        return null
+      } finally {
+        if (mountedRef.current && requestId === requestRef.current) {
+          setLoading(false)
         }
-        return latestReadRef.current === settled || !latestReadRef.current
-          ? result
-          : latestReadRef.current
-      })
-      latestReadRef.current = settled
-      pendingLatestReadRef.current = settled
-      return settled
-    },
-    [previewCache]
-  )
+      }
+    })()
+    const settled: Promise<PluginMarketplaceHostListing[] | null> = read.then((result) => {
+      if (pendingLatestReadRef.current === settled) {
+        pendingLatestReadRef.current = null
+      }
+      return latestReadRef.current === settled || !latestReadRef.current
+        ? result
+        : latestReadRef.current
+    })
+    latestReadRef.current = settled
+    pendingLatestReadRef.current = settled
+    return settled
+  }, [previewCache])
   const loadMarketplaceData = useCallback(async (): Promise<void> => {
-    await readMarketplaceData(true)
+    await readMarketplaceData()
   }, [readMarketplaceData])
-  // Why not waitForRefresh: the preview read the cached catalog, so the cache already has the
-  // newer release; waiting on a fetch could hold the click for seconds. Why join the latest read
-  // while it runs: superseding it would drop the listings it may still be waiting to refresh.
   const rereadCachedCatalog = useCallback(
-    () => pendingLatestReadRef.current ?? readMarketplaceData(false),
+    () => pendingLatestReadRef.current ?? readMarketplaceData(),
     [readMarketplaceData]
   )
 

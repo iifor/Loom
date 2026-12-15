@@ -1,5 +1,5 @@
+import type { CollaborationFlowSettings } from '../orchestration/collaboration-flow'
 import type { AgentLaunchChoices } from '../agent-launch/choices/agent-launch-choices'
-import type { TelemetrySettings } from '../telemetry/telemetry-settings-types'
 import type { BrowserProfileScope } from '../browser/profiles/browser-profile-scope'
 import type { GlobalSettingsBase } from './global-settings-base'
 import type { ExecutionHostId } from '../execution-host/execution-host'
@@ -251,6 +251,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   orchestrationWorkerAutoReleaseEnabled?: boolean
   /** Coordinator agents may allow workers' permission prompts on this machine; absent means off. Not in any agent-writable settings RPC. */
   orchestrationCoordinatorApprovalsEnabled?: boolean
+  /** Multi-agent collaboration flows and coordinator instructions; absent means the built-in ones. */
+  collaborationFlows?: CollaborationFlowSettings
   /** Only toggles the sidebar shortcut; Artifacts stay reachable from Settings. */
   showArtifactsButton?: boolean
   /** Only toggles the sidebar shortcut; Skills stay reachable from Settings. */
@@ -370,8 +372,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   minimaxEndpoint: MiniMaxEndpoint
   /** GLM Coding Plan site whose API key is saved in AI Provider Accounts; defaults to the international Z.AI console. */
   zcodePlanSite?: ZcodePlanSite
-  /** Poll Claude usage with existing CLI credentials. Off uses live terminal readings only. */
-  claudeOAuthUsageEnabled: boolean
   /** Per-agent CLI command overrides. A missing key means use the catalog default binary name. */
   agentCmdOverrides: Partial<Record<TuiAgent, string>>
   /** Off keeps each Codex home's history to itself: Loom links no sessions between accounts or
@@ -432,10 +432,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   mobileAutoRestoreFitMs: number | null
   /** Name this runtime reports to paired clients; empty uses the host's detected name. */
   machineName: string
-  /** Opt-in animated pet overlay; off unmounts it and renderer toggles apply immediately. */
-  experimentalPet: boolean
-  /** Legacy persisted key from before the sidekick -> pet rename; read only during migration, new writes use experimentalPet. */
-  experimentalSidekick?: boolean
   /** Experimental: left-sidebar Agents view — threaded feed of agent completions, blocking/unread state, worktree creation. */
   experimentalActivity: boolean
   /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */
@@ -490,8 +486,6 @@ export type GlobalSettings = GlobalSettingsBase & {
   sourceControlAi?: SourceControlAiSettings
   /** GitLab project preferences (pinned + recent paths). Optional for pre-GitLab profiles; persistence merge fills the default. */
   gitlabProjects?: GitLabProjectSettings
-  /** Anonymous telemetry consent, identity, frozen experiments, and daily usage limits; optional before migration. */
-  telemetry?: TelemetrySettings
   /** Voice/dictation settings; persistence merge hydrates getDefaultSettings() values for older profiles. */
   voice?: VoiceSettings
   /** One-shot migration flag for the Auto dictation-mode default; after migration an explicit Toggle sticks. */

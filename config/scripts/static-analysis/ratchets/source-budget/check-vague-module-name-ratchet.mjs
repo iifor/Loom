@@ -10,7 +10,7 @@ import { runEntryRatchet } from '../../ratchet-baseline/ratchet-baseline.mjs'
 // folder pass but a new vague folder or file fails.
 
 const BASELINE_PATH = 'config/vague-module-name-baseline.txt'
-const SOURCE_PATHSPECS = ['src', 'mobile/src', 'tests', 'config/scripts', 'cloud']
+const SOURCE_PATHSPECS = ['src', 'mobile/src', 'tests', 'config/scripts']
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|swift|kt|rs)$/
 const VAGUE_SEGMENT = /(?:^|[-_.])(?:helpers|utils?|misc)(?:[-_.]|$)/i
 // Also camelCase and PascalCase names such as `tabHelpers`, `utilsFoo`, `parseHTMLUtils` or `StringUtils.swift`.

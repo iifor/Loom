@@ -34,7 +34,7 @@ import {
   writeOversizedCopies
 } from './codex-account-copies-kept'
 import type { CodexAccountCopiesRequest } from './codex-account-copies-worker-protocol'
-import type { CodexHistoryMoveOutcome } from '../../../telemetry/codex-history-move-telemetry'
+import type { CodexHistoryMoveOutcome } from './codex-history-move-outcome'
 
 // Runs before each lstat (or read), to change the disk at an exact moment.
 const lstatHook = vi.hoisted(() => {

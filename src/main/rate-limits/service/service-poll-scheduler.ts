@@ -17,8 +17,7 @@ type AutomatedFetchSkipCheck = (
 
 export function collectActiveProviderStates(
   state: InternalRateLimitState,
-  isProviderActive: (provider: ActiveRateLimitProvider) => boolean,
-  claudeOAuthEnabled: boolean
+  isProviderActive: (provider: ActiveRateLimitProvider) => boolean
 ): ActiveProviderState[] {
   const byProvider: Record<ActiveRateLimitProvider, ProviderRateLimits | null> = {
     claude: state.claude,
@@ -37,7 +36,7 @@ export function collectActiveProviderStates(
   }
   return Object.entries(byProvider)
     .filter(([provider]) => isProviderActive(provider as ActiveRateLimitProvider))
-    .filter(([provider]) => provider !== 'claude' || claudeOAuthEnabled)
+    .filter(([provider]) => provider !== 'claude')
     .map(([provider, limits]) => ({ provider: provider as ActiveRateLimitProvider, limits }))
 }
 

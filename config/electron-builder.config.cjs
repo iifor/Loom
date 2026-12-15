@@ -352,7 +352,6 @@ module.exports = {
     '!out/node-runtime-cache{,/**/*}',
     '!config{,/**/*}',
     // Cloud services deploy separately; their sources are not desktop runtime resources.
-    '!cloud{,/**/*}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
     // Worktree-local build, typecheck, test, and lint caches are development inputs.
@@ -415,7 +414,6 @@ module.exports = {
     '!resources/linux{,/**/*}',
     '!resources/licenses/ripgrep{,/**/*}',
     // Renderer-only assets bundled into out/renderer/assets by Vite (?url) and icon source scripts.
-    '!resources/{gremlin,opencode,claude}.webp',
     '!resources/ghostty.svg',
     '!resources/openclaude-logo.png',
     '!resources/icon-source{,/**/*}'

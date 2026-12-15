@@ -3,7 +3,10 @@ import type {
   OnboardingOutcome,
   OnboardingState
 } from '../../../shared/onboarding/onboarding-state-types'
-import type { NotificationSettings } from '../../../shared/notifications/notification-settings-types'
+import {
+  usesBuiltInNotificationSound,
+  type NotificationSettings
+} from '../../../shared/notifications/notification-settings-types'
 import type { PersistedState } from '../../../shared/loom-profiles/persisted-state-types'
 import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
 import { normalizeVisibleExecutionHostIds } from '../../../shared/execution-host/execution-host'
@@ -19,26 +22,13 @@ export function normalizeNotificationSettings(value: unknown): NotificationSetti
     value && typeof value === 'object' ? (value as Partial<NotificationSettings>) : {}
   const rawSoundId = (candidate as { customSoundId?: unknown }).customSoundId
   const customSoundId =
-    rawSoundId === 'system' ||
-    rawSoundId === 'none' ||
-    rawSoundId === 'two-tone' ||
-    rawSoundId === 'bong' ||
-    rawSoundId === 'thump' ||
-    rawSoundId === 'blip' ||
-    rawSoundId === 'sonar' ||
-    rawSoundId === 'blop' ||
-    rawSoundId === 'ding' ||
-    rawSoundId === 'clack' ||
-    rawSoundId === 'beep' ||
-    rawSoundId === 'custom'
+    rawSoundId === 'system' || rawSoundId === 'none' || usesBuiltInNotificationSound(rawSoundId)
       ? rawSoundId
       : rawSoundId === 'loom' || rawSoundId === 'chime'
         ? 'two-tone'
         : rawSoundId === 'pop'
           ? 'blop'
-          : typeof candidate.customSoundPath === 'string'
-            ? 'custom'
-            : defaults.customSoundId
+          : defaults.customSoundId
   const rawVolume = candidate.customSoundVolume
   const customSoundVolume =
     typeof rawVolume === 'number' && Number.isFinite(rawVolume)
@@ -58,10 +48,6 @@ export function normalizeNotificationSettings(value: unknown): NotificationSetti
     terminalBell: booleanOr(candidate.terminalBell, defaults.terminalBell),
     suppressWhenFocused: booleanOr(candidate.suppressWhenFocused, defaults.suppressWhenFocused),
     customSoundId,
-    customSoundPath:
-      typeof candidate.customSoundPath === 'string'
-        ? candidate.customSoundPath
-        : defaults.customSoundPath,
     customSoundVolume,
     mutedNotificationSourceIds: normalizeMutedNotificationSourceIds(
       candidate.mutedNotificationSourceIds
@@ -267,8 +253,4 @@ export function readDeprecatedExperimentFlag(parsed: PersistedState | undefined)
     (parsed?.settings as { experimentalAgentDashboard?: boolean } | undefined)
       ?.experimentalAgentDashboard === true
   )
-}
-
-export function readLegacySidekickFlag(parsed: PersistedState | undefined): boolean | undefined {
-  return (parsed?.settings as { experimentalSidekick?: boolean } | undefined)?.experimentalSidekick
 }

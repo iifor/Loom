@@ -5,8 +5,7 @@ const mocks = vi.hoisted(() => ({
     throw new Error('the rate-limit poll must not read the Codex state DB on the main thread')
   }),
   readPendingOffMain: vi.fn(),
-  startRecovery: vi.fn(),
-  backendUsage: vi.fn()
+  startRecovery: vi.fn()
 }))
 
 vi.mock('../../../codex/history/index/codex-state-db', () => ({
@@ -23,10 +22,6 @@ vi.mock('../../../codex/history/index/codex-state-db-backfill-recovery', () => (
 }))
 vi.mock('./codex-auth-presence', () => ({
   probeCodexAuthPresence: async () => 'present'
-}))
-vi.mock('./codex-backend-usage-client', () => ({
-  fetchCodexRateLimitsViaBackend: mocks.backendUsage,
-  supplementCodexUsageWindows: async (result: unknown) => result
 }))
 vi.mock('../../../wsl/filesystem/wsl-unc-access-gate', () => ({
   blockedWslDistroForPath: async () => null
@@ -46,26 +41,16 @@ beforeEach(() => {
   mocks.startRecovery.mockReset()
   mocks.readPendingOffMain.mockReset()
   mocks.readPendingOffMain.mockResolvedValue('pending')
-  mocks.backendUsage.mockReset()
-  mocks.backendUsage.mockResolvedValue({
-    provider: 'codex',
-    session: null,
-    weekly: null,
-    updatedAt: 0,
-    error: 'backend unavailable',
-    status: 'error'
-  })
 })
 
 describe('Codex rate-limit poll on a WSL home', () => {
-  it('checks the backfill off the main thread when the backend read is not ok', async () => {
+  it('checks the backfill off the main thread', async () => {
     const result = await fetchCodexRateLimits({ codexHomePath: WSL_HOME })
 
     expect(mocks.readPendingOffMain).toHaveBeenCalledWith(WSL_HOME)
     expect(mocks.syncStateDbRead).not.toHaveBeenCalled()
     expect(mocks.startRecovery).toHaveBeenCalledWith(WSL_HOME)
-    // The WSL backend answer is kept while Codex rebuilds its index.
-    expect(result.error).toBe('backend unavailable')
+    expect(result.error).toContain('rebuilding its session index')
   })
 
   it('does not start recovery when the poll is aborted during the pending read', async () => {

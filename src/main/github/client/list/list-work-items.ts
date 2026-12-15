@@ -13,6 +13,7 @@ import type { MainWorkItem } from './../map/work-item-field-coercion'
 import { normalizeWorkItemPage, resolvePrWorkItemSource } from './work-item-list-request'
 import { listRecentWorkItems, listQueriedWorkItems } from './work-item-pages'
 import { isTaskRepositoryIneligible } from '../../../git/remotes/task-repository-eligibility'
+import { getGitHubCliEnabled } from '../../../../shared/source-control/github-cli-settings'
 export async function listWorkItems(
   repoPath: string,
   limit = 24,
@@ -23,6 +24,17 @@ export async function listWorkItems(
   noCache?: boolean,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<ListWorkItemsResult<MainWorkItem>> {
+  if (!getGitHubCliEnabled()) {
+    return {
+      items: [],
+      sources: {
+        issues: null,
+        prs: null,
+        originCandidate: null,
+        upstreamCandidate: null
+      }
+    }
+  }
   return withGitHubRepoExecution(repoPath, connectionId, localGitOptions, async () => {
     const trimmedQuery = query?.trim() ?? ''
     const requestedPage = normalizeWorkItemPage(page)

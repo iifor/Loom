@@ -12,9 +12,9 @@ export type LanguageOfferProgress = 'switching' | 'preparing' | 'confirming' | '
  * Accepts a device-language offer in place: switches to an installed match, otherwise installs
  * the catalog pack (through the globally hosted trust dialog) and switches once it is ready.
  */
-export function useLanguageOfferAction(onboarding = false) {
-  const uiSelection = useUiLanguageSelection({ onboarding, onClose: () => {}, disabled: false })
-  const packSelection = useLanguagePackSelection(onboarding)
+export function useLanguageOfferAction() {
+  const uiSelection = useUiLanguageSelection({ onClose: () => {}, disabled: false })
+  const packSelection = useLanguagePackSelection()
   const [accepting, setAccepting] = useState<DeviceLanguageOffer | null>(null)
   // The last offer accepted, so its failure can be shown and retried after it settles.
   const [lastAttempt, setLastAttempt] = useState<DeviceLanguageOffer | null>(null)

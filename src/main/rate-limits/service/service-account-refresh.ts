@@ -18,15 +18,6 @@ import type {
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceInactiveAccounts {
-  /** Unselected accounts on the selected login's home (System default, legacy accounts) reuse its reading. */
-  protected claudeReadsByHome(): Map<string, Promise<ProviderRateLimits>> {
-    const active = this.state.claude
-    const home = this.usageReadingAccounts.claude?.home
-    // Why idle only: a running refresh keeps the old reading in state until it lands.
-    const settled = active?.status === 'ok' || active?.status === 'error'
-    return new Map(!this.isFetching && home && settled ? [[home, Promise.resolve(active)]] : [])
-  }
-
   async refresh(
     displayedAccounts: readonly RuntimeTargetUsageProvider[] = []
   ): Promise<RateLimitState> {
@@ -94,7 +85,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     provider: 'claude' | 'codex',
     options: { notWithinMs?: number } = {}
   ): boolean {
-    if (provider === 'claude' && !this.isClaudeOAuthUsageEnabled()) {
+    if (provider === 'claude') {
       return false
     }
     const limits = this.usageReading(provider)
@@ -122,11 +113,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     // Starts the failure clock as the poller's own retries do.
     this.lastActiveFailureRetryAtByProvider[provider] = now
     // Existing native chats recovering from a quota hold still need reads even if their TUI is disabled.
-    void (
-      provider === 'claude'
-        ? this.fetchClaudeOnly({ allowDisabled: true })
-        : this.fetchCodexOnly({ allowDisabled: true })
-    ).catch(() => {})
+    void this.fetchCodexOnly({ allowDisabled: true }).catch(() => {})
     return true
   }
 
@@ -206,13 +193,11 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     this.activeFailureStreakByProvider.codex = 0
     this.clearAccountObservationState('codex')
     this.providerUsageGate.clearSuspendedReading('codex')
-    this.inactiveCodexAccountsGeneration += 1
     this.pruneInactiveCodexState()
     if (!this.isProviderUsageEnabled('codex')) {
       this.updateState({ ...this.state, codex: providerDisabledUsageSnapshot('codex') })
       return this.getState()
     }
-    // Preserve inactive debounce: probing every live credential home on each switch risks rotating tokens.
     // Clear active usage immediately so outgoing figures cannot appear under the new account.
     this.updateState({ ...this.state, codex: this.withFetchingStatus(null, 'codex') })
     await this.fetchCodexOnly({ force: true })
@@ -298,15 +283,12 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
       this.inactiveClaudeCache.set(outgoingAccountId, this.state.claude)
     }
     this.claudeFetchTarget = nextTarget
-    this.inactiveClaudeAccountsGeneration += 1
     this.pruneInactiveClaudeState()
     this.claudeFetchGeneration += 1
-    this.lastClaudeCheckCompletedAt = null
     this.activeFailureStreakByProvider.claude = 0
     this.providerUsageGate.clearSuspendedReading('claude')
     // Outgoing statusline posts must not land on the incoming account during the switch.
     this.clearAccountObservationState('claude')
-    this.lastInactiveClaudeFetchAt = 0
     if (!this.isProviderUsageEnabled('claude')) {
       this.updateState({ ...this.state, claude: providerDisabledUsageSnapshot('claude') })
       return this.getState()
@@ -324,7 +306,6 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     const targetChanged = !this.isSameClaudeTarget(this.claudeFetchTarget, nextTarget)
     this.claudeFetchTarget = nextTarget
     this.claudeFetchGeneration += 1
-    this.lastClaudeCheckCompletedAt = null
     this.activeFailureStreakByProvider.claude = 0
     this.providerUsageGate.clearSuspendedReading('claude')
     if (targetChanged) {

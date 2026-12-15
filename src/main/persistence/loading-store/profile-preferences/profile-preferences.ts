@@ -1,4 +1,3 @@
-import { normalizeFeatureTipIds } from '../../../../shared/feature-education/feature-tips'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../shared/status-bar/status-bar-defaults'
 import type { StatusBarItem } from '../../../../shared/ui-chrome/ui-chrome-types'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -187,12 +186,6 @@ export class ProfilePreferences {
       notifySettingsChanged(this, changedUpdates, options.originWebContentsId)
     }
     return this.getSettings()
-  }
-
-  getFeatureTipsSeenIds(): string[] {
-    return normalizeFeatureTipIds(
-      this[profilePreferencesContext].runtime.state.ui?.featureTipsSeenIds
-    )
   }
 
   isStatusBarItemEnabled(item: StatusBarItem): boolean {

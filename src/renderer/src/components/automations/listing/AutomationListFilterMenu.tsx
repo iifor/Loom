@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store/index'
 import React from 'react'
 import { RailPageFilterButton } from '@/components/rail-page/RailPageToolbar'
 import { RailPageFilterPill } from '@/components/rail-page/RailPageFilterPill'
@@ -180,7 +181,8 @@ export function AutomationListFilterMenu({
   const statusLabel = t('auto.components.automations.AutomationsPage.tableStatus', 'Status')
   const lastRunLabel = t('auto.components.automations.AutomationListFilterMenu.lastRun', 'Last run')
   const agentLabel = t('auto.components.automations.AutomationListFilterMenu.agent', 'Agent')
-  const agents = getAgentCatalog()
+  const detectedIds = useAppStore((state) => state.detectedAgentIds)
+  const agents = getAgentCatalog().filter(({ id }) => detectedIds?.includes(id))
   const selectedAgentIds = filter.agentIds
   const [agentQuery, setAgentQuery] = React.useState('')
   const filteredAgents = searchAgentPickerEntries(agents, agentQuery)
@@ -322,12 +324,14 @@ export function AutomationListFilterMenu({
                 {agent.label}
               </DropdownMenuCheckboxItem>
             ))}
-            {filteredAgents.length === 0 ? (
+            {detectedIds !== null && filteredAgents.length === 0 ? (
               <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                {t(
-                  'auto.components.automations.AutomationListFilterMenu.491043ee45',
-                  'No agents match your search.'
-                )}
+                {agentQuery.trim()
+                  ? t(
+                      'auto.components.automations.AutomationListFilterMenu.491043ee45',
+                      'No agents match your search.'
+                    )
+                  : t('auto.components.tab.bar.QuickLaunchButton.e518f544b1', 'No agents detected')}
               </div>
             ) : null}
           </DropdownMenuSubContent>

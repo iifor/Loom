@@ -65,7 +65,7 @@ export function updateSettings(
   }
   const sanitizedUpdates = normalizeWorkspaceDirSetting(stripRetiredGlobalSettings(updates))
   applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
-  applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, updates, sanitizedUpdates)
+  applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, sanitizedUpdates)
   if (
     Object.keys(updates).length === 1 &&
     (('providerAccountOrder' in updates && sanitizedUpdates.providerAccountOrder === undefined) ||
@@ -248,11 +248,7 @@ export function updateSettings(
   if (historyWithPreviousLayout) {
     sanitizedUpdates.workspaceDirHistory = historyWithPreviousLayout
   }
-  // Partial telemetry updates must preserve siblings such as installId.
-  const mergedTelemetry =
-    sanitizedUpdates.telemetry !== undefined
-      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
-      : operations.state.settings.telemetry
+  Reflect.deleteProperty(sanitizedUpdates, 'telemetry')
   reconcileSourceControlSettingsUpdate(operations.state.settings, sanitizedUpdates)
   const previousSettings = operations.state.settings
   operations.state.settings = {
@@ -261,8 +257,7 @@ export function updateSettings(
     notifications: normalizeNotificationSettings({
       ...operations.state.settings.notifications,
       ...sanitizedUpdates.notifications
-    }),
-    ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
+    })
   }
   publishSettingsUpdate(operations, updates, sanitizedUpdates, previousSettings, options)
   return readLocalAccountSettings(operations.state.settings)

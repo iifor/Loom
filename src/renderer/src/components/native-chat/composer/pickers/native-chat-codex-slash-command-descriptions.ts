@@ -202,13 +202,6 @@ export const CODEX_SLASH_COMMAND_DESCRIPTIONS: SlashCommandDescriptionCopy = {
         'Choose a syntax highlighting theme'
       )
   },
-  pets: {
-    'Choose or hide the terminal pet': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.pets',
-        'Choose or hide the terminal pet'
-      )
-  },
   mcp: {
     'List configured MCP tools': () =>
       translate('components.native-chat.slashCommandDescriptions.mcp', 'List configured MCP tools')

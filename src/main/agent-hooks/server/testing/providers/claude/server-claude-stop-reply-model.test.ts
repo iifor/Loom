@@ -6,8 +6,6 @@ import { AgentHookServer } from '../../../agent-hook-server'
 import { buildBody, PANE, postHookEvent } from '../../server.test-fixtures'
 import type * as ReplyModel from '../../../../../../shared/agent-hook-listener/providers/claude/transcripts/claude-transcript-reply-model'
 
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 const held = vi.hoisted(() => {
   const pending: ((model: string | null | undefined) => void)[] = []
   return { active: false, pending }

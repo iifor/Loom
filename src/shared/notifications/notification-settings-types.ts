@@ -13,6 +13,19 @@ import type { AgentTurnOutcome } from '../agent-status/lifecycle/agent-turn-outc
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { NotificationSourceId } from './notification-source'
 
+const BUILT_IN_SOUND_IDS = [
+  'two-tone',
+  'bong',
+  'thump',
+  'blip',
+  'sonar',
+  'blop',
+  'ding',
+  'clack',
+  'beep'
+] as const
+type BuiltInSoundId = (typeof BUILT_IN_SOUND_IDS)[number]
+
 export type NotificationSettings = {
   enabled: boolean
   /** An agent finished its turn; permission and question prompts use agentNeedsInput. */
@@ -20,20 +33,7 @@ export type NotificationSettings = {
   agentNeedsInput: boolean
   terminalBell: boolean
   suppressWhenFocused: boolean
-  customSoundId:
-    | 'system'
-    | 'none'
-    | 'two-tone'
-    | 'bong'
-    | 'thump'
-    | 'blip'
-    | 'sonar'
-    | 'blop'
-    | 'ding'
-    | 'clack'
-    | 'beep'
-    | 'custom'
-  customSoundPath: string | null
+  customSoundId: 'system' | 'none' | BuiltInSoundId
   customSoundVolume: number
   /** Desktop opt-outs stored only on this client, per configured source and work reached through it; new sources notify. */
   mutedNotificationSourceIds: NotificationSourceId[]
@@ -49,14 +49,15 @@ export type HostNotificationSettings = Pick<
   'enabled' | 'agentTaskComplete' | 'agentNeedsInput' | 'terminalBell'
 >
 
-export function usesCustomNotificationSound(soundId: string | null | undefined): boolean {
-  return !!soundId && soundId !== 'system' && soundId !== 'none'
+export function usesBuiltInNotificationSound(soundId: unknown): soundId is BuiltInSoundId {
+  return BUILT_IN_SOUND_IDS.some((id) => id === soundId)
 }
 
 export function getEffectiveNotificationSoundId(
-  settings: Pick<NotificationSettings, 'customSoundId' | 'customSoundPath'>
+  settings: Pick<NotificationSettings, 'customSoundId'>
 ): NotificationSettings['customSoundId'] {
-  return settings.customSoundId ?? (settings.customSoundPath ? 'custom' : 'system')
+  const id = settings.customSoundId
+  return id === 'none' || usesBuiltInNotificationSound(id) ? id : 'system'
 }
 
 /** Main asks the trusted renderer to play a sound it muted a banner for. */
@@ -159,7 +160,6 @@ export type NotificationSoundResult = {
   reason?:
     | 'missing-path'
     | 'invalid-path'
-    | 'unsupported-type'
     | 'too-large'
     | 'read-failed'
     | 'playback-failed'
@@ -183,7 +183,7 @@ export type NotificationSoundPathResult =
   | { ok: true; path: string }
   | {
       ok: false
-      reason: 'missing-path' | 'invalid-path' | 'unsupported-type' | 'focus-active'
+      reason: 'missing-path' | 'invalid-path' | 'focus-active'
     }
 
 export type NotificationPermissionStatusResult = {

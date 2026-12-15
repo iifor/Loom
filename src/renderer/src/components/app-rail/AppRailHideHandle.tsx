@@ -2,7 +2,7 @@ import React from 'react'
 import { ChevronLeft, Pin } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
-import { trackAppRailAutoHideToggled } from './app-rail-telemetry'
+
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 /**
@@ -26,7 +26,6 @@ export function AppRailHideHandle({ autoHide }: { autoHide: boolean }): React.JS
           // Keep the tall hit zone inside the rail; only the pointer-transparent pill overhangs the edge.
           className="group/grab pointer-events-none absolute top-1/2 right-0 z-50 flex h-24 w-[14px] -translate-y-1/2 items-center justify-center outline-none group-hover/rail:pointer-events-auto"
           onClick={() => {
-            trackAppRailAutoHideToggled(!autoHide, 'hide_handle')
             void useAppStore.getState().updateSettings({ appRailAutoHide: !autoHide })
           }}
         >

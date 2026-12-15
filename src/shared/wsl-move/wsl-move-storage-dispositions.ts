@@ -50,7 +50,6 @@ export const LOCAL_STORAGE_MODULE_DISPOSITIONS: Record<string, WslMoveFieldDispo
   ...Object.fromEntries(
     [
       'src/renderer/src/components/browser-pane/annotate/markup-tools/use-markup-draw-hint.ts',
-      'src/renderer/src/components/feature-tips/FeatureTipsModal.tsx',
       'src/renderer/src/components/feature-wall/setup/agent-capabilities/BrowserUseSkillSetupCard.tsx',
       'src/renderer/src/components/feature-wall/completion/feature-wall-completion-persistence.ts',
       'src/renderer/src/components/floating-terminal/geometry/floating-terminal-panel-bounds.ts',
@@ -68,7 +67,6 @@ export const LOCAL_STORAGE_MODULE_DISPOSITIONS: Record<string, WslMoveFieldDispo
       'src/renderer/src/components/task-page/linear/filters/linear-issue-view-storage.ts',
       'src/renderer/src/components/native-chat/surfaces/integration/NativeChatStructuredSession.test-harness.tsx',
       'src/renderer/src/components/onboarding/onboarding-feature-setup.ts',
-      'src/renderer/src/components/pet/PetOverlay.tsx',
       'src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-options-persistence.ts',
       'src/renderer/src/components/right-sidebar/checks-panel/comments/pr-comment-presentation.ts',
       'src/renderer/src/components/settings/browser/use/BrowserUsePane.tsx',
@@ -84,7 +82,6 @@ export const LOCAL_STORAGE_MODULE_DISPOSITIONS: Record<string, WslMoveFieldDispo
       'src/renderer/src/components/terminal-pane/diagnostics/startup/terminal-startup-timing.ts',
       'src/renderer/src/components/unexpected-signout/UnexpectedSignoutCard.tsx',
       'src/renderer/src/lib/document-theme.ts',
-      'src/renderer/src/diagnostics/telemetry/feature-education-telemetry.ts',
       'src/renderer/src/components/orchestration/setup/orchestration-setup-state.ts',
       'src/renderer/src/lib/notifications/terminal-shortcut-capture-notification.tsx',
       'src/renderer/src/web/preload-api/keybindings/web-keybindings-api.ts',

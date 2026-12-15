@@ -20,7 +20,6 @@ export function watchTeamPluginPolicy(
   let disposed = false
   let lastAttemptAt = 0
   let pending = Promise.resolve()
-  let refreshStaleCatalogs: ((staleAfterMs: number) => Promise<void>) | null = null
 
   const publish = (
     scope: ReturnType<typeof getActiveTeamProfileScope>,
@@ -77,30 +76,19 @@ export function watchTeamPluginPolicy(
         if (refresh.status === 'rejected') {
           throw refresh.reason
         }
-        const [
-          { marketplace, installer },
-          { installRequiredTeamPlugins },
-          { createStaleMarketplaceRefresh, MISSING_SNAPSHOT_RETRY_MS },
-          { applyPluginConsent }
-        ] = await Promise.all([
-          getMarketplaceServices(),
-          import('../../plugins/catalog/required-team-plugin-installation'),
-          import('../../plugins/catalog/plugin-marketplace-stale-refresh'),
-          import('../../plugins/activation/plugin-enablement')
-        ])
+        const [{ marketplace, installer }, { installRequiredTeamPlugins }, { applyPluginConsent }] =
+          await Promise.all([
+            getMarketplaceServices(),
+            import('../../plugins/catalog/required-team-plugin-installation'),
+            import('../../plugins/activation/plugin-enablement')
+          ])
         if (disposed || lastSnapshot !== snapshot) {
           return
         }
-        refreshStaleCatalogs ??= createStaleMarketplaceRefresh({
-          listSources: () => marketplace.listSources(),
-          refreshSource: marketplace.refreshSourceShared
-        })
-        const refreshStale = refreshStaleCatalogs
         const failures = await installRequiredTeamPlugins(
           marketplace,
           installer,
           plugins,
-          () => refreshStale(MISSING_SNAPSHOT_RETRY_MS),
           (pluginKey, reviewedFingerprint, teamRequirementStillApplies) =>
             applyPluginConsent({
               store,

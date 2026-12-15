@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isGhLoginRequired } from '../../api/gh-error-classification'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { ParsedTaskQuery } from '../../../../shared/work-items/task-query'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
@@ -114,7 +115,7 @@ export async function listPullRequestWorkItemPage(args: {
           )
         )
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
+      if ((error instanceof Error && error.name === 'AbortError') || isGhLoginRequired(error)) {
         throw error
       }
     }

@@ -8,8 +8,6 @@ import { AgentHookServer } from '../../../agent-hook-server'
 import { buildBody, PANE, postHookEvent } from '../../server.test-fixtures'
 
 vi.mock('electron', () => ({ powerMonitor: {}, powerSaveBlocker: {} }))
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 
 const START = Date.parse('2026-01-01T00:00:00Z')
 let awake: AgentAwakeService

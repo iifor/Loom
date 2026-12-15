@@ -1,4 +1,3 @@
-import { join } from 'node:path'
 import type { StatsCollector } from '../stats/collector'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { agentHookRuntimeDeps } from '../agent-hooks/runtime/agent-hook-runtime-deps'
@@ -8,7 +7,6 @@ import type { RuntimeConstructionDependencies } from '../runtime/construction/ru
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { LoomRuntimeService } from '../runtime/loom-runtime'
 import { AgentStatusObservedPaneIdentities } from '../runtime/terminal/identity/agent-status-observed-pane-identity'
-import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-client-mediated-transfer'
 import type {
   RuntimeAccountsHostPort,
   RuntimeDesktopHostPorts,
@@ -138,20 +136,4 @@ export function attachSharedRuntimeHostPorts(
       onUpdated(changed)
     })
   }
-}
-
-export function configureSharedBotShareClient(
-  runtime: LoomRuntimeService,
-  options: { userDataPath: string; isPackaged: boolean }
-): void {
-  const { userDataPath, isPackaged } = options
-  runtime.setBotShareClient(
-    async () =>
-      (await import('../bots/sharing/bot-share-client')).BotShareClient.forProfile(userDataPath),
-    {
-      temporaryRoot: join(userDataPath, 'bot-share-downloads'),
-      allowedOrigins: skillPackageDownloadOrigins(!isPackaged),
-      requireHttps: isPackaged
-    }
-  )
 }

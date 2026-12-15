@@ -33,6 +33,7 @@ import { PRRefreshRetryState } from './pr-refresh-retry-state'
 import { PRRefreshVisibility } from './pr-refresh-visibility'
 import { refreshPRPolicyContext } from '../../client/lookup/pr-quiet-policy-evidence'
 import { getPRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
+import { getGitHubCliEnabled } from '../../../../shared/source-control/github-cli-settings'
 import {
   deliverablePRBranchOutcome,
   setPRBranchReadCompletion,
@@ -191,7 +192,7 @@ export function retimePRRefreshesForCadence(): void {
     string,
     { windowId: number; lead: GitHubPRRefreshCandidate; aliases: Map<string, GitHubPRRefreshAlias> }
   >()
-  const timed = getPRAutoRefreshCadence() !== 'off'
+  const timed = getGitHubCliEnabled() && getPRAutoRefreshCadence() !== 'off'
   for (const [windowId, reported] of timed ? visibility.reported() : []) {
     const key = refreshKey(reported)
     if (validateCandidate(reported)) {
@@ -237,6 +238,11 @@ export function enqueuePRRefresh(
 ): void {
   const alias = aliasFromCandidate(candidate)
   const key = refreshKey(candidate)
+  if (!getGitHubCliEnabled()) {
+    events.record('skipped', reason, 'fresh')
+    events.broadcast({ aliases: [alias], reason, status: 'skipped', skippedReason: 'fresh' })
+    return
+  }
   const skippedReason = validateCandidate(candidate)
   if (skippedReason) {
     queue.removeInvalidAlias(key, alias)

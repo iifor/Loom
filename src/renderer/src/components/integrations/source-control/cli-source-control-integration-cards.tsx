@@ -1,5 +1,6 @@
 import { ExternalLink, Github, Gitlab, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
 import { useAppStore } from '@/store/index'
 import {
@@ -19,7 +20,13 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 function integrationStatusLabel(
-  status: 'connected' | 'unavailable' | 'not-installed' | 'not-authenticated' | 'checking',
+  status:
+    | 'connected'
+    | 'unavailable'
+    | 'not-installed'
+    | 'not-authenticated'
+    | 'checking'
+    | 'disabled',
   t: Translate = translate
 ): string {
   switch (status) {
@@ -27,6 +34,11 @@ function integrationStatusLabel(
       return t(
         'auto.components.settings.cli.source.control.integration.cards.statusConnected',
         'Connected'
+      )
+    case 'disabled':
+      return t(
+        'auto.components.settings.cli.source.control.integration.cards.statusDisabled',
+        'Disabled'
       )
     case 'unavailable':
       return t(
@@ -85,10 +97,20 @@ function ProviderAccountScopeDetails({
 
 export function GitHubIntegrationCard(): React.JSX.Element {
   const t = useTranslate()
+  const githubCliEnabled = useAppStore((s) => s.settings?.githubCliEnabled !== false)
+  const updateSettings = useAppStore((s) => s.updateSettings)
   const { statuses, unavailable, host, refresh } = usePreflightCardStatuses('gh')
-  const status = unavailable ? 'unavailable' : statuses.ghStatus
+  const status = !githubCliEnabled ? 'disabled' : unavailable ? 'unavailable' : statuses.ghStatus
   const connected = status === 'connected'
   const commandRowClass = useIntegrationCommandRowClass()
+
+  const handleToggleEnabled = (checked: boolean): void => {
+    void Promise.resolve(updateSettings({ githubCliEnabled: checked })).then(() => {
+      if (checked) {
+        refresh()
+      }
+    })
+  }
 
   return (
     <IntegrationCardShell
@@ -107,11 +129,29 @@ export function GitHubIntegrationCard(): React.JSX.Element {
         </>
       }
       checking={status === 'checking'}
-      statusTone={connected ? 'connected' : 'attention'}
+      statusTone={connected ? 'connected' : status === 'disabled' ? 'neutral' : 'attention'}
       statusLabel={integrationStatusLabel(status, t)}
+      actions={
+        <Switch
+          size="compact"
+          checked={githubCliEnabled}
+          onCheckedChange={handleToggleEnabled}
+          aria-label={t(
+            'auto.components.settings.cli.source.control.integration.cards.toggleGithubCli',
+            'Enable GitHub CLI integration'
+          )}
+        />
+      }
     >
       <ProviderAccountScopeDetails host={host}>
-        {status !== 'checking' && !connected ? (
+        {status === 'disabled' ? (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              'auto.components.settings.cli.source.control.integration.cards.githubCliDisabledNote',
+              'GitHub CLI integration is off. Pull requests, issues, and checks are paused.'
+            )}
+          </p>
+        ) : status !== 'checking' && !connected ? (
           status === 'unavailable' ? (
             <>
               <p className="text-xs text-muted-foreground">

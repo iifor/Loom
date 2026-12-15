@@ -13,12 +13,7 @@ import { BROWSER_CLIENT_HOST_REQUEST_CAPABILITY } from '../../../../../shared/br
 import { getBrowserHostRequestRegistry } from '../../../browser-host/leases/browser-host-request-registry'
 import { GOOGLE_SETUP_CARDS_CLIENT_CAPABILITY } from '../../../../../shared/google/google-connect-types'
 import { registerGoogleCardRenderer } from '../../../../google/google-card-reach'
-import {
-  STRUCTURED_CHAT_START_TELEMETRY_CLIENT_CAPABILITY,
-  STRUCTURED_CHAT_PROMPT_TELEMETRY_CLIENT_CAPABILITY
-} from '../../../../../shared/agent-session/requests/structured-chat-dispatch-telemetry'
-import { subscribeStructuredChatTelemetry } from '../../../../telemetry/structured-chat-dispatch'
-import { structuredCallerFor } from '../structured-sessions/creation/structured-agent-session-gate'
+
 import {
   AgentWorkspaceTracker,
   workspaceTeammateOf
@@ -135,25 +130,6 @@ export const CLIENT_EVENT_METHODS = [
           clientCapabilities?.includes(GOOGLE_SETUP_CARDS_CLIENT_CAPABILITY)
             ? registerGoogleCardRenderer()
             : undefined
-        const readsStarts = clientCapabilities?.includes(
-          STRUCTURED_CHAT_START_TELEMETRY_CLIENT_CAPABILITY
-        )
-        const readsPrompts =
-          ctx.caller?.kind === 'paired-device' &&
-          clientKind === 'runtime' &&
-          clientCapabilities?.includes(STRUCTURED_CHAT_PROMPT_TELEMETRY_CLIENT_CAPABILITY)
-        const unsubscribeTelemetry =
-          readsStarts || readsPrompts
-            ? subscribeStructuredChatTelemetry((event, callerKey) => {
-                if (
-                  callerKey === structuredCallerFor(ctx).callerKey &&
-                  (event.type === 'structuredChatPromptAccepted' ? readsPrompts : readsStarts)
-                ) {
-                  emit(event)
-                }
-              })
-            : undefined
-
         let unsubscribeRetirement: (() => void) | undefined
         const seq = ++clientEventSubscriptionSeq
         const subscriptionId = `runtime-client-events-${connectionId ?? 'inproc'}-${seq}`
@@ -164,7 +140,6 @@ export const CLIENT_EVENT_METHODS = [
             unsubscribe()
             unregisterHostVolunteer?.()
             unregisterCardRenderer?.()
-            unsubscribeTelemetry?.()
             tracker?.dispose()
             unsubscribeRetirement?.()
             emit({ type: 'end' })

@@ -10,7 +10,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
+import type { ConnectorConnectRedeem } from '../../../shared/connector-contract/connect-messages'
 
 /** `linked` carries what the trip linked; the account's state is refreshed before it shows. */
 export type ConnectorConnectView =

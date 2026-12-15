@@ -18,10 +18,7 @@ const corpus = z
   .parse(
     JSON.parse(
       readFileSync(
-        new URL(
-          '../../../cloud/packages/connector-contract/src/test-fixtures/slack-thread-link-refs.json',
-          import.meta.url
-        ),
+        new URL('../connector-contract/test-fixtures/slack-thread-link-refs.json', import.meta.url),
         'utf8'
       )
     )

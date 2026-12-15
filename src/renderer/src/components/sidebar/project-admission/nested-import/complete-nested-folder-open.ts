@@ -3,17 +3,17 @@ import { useAppStore } from '@/store/index'
 import type { NestedRepoScanResult } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { CapturedRuntimeOwner } from '../host-selection/add-repo-runtime-owner'
-import { trackNestedFolderOpen } from './track-nested-folder-open'
+import type { NestedRepoTelemetryRuntimeKind } from '../../../../../../shared/telemetry/nested-repo-telemetry'
 
 export async function completeNestedFolderOpen(args: {
   scan: NestedRepoScanResult
   generation: number
   currentGeneration: () => number
   attemptId: string | null
-  runtimeKind: Parameters<typeof trackNestedFolderOpen>[0]['runtimeKind']
+  runtimeKind: NestedRepoTelemetryRuntimeKind | null
   connectionId: string | null
   selectedCount: number
-  getRuntimeKind: Parameters<typeof trackNestedFolderOpen>[0]['getRuntimeKind']
+  getRuntimeKind: (connectionId: string | null) => NestedRepoTelemetryRuntimeKind
   owner: CapturedRuntimeOwner
   /** User-entered project name; falls back to the host's basename naming when absent. */
   displayName?: string
@@ -22,7 +22,6 @@ export async function completeNestedFolderOpen(args: {
   reportProject: (added: Repo) => void
   setIsAdding: (value: boolean) => void
 }): Promise<void> {
-  trackNestedFolderOpen(args)
   args.setIsAdding(true)
   try {
     const state = useAppStore.getState()

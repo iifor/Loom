@@ -293,6 +293,7 @@ export const WorktreeCardAgentMarkStack = React.memo(function WorktreeCardAgentM
     () => buildAgentMarkStackSummary(rootRows, sharedSignals?.lines, childrenByParentPaneKey),
     [rootRows, sharedSignals, childrenByParentPaneKey]
   )
+  const model = rootRows.length === 1 ? rootRows[0].entry.model?.trim() : undefined
   const accessibleSummary = useMemo(() => {
     if (rootRows.length === 0) {
       return ''
@@ -300,14 +301,15 @@ export const WorktreeCardAgentMarkStack = React.memo(function WorktreeCardAgentM
     const agentTypes = [
       ...new Set(rootRows.map((row) => formatAgentTypeLabel(row.agentType)))
     ].join(', ')
+    const agentLabel = model ? `${agentTypes} · ${model}` : agentTypes
     const statusSummary = summarizeAgentStates(rootDotStates, agentTypes, t)
     return hasMultipleDotStates(rootDotStates)
       ? statusSummary
       : t('sidebar.agentMarkStack.summary', '{{agents}} · {{status}}', {
-          agents: agentTypes,
+          agents: agentLabel,
           status: statusSummary
         })
-  }, [rootDotStates, rootRows, t])
+  }, [model, rootDotStates, rootRows, t])
 
   const hover = useMemo(
     () =>
@@ -361,7 +363,7 @@ export const WorktreeCardAgentMarkStack = React.memo(function WorktreeCardAgentM
       onPointerLeave={hover?.onPointerLeave}
       onFocus={hover?.onFocus}
       onKeyDown={handleKeyDown}
-      className="group/agent-stack"
+      className="group/agent-stack min-w-0 shrink justify-start"
     >
       <span className="inline-flex items-center gap-0.5">
         {marks.map(({ paneKey, kind, badge }) => (
@@ -396,6 +398,7 @@ export const WorktreeCardAgentMarkStack = React.memo(function WorktreeCardAgentM
           {overflowBadge ? <MarkBadgeGlyph badge={overflowBadge} /> : null}
         </span>
       ) : null}
+      {model && <span className="ms-0.5 truncate text-2xs leading-none">{model}</span>}
       <ChevronDown
         aria-hidden="true"
         className={cn(

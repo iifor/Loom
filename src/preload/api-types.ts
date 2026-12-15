@@ -26,7 +26,7 @@ import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
 import type { CliApi } from './api/cli-install/cli-install-api'
 import type { LoomUninstallApi } from './api/loom-uninstall/loom-uninstall-api'
-import type { CrashReportsApi, FeedbackApi } from './api/diagnostics/crash-report-api'
+import type { CrashReportsApi } from './api/diagnostics/crash-report-api'
 import type { DashboardApi, TerminalPreviewApi } from './api/window-ui/dashboard-api'
 import type { DocPreviewApi } from './api/document-preview/doc-preview-api'
 import type { EmulatorApi } from './api/emulator/emulator-api'
@@ -42,7 +42,7 @@ import type { BitbucketApi, HostedReviewApi } from './api/hosted-review/hosted-r
 import type { JiraApi } from './api/work-items/jira-api'
 import type { LinearApi } from './api/work-items/linear-api'
 import type { NativeChatApi } from './api/native-chat/native-chat-api'
-import type { OnboardingApi, StarNagApi } from './api/onboarding/onboarding-api'
+import type { OnboardingApi } from './api/onboarding/onboarding-api'
 import type { LoomProfileApi } from './api/profiles/loom-profile-api'
 import type {
   ComputerUsePermissionsApi,
@@ -50,7 +50,6 @@ import type {
   MacosTccPromptsApi,
   NotificationsApi
 } from './api/desktop-permissions/os-permission-api'
-import type { PetApi } from './api/pets/pet-api'
 import type { AppIconApi } from './api/window-ui/app-icon-api'
 import type { BrowserPasswordsApi } from './api/browser/browser-passwords-api'
 import type { PluginsApi } from './api/plugins/plugin-host-api'
@@ -73,12 +72,7 @@ import type { AvatarGenerationApi } from '../shared/avatar-generation/avatar-gen
 import type { SshApi } from './api/ssh/ssh-api'
 import type { PlainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
 import type { LegacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
-import type {
-  DiagnosticsApi,
-  MemoryApi,
-  StatsApi,
-  TelemetryApi
-} from './api/diagnostics/telemetry-api'
+import type { DiagnosticsApi, MemoryApi, StatsApi } from './api/diagnostics/diagnostics-api'
 import type { UiCommandEventApi } from './api/window-ui/ui-command-event-api'
 import type { HistorySwipeUiApi } from './api/window-ui/ui-history-swipe-api'
 import type { StartupDraftUiApi } from './api/window-ui/ui-startup-draft-api'
@@ -117,7 +111,6 @@ export type PreloadApi = {
   workspacePorts: WorkspacePortsApi
   linkPreview: LinkPreviewApi
   pty: PtyApi
-  feedback: FeedbackApi
   crashReports: CrashReportsApi
   export: ExportApi
   gh: Merged<GithubPullRequestApi & GithubWorkItemApi & GithubAccountApi>
@@ -126,13 +119,7 @@ export type PreloadApi = {
   bitbucket: BitbucketApi
   linear: LinearApi
   jira: JiraApi
-  starNag: StarNagApi
-  telemetryTrack: TelemetryApi['telemetryTrack']
-  telemetrySetOptIn: TelemetryApi['telemetrySetOptIn']
   diagnostics: DiagnosticsApi
-  telemetryGetConsentState: TelemetryApi['telemetryGetConsentState']
-  telemetryAssignBrowserExtensionsBanner: TelemetryApi['telemetryAssignBrowserExtensionsBanner']
-  telemetryAcknowledgeBanner: TelemetryApi['telemetryAcknowledgeBanner']
   settings: SettingsApi
   agentAwake: AgentAwakeApi
   localhostWorktreeLabels: LocalhostWorktreeLabelsApi
@@ -161,7 +148,6 @@ export type PreloadApi = {
   sharedBotHosts: SharedBotHostsApi
   avatarGeneration: AvatarGenerationApi
   skills: SkillsApi
-  pet: PetApi
   appIcon: AppIconApi
   browser: BrowserApi
   browserPasswords: BrowserPasswordsApi

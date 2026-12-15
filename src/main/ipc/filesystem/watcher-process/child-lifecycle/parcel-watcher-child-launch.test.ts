@@ -16,10 +16,6 @@ vi.mock('./parcel-watcher-canary-directory', () => ({
   removeWatcherCanaryDirectory: vi.fn()
 }))
 
-vi.mock('../../../../telemetry/rust-native-daemon-telemetry', () => ({
-  trackRustNativeDaemonLaunch: vi.fn()
-}))
-
 import {
   launchWatcherChild,
   resetRustSidecarStateForTest,

@@ -12,7 +12,7 @@ import {
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { WorktreeCardsIntroChoice } from '@/store/slices/ui/ui-slice-contract-contextual'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { trackWorktreeCardsIntroAction } from './worktree-card-style-telemetry'
+
 import { keepNewWorktreeCards, useWorktreeCardsKeepPending } from './worktree-cards-intro-keep'
 import { WorktreeCardStyleTiles, type WorktreeCardStyleTilesMode } from './WorktreeCardStyleTiles'
 import { WorktreeCardDisplayTiles } from './WorktreeCardDisplayTiles'
@@ -49,11 +49,7 @@ function useWorktreeCardsIntroNotice(): IntroNoticeState | null {
     s.settings ? isWorktreeCardStyleInSettings(s.settings) : null
   )
   const hasProjects = useAppStore((s) => s.repos.length > 0 || selectFolderWorkspaces(s).length > 0)
-  const hasRanAgent = useAppStore(
-    (s) =>
-      s.agentStatusByPaneKey.size > 0 ||
-      s.settings?.telemetry?.protectedMilestones?.firstAgentInteractionDay !== undefined
-  )
+  const hasRanAgent = useAppStore((s) => s.agentStatusByPaneKey.size > 0)
   const choice = useAppStore((s) => s.worktreeCardsIntroChoice)
   const minimalDisplayOpen = useAppStore((s) => s.worktreeCardsMinimalDisplayIntroOpen)
 
@@ -82,7 +78,7 @@ function useWorktreeCardsIntroNotice(): IntroNoticeState | null {
       }
       store.markWorktreeCardsMinimalDisplayIntroSeen()
       store.setWorktreeCardsMinimalDisplayIntroOpen(true)
-      trackWorktreeCardsIntroAction('shown', 'v2', 'v2')
+
       return
     }
     if (!hasProjects) {
@@ -100,7 +96,7 @@ function useWorktreeCardsIntroNotice(): IntroNoticeState | null {
       }
       store.markWorktreeCardsIntroNoticeSeen()
       store.setWorktreeCardsIntroChoice('v2')
-      trackWorktreeCardsIntroAction('shown', 'v2', 'classic')
+
       return
     }
     // savedStyle === 'v1'
@@ -115,7 +111,6 @@ function useWorktreeCardsIntroNotice(): IntroNoticeState | null {
     }
     store.markWorktreeCardsV2IntroNoticeSeen()
     store.setWorktreeCardsIntroChoice('v2')
-    trackWorktreeCardsIntroAction('shown', 'v2', 'v1')
   }, [
     classicSeen,
     v2Seen,
@@ -179,11 +174,10 @@ export function WorktreeCardsIntroNotice(): React.JSX.Element | null {
     const finish = (showHint: boolean): void => {
       store().setWorktreeCardsMinimalDisplayIntroOpen(false)
       if (showHint) {
-        trackWorktreeCardsIntroAction('kept', 'v2', 'v2')
         store().setWorktreeCardsIntroKeptHintOpen(true)
         return
       }
-      trackWorktreeCardsIntroAction('dismissed', 'v2', 'v2')
+
       toast(
         t(
           'sidebar.worktreeCardsIntroNotice.minimalLaterToast',
@@ -262,7 +256,7 @@ export function WorktreeCardsIntroNotice(): React.JSX.Element | null {
     if (saving) {
       return
     }
-    trackWorktreeCardsIntroAction('dismissed', choice, fromStyle)
+
     store().setWorktreeCardsIntroChoice(null)
     toast(
       t(
@@ -275,7 +269,7 @@ export function WorktreeCardsIntroNotice(): React.JSX.Element | null {
     if (saving) {
       return
     }
-    trackWorktreeCardsIntroAction('kept', choice, fromStyle)
+
     store().setWorktreeCardsIntroChoice(null)
   }
   // Why no local close: the saved setting closes the note, so a failed save leaves it open to retry.
@@ -322,7 +316,7 @@ export function WorktreeCardsIntroNotice(): React.JSX.Element | null {
           if (next === choice || saving) {
             return
           }
-          trackWorktreeCardsIntroAction('flipped', next, fromStyle)
+
           store().setWorktreeCardsIntroChoice(next)
         }}
       />

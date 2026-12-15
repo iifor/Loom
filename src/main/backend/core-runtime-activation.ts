@@ -29,7 +29,6 @@ import {
   commitLoomdCandidateWithHealth,
   loomdCandidateUncommitted
 } from '../loomd/host-lifecycle/loomd-supervisor-channel'
-import { installLoomdConnectorHost } from '../loomd/loomd-loom-account'
 import {
   attachLoomdRuntimeServices,
   installLoomdDaemonProviderRelayRoute,
@@ -97,8 +96,6 @@ export async function activateBackendRuntime(
   registerCleanup(profileShutdown.finalize)
   registerCleanup(stopLoomdStructuredAgentSessions)
   registerCleanup(() => disposeWatcherProcessAndWait())
-  // An update's download, staging and collection must not outlive the host that started them.
-  const { startLoomdDesktopPushService } = await import('../loomd/host-runtime/loomd-desktop-push')
 
   const runtimeUserDataPath = getAppEnvironment().getPath('userData')
   const { startEventLoopDelayProbe } = await import('../diagnostics/event-loop-delay-probe')
@@ -207,7 +204,7 @@ export async function activateBackendRuntime(
   bindLoomdStopTerminalAdmission(runtime.terminalUpdateAdmission)
   profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachLoomdRuntimeServices({
+  await attachLoomdRuntimeServices({
     runtime,
     store: profileStore,
     registerCleanup,
@@ -265,8 +262,6 @@ export async function activateBackendRuntime(
   bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
   await publishLoomdRuntimeGraph(runtime)
 
-  const connector = await installLoomdConnectorHost(runtime, profileStore, registerCleanup)
-
   const rpc = createLoomdRuntimeRpcServer(runtime, runtimeUserDataPath, host.options)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
@@ -303,9 +298,6 @@ export async function activateBackendRuntime(
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
   const { automations } = startLoomdSchedulers(runtime, profileStore, usageClients, registerCleanup)
-  connector.connect()
-  relay.start(rpc)
-  startLoomdDesktopPushService(runtime, rpc)
   console.error('[loomd] Local runtime socket ready')
 
   const readiness = await buildLoomdServeReadiness({

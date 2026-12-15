@@ -4,7 +4,6 @@ import type {
   UsageReadingAccount
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
-import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type { GrokAuthReadResult } from '../providers/grok/grok-auth'
 import type { OpenCodeGoApiKeyResolution } from '../providers/opencode-go/opencode-go-api-key-source'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
@@ -94,13 +93,7 @@ export type StartFullCycleProviderFetchesArgs = {
   previousState: InternalRateLimitState
   cycleSignal: AbortSignal
   providerSignals: Record<GatedUsageProvider, AbortSignal>
-  claudeFetchSignal: AbortSignal
   networkProxySettings: NetworkProxySettings | undefined
-  claudeDisabled: boolean
-  claudeFetchGated: boolean
-  claudeAuthPreparation: ClaudeRuntimeAuthPreparation | undefined
-  allowClaudePtyFallback: boolean
-  allowClaudeUsagePanelSupplement: boolean
   codexDisabled: boolean
   codexFetchGated: boolean
   codexHomePath: string | null
@@ -129,7 +122,6 @@ export type StartFullCycleProviderFetchesArgs = {
 export type StartedFullCycleProviderFetches = {
   resultsPromise: Promise<
     [
-      PromiseSettledResult<ProviderRateLimits>,
       PromiseSettledResult<ProviderRateLimits>,
       PromiseSettledResult<ProviderRateLimits>,
       PromiseSettledResult<ProviderRateLimits>,
@@ -223,25 +215,6 @@ export function startFullCycleProviderFetches(
   )
 
   const resultsPromise = Promise.allSettled([
-    args.claudeFetchGated
-      ? Promise.resolve(
-          args.claudeDisabled
-            ? providerDisabledUsageSnapshot('claude')
-            : // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: gated slot preserves prior reading without applying it.
-              (previousState.claude as ProviderRateLimits)
-        )
-      : import('../providers/claude/claude-active-usage-fetch').then(
-          ({ fetchActiveClaudeRateLimits }) =>
-            args.claudeFetchSignal.aborted
-              ? providerDisabledUsageSnapshot('claude')
-              : fetchActiveClaudeRateLimits({
-                  authPreparation: args.claudeAuthPreparation,
-                  allowPtyFallback: args.allowClaudePtyFallback,
-                  allowUsagePanelSupplement: args.allowClaudeUsagePanelSupplement,
-                  networkProxySettings: args.networkProxySettings,
-                  signal: args.claudeFetchSignal
-                })
-        ),
     args.codexFetchGated
       ? Promise.resolve(
           args.codexDisabled

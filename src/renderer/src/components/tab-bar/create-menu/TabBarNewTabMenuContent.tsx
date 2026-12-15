@@ -18,6 +18,7 @@ import { BotNewChatMenuItems } from '../../bots/BotNewChatMenuItems'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import { BotGroupNewThreadMenuItems } from '../../bots/BotGroupNewThreadMenuItems'
+import { OrchestrationRunsSubmenu } from '../../orchestration/OrchestrationRunsSubmenu'
 import { advanceAgentSessionsTourPastNewTab } from '@/components/contextual-tours/agent-sessions-tour-new-tab'
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
@@ -237,6 +238,9 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
               runLaunch={launchAgentRow}
             />
           )}
+          {!bot && !terminalOnly && newTabMenuSurface === 'tab-bar' ? (
+            <OrchestrationRunsSubmenu worktreeId={worktreeId} />
+          ) : null}
         </>
       ) : null}
     </>

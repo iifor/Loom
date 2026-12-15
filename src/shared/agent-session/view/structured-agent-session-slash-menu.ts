@@ -30,6 +30,13 @@ export const STRUCTURED_AGENT_SESSION_MCP_COMMAND: SlashCommandSuggestion = {
   loomOwned: true
 }
 
+/** Turns the draft into a multi-agent collaboration this chat coordinates. */
+export const STRUCTURED_AGENT_SESSION_COLLABORATE_COMMAND: SlashCommandSuggestion = {
+  name: 'collaborate',
+  description: 'Multi-agent collaboration: this chat coordinates other agents',
+  loomOwned: true
+}
+
 /** Session options remain available on hosts predating conversation commands. */
 export const STRUCTURED_AGENT_SESSION_SLASH_COMMANDS: readonly SlashCommandSuggestion[] = [
   { name: 'model', description: 'Choose the model' },
@@ -84,6 +91,7 @@ export function structuredSessionSlashCommands(
       : []
   const loomOwned = [
     ...modeCommands,
+    STRUCTURED_AGENT_SESSION_COLLABORATE_COMMAND,
     ...(mcpPanel ? [STRUCTURED_AGENT_SESSION_MCP_COMMAND] : []),
     ...newCommands
   ]

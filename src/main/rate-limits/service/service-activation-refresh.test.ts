@@ -8,7 +8,6 @@ import type {
   ProviderRateLimits,
   RateLimitState
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-usage-fetch'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchKimiRateLimits } from '../providers/kimi/kimi-fetcher'
 import { RateLimitService } from './rate-limit-service'
@@ -25,9 +24,6 @@ const { unavailable } = vi.hoisted(() => ({
     })
 }))
 
-vi.mock('../providers/claude/claude-active-usage-fetch', () => ({
-  fetchActiveClaudeRateLimits: vi.fn()
-}))
 vi.mock('../providers/codex/codex-fetcher', () => ({
   fetchCodexRateLimits: vi.fn()
 }))
@@ -74,7 +70,6 @@ const start = Date.parse('2026-11-22T12:00:00Z')
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(start)
-  vi.mocked(fetchActiveClaudeRateLimits).mockReset().mockImplementation(unavailable('claude'))
   vi.mocked(fetchCodexRateLimits).mockReset().mockImplementation(unavailable('codex'))
   vi.mocked(fetchKimiRateLimits).mockReset().mockImplementation(unavailable('kimi'))
 })
@@ -187,173 +182,6 @@ it('preserves a Codex reading when its home becomes gated during a full read', a
     gated = false
     codex.mockImplementation(async () => reading('codex', 72))
     expect((await service.refreshIfStale()).codex?.session?.usedPercent).toBe(72)
-  } finally {
-    service.stop()
-  }
-})
-
-function claudeFailure(error: string, retryAtMs?: number): ProviderRateLimits {
-  return {
-    provider: 'claude',
-    session: null,
-    weekly: null,
-    updatedAt: Date.now(),
-    error,
-    status: 'error',
-    ...(retryAtMs === undefined
-      ? {}
-      : { usageMetadata: { failureKind: 'rate-limited', retryAtMs } })
-  }
-}
-
-it('starts Claude backoff when a hold expires during full refresh preparation', async () => {
-  const service = new RateLimitService()
-  const claude = vi.mocked(fetchActiveClaudeRateLimits)
-  const ready = { kind: 'ready' as const, codexHomePath: null }
-  const homePrepared = Promise.withResolvers<typeof ready>()
-  const preparingHome = Promise.withResolvers<void>()
-  const resolveCodexHome = vi.fn(async () => ready)
-  service.setCodexHomePathResolver(resolveCodexHome)
-
-  try {
-    claude.mockImplementation(async () => claudeFailure('Initial failure'))
-    expect((await service.refresh()).claude?.error).toBe('Initial failure')
-
-    const holdUntil = start + 310_000
-    vi.setSystemTime(start + 1_000)
-    claude.mockImplementation(async () => claudeFailure('Rate limited', holdUntil))
-    expect((await service.refreshIfStale()).claude?.usageMetadata?.retryAtMs).toBe(holdUntil)
-
-    vi.setSystemTime(start + 300_000)
-    resolveCodexHome.mockImplementationOnce(() => {
-      preparingHome.resolve()
-      return homePrepared.promise
-    })
-    const activation = service.refreshIfStale()
-    await preparingHome.promise
-    vi.setSystemTime(holdUntil)
-    claude.mockImplementation(async () => claudeFailure('Full read failed'))
-    homePrepared.resolve(ready)
-    expect((await activation).claude?.error).toBe('Full read failed')
-
-    claude.mockImplementation(async () => reading('claude', 72))
-    vi.setSystemTime(start + 311_000)
-    expect((await service.refreshIfStale()).claude?.error).toBe('Full read failed')
-
-    vi.setSystemTime(start + 429_000)
-    expect((await service.refreshIfStale()).claude?.error).toBe('Full read failed')
-
-    vi.setSystemTime(start + 430_000)
-    expect((await service.refreshIfStale()).claude?.session?.usedPercent).toBe(72)
-  } finally {
-    homePrepared.resolve(ready)
-    service.stop()
-  }
-})
-
-it('waits five minutes to resend a login after a refresh throws', async () => {
-  const service = new RateLimitService()
-  const claude = vi.mocked(fetchActiveClaudeRateLimits)
-  claude.mockImplementation(async () => claudeFailure('Sign in again'))
-  let lookups = 0
-  // Fails only on the lookup that follows the provider requests.
-  service.setCodexHomePathResolver(() => {
-    lookups += 1
-    if (lookups % 2 === 0) {
-      throw new Error('EACCES')
-    }
-    return { kind: 'ready', codexHomePath: null }
-  })
-
-  try {
-    await expect(service.refreshIfStale()).rejects.toThrow('EACCES')
-    expect(claude).toHaveBeenCalledTimes(1)
-
-    vi.setSystemTime(start + 299_000)
-    await service.refreshIfStale()
-    expect(claude).toHaveBeenCalledTimes(1)
-    await expect(service.refresh()).rejects.toThrow('EACCES')
-    expect(claude).toHaveBeenCalledTimes(2)
-
-    vi.setSystemTime(start + 598_000)
-    await service.refreshIfStale()
-    expect(claude).toHaveBeenCalledTimes(2)
-    vi.setSystemTime(start + 599_000)
-    await expect(service.refreshIfStale()).rejects.toThrow('EACCES')
-    expect(claude).toHaveBeenCalledTimes(3)
-  } finally {
-    service.stop()
-  }
-})
-
-it('recovers a focused Claude stale-token failure on backoff and pauses timers while unwatched', async () => {
-  const claude = vi.mocked(fetchActiveClaudeRateLimits)
-  const codex = vi.mocked(fetchCodexRateLimits)
-  let claudeAttempt = 0
-  claude.mockImplementation(async () => {
-    claudeAttempt += 1
-    return claudeAttempt <= 2
-      ? {
-          provider: 'claude',
-          session: null,
-          weekly: null,
-          updatedAt: Date.now(),
-          error: 'Claude usage updates the next time Claude runs.',
-          status: 'error',
-          usageMetadata: { failureKind: 'stale-token', source: 'oauth' }
-        }
-      : reading('claude', 42)
-  })
-  codex.mockImplementation(async () => reading('codex', 15))
-  vi.mocked(fetchKimiRateLimits).mockImplementation(async () => reading('kimi', 10))
-
-  const service = new RateLimitService()
-  let focused = false
-  let visible = false
-  const win = Object.assign(new EventEmitter(), {
-    isDestroyed: () => false,
-    isVisible: () => visible,
-    isMinimized: () => false,
-    isFocused: () => focused,
-    webContents: { send: vi.fn() }
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: attach uses only the window methods above.
-  service.attach(win as unknown as BrowserWindow)
-  service.start({ fetchImmediately: false })
-
-  try {
-    // Hidden and unfocused: no startup fetch and no idle poll wakes after 1h.
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
-    expect((await service.getState()).claude).toBeNull()
-
-    // Showing before focus bootstraps once; focusing admits one immediate retry, then scheduled backoff (60s for streak 2) recovers Claude alone.
-    visible = true
-    win.emit('show')
-    await vi.waitFor(() => expect(claude).toHaveBeenCalledTimes(1))
-    expect((await service.getState()).claude?.status).toBe('error')
-    expect((await service.getState()).codex?.session?.usedPercent).toBe(15)
-    expect(codex).toHaveBeenCalledTimes(1)
-
-    focused = true
-    win.emit('focus')
-    await vi.advanceTimersByTimeAsync(0)
-    expect(claude).toHaveBeenCalledTimes(2)
-    expect(codex).toHaveBeenCalledTimes(1)
-
-    await vi.advanceTimersByTimeAsync(59_999)
-    expect(claude).toHaveBeenCalledTimes(2)
-
-    await vi.advanceTimersByTimeAsync(1)
-    expect(claude).toHaveBeenCalledTimes(3)
-    expect(codex).toHaveBeenCalledTimes(1)
-    expect((await service.getState()).claude?.session?.usedPercent).toBe(42)
-
-    // Blurring stops further background polls even across an hour of idle time.
-    focused = false
-    win.emit('blur')
-    codex.mockImplementation(async () => reading('codex', 99))
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
-    expect((await service.getState()).codex?.session?.usedPercent).toBe(15)
   } finally {
     service.stop()
   }

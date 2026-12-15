@@ -19,7 +19,7 @@ import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/
 import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import type { SharedHostLinkEntry } from '../../../../shared/remote-runtime/relay/client/shared-host-relay-link'
-import { NODE_RELAY_CLIENT_PLATFORM } from '../../../../shared/remote-runtime/relay/client/node/node-relay-client-platform'
+import type { RelayClientPlatform } from '../../../../shared/remote-runtime/relay/client/relay-client-platform'
 import { pairedRuntimeConnectionIdentity } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 
 // Test-only Relay pairings keep their resume credential for this app run; a restart pairs again.
@@ -41,13 +41,15 @@ export function relayControlChannelOpener(
   allowed: () => boolean,
   // Across this connection's dials: its 4404 hold and streak, the cell the director last named.
   memory = new RelayRuntimeDialMemory(),
-  // Tests reach a stand-in cell; the app dials the real one.
-  platform = NODE_RELAY_CLIENT_PLATFORM,
+  platform?: RelayClientPlatform,
   // A shared agent's host keeps its Relay credentials with its share; a test pairing, here.
   sharedHostRelay?: RuntimeRelayCredentialStore
 ): ((clientCapabilities: readonly string[]) => AuthenticatedRuntimeChannelOpener) | null {
   if (!isRuntimeRelayEndpoint(connection.endpoint)) {
     return null
+  }
+  if (!platform) {
+    return () => () => ({ ok: false, error: relayOneLinkOffError() })
   }
   const key = pairedRuntimeConnectionIdentity(connection)
   // A host signed in to by key is a share's: once the share is gone, nothing is left to dial.
@@ -102,8 +104,7 @@ export function relayControlChannelOpener(
 export function controlLinkOptions(
   environmentId: string,
   connection: PairedRuntimeConnection,
-  // Tests reach a stand-in cell; the app dials the real one.
-  platform = NODE_RELAY_CLIENT_PLATFORM
+  platform?: RelayClientPlatform
 ): Pick<RemoteRuntimeSharedControlConnectionOptions, 'binaryChannels' | 'openChannel'> {
   const memory = new RelayRuntimeDialMemory()
   const openChannel = relayControlChannelOpener(
@@ -188,7 +189,7 @@ export function onRemoteRuntimeOneLinkReleased(listener: (environmentId: string)
 export function relayedHostLinkOptions(
   environmentId: string,
   connection: PairedRuntimeConnection,
-  platform = NODE_RELAY_CLIENT_PLATFORM
+  platform?: RelayClientPlatform
 ): Pick<RemoteRuntimeSharedControlConnectionOptions, 'binaryChannels' | 'openChannel'> {
   const memory = new RelayRuntimeDialMemory()
   const openChannel = relayControlChannelOpener(

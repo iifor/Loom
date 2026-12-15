@@ -8,7 +8,6 @@ import type {
   UsageReadingAccount
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { AntigravityAccountUsageRecorder } from '../providers/antigravity/antigravity-account-usage'
-import type { InactiveAntigravityQueueHost } from './service-inactive-antigravity'
 import {
   type ActiveRateLimitProvider,
   type InactiveCodexAccountInfo,
@@ -18,11 +17,9 @@ import {
   type ClaudeAuthPreparationResolver,
   type OpenCodeGoRateLimitConfig,
   type MiniMaxRateLimitConfig,
-  type ClaudeOAuthUsageEnabledResolver,
   type ZcodePlanRateLimitConfig,
   type DeepSeekRateLimitConfig,
   type GeminiCliOAuthEnabledResolver,
-  type SwitchAccountCheckEntry,
   DEFAULT_POLL_MS
 } from './service-types'
 import { ProviderUsageGate } from './provider-usage-gate'
@@ -30,7 +27,6 @@ import { AntigravityTargetUsageCoordinator } from './antigravity-target-usage-re
 import type { NormalizedCodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { NormalizedClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
 import type { InactiveClaudeAccount } from '../providers/claude/claude-managed-account-usage'
-import type { ClaudeRejectedToken } from '../providers/claude/claude-usage-fetch-options'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
 import { readGrokAuthSession } from '../providers/grok/grok-auth'
 import { CredentialChangeWatcher } from './credential-change-fingerprint'
@@ -111,7 +107,6 @@ export abstract class RateLimitServiceState {
   protected zcodeOnlyFetchQueued = false
   protected deepseekOnlyFetchQueued = false
   protected isAntigravityFetching = false
-  protected isAntigravityCycleRunning = false
   protected antigravityFetchQueued: { force: boolean; allowDisabled?: boolean } | null = null
   protected antigravityFetchStartedAt = 0
   protected antigravityFetchIdleResolvers: (() => void)[] = []
@@ -125,10 +120,7 @@ export abstract class RateLimitServiceState {
     reading: ProviderRateLimits | null
   } | null = null
   protected claudeFetchGeneration = 0
-  protected claudeUsageAbortController = new AbortController()
   protected liveClaudeUsage: ProviderRateLimits | null = null
-  // Why: cached display receipts cannot establish when the selected account was last checked.
-  protected lastClaudeCheckCompletedAt: number | null = null
   // Capture account attribution once per cycle instead of rerunning auth preparation on every post.
   protected lastClaudeAuthSnapshot: {
     configDir: string | null
@@ -175,7 +167,6 @@ export abstract class RateLimitServiceState {
   protected deepSeekConfigResolver:
     | (() => DeepSeekRateLimitConfig | Promise<DeepSeekRateLimitConfig>)
     | null = null
-  protected claudeOAuthUsageEnabledResolver: ClaudeOAuthUsageEnabledResolver | null = null
   protected readonly providerUsageGate = new ProviderUsageGate()
   protected readonly antigravityTargetUsageReads = new AntigravityTargetUsageCoordinator()
   protected antigravityFetchTarget: LocalAccountRuntimeTarget = { runtime: 'host', wslDistro: null }
@@ -186,33 +177,8 @@ export abstract class RateLimitServiceState {
   protected networkProxySettingsResolver: (() => NetworkProxySettings) | null = null
   protected inactiveClaudeCache = new Map<string, ProviderRateLimits>()
   protected inactiveCodexCache = new Map<string, ProviderRateLimits>()
-  protected claudeResetInFlight = false
   protected inactiveClaudeFetching = new Set<string>()
-  protected inactiveClaudeActivePass: {
-    promise: Promise<void>
-    forced: boolean
-    generation: number
-    nativeChatPreview: boolean
-    isAborted: () => boolean
-  } | null = null
-  protected inactiveClaudeQueuedForce: {
-    nativeChatPreview: boolean
-    deferred: PromiseWithResolvers<void>
-  } | null = null
-  protected inactiveClaudeRejectedTokens = new Map<string, ClaudeRejectedToken>()
   protected inactiveCodexFetching = new Set<string>()
-  protected inactiveCodexFetchInFlight = false
-  protected lastInactiveClaudeFetchAt = 0
-  protected inactiveClaudeAccountsGeneration = 0
-  protected lastInactiveCodexFetchAt = 0
-  protected inactiveCodexAccountsGeneration = 0
-  protected inactiveAntigravityQueue: InactiveAntigravityQueueHost['state'] = {
-    inFlight: null,
-    forceQueued: false,
-    signInHolds: new Map(),
-    lastReadAt: new Map()
-  }
-  protected switchAccountChecks = new Map<string, SwitchAccountCheckEntry>()
   constructor() {}
 
   protected abstract getState(): Promise<RateLimitState>

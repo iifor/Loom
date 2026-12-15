@@ -1,4 +1,3 @@
-import type { NewTabAgentMenuModel } from '../../agent/launch-menu/new-tab-agent-menu-model'
 import { sourceControlModelLabel, sourceControlThinkingLabel } from './source-control-model-label'
 import type { CommitMessageAiSettings } from '../../../../../shared/source-control/ai/generation/commit-message-ai-types'
 import type { CommitMessageAgentCapability } from '../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
@@ -62,20 +61,4 @@ export function aiCommitPrPickerEntry(
 
 export function aiCommitPrPickerDraft(entry: AgentPickerEntry) {
   return { ...agentPickerDraft(entry), choices: entry.terminal }
-}
-
-export function commitMessagePickerModel(entries: AgentPickerEntry[]): NewTabAgentMenuModel {
-  const detectedIds = entries.map((entry) => entry.agent)
-  return {
-    state: 'settled',
-    rows: entries.flatMap((entry) => entry.rows),
-    detection: {
-      detectedIds,
-      isLoading: false,
-      detectionFailed: false,
-      isRefreshing: false,
-      needsServerUpdate: false,
-      refresh: async () => detectedIds
-    }
-  }
 }

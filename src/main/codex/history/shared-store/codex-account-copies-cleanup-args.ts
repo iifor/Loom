@@ -1,6 +1,6 @@
 import type { findFilesWithAcl } from '../../../filesystem/macos-file-acl'
 import type { findOpenFiles } from '../../../filesystem/open-file-check'
-import type { CodexHistoryMoveOutcome } from '../../../telemetry/codex-history-move-telemetry'
+import type { CodexHistoryMoveOutcome } from './codex-history-move-outcome'
 import type { CodexAccountCopiesWorker } from './codex-account-copies-worker'
 
 export type CleanUpCopiesArgs = {

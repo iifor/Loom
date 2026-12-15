@@ -22,8 +22,6 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../telemetry/client', () => ({ track: vi.fn() }))
-
 describe('profile exits freeze before draining GitHub cache saves', () => {
   beforeEach(() => {
     testState.dir = mkdtempSync(join(tmpdir(), 'loom-test-'))

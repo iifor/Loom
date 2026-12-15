@@ -20,7 +20,6 @@ import {
 import type { PluginLockfile } from '../../../shared/plugins/installation/plugin-install-lockfile'
 import type { PluginPolicySource } from '../activation/plugin-activation-policy'
 import type { PluginMarketplaceInstaller } from './plugin-marketplace-installer'
-import { marketplaceInstallOf } from './plugin-marketplace-install-origin'
 import type { PluginReleaseFirstSeenStore } from './plugin-release-first-seen-store'
 import type { PluginServiceOptions } from '../plugin-service-options'
 import { readPluginRolledBackFromVersion } from '../installation/plugin-rollback-candidate'
@@ -53,7 +52,6 @@ export class PluginAutoUpdater {
     installer: AutoUpdateInstaller
     firstSeen: Pick<PluginReleaseFirstSeenStore, 'firstSeen'>
     isEnabled: () => boolean
-    refreshCatalogs: () => Promise<unknown>
     refreshKillList: () => Promise<unknown>
     approve: (pluginKey: string, reviewedFingerprint: string) => Promise<void>
     onChanged: (state: PluginAutoUpdateState, updatedNow: PluginAutoUpdateState['updated']) => void
@@ -120,12 +118,6 @@ export class PluginAutoUpdater {
         installLock = null
         throw error
       }))
-    // Why: with no catalog installs nothing can update, so skip the catalog clones (#45214).
-    if (await hasMarketplaceInstall(readInstallLock)) {
-      await this.options
-        .refreshCatalogs()
-        .catch((error) => console.warn('[plugins] auto-update kept cached catalogs:', error))
-    }
     // Why once, lazily: the kill list can be hours old, so take a fresh copy only when about to install.
     let killListFresh: Promise<void> | null = null
     const refreshKillList = (): Promise<void> =>
@@ -241,15 +233,5 @@ export class PluginAutoUpdater {
     return outcome.needsReview
       ? { kind: 'needs-review', version: outcome.version }
       : { kind: 'updated', version: outcome.version }
-  }
-}
-
-async function hasMarketplaceInstall(readLock: () => Promise<PluginLockfile>): Promise<boolean> {
-  try {
-    const lock = await readLock()
-    return Object.values(lock.plugins).some((entry) => marketplaceInstallOf(entry) !== null)
-  } catch {
-    // Why fail open: an unreadable lock must not stop updates for plugins that need them.
-    return true
   }
 }

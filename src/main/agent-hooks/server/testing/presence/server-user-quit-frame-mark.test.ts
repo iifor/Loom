@@ -9,9 +9,6 @@ import { projectRuntimeMobileSessionTabs } from '../../../../runtime/session-lif
 import type { RuntimeMobileSessionTerminalTab } from '../../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import { buildBody, LEAF_1, PANE, postHookEvent } from '../server.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const probe = vi.hoisted(() =>
   vi.fn(async (): Promise<'live' | 'unverifiable' | 'exited'> => 'live')
 )

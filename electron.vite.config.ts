@@ -39,24 +39,11 @@ import { reactPluginOptions } from './config/build-plugins/react-compiler'
 import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
 
-// Official CI alone injects LOOM_BUILD_IDENTITY (stable|rc) and LOOM_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
-// Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
 const loomBuildIdentity = process.env.LOOM_BUILD_IDENTITY
 const LOOM_BUILD_IDENTITY_LITERAL =
   loomBuildIdentity === 'stable' || loomBuildIdentity === 'rc'
     ? JSON.stringify(loomBuildIdentity)
     : 'null'
-const loomPostHogWriteKey = process.env.LOOM_POSTHOG_WRITE_KEY
-const LOOM_POSTHOG_WRITE_KEY_LITERAL =
-  typeof loomPostHogWriteKey === 'string' && loomPostHogWriteKey.length > 0
-    ? JSON.stringify(loomPostHogWriteKey)
-    : 'null'
-const loomDiagnosticsTokenUrl = process.env.LOOM_DIAGNOSTICS_TOKEN_URL
-const LOOM_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof loomDiagnosticsTokenUrl === 'string' && loomDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(loomDiagnosticsTokenUrl)
-    : 'null'
-
 const DARK_BUILD_DEFINES = darkBuildDefinesWithFold()
 const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
 
@@ -230,8 +217,6 @@ export const electronViteConfig: UserConfig = {
     },
     define: {
       LOOM_BUILD_IDENTITY: LOOM_BUILD_IDENTITY_LITERAL,
-      LOOM_POSTHOG_WRITE_KEY: LOOM_POSTHOG_WRITE_KEY_LITERAL,
-      LOOM_DIAGNOSTICS_TOKEN_URL: LOOM_DIAGNOSTICS_TOKEN_URL_LITERAL,
       LOOM_BUILD_COMMIT: LOOM_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },

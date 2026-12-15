@@ -2,7 +2,7 @@
 import {
   webhookFiltersProblem,
   webhookRuleBytes
-} from '../../../cloud/packages/connector-contract/src/webhook-matcher'
+} from '../../shared/connector-contract/webhook-matcher'
 import {
   assertAutomationEventTriggers,
   automationWebhookTrigger

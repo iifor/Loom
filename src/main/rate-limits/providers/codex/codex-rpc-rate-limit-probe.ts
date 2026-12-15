@@ -20,7 +20,7 @@ const MAX_DIAGNOSTIC_OUTPUT_LENGTH = 100_000
 const JSON_RPC_INVALID_REQUEST = -32600
 const JSON_RPC_METHOD_NOT_FOUND = -32601
 
-/** Older Codex CLIs without `account/rateLimitResetCredit/consume` return -32601; callers fall back to HTTP. */
+/** Older Codex CLIs without `account/rateLimitResetCredit/consume` return -32601. */
 export class CodexRpcMethodUnsupportedError extends Error {}
 
 type RpcResponse = { id: number; result?: unknown; error?: { code: number; message: string } }

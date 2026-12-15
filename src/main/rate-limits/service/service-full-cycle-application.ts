@@ -63,9 +63,6 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       return
     }
     const {
-      claudeTarget,
-      claudeGeneration,
-      claudeProvenance,
       codexTarget,
       previousState,
       codexFetchGated,
@@ -74,14 +71,13 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       codexProvenance,
       codexGeneration,
       providerSignals,
-      results: [claudeResult, codexResult, opencodeGoResult, kimiResult, miniMaxResult]
+      results: [codexResult, opencodeGoResult, kimiResult, miniMaxResult]
     } = prepared
     if (signal.aborted) {
       deepseekTask.restoreIfAborted()
       return
     }
 
-    const claude = settleSiblingProviderResult('claude', claudeResult)
     const codex = settleSiblingProviderResult('codex', codexResult)
     const opencodeGoSettled = settleSiblingProviderResult('opencode-go', opencodeGoResult)
     const opencodeGo: ProviderRateLimits =
@@ -102,17 +98,6 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       deepseekTask.restoreIfAborted()
       return
     }
-    const latestClaudeAuthPreparation =
-      !prepared.claudeFetchGated &&
-      isCurrent('claude') &&
-      claudeGeneration === this.claudeFetchGeneration
-        ? await this.claudeAuthPreparationResolver?.(claudeTarget)
-        : undefined
-    if (signal.aborted) {
-      deepseekTask.restoreIfAborted()
-      return
-    }
-    const latestClaudeProvenance = latestClaudeAuthPreparation?.provenance ?? 'system'
     // Skips have no provenance and must not reattribute in-flight usage to System Default (#STA-4422).
     const shouldApplyCodex =
       latestCodexHome !== null &&
@@ -122,13 +107,6 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       codexProvenance === this.getCodexProvenance(codexTarget, latestCodexHome.homePath)
     const codexBecameUnavailable =
       latestCodexHome?.skip && isCurrent('codex') && codexGeneration === this.codexFetchGeneration
-    // Gated Claude made no attempt; passthrough must not advance failure or stale-policy clocks.
-    const shouldApplyClaude =
-      !prepared.claudeFetchGated &&
-      isCurrent('claude') &&
-      claudeGeneration === this.claudeFetchGeneration &&
-      claudeProvenance === latestClaudeProvenance &&
-      this.isSameClaudeTarget(claudeTarget, this.claudeFetchTarget)
     const shouldApplyOpencode =
       !prepared.opencodeSkipped &&
       isCurrent('opencode-go') &&
@@ -139,15 +117,6 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       isCurrent('minimax') &&
       prepared.miniMaxGeneration === this.minimaxFetchGeneration
 
-    if (shouldApplyClaude) {
-      this.trackWatchedProviderSettlement('claude', claude)
-      this.rememberUsageReadingAccount(
-        'claude',
-        claudeTarget,
-        prepared.claudeAuthPreparation?.configDir,
-        claudeProvenance
-      )
-    }
     if (shouldApplyCodex) {
       this.trackWatchedProviderSettlement('codex', codex)
       this.rememberUsageReadingAccount(
@@ -170,9 +139,7 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
     // Both generation and provenance must match before an in-flight Codex result can publish.
     this.updateState({
       ...this.state,
-      claude: shouldApplyClaude
-        ? this.resolveClaudeFetchApply(claude, previousState.claude)
-        : this.state.claude,
+      claude: this.state.claude,
       codex: shouldApplyCodex
         ? this.applyStalePolicy(codex, previousState.codex)
         : codexBecameUnavailable

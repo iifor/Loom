@@ -6,9 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../agent-hook-server'
 import { buildBody, postHookEvent } from './server.test-fixtures'
 
-vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const WORKING = buildBody({ hook_event_name: 'UserPromptSubmit', prompt: 'rename this branch' })
 
 describe('a hook server started with its ingress held', () => {

@@ -9,9 +9,7 @@ import { DEFAULT_STATUS_BAR_ITEMS } from '../../../shared/status-bar/status-bar-
 import type { StatusBarItem } from '../../../shared/ui-chrome/ui-chrome-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { resolveProviderUsagePolicy } from '../../providers/accounts/provider-usage-policy'
-import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-usage-fetch'
 import { fetchAntigravityRateLimits } from '../providers/antigravity/antigravity-usage-fetcher'
-import { fetchInactiveClaudeAccountUsage } from '../providers/claude/claude-managed-account-usage'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchCopilotRateLimits } from '../providers/copilot/copilot-fetcher'
 import { fetchCursorRateLimits } from '../providers/cursor/cursor-fetcher'
@@ -36,14 +34,8 @@ const { okReading } = vi.hoisted(() => ({
   })
 }))
 
-vi.mock('../providers/claude/claude-active-usage-fetch', () => ({
-  fetchActiveClaudeRateLimits: vi.fn()
-}))
 vi.mock('../providers/antigravity/antigravity-usage-fetcher', () => ({
   fetchAntigravityRateLimits: vi.fn()
-}))
-vi.mock('../providers/claude/claude-managed-account-usage', () => ({
-  fetchInactiveClaudeAccountUsage: vi.fn()
 }))
 vi.mock('../providers/codex/codex-fetcher', () => ({
   fetchCodexRateLimits: vi.fn()
@@ -136,15 +128,9 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(START_MS)
-    vi.mocked(fetchActiveClaudeRateLimits)
-      .mockReset()
-      .mockImplementation(async () => okReading('claude', 11))
     vi.mocked(fetchAntigravityRateLimits)
       .mockReset()
       .mockImplementation(async () => okReading('antigravity', 15))
-    vi.mocked(fetchInactiveClaudeAccountUsage)
-      .mockReset()
-      .mockImplementation(async () => okReading('claude', 12))
     vi.mocked(fetchCodexRateLimits)
       .mockReset()
       .mockImplementation(async () => okReading('codex', 22))
@@ -255,7 +241,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       expect(zcodeConfig).not.toHaveBeenCalled()
       expect(readGrokAuthSession).not.toHaveBeenCalled()
       expect(readCursorAuthSession).not.toHaveBeenCalled()
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
       expect(fetchCodexRateLimits).not.toHaveBeenCalled()
       expect(fetchOpenCodeGoUsage).not.toHaveBeenCalled()
       expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
@@ -267,7 +252,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
 
       // Explicit refresh with no saved credentials still sends zero network requests for all 8.
       await service.refresh()
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
       expect(fetchCodexRateLimits).not.toHaveBeenCalled()
       expect(fetchOpenCodeGoUsage).not.toHaveBeenCalled()
       expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
@@ -280,7 +264,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       // Secondary preview/target paths skip disabled Claude/Codex without probing credentials.
       await service.fetchInactiveClaudeAccountsOnOpen()
       await service.fetchInactiveCodexAccountsOnOpen()
-      expect(fetchInactiveClaudeAccountUsage).not.toHaveBeenCalled()
       expect(
         await service.readUsageForRuntimeTarget(
           { runtime: 'host', wslDistro: null },
@@ -295,10 +278,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
         codex: { accountId: null, reading: null }
       })
 
-      // Active native-chat quota recovery keeps working even when the TUI agent is disabled.
-      expect(service.requestUsageReading('claude')).toBe(true)
-      await vi.advanceTimersByTimeAsync(0)
-      expect(fetchActiveClaudeRateLimits).toHaveBeenCalledTimes(1)
+      expect(service.requestUsageReading('claude')).toBe(false)
 
       // Window focus while Kimi is fresh must not re-run a cycle for disabled providers.
       vi.mocked(fetchKimiRateLimits).mockClear()
@@ -393,7 +373,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       expect(unwatched.claude?.status).toBe('unavailable')
       expect(unwatched.codex?.status).toBe('unavailable')
       expect(unwatched.minimax?.status).toBe('unavailable')
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
       expect(fetchCodexRateLimits).not.toHaveBeenCalled()
       expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
 
@@ -401,7 +380,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       const releaseViewer = service.addUsageViewer()
       try {
         const watched = await service.refreshIfStale()
-        expect(watched.claude?.session?.usedPercent).toBe(11)
+        expect(watched.claude?.session).toBeNull()
         expect(watched.codex?.session?.usedPercent).toBe(22)
         expect(watched.minimax?.session?.usedPercent).toBe(55)
       } finally {
@@ -409,17 +388,15 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       }
 
       // Quick paired reconnect within MIN_REFETCH_MS restores fresh readings with zero fetches.
-      vi.mocked(fetchActiveClaudeRateLimits).mockClear()
       vi.mocked(fetchCodexRateLimits).mockClear()
       vi.mocked(fetchMiniMaxRateLimits).mockClear()
       vi.mocked(fetchKimiRateLimits).mockClear()
       const releaseReconnect = service.addUsageViewer()
       try {
         const reconnected = await service.refreshIfStale()
-        expect(reconnected.claude?.session?.usedPercent).toBe(11)
+        expect(reconnected.claude?.session).toBeNull()
         expect(reconnected.codex?.session?.usedPercent).toBe(22)
         expect(reconnected.minimax?.session?.usedPercent).toBe(55)
-        expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
         expect(fetchCodexRateLimits).not.toHaveBeenCalled()
         expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
         expect(fetchKimiRateLimits).not.toHaveBeenCalled()
@@ -432,7 +409,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       expect(afterDisconnect.claude?.status).toBe('unavailable')
       expect(afterDisconnect.codex?.status).toBe('unavailable')
       expect(afterDisconnect.minimax?.status).toBe('unavailable')
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
       expect(fetchCodexRateLimits).not.toHaveBeenCalled()
       expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
     } finally {
@@ -477,7 +453,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     }
   })
 
-  it('aborts inactive Codex probes on disable and skips fetchers disabled during preparation', async () => {
+  it('skips fetchers disabled during preparation', async () => {
     const service = new RateLimitService()
     const policyState: PolicyHarnessState = {
       disabledTuiAgents: [],
@@ -501,25 +477,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       authGate.resolve({ envPatch: {}, provenance: 'system', configDir: '/claude' })
       const refreshed = await pendingRefresh
       expect(refreshed.claude?.status).toBe('unavailable')
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
-
-      // Disabling Codex mid-flight during inactive account preview aborts its signal.
-      const inactiveStarted = Promise.withResolvers<AbortSignal | undefined>()
-      const inactiveHold = Promise.withResolvers<ProviderRateLimits>()
-      vi.mocked(fetchCodexRateLimits).mockImplementationOnce((options) => {
-        inactiveStarted.resolve(options?.signal)
-        return inactiveHold.promise
-      })
-      service.setInactiveCodexAccountsResolver(() => [
-        { id: 'codex-2', resolveHome: () => ({ kind: 'ready', managedHomePath: '/codex-2' }) }
-      ])
-      const pendingInactive = service.fetchInactiveCodexAccountsOnOpen()
-      const inactiveSignal = await inactiveStarted.promise
-      policyState.disabledTuiAgents = ['claude', 'claude-agent-teams', 'codex']
-      service.reconcileProviderUsage()
-      expect(inactiveSignal?.aborted).toBe(true)
-      inactiveHold.resolve(okReading('codex', 40))
-      await pendingInactive
     } finally {
       service.stop()
     }
@@ -555,14 +512,13 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
 
       const settled = await service.getState()
       expect(settled.cursor?.session?.usedPercent).toBe(77)
-      expect(settled.claude?.session?.usedPercent).toBe(11)
-      expect(fetchActiveClaudeRateLimits).toHaveBeenCalledTimes(1)
+      expect(settled.claude?.session).toBeNull()
     } finally {
       service.stop()
     }
   })
 
-  it('keeps configured-only negative skips across paired reconnects and preserves Retry-After and Codex switch attribution', async () => {
+  it('keeps configured-only negative skips across paired reconnects and preserves Codex switch attribution', async () => {
     const service = new RateLimitService()
     const policyState: PolicyHarnessState = {
       disabledTuiAgents: ['opencode', 'opencode2', 'zcode'],
@@ -577,18 +533,12 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     wirePolicy(service, policyState)
 
     try {
-      // Populate a Claude reading with an active Retry-After and a Codex reading on account A.
-      vi.mocked(fetchActiveClaudeRateLimits).mockResolvedValueOnce({
-        ...okReading('claude', 100),
-        usageMetadata: { retryAtMs: START_MS + 600_000 }
-      })
       const firstViewer = service.addUsageViewer()
       await service.refreshIfStale()
       expect(service.usageReadingAccount('codex')?.home).toBe('/codex-a')
       firstViewer()
 
       // 10 paired reconnects within MIN_REFETCH_MS with absent OpenCode/ZCode credentials must refetch nothing.
-      vi.mocked(fetchActiveClaudeRateLimits).mockClear()
       vi.mocked(fetchCodexRateLimits).mockClear()
       vi.mocked(fetchKimiRateLimits).mockClear()
       for (let i = 0; i < 10; i++) {
@@ -596,11 +546,9 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
         await service.refreshIfStale()
         release()
       }
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
       expect(fetchCodexRateLimits).not.toHaveBeenCalled()
       expect(fetchKimiRateLimits).not.toHaveBeenCalled()
 
-      // Disabling Claude preserves its suspended Retry-After deadline and readable snapshot for native-chat recovery.
       policyState.disabledTuiAgents = [
         'claude',
         'claude-agent-teams',
@@ -611,8 +559,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       ]
       service.reconcileProviderUsage()
       expect(service.requestUsageReading('claude')).toBe(false)
-      expect(service.usageReading('claude')?.session?.usedPercent).toBe(100)
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
 
       // Switching Codex accounts while disabled clears the outgoing reading source so recovery can bootstrap B.
       await service.refreshForCodexAccountChange('a', { runtime: 'host', wslDistro: null })
@@ -686,7 +632,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
         configDir: string
       }>()
       service.setClaudeAuthPreparationResolver(() => prepGate.promise)
-      vi.mocked(fetchActiveClaudeRateLimits).mockClear()
       const targetRead = service.readUsageForRuntimeTarget(
         { runtime: 'host', wslDistro: null },
         ['claude'],
@@ -697,7 +642,6 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       service.reconcileProviderUsage()
       prepGate.resolve({ envPatch: {}, provenance: 'system', configDir: '/claude' })
       expect(await targetRead).toEqual({ claude: { accountId: null, reading: null } })
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
     } finally {
       service.stop()
     }
@@ -765,25 +709,31 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     }
   })
 
-  it('keeps Claude usage enabled while claude-agent-teams is enabled and disables it only when both are disabled', async () => {
+  it('keeps live Claude limits on refresh and drops them when the selected account changes', async () => {
     const service = new RateLimitService()
-    const policyState: PolicyHarnessState = {
-      disabledTuiAgents: ['claude'],
-      statusBarVisible: false
-    }
-    wirePolicy(service, policyState)
-
+    service.setProviderUsagePolicyResolver(() => 'enabled')
+    let home = '/claude-a'
+    service.setClaudeAuthPreparationResolver(async () => ({
+      configDir: home,
+      envPatch: { CLAUDE_CONFIG_DIR: home },
+      provenance: home
+    }))
     try {
-      const enabledByTeams = await service.refreshIfStale()
-      expect(enabledByTeams.claude?.session?.usedPercent).toBe(11)
-      expect(fetchActiveClaudeRateLimits).toHaveBeenCalledTimes(1)
-
-      vi.mocked(fetchActiveClaudeRateLimits).mockClear()
-      policyState.disabledTuiAgents = ['claude', 'claude-agent-teams']
-      service.reconcileProviderUsage()
-      const bothDisabled = await service.refresh()
-      expect(bothDisabled.claude?.status).toBe('unavailable')
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
+      await service.refreshForClaudeAccountChange()
+      const post = {
+        configDir: home,
+        fiveHour: { used_percentage: 37, resets_at: Date.now() / 1000 + 3600 },
+        sevenDay: null
+      }
+      service.ingestLiveClaudeRateLimits(post)
+      expect((await service.refreshClaudeForTarget()).claude?.session?.usedPercent).toBe(37)
+      home = '/claude-b'
+      await service.refreshForClaudeAccountChange()
+      service.ingestLiveClaudeRateLimits(post)
+      expect((await service.getState()).claude).toMatchObject({
+        status: 'unavailable',
+        session: null
+      })
     } finally {
       service.stop()
     }

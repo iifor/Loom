@@ -57,7 +57,6 @@ export const WSL_DRIVE_UNC_STATE_DISPOSITIONS = {
   loomdMigrationEvictedReceipts: 'keep',
   loomdMigrationStagedCatalogs: 'keep',
   onboarding: 'keep',
-  featureInteractionTelemetryBuckets: 'keep',
   codexResetCreditAttemptLedger: 'keep',
   chatUiLaunchTipAudience: 'keep',
   // A bot's home is a Loom-owned folder, never a converted project.

@@ -68,7 +68,6 @@ function killLoginProcessTree(
 export class CodexAccountService {
   // Serialize settings read-modify-write operations to prevent overlapping account changes losing updates.
   private readonly mutations: HostAccountMutationQueue
-  readonly accountMutationIdle = () => this.mutations.idle()
 
   private serializeMutation<T>(operation: () => Promise<T>): Promise<T> {
     return this.mutations.person(operation)
@@ -92,7 +91,7 @@ export class CodexAccountService {
     private readonly runtimeHome: CodexRuntimeHomeService,
     lifecycle: CodexAccountServiceLifecycle = {}
   ) {
-    this.mutations = new HostAccountMutationQueue('codex', store)
+    this.mutations = new HostAccountMutationQueue()
     this.managedHomePaths = new CodexManagedHomePath()
     this.managedHomes = new CodexManagedHomeLifecycle(this.managedHomePaths)
     this.identity = new CodexAccountIdentity((path, accountId) =>
@@ -265,12 +264,6 @@ export class CodexAccountService {
   ): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
     return this.serializeMutation(() => this.selection.select(accountId, target))
-  }
-
-  selectHostAccountIfIdle(accountId: string, beforeCommit: (stillIdle: () => boolean) => void) {
-    return this.mutations.automaticSwitchIfIdle((stillIdle) =>
-      this.selection.select(accountId, { runtime: 'host' }, () => beforeCommit(stillIdle))
-    )
   }
 
   markAccountSignedOut(accountId: string, signedOutAt: number): Promise<void> {

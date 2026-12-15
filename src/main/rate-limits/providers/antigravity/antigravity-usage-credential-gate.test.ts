@@ -2,12 +2,6 @@ import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import * as nativeLinuxCredentials from '../../../antigravity/native-linux-credentials'
-import {
-  agyCredentialPresence,
-  type AgyCredentialPresence
-} from '../../../antigravity/agy-credential-presence'
-import { getProviderUsageErrorMessage } from '../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { fetchAntigravityRateLimits } from './antigravity-usage-fetcher'
 
 vi.mock('../../../antigravity/native-file-credentials', () => ({
@@ -17,61 +11,6 @@ vi.mock('../../../antigravity/native-file-credentials', () => ({
 afterEach(() => {
   vi.clearAllMocks()
   vi.restoreAllMocks()
-})
-
-it('skips spawning agy on Linux with missing secret-tool guidance (not locked-keyring copy) while preserving default chat presence', async () => {
-  vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-  vi.spyOn(nativeLinuxCredentials, 'readAntigravityLinuxCredential').mockImplementation(
-    async () => {
-      throw new nativeLinuxCredentials.AntigravityKeyringToolMissingError(
-        'secret-tool',
-        'secret-tool is not installed'
-      )
-    }
-  )
-  const home = await mkdtemp(path.join(tmpdir(), 'agy-linux-no-secret-tool-'))
-  try {
-    const defaultPresence: AgyCredentialPresence = await agyCredentialPresence(home)
-    expect(defaultPresence).toBe('present')
-
-    const confirmedPresence: AgyCredentialPresence = await agyCredentialPresence(home, {
-      requireConfirmedCredentials: true
-    })
-    expect(confirmedPresence).toBe('keyring-tool-missing')
-
-    const spawned: string[][] = []
-    const limits = await fetchAntigravityRateLimits({
-      platform: 'linux',
-      now: () => 1_700_000_000_000,
-      resolveEnvironment: async () => ({
-        PATH: '/usr/bin',
-        HOME: home,
-        DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus'
-      }),
-      resolveCommand: async () => '/usr/local/bin/agy',
-      runCommand: async (spec) => {
-        spawned.push([...(spec.args ?? [])])
-        return { code: 0, signal: null, stdout: '', stderr: '', timedOut: false }
-      }
-    })
-
-    expect(spawned).toEqual([])
-    expect(limits.status).toBe('unavailable')
-    expect(limits.usageMetadata?.failureKind).toBe('keychain-unavailable')
-    expect(limits.error).toContain('secret-tool')
-    expect(limits.error).toContain('libsecret-tools')
-    expect(limits.error).not.toMatch(/locked|unlock/i)
-    // User-facing formatter must preserve the missing-tool guidance rather than collapsing it to generic auth copy.
-    expect(getProviderUsageErrorMessage(limits, (_key, fallback) => fallback)).toBe(limits.error)
-
-    // When a token file exists alongside missing secret-tool, confirmed presence succeeds.
-    const tokenDir = path.join(home, '.gemini', 'antigravity-cli')
-    await mkdir(tokenDir, { recursive: true })
-    await writeFile(path.join(tokenDir, 'antigravity-oauth-token'), '{}')
-    expect(await agyCredentialPresence(home, { requireConfirmedCredentials: true })).toBe('present')
-  } finally {
-    await rm(home, { recursive: true, force: true })
-  }
 })
 
 it.skipIf(process.platform === 'win32')(
@@ -109,10 +48,11 @@ it.skipIf(process.platform === 'win32')(
         }
       })
 
-      await vi.waitFor(async () => {
-        await expect(stat(markerFile)).resolves.toBeDefined()
-      })
-      controller.abort()
+      try {
+        await vi.waitFor(() => stat(markerFile), { timeout: 5000 })
+      } finally {
+        controller.abort()
+      }
 
       const limits = await pending
       expect(limits.status).toBe('unavailable')

@@ -9,9 +9,6 @@ vi.mock('./browser-extension-support', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isBrowserExtensionSupportEnabled: () => mocks.supportEnabled
 }))
-vi.mock('../../telemetry/browser-extensions-banner', () => ({
-  recordBrowserExtensionInstalled: vi.fn()
-}))
 vi.mock('./profile-sessions/browser-extension-idle-profiles', () => ({
   startBrowserExtensionsForSettings: vi.fn()
 }))

@@ -1,10 +1,7 @@
 // The machine's webhook routes in Loom Cloud, as calls; the paths and answers are the shared mirror's.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import {
-  WEBHOOK_OPERATIONS,
-  WEBHOOK_ROUTES
-} from '../../../cloud/packages/connector-contract/src/webhook-routes'
+import { WEBHOOK_OPERATIONS, WEBHOOK_ROUTES } from '../../shared/connector-contract/webhook-routes'
 import { WebhookCallStartAnswer } from '../../shared/connector-webhook-contract'
 import {
   WebhookCalls,

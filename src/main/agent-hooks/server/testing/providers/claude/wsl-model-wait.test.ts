@@ -6,9 +6,6 @@ import { AgentHookServer } from '../../../agent-hook-server'
 import { TERMINAL_MODEL_WAIT_MS, type TerminalModelWait } from '../../../server-model-wait'
 import { buildBody } from '../../server.test-fixtures'
 
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
   vi.setSystemTime(new Date('2026-11-30T12:00:00Z'))

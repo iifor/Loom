@@ -1,6 +1,6 @@
 # Dependency security checks
 
-`pnpm check:dependencies` audits the desktop, mobile, cloud, docs, and isolated
+`pnpm check:dependencies` audits the desktop, mobile, docs, and isolated
 audit-tool lockfiles, including development and optional dependencies. It does not
 install those workspaces or execute their pnpm hooks. High/critical advisories and
 scanner failures fail the check; lower severities remain visible in JSON reports

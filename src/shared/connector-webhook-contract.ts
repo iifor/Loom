@@ -1,6 +1,3 @@
-// Mirror of cloud/packages/connector-contract/src/webhook-{names,matcher,messages}.ts for the machine
-// side; both test suites check the shared JSON contract corpus.
-// Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { WEBHOOK_CALL_ID_PATTERN, WEBHOOK_HOOK_ID_PATTERN } from './connector-webhook-id-pattern'

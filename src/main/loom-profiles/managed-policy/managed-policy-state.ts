@@ -35,7 +35,7 @@ export function isDeviceManaged(): boolean {
 
 /**
  * True only when the policy forces sign-in: an active requireSignIn policy, or any
- * malformed policy (fail closed). A telemetry-only policy keeps local profiles usable.
+ * malformed policy (fail closed). A policy without sign-in keeps local profiles usable.
  */
 export function isSignInRequiredByManagedPolicy(): boolean {
   return (

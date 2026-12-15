@@ -19,4 +19,3 @@ src/renderer/src/hooks/ipc-events/direct-ssh/ssh-managed-server-state-effects.ts
 src/renderer/src/store/terminals/retirement/legacy-relay-bridged-tab-close.ts
 src/shared/remote-runtime/relay/legacy-relay-bridge-contract.ts
 src/shared/remote-runtime/ssh/ssh-types.ts
-src/shared/telemetry/schemas/telemetry-ssh-host-server-event-schemas.ts

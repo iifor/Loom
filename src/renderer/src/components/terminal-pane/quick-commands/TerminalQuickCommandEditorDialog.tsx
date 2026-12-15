@@ -31,6 +31,7 @@ export function TerminalQuickCommandEditorDialog({
 
   return (
     <TerminalQuickCommandDialog
+      local={hostId === 'local'}
       open
       mode="add"
       command={command}

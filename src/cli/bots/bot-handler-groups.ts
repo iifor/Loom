@@ -145,23 +145,5 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
       'calendar suggest-time'
     ],
     load: async () => (await import('../google/google-write.js')).GOOGLE_WRITE_HANDLERS
-  },
-  {
-    name: 'slack',
-    keys: [
-      'slack find',
-      'slack check',
-      'slack read',
-      'slack post',
-      'slack react',
-      'slack edit',
-      'slack delete',
-      'slack pin',
-      'slack canvas',
-      'slack list',
-      'slack scheduled',
-      'slack attach'
-    ],
-    load: async () => (await import('../slack/slack.js')).SLACK_HANDLERS
   }
 ]

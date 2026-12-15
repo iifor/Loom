@@ -1,19 +1,19 @@
 import { useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { useAppStore } from '@/store/index'
 import {
   ONBOARDING_FINAL_STEP,
   ONBOARDING_FLOW_VERSION
 } from '../../../../shared/onboarding/onboarding-defaults'
-import type { EventProps } from '../../../../shared/telemetry/telemetry-event-classification'
+
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { applyAllAgentsPermission } from '../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import type { AgentChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import type { AgentSurface, StepId, StepNumber } from './use-onboarding-flow-types'
+import type { AgentSurface, StepId } from './use-onboarding-flow-types'
 import { agentSurfaceSettingsUpdate } from './onboarding-flow-state'
 
 export async function persistStep(
@@ -65,47 +65,14 @@ export function buildCompletedOnboardingNotificationSettings(
 
 type CloseWithDeps = {
   onOnboardingChange: (state: OnboardingState) => void
-  startTimeRef: { current: number }
   setError: (msg: string | null) => void
 }
 
-export type DismissedExtras = {
-  advancedVia: NonNullable<EventProps<'onboarding_dismissed'>['advanced_via']>
-  durationMs: number
-}
-
-export function buildOnboardingDismissedPayload(
-  lastStepReached: StepNumber,
-  dismissedExtras?: DismissedExtras
-): EventProps<'onboarding_dismissed'> {
-  return {
-    last_step: lastStepReached,
-    ...(dismissedExtras
-      ? {
-          duration_ms: dismissedExtras.durationMs,
-          advanced_via: dismissedExtras.advancedVia
-        }
-      : {})
-  }
-}
-
-export function trackOnboardingDismissed(
-  lastStepReached: StepNumber,
-  dismissedExtras?: DismissedExtras
-): void {
-  track('onboarding_dismissed', buildOnboardingDismissedPayload(lastStepReached, dismissedExtras))
-}
-
-export function useCloseWith({ onOnboardingChange, startTimeRef, setError }: CloseWithDeps) {
-  // First close wins across completion/dismissal during persistence, preventing duplicate writes and telemetry.
+export function useCloseWith({ onOnboardingChange, setError }: CloseWithDeps) {
+  // First close wins across completion/dismissal during persistence, preventing duplicate writes.
   const closedRef = useRef(false)
   return useCallback(
-    async (
-      outcome: 'completed' | 'dismissed',
-      lastStepReached: StepNumber,
-      completedPath?: 'add_project_modal' | 'workspace',
-      dismissedExtras?: DismissedExtras
-    ): Promise<boolean> => {
+    async (outcome: 'completed' | 'dismissed'): Promise<boolean> => {
       if (closedRef.current) {
         return false
       }
@@ -127,25 +94,9 @@ export function useCloseWith({ onOnboardingChange, startTimeRef, setError }: Clo
         return false
       }
       onOnboardingChange(nextState)
-      if (outcome === 'completed' && completedPath) {
-        const total = Math.max(0, Date.now() - startTimeRef.current)
-        // Project selection happens later; repo_added owns is_git_repo telemetry.
-        track('onboarding_completed', {
-          path: completedPath,
-          total_duration_ms: total
-        })
-      }
-      if (outcome === 'completed') {
-        // Wait until the next commit can unmount onboarding before notifying star nag.
-        window.setTimeout(() => {
-          void window.api.starNag.onboardingCompleted()
-        }, 0)
-      } else if (outcome === 'dismissed') {
-        trackOnboardingDismissed(lastStepReached, dismissedExtras)
-      }
       return true
     },
-    [onOnboardingChange, startTimeRef, setError]
+    [onOnboardingChange, setError]
   )
 }
 
@@ -217,18 +168,13 @@ export function usePersistCurrentStep({
           )
         })
         const choseAgent = defaultTuiAgent !== 'blank'
-        const wasAlreadyChosen = onboardingChecklist.choseAgent
+
         onOnboardingChange(
           await persistStep(currentStepId === 'agent' ? 1 : ONBOARDING_FINAL_STEP, {
             checklist: { ...onboardingChecklist, choseAgent }
           })
         )
-        if (choseAgent && !wasAlreadyChosen) {
-          track('activation_checklist_item_completed', {
-            item: 'choseAgent',
-            time_since_completed_ms: 0
-          })
-        }
+
         if (currentStepId === 'notifications') {
           useAppStore.getState().recordFeatureInteraction('notifications')
         }
@@ -240,7 +186,7 @@ export function usePersistCurrentStep({
         return { ok: true }
       }
       if (currentStepId === 'windows_terminal') {
-        // Selections already persist; Continue only records page completion for resume/telemetry.
+        // Selections already persist; Continue only records page completion for resume.
         onOnboardingChange(await persistStep(4))
         return { ok: true }
       }

@@ -1,5 +1,5 @@
 // A poll client's wake channel: the hello answer's offer, and how long each poll holds.
-import type { ConnectorWakeOffer } from '../../../cloud/packages/connector-contract/src/wake-messages'
+import type { ConnectorWakeOffer } from '../../shared/connector-contract/wake-messages'
 import type { ConnectorPollClientOptions } from './connector-machine'
 import { ConnectorWakeChannel } from './connector-wake-channel'
 

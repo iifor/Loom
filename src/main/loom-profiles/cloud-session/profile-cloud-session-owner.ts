@@ -1,4 +1,3 @@
-import { isLoomCloudSignInRetired } from '../cloud-auth/profile-cloud-auth-config'
 import type {
   LoomCloudCapabilities,
   LoomCloudOrgSummary,
@@ -12,7 +11,6 @@ import {
   clearLoomCloudSession,
   flushUnsavedLoomCloudSessions,
   loomCloudSessionKey,
-  readLoomCloudSession,
   saveLoomCloudSession,
   type LoomCloudSession,
   type LoomCloudSessionReadResult
@@ -75,13 +73,10 @@ function relink(
 }
 
 export function readCloudSession(
-  profileId: string,
-  userDataPath: string
+  _profileId: string,
+  _userDataPath: string
 ): LoomCloudSessionReadResult {
-  if (isLoomCloudSignInRetired() || ownerOf(profileId, userDataPath).signedOut) {
-    return { status: 'missing', persistence: 'none' }
-  }
-  return readLoomCloudSession(profileId, userDataPath)
+  return { status: 'missing', persistence: 'none' }
 }
 
 /** Take before requests whose replies mutate the session. */

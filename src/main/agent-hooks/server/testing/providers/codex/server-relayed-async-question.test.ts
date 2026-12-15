@@ -1,16 +1,13 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { createHookListenerState } from '../../../../../../shared/agent-hook-listener/listener-state'
 import { normalizeHookPayload } from '../../../../../../shared/agent-hook-listener/normalization/normalize-hook-payload'
 import { agentWorksBehindQuestion } from '../../../../../../shared/agent-status/lifecycle/agent-works-behind-question'
 import { buildRelayHookEnvelope } from '../../../../../../wsl-guest/agent-hooks/publication/agent-hook-envelope-build'
 import { AgentHookServer } from '../../../agent-hook-server'
 import { buildBody, PANE } from '../../server.test-fixtures'
-
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 
 // The WSL guest normalizes each hook, then main ingests the relayed row.
 function relayedPane(root: Record<string, unknown> = {}) {

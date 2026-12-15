@@ -26,14 +26,12 @@ import { BOT_NAME_MAX_LENGTH, type Bot } from '../../../../shared/bot-types'
 import { botCreateErrorMessage } from './bot-presentation'
 import { BotRunsOnPicker } from './BotRunsOnPicker'
 import { NewBotDialogFooter, NewBotTopBand } from './NewBotDialogFooter'
-import { BotImportNudge } from './BotImportNudge'
 import { openCreatedBot } from './bot-create-open'
 import { NewBotPictureButton } from './NewBotPictureButton'
 import { useNewBotHostLooks, useNewBotPicture } from './use-new-bot-picture'
 import { followedByPicture, useNewBotDialogPicture } from './use-new-bot-generate-face'
 import { useNewBotAgentMenu } from './use-bot-agent-choices'
 import { useBotOfferHostChoice } from './use-bot-offer-host-choice'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { useBotAgentSetup } from './use-bot-agent-setup'
 import { botAgentChoices } from '../../../../shared/bots/bot-agent-choices'
 import { proposalCreateParams } from '../../../../shared/bots/bot-proposal'
@@ -86,7 +84,6 @@ export function NewBotDialog({
   proposal,
   origin,
   returnFocusTo,
-  onImport,
   hosts,
   offerHostId,
   fromShare,
@@ -313,9 +310,6 @@ export function NewBotDialog({
           onKeyDown={handleScreenFormSubmitKey}
         >
           <div className="-mx-5 -mt-1 min-h-0 space-y-4 overflow-x-hidden overflow-y-auto px-5 pt-1 scrollbar-sleek">
-            {onImport && hostId === LOCAL_EXECUTION_HOST_ID ? (
-              <BotImportNudge open={open} onImport={() => leaveDialog(onImport)} />
-            ) : null}
             <div className="space-y-3 pt-1">
               <NewBotPictureButton {...pictureButton} onLeaveForSettings={leaveDialog}>
                 <ImeInput

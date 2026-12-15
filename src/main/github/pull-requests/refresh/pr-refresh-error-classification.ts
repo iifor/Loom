@@ -1,6 +1,7 @@
 import type { PRRefreshErrorType } from '../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
 import { classifyGitHubUnavailable } from '../../../../shared/github/api/api-availability'
 import { extractExecError } from '../../../git/command-runner/process-capture/exec-error'
+import { isGhCliDisabledError } from '../../../../shared/source-control/github-cli-settings'
 
 /** Classify runner failures before UI rendering; rate-limit 403s precede permissions, and repo 404s precede network heuristics. */
 export function classifyPRRefreshError(err: unknown): PRRefreshErrorType {
@@ -71,6 +72,7 @@ export function classifyPRRefreshError(err: unknown): PRRefreshErrorType {
   }
   // Prefer structured launch codes so paths containing gh cannot imply a missing executable.
   if (
+    isGhCliDisabledError(err) ||
     code === 'enoent' ||
     lower.includes('spawn gh enoent') ||
     lower.includes('gh: command not found') ||

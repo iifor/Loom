@@ -38,7 +38,6 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     if (!claudeDisabledAtStart && !isBlocked('claude')) {
       this.rememberClaudeAuthSnapshot(claudeAuthPreparation, claudeGeneration, claudeTarget)
     }
-    const claudeProvenance = claudeAuthPreparation?.provenance ?? 'system'
     const codexTarget = this.codexFetchTarget
     const codexGeneration = this.codexFetchGeneration
     const codexDisabledBeforeProbe = isBlocked('codex')
@@ -181,33 +180,15 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     )
     const missingWslCodexHome =
       codexFetchGated || codexHomePath ? null : this.getMissingWslCodexHomeResult(codexTarget)
-    // Live display does not waive automated Retry-After gates.
-    const claudeFetchGated =
-      claudeDisabled ||
-      !this.isClaudeOAuthUsageEnabled() ||
-      claudeGeneration !== this.claudeFetchGeneration ||
-      (!options?.force && this.shouldSkipAutomatedFetch('claude', previousState.claude))
-    // A Retry-After hold can expire during preparation, so pace the read from here.
-    if (
-      !claudeFetchGated &&
-      !options?.force &&
-      previousState.claude?.usageMetadata?.retryAtMs !== undefined
-    ) {
-      this.lastActiveFailureRetryAtByProvider.claude = Date.now()
+    if (!codexFetchGated) {
+      await this.watchHostCredential(
+        'codex',
+        codexTarget.runtime,
+        codexHomePath,
+        AbortSignal.any([signal, providerSignals.codex])
+      )
     }
-    const claudeWatch = {
-      gated: claudeFetchGated,
-      runtime: claudeTarget.runtime,
-      configDir: this.lastClaudeAuthSnapshot?.configDir,
-      signal: providerSignals.claude
-    }
-    const codexWatch = {
-      gated: codexFetchGated,
-      runtime: codexTarget.runtime,
-      homePath: codexHomePath,
-      signal: providerSignals.codex
-    }
-    if (await this.credentialChangeWatcher.watchFullCycleHost(claudeWatch, codexWatch, signal)) {
+    if (signal.aborted) {
       return null
     }
     const { resultsPromise, ...siblingResultPromises } = fetchers.startFullCycleProviderFetches({
@@ -215,17 +196,7 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       previousState,
       cycleSignal: signal,
       providerSignals,
-      claudeFetchSignal: AbortSignal.any([
-        signal,
-        this.claudeUsageAbortController.signal,
-        providerSignals.claude
-      ]),
       networkProxySettings: this.networkProxySettingsResolver?.(),
-      claudeDisabled,
-      claudeFetchGated,
-      claudeAuthPreparation,
-      allowClaudePtyFallback: this.shouldAllowClaudePtyFallback(claudeAuthPreparation),
-      allowClaudeUsagePanelSupplement: this.shouldAllowClaudeUsagePanelSupplement(),
       codexDisabled,
       codexFetchGated,
       codexHomePath,
@@ -271,10 +242,6 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     }
     applyOpenCodeGoApiKeyErrorFallback(results[2], opencodeSkipped, openCodeGoConfig)
     return {
-      claudeTarget,
-      claudeGeneration,
-      claudeAuthPreparation,
-      claudeProvenance,
       codexTarget,
       previousState,
       codexFetchGated,
@@ -296,7 +263,6 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       zcodeConfigChanged,
       zcodeGeneration,
       zcodeSkipped,
-      claudeFetchGated,
       providerSignals,
       results,
       ...siblingResultPromises

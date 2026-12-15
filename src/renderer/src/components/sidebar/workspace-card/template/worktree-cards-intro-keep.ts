@@ -6,11 +6,8 @@ import {
   selectSavedWorktreeCardStyle,
   worktreeCardStyleSettingsPatch
 } from '@/store/appearance/worktree-card-style'
-import {
-  trackWorktreeCardsIntroAction,
-  trackWorktreeCardStyleChanged,
-  type WorktreeCardsIntroFromStyle
-} from './worktree-card-style-telemetry'
+import type { EventProps } from '../../../../../../shared/telemetry/telemetry-event-classification'
+type WorktreeCardsIntroFromStyle = EventProps<'worktree_cards_intro_action'>['from_style']
 
 // Why module scope: the note unmounts when the sidebar collapses or switches body, but its Keep
 // write keeps going; a remount must join it, not start a second one or unlock dismissal.
@@ -26,7 +23,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-async function runKeep(fromStyle: WorktreeCardsIntroFromStyle): Promise<void> {
+async function runKeep(_fromStyle: WorktreeCardsIntroFromStyle): Promise<void> {
   const store = useAppStore.getState
   try {
     await store().updateSettingsOrThrow(worktreeCardStyleSettingsPatch('v2'))
@@ -42,8 +39,6 @@ async function runKeep(fromStyle: WorktreeCardsIntroFromStyle): Promise<void> {
   // Why trust only the published store: it is the settings layer's latest ordered answer. Reading
   // main or patching the store here could resurrect v2 over a newer Classic/v1 choice.
   if (selectSavedWorktreeCardStyle(store().settings) === 'v2') {
-    trackWorktreeCardsIntroAction('kept', 'v2', fromStyle)
-    trackWorktreeCardStyleChanged('v2', 'intro_note')
     store().setWorktreeCardsIntroKeptHintOpen(true)
     return
   }

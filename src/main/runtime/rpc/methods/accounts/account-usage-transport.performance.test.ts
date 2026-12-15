@@ -21,12 +21,6 @@ vi.mock('../../../../zcode/zcode-plan-api-key-store', () => ({
 vi.mock('../../../../deepseek/deepseek-api-key-store', () => ({
   hasDeepSeekApiKey: async () => false
 }))
-vi.mock('../../../../rate-limits/providers/claude/claude-active-usage-fetch', () => ({
-  fetchActiveClaudeRateLimits: async () => reading('claude')
-}))
-vi.mock('../../../../rate-limits/providers/claude/claude-managed-account-usage', () => ({
-  fetchInactiveClaudeAccountUsage: async () => reading('claude')
-}))
 vi.mock('../../../../rate-limits/providers/codex/codex-fetcher', () => ({
   fetchCodexRateLimits: async () => reading('codex')
 }))
@@ -67,11 +61,20 @@ function usageWindow(visible = true) {
   }
 }
 
+class CachedUsageService extends RateLimitService {
+  seedCachedReadings(ids: string[]): void {
+    for (const id of ids) {
+      this.inactiveClaudeCache.set(id, reading('claude'))
+      this.inactiveCodexCache.set(id, reading('codex'))
+    }
+  }
+}
+
 // Guard the 2,000 usage rows and 2,000 roster rows sent per live receipt in #55174.
 it('sends one usage row for one change with 1,000 cached accounts per provider', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(now)
-  const service = new RateLimitService()
+  const service = new CachedUsageService()
   const abort = new AbortController()
   const streams: Promise<void>[] = []
   try {
@@ -105,8 +108,7 @@ it('sends one usage row for one change with 1,000 cached accounts per provider',
       provenance: 'selected'
     }))
     await service.refreshClaudeForTarget({ runtime: 'host', wslDistro: null })
-    await service.fetchInactiveClaudeAccountsOnOpen()
-    await service.fetchInactiveCodexAccountsOnOpen()
+    service.seedCachedReadings(accounts.map((a) => a.id))
     await vi.advanceTimersByTimeAsync(0)
 
     const { window, send: desktop } = usageWindow()

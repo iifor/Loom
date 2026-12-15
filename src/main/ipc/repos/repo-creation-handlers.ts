@@ -25,7 +25,7 @@ import {
   repoCreateFailure,
   type RepoCreateFailure
 } from '../../../shared/repository/creation/repo-create-failure-copy'
-import { emitRepoAdded } from './repo-added-telemetry'
+
 import { notifyReposChanged } from './repos-changed-notification'
 import { addLocalRepoFromPath } from './local-repo-registration'
 import { getDefaultCreateProjectParent } from '../../runtime/repositories/default-create-project-parent'
@@ -67,7 +67,7 @@ export function registerRepoCreationHandlers(
       invalidateAuthorizedRootsCache()
       notifyReposChanged(mainWindow)
       enqueueMetadata([result.repo])
-      emitRepoAdded('folder_picker', result.alreadyExisted, result.repo.kind === 'git')
+
       return { repo: result.repo }
     }
   )
@@ -109,7 +109,6 @@ export function registerRepoCreationHandlers(
       // Repeated Create requests must share one registration.
       const existing = store.getRepos().find(isTargetRepo)
       if (existing) {
-        emitRepoAdded('folder_picker', true, repoKind === 'git')
         return { repo: existing }
       }
 
@@ -210,7 +209,7 @@ export function registerRepoCreationHandlers(
       const raceWinner = store.getRepos().find(isTargetRepo)
       if (raceWinner) {
         // A concurrent winner owns the directory even if this request created it.
-        emitRepoAdded('folder_picker', true, repoKind === 'git')
+
         return { repo: raceWinner }
       }
 
@@ -245,7 +244,7 @@ export function registerRepoCreationHandlers(
       await prepareLocalWorktreeRootForRepo(store, repo)
       invalidateAuthorizedRootsCache()
       notifyReposChanged(mainWindow)
-      emitRepoAdded('folder_picker', false, repoKind === 'git')
+
       return { repo }
     }
   )

@@ -40,7 +40,6 @@ vi.mock('../../../ssh/config/ssh-config-parser', () => ({
   loadUserSshConfig: vi.fn(() => []),
   sshConfigHostsToTargets: vi.fn(() => [])
 }))
-vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
 
 const NOW = 1_800_000_000_000
 const HOUR = 3_600_000

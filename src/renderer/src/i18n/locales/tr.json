@@ -1443,23 +1443,6 @@
         "missingHost": "Proxy URL'si bir ana makine içermelidir."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "inceleme dosyası oluşturma devre dışı",
-        "sendingDisabled": "tanılama bilgisi gönderme devre dışı",
-        "sendingNotConfigured": "bu derleme için tanılama bilgisi gönderme yapılandırılmamış",
-        "expiredBeforeSending": "inceleme dosyasının süresi doldu; göndermeden önce yeni bir dosya oluşturun",
-        "expiredBeforeOpening": "inceleme dosyasının süresi doldu; açmadan önce yeni bir dosya oluşturun",
-        "previewNotOpened": "göndermeden önce inceleme dosyasını açın",
-        "previewOpenFailed": "inceleme dosyası açılamadı",
-        "deleteNotConfigured": "bu derleme için tanılama bilgisi yükleme uç noktası yapılandırılmamış",
-        "createFailed": "İnceleme dosyası oluşturulamadı",
-        "openFailed": "İnceleme dosyası açılamadı",
-        "sendFailed": "Tanılama bilgileri gönderilemedi",
-        "discardFailed": "İnceleme dosyası atılamadı",
-        "deleteFailed": "Gönderilen tanılama bilgileri silinemedi"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo simgeleri PNG dosyaları olmalıdır.",
@@ -2267,7 +2250,7 @@
     "settings": "Ayarlar",
     "exploreLoom": "Loom'yı Keşfet",
     "gettingStarted": "Loom ile Başlarken",
-    "reportCrash": "Çökme Bildir...",
+    "reportCrash": "Çökme ayrıntıları",
     "file": "Dosya",
     "exit": "Çıkış",
     "quitApp": "{{appName}} uygulamasından çık",
@@ -3442,8 +3425,6 @@
         "225071c560": "Deneysel",
         "e338c507c1": "Sorun giderme için düşük seviyeli uyumluluk ayarları.",
         "580a04cd81": "Gelişmiş",
-        "8400cfe1c1": "Anonim kullanım verisi ve telemetri denetimleri.",
-        "3618579df6": "Gizlilik ve Telemetri",
         "65ec7d1968": "Terminalden başlatılan geliştirici araçları için macOS gizlilik erişimi.",
         "d91ae31fbd": "macOS İzinleri",
         "b351014180": "Loom istatistikleri; Claude, Codex, OpenCode ve Muse token analizleri ile Grok abonelik kullanımı.",
@@ -3559,15 +3540,6 @@
         "d3e8a1f4b2": "Hesap değiştirildi",
         "9375620cc3": "{{value0}} hesabını kullanmak için bu oturumu yeniden başlatın. Siz yapana kadar önceki hesapta kalır.",
         "6133594b12": "Eski hesabı koru"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Bildirimi kapat",
-        "94cc673726": "Anladım",
-        "fc5cc29955": "Vazgeç",
-        "d1deebb050": "Gizlilik politikası",
-        "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
-        "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
-        "fcbee32f08": "Telemetri bildirimi"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "Değiştirilen dosya yok.",
@@ -3866,7 +3838,6 @@
         "f9eaa9e12d": "Proje ekle",
         "6ca6ff404e": "LOOM",
         "520304a067": "Loom logosu",
-        "c1cf168479": "Gizle",
         "00cee697c1": "GitHub hesabınızı bağlamak için bir terminalde \"gh auth login\" komutunu çalıştırın.",
         "9f96d018b7": "GitHub CLI kimlik doğrulaması yapılmamış",
         "73e1ad4282": "Loom, pull request'leri, sorunları ve kontrolleri göstermek için GitHub CLI'yi (gh) kullanır.",
@@ -3875,9 +3846,6 @@
         "e5b7296d9d": "Git kurulu değil",
         "cd21242762": "Başlamak için bir proje ekleyin.",
         "9c00bd4adf": "Başlamak için kenar çubuğundan bir çalışma alanı seçin.",
-        "0d0ace8861": "GitHub'da yıldızla",
-        "ec43b38ba7": "GitHub'da yıldızlandı",
-        "157bb5ecbb": "GitHub'ı aç",
         "preflightDismiss": "Kapat",
         "moveUpWorkspace": "Önceki çalışma alanını seç",
         "moveDownWorkspace": "Sonraki çalışma alanını seç",
@@ -4264,16 +4232,6 @@
         "activitySubagentCount_one": "{{count}} alt ajan çalışıyor",
         "activityMonitorCount_other": "{{count}} arka plan görevi izleniyor",
         "activityMonitorCount_one": "{{count}} arka plan görevi izleniyor"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom açık kaynaktır. Bugün işinize yaradıysa, bir GitHub yıldızı diğer geliştiricilerin onu bulmasına yardımcı olur.",
-        "b5e685e4d9": "Kapat",
-        "5f6df21046": "Loom'yı beğendiniz mi?",
-        "2d67b6c849": "GitHub'da yıldızla",
-        "af3c9bbb37": "Yıldızlanıyor…",
-        "d32015fec7": "Açılıyor...",
-        "157bb5ecbb": "GitHub'ı aç",
-        "8c967b4d15": "Daha sonra"
       },
       "TaskPage": {
         "issueFilterState": "Durum",
@@ -5839,26 +5797,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "{{value0}} öğesini kaldır",
-            "cd8c6c654c": "Evcil hayvan ayarları…",
-            "ed176ad68f": ".codex-pet paketini içe aktar…",
-            "59b5955621": "Kendinizinkini yükleyin…",
-            "0608ad02a2": "Evcil hayvan seçin",
-            "b75484a01a": "Evcil hayvan boyutu",
-            "c6aa805b1b": "px",
-            "2f7bbaa457": "Boyut",
-            "34c25dfe9c": "Evcil Hayvan",
-            "aec479308a": "Evcil hayvan menüsü",
-            "cef0ab4636": "Evcil hayvan paketi içe aktarılamadı",
-            "2021d4f6db": "Evcil hayvan paketini içe aktarmak için uygulamanın tamamen yeniden başlatılması gerekir (yalnızca yeniden yükleme yeterli değil).",
-            "f395c9a685": "Dosya içe aktarılamadı",
-            "e6234bcc17": "Özel evcil hayvan yüklemesi için uygulamanın tamamen yeniden başlatılması gerekir (yalnızca yeniden yükleme yeterli değil).",
-            "6d0a8cd179": "Evcil hayvanı göster",
-            "1fbc51cc77": "Evcil hayvanı gizle",
-            "petFallbackLabel": "Evcil Hayvan",
-            "petHiddenLabel": "{{pet}} gizli"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "Harici bağlantı noktası bulunamadı",
             "7dac3ecc9d": "Harici Bağlantı Noktaları",
@@ -6531,24 +6469,6 @@
           "rangeLast90Days": "Son 90 gün",
           "rangeAllTime": "Tüm zamanlar"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "X'te paylaş",
-          "b295c1c75d": "Görseli kopyala",
-          "bd82c76a70": "Kopyalandı",
-          "bce08eccb9": "Kullanımı paylaş",
-          "cecefa7c32": "Paylaş"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "oturum ·",
-          "66c83284cf": "Günlük token",
-          "b760c0b622": "En çok kullanılan model",
-          "2d9eb39264": "Toplam token",
-          "beb6f24f37": "Tahmini maliyet",
-          "da62578d9d": "Kullanım",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "olay",
-          "6adac63cfe": "tur"
-        },
         "StatsPane": {
           "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
           "c79f073d4c": "Kullanım Analizleri",
@@ -6583,21 +6503,6 @@
           "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
           "sessionCount_other": "{{formatted}} oturum",
           "sessionCount_one": "{{formatted}} oturum"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "çıktı",
-              "5d66fdd7c2": "girdi",
-              "7080aeaebb": "Akıl yürütme",
-              "4ee864629a": "Önbelleğe alınmış girdi",
-              "33d38e2177": "Çıktı",
-              "c2d7b23d57": "Girdi",
-              "9d166247ee": "Önbelleğe yazma",
-              "cc28cb965e": "Önbellekten okuma"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -9075,9 +8980,6 @@
             "title": "Ajan uykusu",
             "toggleLabel": "Ajan uykusunu aç/kapat"
           },
-          "ca2219fe5e": "Sağ alt köşeye sabitlenmiş küçük, animasyonlu bir evcil hayvan gösterir. Durum çubuğu evcil hayvan menüsünden bir karakter (Claudino, OpenCode, Gremlin) seçin veya kendi PNG, APNG, GIF, WebP, JPG ya da SVG dosyanızı yükleyin. Bu ayarı devre dışı bırakmadan aynı menüden istediğiniz zaman gizleyebilirsiniz.",
-          "dd6f0a1d45": "Evcil Hayvan",
-          "0e89a574ae": "Sağ alt köşede yüzen animasyonlu evcil hayvan.",
           "nativeChat": {
             "resumeTitle": "Yeniden başlatma sonrasında çalışan sohbetlere otomatik devam et",
             "resumeCopy": "Loom kapatıldığında veya güncelleme yüklediğinde, çalışmakta olan sohbetlere Loom yeniden açıldığında otomatik olarak devam edilir.",
@@ -9413,7 +9315,6 @@
         "NotificationsPane": {
           "2772d2f257": "Tetikleyen worktree zaten görünürken bildirimleri atlayın.",
           "2a42dd8d6f": "Bildirim sesi düzeyi",
-          "4aa5085cd7": "Özel:",
           "c258cb96dc": "Bildirim sesini seçin",
           "2a2033c388": "Loom'nın masaüstü bildirimi teslim edildiğinde çalacağı uyarı sesini seçin.",
           "b6fc369244": "Arka plandaki bir terminal zil karakteri yayınlar.",
@@ -9429,17 +9330,14 @@
           "d3d54e0915": "Test bildirimi gönderildi",
           "115437bc35": "macOS banner'ı görünmediyse Loom için bildirimlere izin ver seçeneğini etkinleştirin.",
           "7f45542625": "Test bildirimi istendi",
-          "98d70fb261": "Özel bildirim sesi çalınamadı",
           "c83b05a055": "Bu sistemde bildirimler desteklenmiyor",
           "6bc7bd7b6e": "Terminal Zili",
           "0acae1066d": "Ajan Görevi Tamamlandı",
           "3b77513cd0": "Gizli çalışma alanları hakkında bildirim gönder",
-          "0b8141ed49": "Özel Dosyayı Değiştir",
           "badd7ed4cf": "Odaktayken Gizle",
           "9c41a0d367": "Bildirimleri Etkinleştir",
           "f5b0498e1f": "Test Bildirimi Gönder",
           "b3c7207c8f": "Bildirim Sesi",
-          "38e3bbeb25": "Özel Dosya Seç",
           "e1b1724793": "Bir kodlama ajanı izin istiyor veya soru soruyor.",
           "05f5c5ab50": "Ajan yanıt bekliyor"
         },
@@ -9494,38 +9392,6 @@
           "fullCoverage_other": "Algılanan {{value0}} ajanın tamamında bu beceri var.",
           "noCoverage": "Yukarıdaki beceriyi yükleyin, ardından yeniden kontrol edin.",
           "partialCoverage": "Algılanan {{value1}} ajandan {{value0}} tanesinde bu beceri var."
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Tanılama dosyası oluştur",
-          "a5acaffdb6": "At",
-          "aca2c8a367": "Destek ekibine gönder",
-          "798b6f0be5": "İnceleme dosyasını aç",
-          "2ae9a6b63e": "Tamam",
-          "7f14a1733c": "Gönderilen dosyayı sil",
-          "2801d4ce22": "Referans kimliğini kopyala",
-          "d8be621237": "Önce inceleme dosyasını açın.",
-          "61676df223": "Tanılama bilgileri gönderildi. Bu referans kimliğini destek ekibiyle paylaşın: {{value0}}.",
-          "fd7b3891af": "İnceleme dosyasını açtınız ({{value0}}). Bu dosyayı destek ekibine gönderin veya atın.",
-          "62340d4439": "İnceleme dosyanız hazır ({{value0}}). Neyin gönderileceğini görmek için açın, ardından destek ekibine gönderip göndermeyeceğinize karar verin.",
-          "19ec5e29b3": "Son uygulama etkinliğini ve hataları, göndermeden önce inceleyebileceğiniz sansürlenmiş bir dosyada toplar. Siz göndermeyi seçene kadar hiçbir şey yüklenmez."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Uygulama tanılama bilgilerini destek ekibine gönder",
-          "c18cbe45df": "Gönderilen tanılama bilgileri silindi",
-          "7a4944595b": "Referans kimliği kopyalanamadı",
-          "13eb2c65a1": "Referans kimliği kopyalandı",
-          "860bca9ec9": "İnceleme dosyası atıldı",
-          "49fc6c80e8": "Tanılama bilgileri gönderildi",
-          "db3228e01a": "İnceleme dosyası açıldı",
-          "a2b3505c77": "İnceleme dosyası oluşturuldu"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "ortam değişkeni. Yeniden etkinleştirmek için değişkeni kaldırın ve yeniden başlatın.",
-          "79a0f3c16c": "Telemetri şu nedenle devre dışı:",
-          "e3970bbbf5": "Bir CI ortam değişkeni ayarlandığı için telemetri devre dışı. Değişkeni kaldırın ve yeniden başlatın.",
-          "fe904ac984": "Anonim kullanım verilerini paylaş",
-          "77410e0566": "Gizlilik politikası",
-          "8bfdd23a88": "Sırada neyi geliştireceğimizi belirlememize yardımcı olun. Loom, hangi özellikleri kullandığınızın ve nerede sorun yaşandığının anonim sayımlarını gönderir."
         },
         "QuickCommandsList": {
           "noSearchMatches": "Bu aramayla eşleşen komut yok."
@@ -9796,7 +9662,6 @@
           "8b017f2506": "Deneysel",
           "499c1cd7f9": "Sorun giderme için düşük seviyeli uyumluluk ayarları.",
           "1c87f8d024": "Gelişmiş",
-          "c1b43dc4e2": "Anonim kullanım verileri ve telemetri kontrolleri.",
           "9b83cc62c2": "Terminalden başlatılan geliştirici araçları için macOS gizlilik erişimi.",
           "65660d4548": "macOS İzinleri",
           "8acf3f22e0": "Loom istatistikleri; Claude, Codex, OpenCode ve Muse token analizleri ile Grok abonelik kullanımı.",
@@ -9845,7 +9710,6 @@
           "3eac6fb97f": "Geliştirici Araçları",
           "3f3e11cb5d": "Bilgisayar Kullanımı",
           "084f34826d": "İstatistikler ve Kullanım",
-          "742ca66ea6": "Gizlilik ve Telemetri",
           "c2bb9fc528": "Yüzen Çalışma Alanı",
           "f1fddf7764": "Girdi ve Düzenleme",
           "d60b7f0e58": "Hızlı Komutlar"
@@ -10850,15 +10714,6 @@
               "worktree": "worktree",
               "worktrees": "worktree'ler"
             },
-            "9af7a518db": "karakter",
-            "791fefc0b0": "köşe",
-            "65df471ab2": "animasyonlu",
-            "9f5609bfb8": "katman",
-            "2a33975d72": "maskot",
-            "b54cea709b": "yardımcı",
-            "051203d37c": "evcil hayvan",
-            "6b5a56ac35": "Sağ alt köşede yüzen animasyonlu evcil hayvan.",
-            "87d99e634b": "Evcil Hayvan",
             "agentDashboard": {
               "description": "Worktree'ler genelinde ajanları izlemek için pencere içinde veya ayrı pencerede açılan kanban panosu.",
               "dashboard": "pano",
@@ -11204,14 +11059,7 @@
             "eeb6f77322": "Sistem dışı bildirim sesleri için oynatma ses düzeyi.",
             "ef86a782cc": "bong",
             "3014ad1b8f": "ding",
-            "079c29aeb5": "flac",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "wav",
-            "5362074f19": "mp3",
             "6e08f78315": "ses",
-            "c718793e95": "Loom'nın masaüstü bildirimleri için çalacağı yerleşik, sistem veya yerel ses dosyasını seçin.",
             "4ada6bfde9": "filtreleme",
             "fa60d8e4ab": "bastır",
             "a4c3b29a3c": "odaklanmış",
@@ -11272,34 +11120,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "veri",
-            "e8bc614a18": "devre dışı bırak",
-            "d8191ae5ca": "ortam değişkeni",
-            "94e04427f6": "env",
-            "664f1a8984": "sürekli entegrasyon",
-            "5854a5c752": "ci",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "izleme reddi",
-            "f7a2d9f137": "Telemetri iletimini devre dışı bırakan ortam değişkenleri.",
-            "e058a3c98d": "Telemetri ortam değişkenleri",
-            "1686c07fee": "destek",
-            "c0494ff48a": "tanılama",
-            "8b08f32366": "Uygulama tanılama ve destek paylaşımı denetimleri.",
-            "6d258d2ed6": "Tanılama",
-            "ead1deded2": "paylaş",
-            "27a27b2f63": "vazgeç",
-            "4d4bb76bf4": "katıl",
-            "b021b9cb81": "anonim",
-            "79c319948b": "kullanım",
-            "77d3180def": "telemetri",
-            "b707cc3981": "Anonim özellik kullanım olayları göndererek Loom'nın geliştirilmesine yardımcı olun.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "analitik",
-            "10124159f1": "gizlilik",
-            "aa3b794c17": "Anonim ürün kullanım verileri, tanılama ve telemetri denetimleri.",
-            "a966af0840": "Gizlilik ve Telemetri",
-            "6776226be7": "Anonim Kullanım Verilerini Paylaş"
+            "ead1deded2": "paylaş"
           }
         },
         "quick": {
@@ -12019,13 +11840,6 @@
           "applyRuntimeChange": "Çalışma zamanı değişikliğini uygula",
           "distroMissingUnnamed": "Bu projenin WSL dağıtımı yüklü değil. Yüklü bir dağıtım seçin veya bu projeyi Windows'a geçirin.",
           "followsGlobalDefault": "Bu proje Ayarlar > Proje çalışma zamanı'ndaki varsayılanı izler."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "63d03261d1": "LOOM_TELEMETRY_DISABLED=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "d37e92a06b": "LOOM_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
-          "5ebb31e1fb": "CI'de çalışıyor; tanılama kapalı.",
-          "e27c8d45bf": "Tanılama bir ortam değişkeni tarafından devre dışı bırakıldı."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Başka bir kısayola basın veya iptal etmek için Esc tuşuna basın.",
@@ -13382,11 +13196,7 @@
           "searchThemes": "Temalarda ara…",
           "noThemes": "Aramanızla eşleşen tema yok.",
           "7ad388ec82": "Terminalle Eşleştir",
-          "useTerminalTheme": "Tema renklerini kullan",
-          "browseThemes": "Temalara göz at",
-          "moreThemes": "Daha fazla tema",
-          "moreThemesLoading": "Temalar yükleniyor…",
-          "installingTheme": "{{value0}} kuruluyor…"
+          "useTerminalTheme": "Tema renklerini kullan"
         },
         "SettingsSearchableSelect": {
           "noMatches": "Eşleşme yok.",
@@ -15150,15 +14960,6 @@
           "options": "Seçenekler"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "Gremlin",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "Claudino"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "Popüler ajanlar",
@@ -15204,8 +15005,6 @@
           "e52aacf380": "Bildirim ayarları yükleniyor…",
           "3cd5374e22": "Bildirim ayarları hâlâ yükleniyor",
           "b6a994e36e": "Bildirim sesi çalınamadı",
-          "c0692baa52": "Özel Dosya Seç",
-          "ac80d97e02": "Özel Dosyayı Değiştir",
           "56b836215c": "Bildirim izni kontrol ediliyor…",
           "fd84d3e9b8": "Bildirimler etkin",
           "4f7bce5644": "Ajanlar bittiğinde veya terminaller dikkat gerektirdiğinde macOS sizi uyaracak.",
@@ -15830,65 +15629,6 @@
             "reopenHint": "Yardım > Loom'yı keşfet bölümünden istediğiniz zaman yeniden açın.",
             "done": "Bitti",
             "continue": "Devam et"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code oturumu başlatıldı"
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "Kısayolu istediğiniz zaman <link>Ayarlar → Kısayollar</link> bölümünden değiştirebilirsiniz."
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "Belki Sonra",
-            "installing": "Kuruluyor…",
-            "turningOn": "Etkinleştiriliyor…",
-            "working": "İşleniyor…"
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "Bitti",
-            "3c6c478462": "X'te işi bitirdiğinde ona inceleme görevini gönder.”",
-            "298301b7a0": "worktree",
-            "864e2db28f": "“Ajanın çalıştığı",
-            "4795ac2d4a": "Şunu sormayı deneyin:",
-            "53905bd076": "Geliştirme önizlemesi: beceri kurulum terminali açılıyor.",
-            "1da82af45b": "Loom CLI dikkat gerektiriyor",
-            "ce13a742d0": "`loom` PATH'e kaydedildi.",
-            "d1a86c7eb5": "CLI kurulumunu tamamlamak için Ayarlar'ı açın.",
-            "cliInstallFailed": "Loom CLI kurulamadı.",
-            "splitPrPrompt": "“Bu PR'ı iki <term>worktree</term>'ye böl ve her biri için bir PR oluştur.”"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "\"{{value0}}\" worktree'sini oluştur"
-          },
-          "CliSkillSetupPanel": {
-            "title": "Beceri kurulumu",
-            "description": "Ajanlarınız için Loom CLI'yi ve orkestrasyon becerilerini kurun."
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "Beceri komutu kopyalanamadı.",
-            "1953e90447": "Ajanlarınız için Loom CLI orkestrasyon becerisini kurmak üzere Enter'a basın.",
-            "84e9576dac": "Beceri kurulumu",
-            "43b60ec5c3": "Loom CLI ve orkestrasyon becerisi kurulum terminali",
-            "5c3aee22c0": "Komutu kopyala",
-            "5eca672aac": "Beceri kurulum komutunu kopyala",
-            "b8ad063571": "Beceri kurulum komutu kopyalandı."
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "91e2719807": "Oturum aramasını etkinleştir",
-                "f98e9d1bad": "Tüm ajan oturumlarında arayın",
-                "990cc29865": "Geçmiş konuşmaları içlerinde söylenenlere göre bulun ve ajanın kaldığı yerden devam edin.",
-                "3eacedec93": "Ajanların Loom CLI ile Loom'yı yönetmesini sağlayın",
-                "8d54d0ff53": "Ajanların alt worktree'leri koordine etmesini ve worktree'ler arasında iletişim kurmasını sağlayın.",
-                "0080bc86eb": "CLI ve Becerileri Yükle",
-                "9b58bc5d7a": "<shortcut> ile bir worktree'ye geçin",
-                "655fc3cb5a": "Klavyeden ayrılmadan worktree arayın, sekme değiştirin, ayarları düzenleyin veya yeni bir worktree oluşturun.",
-                "eb5e9e90ec": "Anladım"
-              }
-            }
           }
         }
       },
@@ -16929,32 +16669,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "Çökme raporu gönderildi.",
-            "8b8473c544": "Çökme raporu kopyalandı.",
-            "765591798d": "Çökme raporları kontrol ediliyor...",
-            "ead6fc0510": "Otomatik bir çökme raporu alınmadı. Yine de ayrıntıları gönderebilir ve varsa son tanılama günlüklerini ekleyebilirsiniz."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "Çökme raporu isteği tamamlanamadı; hata nedeni alınamadı.",
-              "ticketUploaded": "{{value0}} tanılama kaydı yüklendi ancak bağlantılandırılmadı.",
-              "uncheckDiagnostics": "\"Son tanılama günlüklerini ekle\" seçeneğinin işaretini kaldırıp tekrar deneyin veya ayrıntıları kopyalayın.",
-              "checkConnection": "Bağlantınızı kontrol edip tekrar deneyin veya ayrıntıları kopyalayın.",
-              "notSent": "Çökme raporu gönderilmedi",
-              "copyDetails": "Ayrıntıları Kopyala",
-              "sentWithoutDiagnostics": "Çökme raporu tanılama günlükleri olmadan gönderildi",
-              "diagnosticsReason": "Tanılama günlükleri eklenmedi: {{value0}}"
-            }
+            "8b8473c544": "Çökme raporu kopyalandı."
           },
           "copy": {
             "copyFailed": "Çökme raporu ayrıntıları kopyalanamadı."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "Çökme bildir",
+            "reportTitle": "Çökme ayrıntıları",
             "uiErrorTitle": "Loom'da kurtarılabilir bir arayüz hatası oluştu",
             "closedTitle": "Loom beklenmedik şekilde kapandı",
-            "reportDescription": "Gizliliğinizi koruyan bir çökme raporu gönderin. Varsa hassas bilgileri gizlenmiş son tanılama günlükleri de eklenir.",
-            "uiErrorDescription": "Hata veren arayüz bölümünü anlamamıza yardımcı olmak için gizliliğinizi koruyan bir tanılama raporu gönderin.",
             "reportNotesPlaceholder": "İsteğe bağlı: ne oldu?",
             "uiErrorNotesPlaceholder": "İsteğe bağlı: bu arayüz hatasından önce ne yapıyordunuz?",
             "renderError": "React render hatası",
@@ -17058,7 +16781,6 @@
                     "extensions": {
                       "intro": {
                         "title": "Chrome uzantılarınızı getirin",
-                        "everydayTitle": "Her gün kullandığınız tarayıcı araçları, Loom'da",
                         "body": "Eklentileri Chrome Web Store’dan yükleyin ve adres çubuğunun yanına sabitleyin.",
                         "action": "Chrome Web Store’u aç",
                         "secondaryAction": "Anladım"
@@ -18353,22 +18075,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} tuşuna iki kez basın"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Yıldızlandı, teşekkürler!",
-            "githubOpened": "GitHub açıldı",
-            "opening": "Açılıyor…",
-            "starring": "Yıldızlanıyor…",
-            "openGithub": "GitHub'ı aç",
-            "starOnGithub": "GitHub'da yıldızla",
-            "onboardingCompleted": "Kurulum tamamlandı!",
-            "body": "Loom'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur.",
-            "dismiss": "Kapat",
-            "later": "Daha sonra"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopyala"
@@ -19034,17 +18740,6 @@
             }
           }
         }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "Gönder",
-            "cancel": "İptal",
-            "title": "Bu dosya destek ekibine gönderilsin mi?",
-            "message": "Bu işlem, incelediğiniz ve hassas bilgileri gizlenmiş uygulama tanılama dosyasını yükler.",
-            "detail": "Tanılama kimliği: {{id}}\nTanılama kayıtları: {{records}}\nBoyut: {{sizeKb}} KB"
-          }
-        }
       }
     },
     "startup": {
@@ -19098,18 +18793,14 @@
         },
         "looks": {
           "activeNow": "şimdi",
-          "browsePlugins": "Eklentilere göz at",
-          "browseThemePlugins": "Tema eklentilerine göz at",
           "colorMode": "Renk modu",
           "darkLook": "Koyu görünüm",
           "darkLooks": "Koyu görünümler",
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
-          "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
           "loomDark": "Loom Koyu",
           "loomLight": "Loom Açık",
-          "pluginsHint": "Daha fazla tema eklenti olarak sunulur.",
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
           "showsWhenLight": "Sisteminiz açık olduğunda gösterilir",
@@ -19160,21 +18851,12 @@
           "shortLabel": "Sohbet",
           "shortDescription": "Biçimlendirilmiş mesajlar ve farklar",
           "label": "Sohbet arayüzü",
-          "description": "Ajanlar sohbette yanıt verir; mesajlar ve kod değişiklikleri biçimlendirilmiş olarak gösterilir.",
           "recommended": "Önerilen",
-          "terminalFallback": "Sohbeti desteklemeyen ajanlar terminalde açılır.",
           "noneDetected": "Algılanan ajanlarınızın hiçbiri sohbet arayüzünde çalışmıyor."
         },
         "terminal": {
           "shortDescription": "Her ajanın kendi CLI’ı",
-          "label": "Terminal",
-          "description": "Her ajanın kendi CLI'si, yayımlandığı haliyle. Tüm CLI ajanlarıyla çalışır."
-        },
-        "switchNote": "Bu seçimi daha sonra <em>Ayarlar → Sohbet arayüzü</em> bölümünden değiştirebilirsiniz.",
-        "preview": {
-          "userMessage": "fetchUser işlevine yeniden deneme ekle",
-          "agentMessage": "Başarısız istekler artık en fazla 3 kez yeniden deneniyor.",
-          "composerPlaceholder": "Devam sorusu sorun…"
+          "label": "Terminal"
         }
       },
       "launchDemo": {
@@ -20424,7 +20106,6 @@
         "title": "Terminal başlığını yapılandır",
         "statusline": "Durum satırını yapılandır",
         "theme": "Sözdizimi vurgulama teması seç",
-        "pets": "Terminal maskotunu seç veya gizle",
         "mcp": "Yapılandırılmış MCP araçlarını listele",
         "plugins": "Eklentilere göz at",
         "logout": "Codex oturumunu kapat",
@@ -22310,7 +21991,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "Bunu düzeltebilmemiz için gizliliği koruyan bir rapor gönderin.",
           "closedNotesQuestion": "Ne yapıyordunuz? (isteğe bağlı)"
         }
       }
@@ -22551,74 +22231,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "enableFailed": "Oturum araması açılmadı. Tekrar deneyin.",
-      "progressStarting": "Oturumlarınız bulunuyor…",
-      "agentsInstruction": "Ajanlarınız da arama yapabilir. Birinden “oturum açma zaman aşımını düzelttiğimiz oturumu bul” diye isteyin.",
-      "readyDescription": "Bu bilgisayardaki tüm ajan oturumları artık içlerinde söylenenlere göre bulunabilir.",
-      "indexingDescription": "Arama yapabilmeniz için Loom geçmiş ajan konuşma dökümlerinizi okuyor. Bu işlem birkaç dakika sürebilir.",
-      "indexingTitle": "Ajan oturumlarınız dizine ekleniyor",
-      "readyTitle": "Oturum araması hazır",
-      "continueInBackground": "Arka planda devam et",
-      "startSearching": "Aramaya başla",
-      "demoRoleAssistant": "Asistan",
-      "demoRoleUser": "Kullanıcı",
-      "recent1Title": "Ayarlar kenar çubuğunu düzenle",
-      "recent1Text": "Arama girdileri İş Akışları altına taşındı ve testler güncellendi.",
-      "ageMinutes": "12 dk",
-      "recent2Title": "Kilit dosyasını güncelle",
-      "recent2Text": "Bağımlılıkları güncelle ve derlemenin hâlâ başarılı olduğunu kontrol et.",
-      "ageHours": "2 sa",
-      "recent3Title": "Sürüm notları taslağı",
-      "recent3Text": "İşte alanlara göre gruplandırılmış ilk not taslağı.",
-      "ageYesterday": "1 gün",
-      "demoQuery": "oturum açma zaman aşımı",
-      "demoHit1Title": "Kararsız kimlik doğrulama yönlendirmesini düzelt",
-      "demoHit1Snippet": "[[Oturum açma zaman aşımı]] 30 saniyeye çıkarıldı ve belirteç yenileme işlemine yeniden deneme eklendi.",
-      "demoHit1Age": "3 gün",
-      "demoHit2Title": "Uyku sonrasında oturum yenileme",
-      "demoHit2Snippet": "Uyanma sırasında [[zaman aşımı]] sonrasında [[oturum açma]] sayfası neden takılıyor?",
-      "demoHit2Age": "1 hf",
-      "demoHit3Title": "Kimlik doğrulama uçtan uca testlerini sağlamlaştırma",
-      "demoHit3Snippet": "[[Oturum açma zaman aşımı]] akışını uçtan uca kapsayan bir test eklendi.",
-      "demoHit3Age": "2 hf",
-      "demoQuery2": "veritabanı geçişini geri alma",
-      "demoHit4Title": "Siparişler tablosu geçişi",
-      "demoHit4Snippet": "[[Geri alma]] işlemi önce yeni dizini siler, ardından eski sütunu geri yükler.",
-      "demoHit4Age": "5 gün",
-      "demoHit5Title": "Hazırlık ortamına dağıtım başarısız",
-      "demoHit5Snippet": "Tekrar denemeden önce [[veritabanı geçişi]] için [[geri alma]] planı yazabilir misin?",
-      "demoHit5Age": "3 hf",
-      "demoHit6Title": "Şema inceleme notları",
-      "demoHit6Snippet": "Buradaki her [[veritabanı geçişi]], enum adının değiştirilmesi dışında geri alınabilir.",
-      "demoHit6Age": "1 ay",
-      "readyToast": "Oturum araması hazır",
-      "readyToastOpen": "Aç",
-      "changeInSettings": "İstediğiniz zaman <link>Ayarlar → Ajan Oturumu Arama</link> bölümünde değiştirin veya kapatın.",
-      "title": "Tüm ajan oturumlarında arayın",
-      "description": "Geçmiş konuşmaları içlerinde söylenenlere göre bulun ve ajanın kaldığı yerden devam edin.",
-      "cta": "Oturum aramasını etkinleştir"
-    },
-    "eyebrowNew": "Yeni",
-    "eyebrowTip": "İpucu",
-    "loomCli": {
-      "title": "Ajanların Loom CLI ile Loom'yı yönetmesini sağlayın",
-      "description": "Ajanların alt worktree'leri koordine etmesini ve worktree'ler arasında iletişim kurmasını sağlayın.",
-      "cta": "CLI ve Becerileri Yükle"
-    },
-    "cmdJPalette": {
-      "title": "<shortcut> ile bir worktree'ye geçin",
-      "description": "Klavyeden ayrılmadan worktree arayın, sekme değiştirin, ayarları düzenleyin veya yeni bir worktree oluşturun."
-    },
-    "gotIt": "Anladım",
     "chatUiHere": {
-      "title": "Sohbet arayüzü geldi",
-      "offIntro": "Ajanlar artık zengin mesajlar, görseller ve resimlerle sohbet olarak açılabilir.",
-      "offTerminal": "Terminali mi tercih ediyorsunuz? Terminal tam olarak desteklenmeye devam ediyor. Sohbeti seçene kadar ajanlarınız orada açılmaya devam eder.",
-      "onIntro": "Sohbet arayüzü artık deneysel değil ve Loom’nın bir parçası. Ajanlarınız zengin mesajlar, görseller ve resimlerle sohbet olarak açılmaya devam ediyor.",
-      "onTerminal": "Terminal de tam olarak desteklenmeye devam ediyor. İstediğiniz ajanı dilediğiniz zaman geri alabilirsiniz.",
-      "stayInTerminal": "Terminalde kal",
-      "cta": "Sohbet arayüzünü kullan",
       "demoTabTitle": "Girişi açıkla",
       "demoPrompt": "Girişin nasıl çalıştığını çıkar",
       "demoReply": "Giriş {{file}} dosyasında başlar: tarayıcı /login adresine gönderir, sunucu parolayı denetleyip bir oturum oluşturur, ardından sizi uygulamaya yönlendirir. Akış şöyle:",
@@ -22626,106 +22239,7 @@
       "demoSession": "Oturum",
       "demoApp": "Uygulama",
       "demoPassword": "parola",
-      "demoCookie": "çerez",
-      "switchedNoteTitle": "Yeni ajanlar Chat UI’da açılacak",
-      "switchedNoteBody": "Terminali mi tercih ediyorsunuz? İstediğiniz zaman geri dönün: Ayarlar’da <term>Chat UI</term> arayın.",
-      "openSettings": "Ayarları aç",
-      "changeInSettings": "Bu seçimi istediğiniz zaman <link>Ayarlar → Sohbet arayüzü</link> bölümünden değiştirebilirsiniz.",
-      "switchToTerminal": "Terminale geç",
-      "saveFailed": "Sohbet arayüzü açılamadı. Ayarlar → Sohbet arayüzü bölümünden açın.",
-      "terminalSaveFailed": "Terminale geçilemedi. Ayarlar → Sohbet arayüzü bölümünden sohbet arayüzünü kapatın.",
-      "switched": "Yeni ajanlar artık varsayılan olarak sohbet arayüzünde açılır. Ayarlar → Sohbet arayüzü bölümünden istediğiniz zaman önceki seçime dönebilirsiniz.",
-      "dismiss": "Kapat"
-    },
-    "botsTeammate": {
-      "activity": "Etkinlik",
-      "activityAdded": "<b>{{bot}}</b> bu öğeyi ekledi",
-      "activityMoved": "<b>{{who}}</b> bunu <b>{{status}}</b> durumuna taşıdı",
-      "activityWorker": "Çalışan başladı: <b>{{name}}</b>",
-      "addComment": "Yorum ekleyin…",
-      "agentDone": "Tamamlandı",
-      "agentRunning": "Çalışıyor",
-      "agents": "Kullandığınız ajanlarla çalışır",
-      "agentsFinished": "4 ajan işi tamamladı",
-      "alwaysOn": "Siz yokken işleri üstlenir.",
-      "alwaysOnLead": "Her zaman aktif.",
-      "answer": "Mevcut oturumları koru.",
-      "answering": "Yanıtlanan:",
-      "askAnything": "İstediğinizi sorun",
-      "askIn": "Herkes ona soru sorabilir",
-      "askInPlaces": "Slack, GitHub veya Linear üzerinden",
-      "checksPassed": "Kontroller geçti",
-      "closed": "Kapalı",
-      "cta": "Bot oluştur",
-      "description": "Bir ileti dizisinde isteğinizi iletin. İşi yapar, inceletir ve bir pull request ile geri döner.",
-      "docsBot": "Belge botu",
-      "groupAnswer": "Çakışmayı düzelttim. Sizin için hazır:",
-      "groupAsk": "Yeni ayarlar sayfasını yayınla.",
-      "groupBuilding": "Geliştiriyorum.",
-      "groupChat": "Birinden veya hepsinden bahsedin.",
-      "groupChatLead": "Botları tek bir sohbette bir araya getirin.",
-      "groupComposer": "{{group}} grubuna mesaj yazın, @ ile bir bottan bahsedin",
-      "groupDescription": "Birkaç botu bir grup sohbetine ekleyin ve onlara tek bir hedef verin. İşi paylaşır ve tek bir yanıtla geri dönerler.",
-      "groupDocs": "Ayarlar belgelerini güncelledim.",
-      "groupHand": "Her biri kendi payına düşen işi üstlenir.",
-      "groupHandLead": "İşleri birbirlerine devrederler.",
-      "groupName": "Lansman ekibi",
-      "groupOne": "Pull request ile birlikte.",
-      "groupOneLead": "Tek bir yanıt alırsınız.",
-      "groupPr": "#1302 Yeni ayarlar sayfası",
-      "groupReview": "Kaydet düğmesi küçük ekranlarda altbilgiyle çakışıyor.",
-      "groupTitle": "Botlar birlikte çalışır",
-      "idle": "Boşta",
-      "inProgress": "Devam ediyor",
-      "inProgressCount": "{{count}} devam ediyor",
-      "itemCsv": "CSV dışa aktarımını düzelt",
-      "itemDocs": "Belgeleri güncelle",
-      "itemMeta": "Öğe {{number}} · {{bot}} · şimdi",
-      "itemSafari": "Safari'deki oturum açma hatasını düzelt",
-      "items": "Öğeler",
-      "itemsAsk": "CSV dışa aktarımını ve Safari'deki oturum açma hatasını düzelt, belgeleri de güncelle.",
-      "itemsAsks": "Oradan yanıtlayın, devam eder.",
-      "itemsAsksLead": "Size öğe üzerinden sorar.",
-      "itemsDescription": "Aynı anda birkaç şey isteyin. Her birini tamamlanana kadar bir öğe olarak takip eder.",
-      "itemsList": "Verdiğiniz her görev.",
-      "itemsListLead": "Tüm işleri tek listede.",
-      "itemsMoves": "Devam ediyor, sonra kapalı.",
-      "itemsMovesLead": "İşi kendisi ilerletir.",
-      "itemsReply": "İlgileniyorum. Her birini bir öğe olarak takip ediyorum.",
-      "itemsTitle": "İşleri tek bir listede",
-      "learns": "Öğrettiklerinizi hatırlar.",
-      "learnsLead": "Çalıştıkça öğrenir.",
-      "needsYou": "Sizi bekliyor",
-      "needsYouCount": "{{count}} sizi bekliyor",
-      "nextPage": "Sonraki sayfa",
-      "now": "şimdi",
-      "pageAnnounce": "Sayfa {{number}} / {{count}}: {{title}}",
-      "pageNumber": "Sayfa {{number}}",
-      "previousPage": "Önceki sayfa",
-      "question": "Herkesin oturumu bir kez kapatılsın mı, yoksa mevcut oturumlar korunsun mu?",
-      "releaseBot": "Sürüm botu",
-      "reviewBot": "İnceleme botu",
-      "savedToMemory": "Belleğe kaydedildi",
-      "slackAsk": "ayarlar sayfası mobilde bozuluyor. İlgilenebilir misiniz?",
-      "slackMemory": "Bir dahaki sefere not: küçük ekran kırılma noktasında ayarları kontrol edin.",
-      "slackPrBody": "Güncellenmiş ekran görüntüsü testleriyle birlikte masaüstü ve mobil düzenleri.",
-      "slackPrFiles": "6 dosya",
-      "slackPrTitle": "#1284 Ayarlar sayfasını farklı ekranlara uyumlu hale getir",
-      "slackReady": "İncelemeye hazır.",
-      "slackReply": "İlgileniyorum. 4 ajanı paralel çalıştırıyorum.",
-      "slackReview": "Değişiklikleri inceledim. Küçük ekranlardaki iki boşluk sorununu düzelttim.",
-      "slackThread": "İleti dizisi",
-      "slackTyping": "{{name}} yazıyor",
-      "taskDesktop": "Masaüstü ayarlar düzeni",
-      "taskMobile": "Mobil ayarlar ekranı",
-      "taskScreenshots": "Ekran görüntüsü testleri",
-      "taskTypes": "Tür hataları",
-      "teamLead": "Ekibin bir parçası.",
-      "title": "Yapay zekâ takım arkadaşınız",
-      "product": "Loom Botları",
-      "slackAppTag": "UYGULAMA",
-      "slackChannel": "# mobil",
-      "slackPerson": "Jordan Lee"
+      "demoCookie": "çerez"
     }
   },
   "quickOpen": {
@@ -24197,11 +23711,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Diller",
-      "requestPrompt": "Loom'nın hangi dili desteklemesini istersiniz?",
-      "requestError": "İsteğiniz kaydedilemedi. Tekrar deneyin.",
       "retry": "Yeniden dene",
-      "requestAction": "Dil iste",
       "title": "Görüntüleme dili",
       "settingsError": "Ayarlarınız yüklenemedi.",
       "loadingSettings": "Ayarlar yükleniyor…",
@@ -24624,16 +24134,12 @@
     },
     "dialog": {
       "allFiles": "Tüm Dosyalar",
-      "audio": "Ses",
       "cookieFiles": "Çerez Dosyaları",
       "dashboardTitle": "Loom Ajan Panosu",
       "images": "Görseller",
       "importCookies": "Çerezleri İçe Aktar",
-      "importPetBundle": "Bir .codex-pet paketi seçin",
       "importWarpFolder": "Warp Tema Klasörünü İçe Aktar",
       "importWarpTheme": "Warp Temasını İçe Aktar",
-      "petImage": "Evcil hayvan görseli",
-      "pickPet": "Evcil hayvan seçin",
       "repoIconImages": "Repo simgesi görselleri",
       "spaceTitle": "Loom Space Beta",
       "warpThemeYaml": "Warp teması YAML dosyası",
@@ -25512,40 +25018,6 @@
     "repairing": "Loom şu anda izinleri onarıyor.",
     "repairFailed": "İzinler Loom tarafından onarılamadı. Bu genellikle klasör için yönetici yetkisi gerektiği anlamına gelir.",
     "runCommands": "Yönetici olarak açılan Komut İstemi penceresinde bu komutları çalıştırın, ardından Loom'yı yeniden başlatın:"
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "Desteklenmeyen dosya. PNG, APNG, JPG, GIF, WebP veya SVG seçin.",
-      "fileUnreadable": "Seçilen dosya okunamadı.",
-      "notAFile": "Seçilen yol bir dosya değil",
-      "fileTooLarge": "Dosya çok büyük ({{size}} MB). En fazla {{max}} MB olabilir.",
-      "saveFailed": "Evcil hayvan kaydedilemedi.",
-      "pathUnreadable": "Seçilen yol okunamadı.",
-      "manifestMissing": "Pakette pet.json eksik.",
-      "manifestInvalid": "pet.json geçersiz.",
-      "manifestSymlink": "pet.json sembolik bağlantı olmamalıdır.",
-      "manifestParseFailed": "Geçersiz pet.json: {{detail}}",
-      "bundleSaveFailed": "Evcil hayvan paketi kaydedilemedi.",
-      "sheetPathNotRelative": "spritesheetPath, pakete göre göreli bir yol olmalıdır.",
-      "sheetPathIsRoot": "spritesheetPath, paket kökü yerine bir dosyayı göstermelidir.",
-      "sheetPathEscapes": "spritesheetPath paket dışına çıkıyor.",
-      "sheetSymlink": "Sprite sayfası sembolik bağlantı olmamalıdır.",
-      "sheetUnsupportedType": "Sprite sayfası PNG, APNG, JPG, GIF veya WebP olmalıdır.",
-      "sheetNotFound": "Sprite sayfası dosyası bulunamadı.",
-      "sheetNotAFile": "Sprite sayfasının yolu bir dosya değil.",
-      "sheetTooLarge": "Sprite sayfası çok büyük ({{size}} MB).",
-      "sheetSizeLimitExceeded": "Sprite sayfası boyut sınırını aştı.",
-      "sheetUndecodable": "Sprite sayfası görüntüsünün kodu çözülemedi.",
-      "sheetFrameMismatch": "Sprite sayfası boyutu {{sheetWidth}}×{{sheetHeight}}, kare boyutu {{frameWidth}}×{{frameHeight}} değerinin tam katı değil.",
-      "animationRowOutOfRange": "\"{{name}}\" animasyonu {{row}}. satıra başvuruyor, ancak sayfada {{rows}} satır var.",
-      "animationTooManyFrames": "\"{{name}}\" animasyonunda {{frames}} kare var, ancak sayfada yalnızca {{columns}} sütun var.",
-      "animationDurationMismatch": "\"{{name}}\" animasyonu {{durations}} kare süresi tanımlıyor, ancak {{frames}} kare içeriyor.",
-      "defaultAnimationMissing": "defaultAnimation \"{{name}}\", animations içinde yok."
-    },
-    "defaultLabels": {
-      "image": "Özel evcil hayvan",
-      "bundle": "Evcil hayvan paketi"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "{{start}}-{{end}}. satırlar",
@@ -26946,10 +26418,7 @@
       "deleteDescription": "<name/> ve çalıştırma geçmişini sil."
     },
     "cloudSignIn": {
-      "eventsHostChat": "{{source}} olayları için {{host}} üzerinde Loom Cloud oturumu açılması gerekiyor. Oturum açıldığında bu kuralı kaydedeceğim.",
       "signIn": "Oturum aç",
-      "webhooksHostChat": "Webhook'lar için {{host}} üzerinde Loom Cloud oturumu açılması gerekiyor. Oturum açıldığında onu oluşturacağım.",
-      "webhooksNotReaching": "Loom Cloud {{name}} botuna ulaşamıyor, bu yüzden henüz webhook oluşturamıyor.",
       "automationScheduledOnly": "Yalnızca zamanlamasına göre çalışır. Loom oturumu kapalıyken olay tetikleyicileri duraklatılır.",
       "automationPaused": "Loom oturumu kapalıyken duraklatıldı",
       "botOff": "Loom oturumu kapalı · Slack, olaylar ve paylaşım devre dışı",
@@ -26959,12 +26428,7 @@
       "linear": "Linear, Loom Cloud üzerinden bağlanır. Devam etmek için Loom'da oturum açın.",
       "cancel": "İptal",
       "paused": "Oturum kapalı olduğu için duraklatıldı",
-      "needsSignIn": "Oturum açmak gerekiyor",
-      "toldBot": "Artık Loom Cloud'da oturum açtım.",
-      "signedIn": "Loom oturumu açık",
-      "continue": "Devam et",
-      "webhooksChat": "Webhook oluşturmak için Loom Cloud oturumu gerekir. Oturum açtığınızda oluşturacağım.",
-      "eventsChat": "{{source}} olayları için Loom Cloud oturumu gerekir. Oturum açtığınızda bu kuralı kaydedeceğim."
+      "needsSignIn": "Oturum açmak gerekiyor"
     },
     "errors": {
       "unsavedDrafts": "Klasöründe kaydedilmemiş düzenleyici değişiklikleri var. Bunları kaydedin veya kapatın, ardından silmeyi tekrar deneyin.",
@@ -27180,20 +26644,6 @@
     },
     "host": {
       "botWorkspaceUnavailable": "Bu ajanın çalışma alanı şu anda burada kullanılamıyor, bu yüzden sayfa orada açılamıyor.",
-      "signIn": {
-        "readAgain": "Tekrar dene",
-        "unconfigured": "{{host}} üzerindeki Loom, Loom Cloud oturum açma desteği olmadan derlenmiş. Oturum açmak için oraya Loom'nın yayın sürümünü yükleyin.",
-        "unread": "{{host}} üzerindeki Loom oturumu okunamadı.",
-        "updateFirst": "{{host}} üzerindeki Loom'yı güncelleyin, ardından buradan oturum açın.",
-        "waitingFirst": "{{host}} için Loom tarayıcısını açın ve {{host}} üzerinde kullanılacak Loom hesabıyla oturum açın. Sayfada {{code}} kodunu gördüğünüzden emin olun.",
-        "waiting": "{{host}} için Loom tarayıcısında sayfanın {{code}} kodunu gösterdiğini kontrol edip onaylayın.",
-        "copied": "Bağlantı kopyalandı.",
-        "copyLink": "Bağlantıyı kopyala",
-        "cancel": "İptal",
-        "again": "{{host}} üzerinde yeniden oturum aç",
-        "start": "{{host}} üzerinde oturum aç",
-        "trust": "{{host}} ile eşleştirilmiş herkes bu sunucudaki hesabın bağlayıcılarını kullanabilir."
-      },
       "errors": {
         "signedOut": "{{service}} bağlantısını kurmak için {{host}} üzerinde Loom Cloud oturumu açın.",
         "accountChanged": "{{host}} üzerindeki Loom oturumu değişti. Baştan başlayın.",
@@ -27202,29 +26652,10 @@
       },
       "thisComputer": "bu bilgisayar",
       "pageUnrouted": "Bu sayfayı {{host}} üzerindeki tarayıcıda açmak için sunucuya ulaşılamıyor. {{host}} bağlantısını yeniden kurup tekrar deneyin.",
-      "createBotToConnect": "Bunu bağlamak için {{host}} üzerinde bir bot oluşturun.",
-      "notice": {
-        "notReachingHost": "Slack, Linear ve GitHub, {{host}} üzerindeki botlara ulaşamıyor.",
-        "notReaching": "Slack, Linear ve GitHub, {{name}} botuna ulaşamıyor.",
-        "updateNeeded": "{{name}} botunun bağlayıcılarını buradan yapılandırmak için {{host}} üzerindeki Loom'yı güncelleyin.",
-        "unreachable": "{{host}}, Loom Cloud'a ulaşamıyor.",
-        "cantSave": "{{host}}, Loom oturumunu kaydedemiyor: {{reason}}",
-        "cantSaveNext": "{{host}} üzerinde anahtar zincirinin kilidini açın veya yeni bir zincir oluşturun. Ardından orada Loom'yı yeniden başlatıp buradan oturum açın.",
-        "lapsed": "{{host}} üzerinde {{email}} için açılan Loom oturumu değişti.",
-        "lapsedNoEmail": "{{host}} üzerindeki Loom oturumu değişti.",
-        "signedOut": "{{host}} üzerinde Loom oturumu açık değil.",
-        "linksBelong": "{{name}} botunun bağlayıcıları {{email}} hesabına ait.",
-        "signedOutFirst": "{{host}} üzerinde Loom oturumu açık olmadığı için {{name}} henüz Slack, Linear veya GitHub'ı kullanamıyor.",
-        "linksBelongElsewhere": "{{name}} botunun bağlayıcıları başka bir Loom hesabına ait."
-      }
+      "createBotToConnect": "Bunu bağlamak için {{host}} üzerinde bir bot oluşturun."
     },
     "import": {
       "menu": "Başka bir uygulamadan içe aktar…",
-      "nudgeDismiss": "Bir daha gösterme",
-      "nudgeMany": "{{app}} içinde {{count}} bot bulduk.",
-      "nudgeOne": "{{app}} içinde bir bot bulduk.",
-      "nudgeActionOne": "İçe aktar",
-      "nudgeActionMany": "Birini içe aktar",
       "updateDraft": "{{app}} içindeki {{name}} kaynağına eklenen yenilikleri aktarın.",
       "title": "Başka bir uygulamadan içe aktar",
       "description": "Yeni botunuz eskisini okur ve kendini kurar.",
@@ -28049,7 +27480,6 @@
         "update": "Slack’te güncelle",
         "installedBy": "Kuran: {{installer}}",
         "removeFromTitle": "{{name}}, {{place}} konumundan kaldırılsın mı?",
-        "signIn": "Oturum aç",
         "updatePermissions": "Slack izinlerini güncelle…"
       },
       "token": {
@@ -29118,25 +28548,18 @@
     "current": "Geçerli",
     "incomplete": "Eksik",
     "description": "Yerleşik diller ve topluluk çevirileri. Çevrilmemiş metinler İngilizce gösterilir.",
-    "continue": "Devam et",
     "done": "Tamam",
-    "requestRecorded": "Dil isteği kaydedildi.",
     "nowUsing": "Artık {{language}} kullanılıyor",
     "switchBack": "Geri dön",
     "changeFailed": "Dil değiştirilemedi. Yeniden deneyin.",
     "installedUnavailable": "Çeviri yüklendi ancak henüz kullanılamıyor.",
     "installedSwitchFailed": "Çeviri yüklendi ancak dil değiştirilemedi. Ayarlar → Dil bölümünden yeniden deneyin.",
-    "suggestionClose": "Kapat",
     "moreLanguages": "Diğer diller…",
     "retry": "Yeniden dene",
-    "request": "Dil isteğinde bulun",
     "byPublisher": "Yayımlayan: {{publisher}}",
     "deviceTag": "cihazınız",
     "get": "Edin",
     "didNotLoad": "Yüklenemedi",
-    "requestQuery": "“{{query}}” dilini iste",
-    "requestPlaceholder": "Ör. Polski, Tiếng Việt",
-    "requestDescription": "Hangi dili eklememizi istediğinizi belirtin. Dileyen herkes topluluk çevirisi de yayımlayabilir.",
     "turnOnPlugins": "Eklentiler bölümünde etkinleştir",
     "languageDidNotLoad": "{{language}} yüklenemedi.",
     "yourLanguage": "Diliniz",
@@ -29150,12 +28573,7 @@
     "preparing": "Hazırlanıyor…",
     "offerConfirming": "Onay bekleniyor…",
     "offerRetry": "Yeniden deneyin",
-    "suggestionTitle": "Loom: <lang>{{language}}</lang>",
-    "systemResolved": "{{system}} ({{language}})",
-    "suggestionInstall": "Yükle",
-    "suggestionUse": "Kullan",
-    "browseOnline": "Gözat",
-    "browseOnlineLabel": "orca.dev üzerinde topluluk çevirilerine göz atın (tarayıcınızda açılır)"
+    "systemResolved": "{{system}} ({{language}})"
   },
   "backgroundWorkerPaused": {
     "title": "Bazı arka plan işleri art arda çöktüğü için duraklatıldı",
@@ -29229,23 +28647,12 @@
   },
   "crashReport": {
     "freeze": {
-      "includeRedacted": "Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)",
-      "uncheckAttachments": "\"Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)\" seçeneğinin işaretini kaldırıp tekrar deneyin veya ayrıntıları kopyalayın.",
-      "attachmentsOmitted": "Kaydedilen donma raporu ve tanılama günlükleri eklenmedi: {{value0}}",
-      "description": "Ne olduğunu anlamamıza yardımcı olmak için kaydedilen donma raporunu gönderin.",
-      "notSent": "Donma raporu gönderilmedi",
       "notes": "İsteğe bağlı: Loom donmadan önce ne yapıyordunuz?",
-      "sent": "Donma raporu gönderildi.",
-      "sentWithoutAttachments": "Ayrıntılar, kayıtlı donma raporu ve tanılama günlükleri olmadan gönderildi",
       "summary": "Loom yanıt vermeyi durdurdu",
-      "title": "Donma bildir"
+      "title": "Donma ayrıntıları"
     },
-    "includeRecentLogsRedacted": "Son günlükleri ekle (maskelenmiş)",
     "details": "Ayrıntılar",
-    "copyDetails": "Ayrıntıları kopyala",
-    "dontSend": "Gönderme",
-    "sending": "Gönderiliyor…",
-    "sendReport": "Raporu gönder"
+    "copyDetails": "Ayrıntıları kopyala"
   },
   "agentCliUpdate": {
     "thisComputer": "Bu bilgisayar",

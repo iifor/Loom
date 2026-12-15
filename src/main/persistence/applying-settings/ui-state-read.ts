@@ -21,7 +21,6 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { normalizeManualRepoOrder } from '../../../shared/repository/manual-repo-order'
 import { normalizeBrowserPageZoomLevel } from '../../../shared/browser/site-settings/browser-page-zoom'
-import { normalizeFeatureTipIds } from '../../../shared/feature-education/feature-tips'
 import { normalizeContextualTourIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
 import {
@@ -83,7 +82,6 @@ export function getPersistedUI(
     notificationsMutedByWorktree: normalizeNotificationsMutedByWorktree(
       state.ui?.notificationsMutedByWorktree
     ),
-    featureTipsSeenIds: normalizeFeatureTipIds(state.ui?.featureTipsSeenIds),
     contextualToursSeenIds: normalizeContextualTourIds(state.ui?.contextualToursSeenIds),
     featureInteractions: normalizeFeatureInteractions(state.ui?.featureInteractions),
     activeView: activeView

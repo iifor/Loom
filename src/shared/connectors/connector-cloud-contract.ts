@@ -1,5 +1,5 @@
 import type { ConnectorTurnActivity } from './connector-turn-activity-contract'
-// Mirror of cloud/packages/connector-contract/src for the machine side of the Loom Cloud connector.
+// Mirror of connector-contract for the machine side of the Loom Cloud connector.
 // Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import type { ConnectorPrompt } from '../connector-prompt-contract'
 export * from '../connector-prompt-contract'

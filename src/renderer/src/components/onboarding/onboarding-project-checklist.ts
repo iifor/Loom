@@ -1,4 +1,3 @@
-import { track } from '@/diagnostics/telemetry/telemetry'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 
 export type OnboardingProjectChecklistItem = 'addedRepo' | 'addedFolder'
@@ -23,9 +22,5 @@ export async function markOnboardingProjectAdded(
     return onboarding
   }
 
-  track('activation_checklist_item_completed', {
-    item,
-    time_since_completed_ms: 0
-  })
   return onboarding
 }

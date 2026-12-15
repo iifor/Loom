@@ -20,7 +20,6 @@ import { botGitHubCalls } from '@/lib/bot-connector-host-calls'
 import { cancelConnectorConnect } from '@/lib/connector-connect-state'
 import { useResumeAfterConnect } from '@/lib/use-resume-after-connect'
 import { connectorBrowserChoices } from '@/lib/connector-page-browser-policy'
-import { BotHostSignInButton } from '../BotHostSignInButton'
 import { ConnectorPageBrowserPicker } from '../ConnectorPageBrowserPicker'
 import { useBotHostLabel } from '../use-bot-host-label'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -227,9 +226,8 @@ function BotGitHubSetupFlow({
               ) : (
                 cancelButton
               )}
-              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (
-                <BotHostSignInButton bot={bot} onClose={closeGitHubInstall} />
-              ) : step.code === 'github_off' ? null : (
+              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? null : step.code ===
+                'github_off' ? null : (
                 <Button onClick={() => void refreshBotGitHub(bot.hostId)}>
                   {t('bots.github.setup.retry', 'Try again')}
                 </Button>

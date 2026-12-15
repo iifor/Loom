@@ -11,12 +11,7 @@ import {
   normalizeProviderAccountOrder
 } from '../../shared/agent-accounts/provider-account-order'
 import { SettingsUpdate } from '../../shared/rpc-contract/client-ui/client-settings-params'
-import { buildRuntimeClientSettingsPatch } from '../runtime/client/settings/runtime-client-settings-shape'
-import {
-  AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS,
-  automaticAccountSwitchAfter,
-  projectHostOwnedSettings
-} from '../../shared/settings/host-owned-settings'
+import { projectHostOwnedSettings } from '../../shared/settings/host-owned-settings'
 import { closeTestStores, createStore, testState, writeDataFile } from './persistence-test-harness'
 
 vi.mock('electron', () => ({
@@ -145,79 +140,16 @@ describe('provider account order', () => {
     expect(store.getSettings().providerAccountOrder?.claude).toEqual(['work', 'personal', 'side'])
   })
 
-  it('migrates retired experiment and legacy accept records on load without activating opted-out profiles', async () => {
-    const personal = claude('personal')
-    const work = claude('work')
-    const persisted = { claude: ['work', 'personal'] }
-    writeDataFile({
-      schemaVersion: 1,
-      settings: {
-        experimentalAccountSwitching: false,
-        automaticAccountSwitching: { acceptedAt: 123 },
-        claudeManagedAccounts: [personal, work],
-        providerAccountOrder: persisted
-      }
-    })
-    const optedOut = createStore()
-    expect('experimentalAccountSwitching' in optedOut.getSettings()).toBe(false)
-    expect(optedOut.getSettings().automaticAccountSwitching).toBeUndefined()
-    expect(projectHostOwnedSettings(optedOut.getSettings()).automaticAccountSwitching).toBe(false)
-    expect(optedOut.getSettings().providerAccountOrder).toEqual(persisted)
-    await closeTestStores()
-
-    writeDataFile({
-      schemaVersion: 1,
-      settings: {
-        experimentalAccountSwitching: true,
-        automaticAccountSwitching: { acceptedAt: 456 },
-        claudeManagedAccounts: [personal, work],
-        providerAccountOrder: persisted
-      }
-    })
-    const optedIn = createStore()
-    expect('experimentalAccountSwitching' in optedIn.getSettings()).toBe(false)
-    expect(optedIn.getSettings().automaticAccountSwitching).toBe(true)
-    const projected = projectHostOwnedSettings(optedIn.getSettings())
-    expect(projected.automaticAccountSwitching).toBe(true)
-    expect(projected.experimentalAccountSwitching).toBe(true)
-    expect(projected.hostSettingWrites).toContain('experimentalAccountSwitching')
-    expect(SettingsUpdate.safeParse({ experimentalAccountSwitching: true }).success).toBe(false)
-    expect(SettingsUpdate.parse({ automaticAccountSwitching: null })).toEqual({
-      automaticAccountSwitching: false
-    })
-    const reorder = SettingsUpdate.parse({ providerAccountOrder: { claude: ['personal', 'work'] } })
-    optedIn.updateSettings({ providerAccountOrder: reorder.providerAccountOrder })
-    expect(optedIn.getSettings().providerAccountOrder).toEqual({ claude: ['personal', 'work'] })
-    const legacyOptOut = SettingsUpdate.parse({ experimentalAccountSwitching: false })
-    optedIn.updateSettings(
-      buildRuntimeClientSettingsPatch(optedIn.getSettings(), legacyOptOut, process.platform)
-    )
-    expect('experimentalAccountSwitching' in optedIn.getSettings()).toBe(false)
-    expect(optedIn.getSettings().automaticAccountSwitching).toBe(false)
-    expect(optedIn.getSettings().automaticAccountSwitchHistory).toBeUndefined()
-    const afterOptOut = projectHostOwnedSettings(optedIn.getSettings())
-    expect(afterOptOut.experimentalAccountSwitching).toBe(false)
-    expect(afterOptOut.hostSettingWrites).not.toContain('experimentalAccountSwitching')
-  })
-
-  it('turning automatic switching off dismisses the quota stops up to then, also once it is back on', () => {
+  it('cannot restore account rotation from a saved profile or a settings write', () => {
     writeDataFile({ schemaVersion: 1, settings: { automaticAccountSwitching: true } })
     const store = createStore()
-    const floors = () =>
-      AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS.map((provider) =>
-        automaticAccountSwitchAfter(store.getSettings(), provider)
-      )
-    expect(floors()).toEqual([0, 0, 0])
-    const clock = vi.spyOn(Date, 'now').mockReturnValue(5_000)
-    try {
-      store.updateSettings({ automaticAccountSwitching: false })
-      clock.mockReturnValue(9_000)
-      store.updateSettings({ automaticAccountSwitching: true })
-      store.updateSettings({ automaticAccountSwitching: true })
-    } finally {
-      clock.mockRestore()
-    }
-    expect(floors()).toEqual([5_000, 5_000, 5_000])
+    expect(store.getSettings().automaticAccountSwitching).toBeUndefined()
+    store.updateSettings({ automaticAccountSwitching: true })
+    expect(store.getSettings().automaticAccountSwitching).toBeUndefined()
+    expect(projectHostOwnedSettings(store.getSettings()).hostSettingWrites).not.toContain(
+      'automaticAccountSwitching'
+    )
+    expect(SettingsUpdate.safeParse({ automaticAccountSwitching: true }).success).toBe(false)
   })
 
   it('returns exactly the current accounts and appends missing IDs in roster order', () => {

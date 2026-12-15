@@ -1,28 +1,4 @@
 import { createHash, randomBytes } from 'node:crypto'
-import type { LoomCloudAuthConfig } from './profile-cloud-auth-config'
-import { getActiveManagedPolicy } from '../managed-policy/managed-policy-state'
-import { serveHeldLoopbackCallback } from './loopback-callback'
-import {
-  loomCallbackReceivedPage,
-  loomCloudCallbackOutcome,
-  type LoomCloudCallbackOutcome
-} from './profile-cloud-callback-page'
-
-export type LoomCloudAuthorizationCode = {
-  code: string
-  codeVerifier: string
-  nonce: string
-  redirectUri: string
-  state: string
-}
-
-export type LoomCloudBrowserReturn = LoomCloudAuthorizationCode & {
-  /** Ends the browser tab with the real outcome; only the first answer counts. */
-  respond: (outcome: LoomCloudCallbackOutcome) => void
-}
-
-const AUTH_TIMEOUT_MS = 5 * 60 * 1000
-const BROWSER_RESPONSE_TIMEOUT_MS = 45 * 1000
 
 function base64Url(buffer: Buffer): string {
   return buffer.toString('base64').replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
@@ -37,7 +13,7 @@ function createCodeChallenge(verifier: string): string {
 }
 
 /** The secret half (verifier) stays with the host that redeems the code; the rest goes into the link. */
-export function createLoomCloudPkceSecrets(): {
+export function createPkceSecrets(): {
   codeVerifier: string
   codeChallenge: string
   nonce: string
@@ -50,86 +26,4 @@ export function createLoomCloudPkceSecrets(): {
     nonce: base64Url(randomBytes(32)),
     state: base64Url(randomBytes(32))
   }
-}
-
-export function beginLoomCloudPkceFlow(
-  config: LoomCloudAuthConfig,
-  localProfileId: string,
-  options: {
-    openBrowser: (url: string) => Promise<void>
-    onAuthorizeUrl?: (url: string) => void
-    signal?: AbortSignal
-  }
-): Promise<LoomCloudBrowserReturn> {
-  const { codeVerifier, codeChallenge, nonce, state } = createLoomCloudPkceSecrets()
-  let redirectUri = ''
-
-  const returned = serveHeldLoopbackCallback<LoomCloudAuthorizationCode>({
-    path: '/auth/callback',
-    timeoutMs: AUTH_TIMEOUT_MS,
-    signal: options.signal,
-    // The tab waits for the code exchange so it never claims a sign-in the app did not finish.
-    hold: {
-      received: loomCallbackReceivedPage(),
-      pending: loomCloudCallbackOutcome({
-        status: 'failed',
-        error: 'loom_cloud_auth_response_timeout'
-      }),
-      ms: BROWSER_RESPONSE_TIMEOUT_MS
-    },
-    errors: {
-      timeout: 'loom_cloud_auth_timeout',
-      cancelled: 'loom_cloud_auth_cancelled',
-      unavailable: 'loom_cloud_auth_loopback_unavailable',
-      failed: 'loom_cloud_auth_callback_failed'
-    },
-    read: (url) => {
-      const invalid = { kind: 'stray', message: 'Invalid Loom sign-in response.' } as const
-      // Stray loopback probes must not cancel the user’s login.
-      if (url.searchParams.get('state') !== state) {
-        return invalid
-      }
-      if (url.searchParams.has('error')) {
-        const cancelled = url.searchParams.get('error') === 'access_denied'
-        return {
-          kind: 'reject',
-          message: cancelled
-            ? 'Loom sign-in was cancelled.'
-            : 'Loom sign-in failed. Return to Loom and try again.',
-          error: new Error(cancelled ? 'loom_cloud_auth_denied' : 'loom_cloud_auth_callback_failed')
-        }
-      }
-      const code = url.searchParams.get('code')
-      return code
-        ? { kind: 'accept', value: { code, codeVerifier, nonce, redirectUri, state } }
-        : invalid
-    },
-    onListening: async (port) => {
-      redirectUri = `http://127.0.0.1:${port}/auth/callback`
-      const authorizeUrl = new URL(config.authorizeEndpoint)
-      authorizeUrl.searchParams.set('client_id', config.clientId)
-      authorizeUrl.searchParams.set('response_type', 'code')
-      authorizeUrl.searchParams.set('redirect_uri', redirectUri)
-      authorizeUrl.searchParams.set('scope', config.scope)
-      authorizeUrl.searchParams.set('nonce', nonce)
-      authorizeUrl.searchParams.set('state', state)
-      authorizeUrl.searchParams.set('code_challenge', codeChallenge)
-      authorizeUrl.searchParams.set('code_challenge_method', 'S256')
-      authorizeUrl.searchParams.set('local_profile_id', localProfileId)
-      const managedPolicy = getActiveManagedPolicy()
-      if (managedPolicy?.ssoDomainHint) {
-        authorizeUrl.searchParams.set('domain_hint', managedPolicy.ssoDomainHint)
-      }
-      options.onAuthorizeUrl?.(authorizeUrl.toString())
-      try {
-        await options.openBrowser(authorizeUrl.toString())
-      } catch (error) {
-        throw error instanceof Error ? error : new Error('loom_cloud_auth_browser_open_failed')
-      }
-    }
-  })
-  return returned.then(({ value, answer }) => ({
-    ...value,
-    respond: (outcome) => answer(loomCloudCallbackOutcome(outcome))
-  }))
 }

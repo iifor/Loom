@@ -82,8 +82,7 @@ const RATCHET_INPUTS = {
   'check-tab-map-seam-ratchet.mjs': ['src/renderer/src/'],
   'check-terminal-parking-ownership-ratchet.mjs': ['src/renderer/src/'],
   'check-unproven-pty-retirement-ratchet.mjs': ['src/main/'],
-  // Scans cloud/ as well as the default roots.
-  'check-vague-module-name-ratchet.mjs': [...SOURCE_ROOTS, 'cloud/'],
+  'check-vague-module-name-ratchet.mjs': SOURCE_ROOTS,
   'check-raw-tab-list-read-ratchet.mjs': [
     'src/main/runtime/',
     'src/main/loomd/',
@@ -331,7 +330,7 @@ const TYPECHECK_INPUTS = [
   { config: 'config/tsconfig.cli.json', inputs: ['src/cli/', 'src/shared/', 'src/main/'] },
   {
     config: 'config/tsconfig.tc.bot-evals.json',
-    inputs: ['src/cli/', 'src/shared/', 'src/main/', 'cloud/packages/connector-contract/']
+    inputs: ['src/cli/', 'src/shared/', 'src/main/']
   },
   {
     config: 'src/packages/process-host/tsconfig.test.json',

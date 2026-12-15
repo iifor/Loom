@@ -95,12 +95,7 @@ export function registerLoomProfileActionHandlers(
         throw new Error('local_profile_disabled_by_managed_policy')
       }
       const result = createLocalLoomProfile(args)
-      initializeNewLoomProfileState(
-        result.profile.id,
-        store.getSettings().telemetry,
-        undefined,
-        store.getSettings()
-      )
+      initializeNewLoomProfileState(result.profile.id, undefined, store.getSettings())
       return result
     }
   )

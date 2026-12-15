@@ -1,3 +1,4 @@
+import type { NativeChatCollaborationChip } from './composer/submit/use-native-chat-collaboration-mode'
 import type { NativeChatComposerInput } from './composer/editor/native-chat-composer-input'
 import type { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import type { ComposerAutocomplete } from '../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
@@ -84,6 +85,8 @@ export type NativeChatComposerFieldProps = {
   sessionOptionsPickerRequest?: NativeChatOptionPickerRequest | null
   harnessSwitch?: NativeChatHarnessSwitchControl | null
   goalMode?: NativeChatComposerGoalMode
+  /** Set while `/collaborate` is on: the chip's exit. */
+  collaboration?: NativeChatCollaborationChip
   agent?: string
   launchPrompt?: { placeholder: string }
   workspaceFooter?: React.ReactNode

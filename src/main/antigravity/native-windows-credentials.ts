@@ -1,3 +1,5 @@
+import { runProcess } from '@loom/process-host'
+import { windowsSystem32Binary } from '@loom/process-host/windows-system-binary'
 import { join } from 'node:path'
 import {
   loadWindowsSecurityAsync,
@@ -43,9 +45,18 @@ async function readNativeBytes(target: string): Promise<Uint8Array | null> {
   return readNativeBytesWith(await security(), target)
 }
 
-/** Whether Credential Manager holds agy's login; loads the addon without blocking, never prompts. */
-export async function hasAntigravityWindowsCredential(target = nativeTarget): Promise<boolean> {
-  return (await readNativeBytes(target)) !== null
+export async function hasAntigravityWindowsCredential(signal?: AbortSignal): Promise<boolean> {
+  const result = await runProcess({
+    program: windowsSystem32Binary('cmdkey.exe'),
+    args: [`/list:${nativeTarget}`],
+    timeoutMs: 5000,
+    maxOutputBytes: 16384,
+    signal
+  })
+  if (result.code !== 0 || result.timedOut || result.outputTruncated || result.signal) {
+    throw new Error('Antigravity credential status is unavailable.')
+  }
+  return result.stdout.split(/\r?\n/).some((line) => line.trimEnd().endsWith(nativeTarget))
 }
 
 function readNativeBytesWith(

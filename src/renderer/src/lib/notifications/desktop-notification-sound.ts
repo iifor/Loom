@@ -1,10 +1,10 @@
-import { usesCustomNotificationSound } from '../../../../shared/notifications/notification-settings-types'
+import { usesBuiltInNotificationSound } from '../../../../shared/notifications/notification-settings-types'
 
 export async function playDesktopNotificationSound(
   customSoundId: string | null | undefined,
   customSoundVolume?: number | null
 ): Promise<boolean> {
-  if (!usesCustomNotificationSound(customSoundId)) {
+  if (!usesBuiltInNotificationSound(customSoundId)) {
     return false
   }
 

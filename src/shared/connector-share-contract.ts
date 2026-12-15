@@ -1,5 +1,3 @@
-// Mirror of cloud/packages/connector-contract/src/share-messages.ts for the host of a shared bot.
-// Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import * as z from 'zod'
 import { BotShareEmailSchema, BotShareIdSchema } from './bots/bot-team-shares'
 import { AgentCardSchema } from './bots/agent-card-contract'

@@ -2,7 +2,6 @@ import type { PersistedState } from '../../../shared/loom-profiles/persisted-sta
 import type { WorkspaceLineage } from '../../../shared/worktree/lineage-types'
 import { normalizeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeContextualTourIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
-import { normalizeFeatureTipIds } from '../../../shared/feature-education/feature-tips'
 import {
   type WorkspaceKey,
   isWorkspaceKey
@@ -42,13 +41,6 @@ export function mergeContextualTourSeenIds(
     merged.add(id)
   }
   return [...merged]
-}
-
-export function mergeFeatureTipSeenIds(
-  current: PersistedState['ui']['featureTipsSeenIds'],
-  incoming: PersistedState['ui']['featureTipsSeenIds']
-): PersistedState['ui']['featureTipsSeenIds'] {
-  return [...new Set([...normalizeFeatureTipIds(current), ...normalizeFeatureTipIds(incoming)])]
 }
 
 export function stripMainOwnedTelemetryMarkerFromUI(

@@ -92,7 +92,7 @@ describe('existing-profile default cohorts', () => {
 
   it('starts App rail and Activity Center on for a profile created before its first load, through that load', async () => {
     installFakeAppEnvironment({ getPath: () => testState.dir })
-    initializeNewLoomProfileState('persistence-test', undefined, testState.dir)
+    initializeNewLoomProfileState('persistence-test', testState.dir)
     const createdFile = getLoomProfileDataFile('persistence-test', testState.dir)
     expect(readPersistedState(createdFile).settings).toMatchObject({
       experimentalAppRail: true,
@@ -249,7 +249,7 @@ describe('existing-profile default cohorts', () => {
     expect(createStore().getSettings().deleteLoomChatsWithWorkspace).toBe(true)
     await closeTestStores()
 
-    initializeNewLoomProfileState('created', undefined, testState.dir)
+    initializeNewLoomProfileState('created', testState.dir)
     expect(
       readPersistedState(getLoomProfileDataFile('created', testState.dir), 'created').settings
         .deleteLoomChatsWithWorkspace
@@ -335,34 +335,21 @@ describe('existing-profile default cohorts', () => {
     }
   }
 
-  it.each([
-    [
-      'inherited opt-in',
-      { optedIn: true, installId: 'inherited', existedBeforeTelemetryRelease: true }
-    ],
-    [
-      'inherited opt-out',
-      { optedIn: false, installId: 'inherited', existedBeforeTelemetryRelease: true }
-    ],
-    ['no consent', undefined]
-  ] as const)(
-    'starts a profile created with %s on the new cards without notices',
-    async (_, telemetry) => {
-      installFakeAppEnvironment({ getPath: () => testState.dir })
-      initializeNewLoomProfileState('persistence-test', telemetry, testState.dir)
-      const createdFile = getLoomProfileDataFile('persistence-test', testState.dir)
-      expect(readPersistedState(createdFile).chatUiLaunchTipAudience).toEqual(
-        excludedNewProfileAudience
-      )
-      await expectCardsAcrossRestart(
-        () => createSqliteTestStore(Store, { dataFile: createdFile }),
-        true,
-        noCardNotices,
-        undefined,
-        'none'
-      )
-    }
-  )
+  it('starts a created profile on the new cards without notices', async () => {
+    installFakeAppEnvironment({ getPath: () => testState.dir })
+    initializeNewLoomProfileState('persistence-test', testState.dir)
+    const createdFile = getLoomProfileDataFile('persistence-test', testState.dir)
+    expect(readPersistedState(createdFile).chatUiLaunchTipAudience).toEqual(
+      excludedNewProfileAudience
+    )
+    await expectCardsAcrossRestart(
+      () => createSqliteTestStore(Store, { dataFile: createdFile }),
+      true,
+      noCardNotices,
+      undefined,
+      'none'
+    )
+  })
 
   // Preservation controls: these pass with or without the fix.
   it('starts a new profile on the new cards without notices and keeps a later Classic choice', async () => {
@@ -727,7 +714,7 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('starts New messages off for profiles created before their first load', async () => {
-    initializeNewLoomProfileState('created', undefined, testState.dir)
+    initializeNewLoomProfileState('created', testState.dir)
     expect(
       readPersistedState(getLoomProfileDataFile('created', testState.dir), 'created').settings
         .nativeChatMarkNewMessages

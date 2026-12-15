@@ -4,12 +4,12 @@
     {
       "pluginKey": "stablyai.loom-github-vscode-theme",
       "path": "stablyai.loom-github-vscode-theme",
-      "contentHash": "7e17af8557dd0163ee0bc74aca3a6eb227f00bdd4b2ca04a68d78d891a24afb3"
+      "contentHash": "e0f682b99b1709a6b62f375a96236d5fa4a23329d25322d2ad5523d5a867e35d"
     },
     {
       "pluginKey": "stablyai.loom-vscode-default-themes",
       "path": "stablyai.loom-vscode-default-themes",
-      "contentHash": "ce11b29f4c21bedeaa3613e7ce9c4a6863f800e6945754ad1e36d04e24991139"
+      "contentHash": "2f039d8ede967a69d3d68f6df584b9c862653503262ad308e3cecb0692ea668c"
     }
   ]
 }

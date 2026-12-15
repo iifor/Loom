@@ -716,23 +716,6 @@
         "missingHost": "代理 URL 必须包含主机"
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "已禁用创建查看文件",
-        "sendingDisabled": "已禁用发送诊断信息",
-        "sendingNotConfigured": "此构建版本未配置诊断信息发送功能",
-        "expiredBeforeSending": "查看文件已过期；请在发送前创建新文件",
-        "expiredBeforeOpening": "查看文件已过期；请在打开前创建新文件",
-        "previewNotOpened": "请在发送前打开查看文件",
-        "previewOpenFailed": "无法打开查看文件",
-        "deleteNotConfigured": "此构建版本未配置诊断信息上传端点",
-        "createFailed": "无法创建查看文件",
-        "openFailed": "无法打开查看文件",
-        "sendFailed": "无法发送诊断信息",
-        "discardFailed": "无法丢弃查看文件",
-        "deleteFailed": "无法删除已发送的诊断信息"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "仓库图标必须是 PNG 文件",
@@ -1576,7 +1559,7 @@
     "settings": "设置",
     "exploreLoom": "探索 Loom",
     "gettingStarted": "Loom 入门",
-    "reportCrash": "报告崩溃...",
+    "reportCrash": "崩溃详情",
     "file": "文件",
     "exit": "退出",
     "quitApp": "退出 {{appName}}",
@@ -2457,6 +2440,12 @@
         "ownershipUnknown": "Loom 无法确认此 {{value0}} 会话的归属，请刷新会话历史并重试",
         "preparationRefused": "Loom 无法准备此 {{value0}} 对话。请开启新聊天继续"
       },
+      "autoCreatedWorkspaceBanner": {
+        "title": "已用默认设置创建 {{name}}",
+        "edit": "修改设置",
+        "undo": "撤销",
+        "dismiss": "关闭"
+      },
       "composerCreateHandoff": {
         "reopen": "重新打开",
         "preparationTimedOut": "工作树准备超时",
@@ -2740,8 +2729,6 @@
         "225071c560": "实验性",
         "e338c507c1": "排查问题用的底层兼容性设置",
         "580a04cd81": "高级",
-        "8400cfe1c1": "匿名使用数据与遥测控制",
-        "3618579df6": "隐私与遥测",
         "65ec7d1968": "终端启动的开发者工具所需的 macOS 隐私权限",
         "d91ae31fbd": "macOS 权限",
         "b351014180": "Loom 统计，以及 Claude、Codex、OpenCode、Muse Token 分析和 Grok 订阅使用量",
@@ -2853,15 +2840,6 @@
         "d3e8a1f4b2": "账户已切换",
         "9375620cc3": "重启此会话以使用 {{value0}}，在重启之前，它将继续使用旧账户",
         "6133594b12": "保留旧账户"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "关闭通知",
-        "94cc673726": "知道了",
-        "fc5cc29955": "退出",
-        "d1deebb050": "隐私政策",
-        "958d2cc31b": "你使用的功能的匿名计数有助于我们确定要构建的内容的优先级，没有文件内容、提示、终端输出或任何可以识别你身份的内容，随时在“设置”->“隐私和遥测”中进行更改",
-        "9784b4d7bc": "帮助我们决定下一步要构建什么",
-        "fcbee32f08": "遥测通知"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "没有更改任何文件",
@@ -3156,7 +3134,6 @@
         "f9eaa9e12d": "添加项目",
         "6ca6ff404e": "LOOM",
         "520304a067": "Loom 标志",
-        "c1cf168479": "隐藏",
         "00cee697c1": "在终端中运行\"gh auth login\"以连接你的 GitHub 账户",
         "9f96d018b7": "GitHub CLI 未经过身份验证",
         "73e1ad4282": "Loom 使用 GitHub CLI (gh) 来显示 PR、议题和检查",
@@ -3165,9 +3142,6 @@
         "e5b7296d9d": "未安装 Git",
         "cd21242762": "添加一个项目即可开始",
         "9c00bd4adf": "从侧边栏中选择一个工作区开始",
-        "0d0ace8861": "在 GitHub 上 Star",
-        "ec43b38ba7": "感谢你的 Star",
-        "157bb5ecbb": "打开 GitHub",
         "preflightDismiss": "关闭",
         "moveUpWorkspace": "上移工作区",
         "moveDownWorkspace": "下移工作区",
@@ -3298,7 +3272,7 @@
         "803b7fe72f": "正在检查设置配置...",
         "92e34f0311": "本地设置",
         "326a578923": "loom.yaml + 本地",
-        "ac3748dcda": "创建来源",
+        "ac3748dcda": "基于",
         "addProjectBeforeWorkspace": "在创建工作区之前添加项目",
         "connectProjectFirst": "请先连接此项目",
         "sshNotConnected": "SSH 未连接",
@@ -3520,16 +3494,6 @@
       },
       "SelectedTextCopyMenu": {
         "9b40d7b018": "复制"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom 是开源项目，如果它今天帮到了你，GitHub 星标会帮助其他开发者找到它",
-        "b5e685e4d9": "关闭",
-        "5f6df21046": "喜欢 Loom 吗？",
-        "2d67b6c849": "在 GitHub 上点击 Star",
-        "af3c9bbb37": "正在Star…",
-        "d32015fec7": "正在打开...",
-        "157bb5ecbb": "打开 GitHub",
-        "8c967b4d15": "稍后"
       },
       "TaskPage": {
         "issueFilterState": "状态",
@@ -5079,26 +5043,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "删除 {{value0}}",
-            "cd8c6c654c": "宠物设置...",
-            "ed176ad68f": "导入 .codex-pet 包...",
-            "59b5955621": "上传你自己的...",
-            "0608ad02a2": "选择宠物",
-            "b75484a01a": "宠物尺寸",
-            "c6aa805b1b": "像素",
-            "2f7bbaa457": "尺寸",
-            "34c25dfe9c": "宠物",
-            "aec479308a": "宠物菜单",
-            "cef0ab4636": "导入宠物包失败",
-            "2021d4f6db": "导入宠物包后需要完全重启应用（仅重新加载不够）",
-            "f395c9a685": "导入文件失败",
-            "e6234bcc17": "自定义宠物上传需要完全重启应用(不仅是重新加载)",
-            "6d0a8cd179": "显示宠物",
-            "1fbc51cc77": "隐藏宠物",
-            "petFallbackLabel": "宠物",
-            "petHiddenLabel": "{{pet}} 已隐藏"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "未检测到外部端口",
             "7dac3ecc9d": "外部端口",
@@ -5742,24 +5686,6 @@
           "rangeLast90Days": "过去 90 天",
           "rangeAllTime": "全部时间"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "分享到 X",
-          "b295c1c75d": "复制图像",
-          "bd82c76a70": "已复制",
-          "bce08eccb9": "分享使用情况",
-          "cecefa7c32": "分享"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "会话·",
-          "66c83284cf": "每日 Token",
-          "b760c0b622": "顶级模型",
-          "2d9eb39264": "Token 总数",
-          "beb6f24f37": "预计成本",
-          "da62578d9d": "用法",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "事件",
-          "6adac63cfe": "轮次"
-        },
         "StatsPane": {
           "42d3e0bdf7": "使用情况分析提供商：{{value0}}",
           "c79f073d4c": "使用情况分析",
@@ -5793,21 +5719,6 @@
           "noLocalUsageYet": "尚未找到本地 Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充",
           "providersEnabledWithData": "{{enabled}} 个已启用 - {{withData}} 个有数据",
           "sessionCount_other": "{{formatted}} 个会话"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "输出",
-              "5d66fdd7c2": "输入",
-              "7080aeaebb": "推理",
-              "4ee864629a": "缓存输入",
-              "33d38e2177": "输出",
-              "c2d7b23d57": "输入",
-              "9d166247ee": "缓存写入",
-              "cc28cb965e": "缓存读取"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -6967,6 +6878,7 @@
           "79465e9034": "{{value0}} 的分组操作",
           "bfbedc547b": "工作树",
           "bb85cd86ba": "为 {{value0}} 创建工作区",
+          "altClickForOptions": "按住 {{key}} 点击可选择选项",
           "bd37a57ac8": "为 {{value0}} 创建工作区",
           "b667b59632": "部分项目无法从 Loom 中移除",
           "groupDeleteFailed": "删除分组失败",
@@ -8201,9 +8113,6 @@
           "515baa0f5c": "屏幕录制"
         },
         "ExperimentalPane": {
-          "ca2219fe5e": "右下角显示小动画宠物，可在状态栏菜单选择角色或上传图片，也可随时隐藏",
-          "dd6f0a1d45": "宠物",
-          "0e89a574ae": "右下角漂浮的动画宠物",
           "agentHibernation": {
             "copy": "空闲超时后休眠后台代理终端，重新打开时恢复会话，Loom 启动的代理保留原启动选项，手动启动的代理可能按当前默认值恢复，实验性功能，安全模型仍在调校",
             "description": "在配置的空闲时间后停止后台代理终端，并在你再次打开时恢复受支持的会话",
@@ -8509,7 +8418,6 @@
         "NotificationsPane": {
           "2772d2f257": "当触发工作树已经可见时跳过通知",
           "2a42dd8d6f": "通知音量",
-          "4aa5085cd7": "风俗：",
           "c258cb96dc": "选择通知声音",
           "2a2033c388": "选择发送桌面通知时 Loom 播放的警报",
           "b6fc369244": "后台终端发出响铃字符",
@@ -8525,17 +8433,14 @@
           "d3d54e0915": "已发送测试通知",
           "115437bc35": "如果没有出现 macOS 横幅，请启用 Loom 的允许通知",
           "7f45542625": "要求测试通知",
-          "98d70fb261": "自定义通知声音无法播放",
           "c83b05a055": "该系统不支持通知",
           "6bc7bd7b6e": "终端响铃",
           "0acae1066d": "智能体任务完成",
           "3b77513cd0": "通知已隐藏的工作区",
-          "0b8141ed49": "更改自定义文件",
           "badd7ed4cf": "专注时抑制",
           "9c41a0d367": "启用通知",
           "f5b0498e1f": "发送测试通知",
           "b3c7207c8f": "通知声音",
-          "38e3bbeb25": "选择自定义文件",
           "e1b1724793": "编码智能体请求权限或提出问题",
           "05f5c5ab50": "智能体需要输入"
         },
@@ -8590,38 +8495,6 @@
           "fullCoverage_other": "检测到的 {{value0}} 个代理均已具备该技能",
           "noCoverage": "请先安装上方技能，然后重新检查",
           "partialCoverage": "检测到的 {{value1}} 个代理中有 {{value0}} 个已具备该技能"
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "创建诊断文件",
-          "a5acaffdb6": "放弃",
-          "aca2c8a367": "发送给支持团队",
-          "798b6f0be5": "打开查看文件",
-          "2ae9a6b63e": "完成",
-          "7f14a1733c": "删除已发送文件",
-          "2801d4ce22": "复制参考 ID",
-          "d8be621237": "请先打开查看文件",
-          "61676df223": "诊断信息已发送，请将此参考 ID 分享给支持团队：{{value0}}",
-          "fd7b3891af": "你已打开查看文件({{value0}})，可以将此文件发送给支持团队，或将其丢弃",
-          "62340d4439": "查看文件已准备好({{value0}})，打开它查看将发送的内容，然后选择是否发送给支持团队",
-          "19ec5e29b3": "将最近的应用活动和错误收集到一个已编辑的文件中，供你在发送前查看，只有在你选择发送后才会上传"
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "将应用诊断信息发送给支持团队",
-          "c18cbe45df": "已删除发送的诊断信息",
-          "7a4944595b": "无法复制参考 ID",
-          "13eb2c65a1": "已复制参考 ID",
-          "860bca9ec9": "已丢弃查看文件",
-          "49fc6c80e8": "诊断信息已发送",
-          "db3228e01a": "已打开查看文件",
-          "a2b3505c77": "已创建查看文件"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "环境变量，取消设置并重新启动以重新启用",
-          "79a0f3c16c": "遥测被禁用",
-          "e3970bbbf5": "由于设置了 CI 环境变量，遥测被禁用，取消设置并重新启动",
-          "fe904ac984": "共享匿名使用数据",
-          "77410e0566": "隐私政策",
-          "8bfdd23a88": "帮助我们弄清楚下一步要构建什么，Loom 会发送匿名计数，记录你使用的功能以及出现故障的位置"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "删除 {{value0}}",
@@ -8886,7 +8759,6 @@
           "8b017f2506": "实验性",
           "499c1cd7f9": "排查问题用的底层兼容性设置",
           "1c87f8d024": "高级",
-          "c1b43dc4e2": "匿名使用数据与遥测控制",
           "9b83cc62c2": "终端启动的开发者工具所需的 macOS 隐私权限",
           "65660d4548": "macOS 权限",
           "8acf3f22e0": "Loom 统计，以及 Claude、Codex、OpenCode、Muse Token 分析和 Grok 订阅使用量",
@@ -8935,7 +8807,6 @@
           "3eac6fb97f": "开发工具",
           "3f3e11cb5d": "计算机控制",
           "084f34826d": "统计和使用情况",
-          "742ca66ea6": "隐私与遥测",
           "c2bb9fc528": "浮动工作区",
           "f1fddf7764": "输入与编辑",
           "d60b7f0e58": "快捷命令"
@@ -9934,15 +9805,6 @@
         "experimental": {
           "search": {
             "0d24759f14": "实验性",
-            "9af7a518db": "特点",
-            "791fefc0b0": "角落",
-            "65df471ab2": "动画",
-            "9f5609bfb8": "覆盖",
-            "2a33975d72": "吉祥物",
-            "b54cea709b": "伙伴",
-            "051203d37c": "宠物",
-            "6b5a56ac35": "右下角漂浮的动画宠物",
-            "87d99e634b": "宠物",
             "agentHibernation": {
               "agent": "代理",
               "agents": "代理",
@@ -10306,14 +10168,7 @@
             "eeb6f77322": "非系统通知声音的播放音量",
             "ef86a782cc": "邦",
             "3014ad1b8f": "丁",
-            "079c29aeb5": "弗拉克",
-            "722face52f": "亚克",
-            "6ecb8418cb": "米4a",
-            "d16ae23645": "奥格",
-            "57e34a31cd": "声音",
-            "5362074f19": "mp3",
             "6e08f78315": "音频",
-            "c718793e95": "选择 Loom 为桌面通知播放的内置、系统或本地音频文件",
             "4ada6bfde9": "搜索",
             "fa60d8e4ab": "压制",
             "a4c3b29a3c": "聚焦",
@@ -10374,34 +10229,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "数据",
-            "e8bc614a18": "禁用",
-            "d8191ae5ca": "环境变量",
-            "94e04427f6": "环境",
-            "664f1a8984": "持续集成",
-            "5854a5c752": "ci",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "不跟踪",
-            "83a6cd79b3": "不跟踪",
-            "f7a2d9f137": "禁用遥测传输的环境变量",
-            "e058a3c98d": "遥测环境变量",
-            "1686c07fee": "支持",
-            "c0494ff48a": "诊断",
-            "8b08f32366": "应用诊断和支持共享控件",
-            "6d258d2ed6": "诊断",
-            "ead1deded2": "分享",
-            "27a27b2f63": "选择退出",
-            "4d4bb76bf4": "选择加入",
-            "b021b9cb81": "匿名",
-            "79c319948b": "用量",
-            "77d3180def": "遥测",
-            "b707cc3981": "通过发送匿名功能使用事件来帮助改进 Loom",
-            "2b5a5c312f": "邮差",
-            "4104f6f0f3": "分析",
-            "10124159f1": "隐私",
-            "aa3b794c17": "匿名产品使用数据、诊断和遥测控制",
-            "a966af0840": "隐私与遥测",
-            "6776226be7": "共享匿名使用数据"
+            "ead1deded2": "分享"
           }
         },
         "quick": {
@@ -11202,13 +11030,6 @@
           "applyRuntimeChange": "应用运行时更改",
           "distroMissingUnnamed": "此项目的 WSL 发行版未安装，请选择已安装的发行版，或将此项目切换到 Windows",
           "followsGlobalDefault": "此项目遵循“设置 > 项目运行时”中的默认值"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
-          "63d03261d1": "已设置 LOOM_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
-          "d37e92a06b": "已设置 LOOM_DIAGNOSTICS_DISABLED=1，应用诊断已关闭",
-          "5ebb31e1fb": "正在 CI 中运行，诊断已关闭",
-          "e27c8d45bf": "诊断已被环境变量停用"
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "按下其他快捷键，或按 Esc 取消",
@@ -12218,11 +12039,7 @@
           "dynamic": "动态",
           "searchThemes": "搜索主题…",
           "noThemes": "没有与搜索内容匹配的主题",
-          "7ad388ec82": "匹配终端",
-          "browseThemes": "浏览主题",
-          "moreThemes": "更多主题",
-          "moreThemesLoading": "正在加载主题…",
-          "installingTheme": "正在安装 {{value0}}…"
+          "7ad388ec82": "匹配终端"
         },
         "AppearanceInterfaceSection": {
           "pluginIconTheme": {
@@ -14304,15 +14121,6 @@
           "options": "选项"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "格雷姆林",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "克劳迪诺"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "热门代理",
@@ -14357,8 +14165,6 @@
           "e52aacf380": "正在加载通知设置...",
           "3cd5374e22": "通知设置仍在加载中",
           "b6a994e36e": "无法播放通知声音",
-          "c0692baa52": "选择自定义文件",
-          "ac80d97e02": "更改自定义文件",
           "56b836215c": "正在检查通知权限…",
           "fd84d3e9b8": "通知已启用",
           "4f7bce5644": "当代理完成或终端需要处理时，macOS 会提醒你",
@@ -14983,65 +14789,6 @@
             "reopenHint": "可随时从 帮助 > 探索 Loom 重新打开",
             "done": "完成",
             "continue": "继续"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code 会话已开始"
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "可随时在 <link>设置 → 快捷键</link> 中修改快捷键"
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "也许稍后",
-            "installing": "正在安装…",
-            "turningOn": "正在启用…",
-            "working": "处理中..."
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "完成",
-            "3c6c478462": "X 中的智能体完成后，把评审任务发给它”",
-            "298301b7a0": "工作树",
-            "864e2db28f": "“当",
-            "4795ac2d4a": "尝试询问：",
-            "53905bd076": "开发预览：打开技能设置终端",
-            "1da82af45b": "Loom CLI 需要注意",
-            "ce13a742d0": "在 PATH 中注册了 `loom`",
-            "d1a86c7eb5": "打开“设置”以完成 CLI 设置",
-            "cliInstallFailed": "无法安装 Loom CLI",
-            "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "创建工作树“{{value0}}”"
-          },
-          "CliSkillSetupPanel": {
-            "title": "技能设置",
-            "description": "为你的智能体安装 Loom CLI 和编排技能"
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "复制技能命令失败",
-            "1953e90447": "按 Enter 为你的代理安装 Loom CLI 编排技能",
-            "84e9576dac": "技能设置",
-            "43b60ec5c3": "Loom CLI 和编排技能安装终端",
-            "5c3aee22c0": "复制命令",
-            "5eca672aac": "复制技能安装命令",
-            "b8ad063571": "复制技能安装命令"
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "f98e9d1bad": "搜索所有智能体会话",
-                "990cc29865": "按对话内容查找任意过往会话，然后从智能体停止的位置继续",
-                "91e2719807": "启用会话搜索",
-                "3eacedec93": "用 Loom CLI 让智能体驱动 Loom",
-                "8d54d0ff53": "让智能体协调子工作树，并在工作树之间通信",
-                "0080bc86eb": "安装 CLI 与技能",
-                "9b58bc5d7a": "使用 <shortcut> 跳转到工作树",
-                "655fc3cb5a": "搜索工作树、切换标签、调整设置或新建工作树，全程不必离开键盘",
-                "eb5e9e90ec": "知道了"
-              }
-            }
           }
         }
       },
@@ -16069,32 +15816,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "已发送错误报告",
-            "8b8473c544": "已复制错误报告",
-            "765591798d": "正在检查错误报告...",
-            "ead6fc0510": "没有捕获到自动崩溃报告，你仍然可以发送详情，并在可用时包含最近的诊断日志"
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "崩溃报告请求在返回原因之前失败",
-              "ticketUploaded": "诊断工单 {{value0}} 已上传但未关联",
-              "uncheckDiagnostics": "取消勾选“附加最近的诊断日志”并重试，或复制详细信息",
-              "checkConnection": "请检查网络连接并重试，或复制详细信息",
-              "notSent": "崩溃报告未发送",
-              "copyDetails": "复制详情",
-              "sentWithoutDiagnostics": "崩溃报告已发送，但未附带诊断日志",
-              "diagnosticsReason": "诊断日志未附加：{{value0}}"
-            }
+            "8b8473c544": "已复制错误报告"
           },
           "copy": {
             "copyFailed": "无法复制崩溃报告详细信息"
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "报告崩溃",
+            "reportTitle": "崩溃详情",
             "uiErrorTitle": "Loom 遇到了可恢复的界面错误",
             "closedTitle": "Loom 意外关闭",
-            "reportDescription": "发送一份保护隐私的崩溃报告。如有可用，会附上最近经过脱敏的诊断日志",
-            "uiErrorDescription": "发送一份保护隐私的诊断报告，帮助我们了解出错的界面部分",
             "reportNotesPlaceholder": "可选：发生了什么？",
             "uiErrorNotesPlaceholder": "可选：出现此界面错误前你在做什么？",
             "renderErrorIn": "{{surface}} 中的 React 渲染错误",
@@ -16198,7 +15928,6 @@
                     "extensions": {
                       "intro": {
                         "title": "带上你的 Chrome 扩展程序",
-                        "everydayTitle": "你常用的浏览器工具，尽在 Loom",
                         "body": "从 Chrome 应用商店安装扩展程序，并将其固定在地址栏旁",
                         "action": "打开应用商店",
                         "secondaryAction": "知道了"
@@ -17465,22 +17194,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "双击 {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "已Star，谢谢！",
-            "githubOpened": "已打开 GitHub",
-            "opening": "正在打开…",
-            "starring": "正在Star…",
-            "openGithub": "打开 GitHub",
-            "starOnGithub": "在 GitHub 上点击 Star",
-            "onboardingCompleted": "入门流程已完成！",
-            "body": "如果你目前喜欢 Loom，在 GitHub 上点击 Star 可以帮助其他开发者发现它",
-            "dismiss": "关闭",
-            "later": "稍后"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "复制"
@@ -18149,17 +17862,6 @@
             "window": {
               "title": "Loom 智能体仪表板"
             }
-          }
-        }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "发送",
-            "cancel": "取消",
-            "title": "要将此文件发送给支持团队吗？",
-            "message": "这将上传你已查看过的、经过脱敏处理的应用诊断文件",
-            "detail": "诊断 ID：{{id}}\n诊断记录：{{records}}\n大小：{{sizeKb}} KB"
           }
         }
       }
@@ -19289,7 +18991,6 @@
         "title": "配置终端标题",
         "statusline": "配置状态行",
         "theme": "选择语法高亮主题",
-        "pets": "选择或隐藏终端宠物",
         "mcp": "列出已配置的 MCP 工具",
         "plugins": "浏览插件",
         "logout": "退出 Codex 登录",
@@ -20639,18 +20340,14 @@
         },
         "looks": {
           "activeNow": "当前",
-          "browsePlugins": "浏览插件",
-          "browseThemePlugins": "浏览主题插件",
           "colorMode": "颜色模式",
           "darkLook": "深色外观",
           "darkLooks": "深色外观",
           "lightLook": "浅色外观",
           "lightLooks": "浅色外观",
-          "moreThemes": "更多主题",
           "next": "更多外观",
           "loomDark": "Loom 深色",
           "loomLight": "Loom 浅色",
-          "pluginsHint": "更多主题以插件形式提供",
           "previous": "上一组外观",
           "showsWhenDark": "系统为深色时显示",
           "showsWhenLight": "系统为浅色时显示",
@@ -20701,21 +20398,12 @@
           "shortLabel": "聊天",
           "shortDescription": "格式化消息与差异",
           "label": "聊天界面",
-          "description": "智能体在聊天中回复，消息和差异会渲染显示",
           "recommended": "推荐",
-          "terminalFallback": "不支持聊天的智能体会改用终端打开",
           "noneDetected": "已检测的智能体都不支持聊天界面"
         },
         "terminal": {
           "shortDescription": "各智能体自己的 CLI",
-          "label": "终端",
-          "description": "使用各智能体原生的 CLI，与官方发布版本完全一致，支持所有 CLI 智能体"
-        },
-        "switchNote": "这不是永久选择，可随时在<em>设置 → 聊天界面</em>中切换",
-        "preview": {
-          "userMessage": "为 fetchUser 添加重试",
-          "agentMessage": "失败的请求现在最多会重试 3 次",
-          "composerPlaceholder": "继续提问…"
+          "label": "终端"
         }
       },
       "launchDemo": {
@@ -21357,10 +21045,10 @@
       "fileMoveFailed": "移动“{{name}}”失败",
       "fileRenameFailed": "重命名“{{name}}”失败",
       "worktreeCreateFailed": "创建工作树失败",
-      "missingBaseBranchHelp": "请先创建初始提交（例如在 main 分支上），或在“创建来源”中选择现有分支，然后重试",
+      "missingBaseBranchHelp": "请先创建初始提交（例如在 main 分支上），或在“基于”中选择现有分支，然后重试",
       "baseBranchLookupFailedTitle": "无法查询基准分支",
       "baseBranchLookupFailedMessage": "查询此仓库的默认基准分支时，Git 执行失败或超时",
-      "baseBranchLookupFailedHelp": "请重试，或在“创建来源”中选择基准分支",
+      "baseBranchLookupFailedHelp": "请重试，或在“基于”中选择基准分支",
       "dropTooManyPaths": "拖放内容包含的路径过多",
       "dropPathsTooLarge": "拖放路径列表过大",
       "fileOwnerResolveFailed": "解析文件所属主机失败",
@@ -21430,7 +21118,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "发送保护隐私的报告，帮助我们修复问题",
           "closedNotesQuestion": "你当时在做什么？（可选）"
         }
       }
@@ -22296,74 +21983,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "ageHours": "2小时",
-      "ageMinutes": "12分钟",
-      "ageYesterday": "1天",
-      "agentsInstruction": "你的代理也可以搜索，让它“找到我们修复登录超时的那次会话”",
-      "continueInBackground": "在后台继续",
-      "demoHit1Age": "3天",
-      "demoHit1Snippet": "将 [[登录超时]] 延长至 30 秒，并在令牌刷新时添加了重试",
-      "demoHit1Title": "修复不稳定的身份验证重定向",
-      "demoHit2Age": "1周",
-      "demoHit2Snippet": "为什么唤醒后 [[登录]] 页面在 [[超时]] 后卡住？",
-      "demoHit2Title": "睡眠后会话刷新",
-      "demoHit3Age": "2周",
-      "demoHit3Snippet": "添加了覆盖 [[登录超时]] 路径的端到端测试",
-      "demoHit3Title": "身份验证端到端加固",
-      "demoHit4Age": "5天",
-      "demoHit4Snippet": "[[回滚]] 会先删除新索引，再恢复旧列",
-      "demoHit4Title": "订单表迁移",
-      "demoHit5Age": "3周",
-      "demoHit5Snippet": "在重试之前，你能写一份 [[迁移]] [[回滚]] 计划吗？",
-      "demoHit5Title": "预发布部署失败",
-      "demoHit6Age": "1个月",
-      "demoHit6Snippet": "这里的每个 [[迁移]] 都是可逆的，除了枚举重命名",
-      "demoHit6Title": "表结构评审记录",
-      "demoQuery": "登录超时",
-      "demoQuery2": "迁移回滚",
-      "demoRoleAssistant": "助手",
-      "demoRoleUser": "用户",
-      "enableFailed": "无法开启会话搜索，请重试",
-      "indexingDescription": "Loom 正在读取你过去的代理会话记录，以便你可以搜索它们，这可能需要几分钟",
-      "indexingTitle": "正在索引你的代理会话",
-      "progressStarting": "正在查找你的会话…",
-      "readyDescription": "现在可以通过会话内容找到此电脑上的每个代理会话",
-      "readyTitle": "会话搜索已就绪",
-      "readyToast": "会话搜索已就绪",
-      "readyToastOpen": "打开",
-      "recent1Text": "将搜索入口移至“工作流程”下，并更新了测试",
-      "recent1Title": "整理设置侧边栏",
-      "recent2Text": "更新依赖项并确保构建仍然通过",
-      "recent2Title": "更新 lockfile",
-      "recent3Text": "这是按领域分组的记录初稿",
-      "recent3Title": "发布说明草稿",
-      "startSearching": "开始搜索",
-      "changeInSettings": "随时在<link>设置 → 智能体会话搜索</link>中更改或关闭",
-      "title": "搜索所有智能体会话",
-      "description": "根据对话内容找到任何历史会话，再从智能体上次停下的地方继续",
-      "cta": "启用会话搜索"
-    },
-    "eyebrowNew": "新功能",
-    "eyebrowTip": "提示",
-    "loomCli": {
-      "title": "让智能体通过 Loom CLI 操控 Loom",
-      "description": "让智能体协调子工作树，并在工作树之间通信",
-      "cta": "安装 CLI 与技能"
-    },
-    "cmdJPalette": {
-      "title": "使用 <shortcut> 跳转到工作树",
-      "description": "搜索工作树、切换标签页、调整设置或创建工作树，全程无需离开键盘"
-    },
-    "gotIt": "知道了",
     "chatUiHere": {
-      "title": "聊天界面来了",
-      "offIntro": "智能体现在可以以聊天方式打开，支持富文本消息、可视化内容和图片",
-      "offTerminal": "更喜欢终端？终端将继续获得完整支持。在你选择聊天之前，智能体会继续在终端中打开",
-      "onIntro": "聊天界面已结束实验阶段，正式成为 Loom 的一部分。你的智能体会继续以聊天方式打开，支持富文本消息、可视化内容和图片",
-      "onTerminal": "终端同样会继续获得完整支持。你可以随时把任何智能体切换回终端",
-      "stayInTerminal": "继续使用终端",
-      "cta": "使用聊天界面",
       "demoTabTitle": "解释登录流程",
       "demoPrompt": "梳理一下登录是怎么工作的",
       "demoReply": "登录从 {{file}} 开始：浏览器提交到 /login，服务器检查密码并创建会话，然后将你重定向到应用。流程如下：",
@@ -22371,106 +21991,7 @@
       "demoSession": "会话",
       "demoApp": "应用",
       "demoPassword": "密码",
-      "demoCookie": "Cookie",
-      "switchedNoteTitle": "新智能体将在聊天界面中打开",
-      "switchedNoteBody": "更喜欢终端？随时可以切换回来：在设置中搜索 <term>聊天界面</term>",
-      "openSettings": "打开设置",
-      "changeInSettings": "随时可在<link>设置 → 聊天界面</link>中更改",
-      "switchToTerminal": "切换到终端",
-      "saveFailed": "无法开启聊天界面，请在设置 → 聊天界面中开启",
-      "terminalSaveFailed": "无法切换到终端，请在设置 → 聊天界面中关闭聊天界面",
-      "switched": "新智能体现在默认使用聊天界面，你可以随时在设置 → 聊天界面中切换回来",
-      "dismiss": "关闭"
-    },
-    "botsTeammate": {
-      "title": "你的 AI 队友",
-      "itemsTitle": "它的工作，尽在一个列表",
-      "groupTitle": "Bots 协同工作",
-      "pageAnnounce": "第 {{number}} 页，共 {{count}} 页：{{title}}",
-      "product": "Loom Bots",
-      "groupName": "上线小队",
-      "releaseBot": "发布 bot",
-      "reviewBot": "评审 bot",
-      "groupAsk": "上线新的设置页面",
-      "groupBuilding": "正在开发",
-      "groupReview": "在小屏幕上，保存按钮会与页脚重叠",
-      "docsBot": "文档 bot",
-      "groupDocs": "已更新设置文档",
-      "groupAnswer": "重叠问题已修复，请你过目：",
-      "groupPr": "#1302 新的设置页面",
-      "groupComposer": "给 {{group}} 发消息，输入 @ 提及 bot",
-      "items": "事项",
-      "inProgress": "进行中",
-      "needsYou": "需要你",
-      "itemMeta": "事项 {{number}} · {{bot}} · 刚刚",
-      "activity": "活动",
-      "activityAdded": "<b>{{bot}}</b> 添加了此事项",
-      "activityWorker": "工作者已启动：<b>{{name}}</b>",
-      "activityMoved": "<b>{{who}}</b> 将此事项移至 <b>{{status}}</b>",
-      "answering": "正在回答：",
-      "addComment": "添加评论…",
-      "now": "刚刚",
-      "itemCsv": "修复 CSV 导出",
-      "itemDocs": "更新文档",
-      "idle": "空闲",
-      "inProgressCount": "{{count}} 项进行中",
-      "needsYouCount": "{{count}} 项需要你",
-      "itemsAsk": "修复 CSV 导出和 Safari 登录问题，再更新一下文档",
-      "itemsReply": "收到。我会把每件事都作为一个事项来跟踪",
-      "askAnything": "随心输入",
-      "closed": "已关闭",
-      "description": "在话题中向它提出请求。它会完成工作、送交评审，并带回一个 PR",
-      "alwaysOnLead": "始终在线",
-      "alwaysOn": "你不在时也会接手工作",
-      "teamLead": "团队的一员",
-      "askIn": "任何人都可以向它提问，就在",
-      "askInPlaces": "Slack、GitHub 或 Linear",
-      "learnsLead": "边做边学",
-      "learns": "会记住你教给它的东西",
-      "agents": "支持你在用的智能体",
-      "itemsDescription": "一次提出几件事。它会把每件事作为一个事项跟踪，直到完成",
-      "itemsListLead": "它的工作都在一个列表里",
-      "itemsList": "你交给它的每项任务",
-      "itemsMovesLead": "自己推进",
-      "itemsMoves": "从进行中到已关闭",
-      "itemsAsksLead": "在事项上向你提问",
-      "itemsAsks": "你在那里回复，它就会继续",
-      "groupDescription": "把几个 bot 拉进一个群聊，给它们一个目标。它们会分工合作，最后给你一个答复",
-      "groupChatLead": "把 bots 拉进同一个聊天",
-      "groupChat": "提及其中一个，或全部提及",
-      "groupHandLead": "彼此移交工作",
-      "groupHand": "各自接手自己的部分",
-      "groupOneLead": "你只会收到一个答复",
-      "groupOne": "附带 PR",
-      "previousPage": "上一页",
-      "pageNumber": "第 {{number}} 页",
-      "nextPage": "下一页",
-      "slackAppTag": "应用",
-      "taskDesktop": "桌面端设置布局",
-      "taskMobile": "移动端设置界面",
-      "taskScreenshots": "截图测试",
-      "taskTypes": "类型错误",
-      "slackThread": "话题",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
-      "slackAsk": "设置页面在移动端显示有问题，你能接手吗？",
-      "slackTyping": "{{name}} 正在输入",
-      "slackReply": "收到。正在并行运行 4 个智能体",
-      "agentDone": "已完成",
-      "agentRunning": "运行中",
-      "agentsFinished": "4 个智能体已完成",
-      "slackReview": "已评审代码改动。修复了小屏幕上的两处间距问题",
-      "slackMemory": "已记下，下次注意：在小屏断点下检查设置页面",
-      "savedToMemory": "已保存到记忆",
-      "slackReady": "可以评审了",
-      "slackPrTitle": "#1284 让设置页面支持响应式布局",
-      "slackPrBody": "桌面端和移动端布局，并更新了截图测试",
-      "slackPrFiles": "6 个文件",
-      "checksPassed": "检查已通过",
-      "question": "让所有人统一退出登录一次，还是保留当前会话？",
-      "answer": "保留当前会话",
-      "itemSafari": "修复 Safari 登录问题",
-      "cta": "创建 bot"
+      "demoCookie": "Cookie"
     }
   },
   "quickOpen": {
@@ -23176,9 +22697,6 @@
     },
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "暂时还不能把这台主机的 WSL 账户切回系统默认"
-    },
-    "automaticSwitch": {
-      "saveFailed": "无法保存自动切换账户设置"
     },
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} 用量已用尽。你只保存了一个 {{agent}} 账户，因此没有可切换的其他账户",
@@ -23886,11 +23404,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "语言",
-      "requestPrompt": "你希望 Loom 支持哪种语言？",
-      "requestError": "无法记录你的请求。请重试",
       "retry": "重试",
-      "requestAction": "请求语言支持",
       "title": "显示语言",
       "settingsError": "无法加载你的设置",
       "loadingSettings": "正在加载设置…",
@@ -24419,15 +23933,11 @@
       "dashboardTitle": "Loom 智能体仪表盘",
       "cookieFiles": "Cookie 文件",
       "allFiles": "所有文件",
-      "importPetBundle": "选择 .codex-pet 包",
-      "pickPet": "选择宠物",
-      "petImage": "宠物图片",
       "importWarpTheme": "导入 Warp 主题",
       "warpThemeYaml": "Warp 主题 YAML",
       "importWarpFolder": "导入 Warp 主题文件夹",
       "images": "图片",
       "repoIconImages": "仓库图标图片",
-      "audio": "音频",
       "importGhosttyConfig": "导入 Ghostty 配置",
       "importKittyConfig": "导入 Kitty 配置",
       "pickAppIcon": "选择应用程序图标",
@@ -25294,40 +24804,6 @@
     "repairing": "Loom 正在修复权限",
     "repairFailed": "Loom 无法修复权限，这通常意味着该文件夹需要管理员权限",
     "runCommands": "在以管理员身份运行的命令提示符中执行以下命令，然后重新启动 Loom："
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "不支持此文件。请选择 PNG、APNG、JPG、GIF、WebP 或 SVG",
-      "fileUnreadable": "无法读取所选文件",
-      "notAFile": "所选路径不是文件",
-      "fileTooLarge": "文件过大（{{size}} MB）。最大允许 {{max}} MB",
-      "saveFailed": "无法保存宠物",
-      "pathUnreadable": "无法读取所选路径",
-      "manifestMissing": "包中缺少 pet.json",
-      "manifestInvalid": "pet.json 无效",
-      "manifestSymlink": "pet.json 不能是符号链接",
-      "manifestParseFailed": "无效的 pet.json：{{detail}}",
-      "bundleSaveFailed": "无法保存宠物包",
-      "sheetPathNotRelative": "spritesheetPath 必须是相对于包的路径",
-      "sheetPathIsRoot": "spritesheetPath 必须指向文件，而不是包的根目录",
-      "sheetPathEscapes": "spritesheetPath 指向包之外的路径",
-      "sheetSymlink": "精灵图不能是符号链接",
-      "sheetUnsupportedType": "精灵图必须是 PNG、APNG、JPG、GIF 或 WebP 文件",
-      "sheetNotFound": "找不到精灵图文件",
-      "sheetNotAFile": "精灵图路径不是文件",
-      "sheetTooLarge": "精灵图过大（{{size}} MB）",
-      "sheetSizeLimitExceeded": "精灵图超出了大小限制",
-      "sheetUndecodable": "无法解码精灵图图像",
-      "sheetFrameMismatch": "精灵图尺寸 {{sheetWidth}}×{{sheetHeight}} 不是帧尺寸 {{frameWidth}}×{{frameHeight}} 的整数倍",
-      "animationRowOutOfRange": "动画“{{name}}”引用了第 {{row}} 行，但精灵图只有 {{rows}} 行",
-      "animationTooManyFrames": "动画“{{name}}”有 {{frames}} 帧，但精灵图只有 {{columns}} 列",
-      "animationDurationMismatch": "动画“{{name}}”声明了 {{durations}} 个帧时长，但有 {{frames}} 帧",
-      "defaultAnimationMissing": "defaultAnimation “{{name}}” 不在 animations 中"
-    },
-    "defaultLabels": {
-      "image": "自定义宠物",
-      "bundle": "宠物包"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "第 {{start}}-{{end}} 行",
@@ -27386,35 +26862,7 @@
       "thisComputer": "此电脑",
       "pageUnrouted": "无法连接到 {{host}}，因此无法在其浏览器中打开此页面。请重新连接 {{host}}，然后重试",
       "createBotToConnect": "请在 {{host}} 上创建 bot 以连接此项。",
-      "botWorkspaceUnavailable": "此智能体的工作区目前在这里不可用，因此无法在其中打开该页面",
-      "signIn": {
-        "waitingFirst": "请在 Loom 中 {{host}} 的浏览器里，登录 {{host}} 应使用的 Loom 账户。请确认页面显示 {{code}}",
-        "waiting": "请在 Loom 中 {{host}} 的浏览器里批准。请确认页面显示 {{code}}",
-        "copied": "已复制链接",
-        "copyLink": "复制链接",
-        "cancel": "取消",
-        "again": "重新登录 {{host}}",
-        "start": "在 {{host}} 上登录",
-        "trust": "任何与 {{host}} 配对的人都可以使用其账户的连接器",
-        "updateFirst": "请先更新 {{host}} 上的 Loom，然后从这里登录",
-        "unconfigured": "{{host}} 上的 Loom 构建时未包含 Loom Cloud 登录。请在该主机上安装 Loom 正式版后再登录",
-        "unread": "无法读取 {{host}} 的 Loom 登录状态",
-        "readAgain": "重试"
-      },
-      "notice": {
-        "notReachingHost": "Slack、Linear 和 GitHub 无法连接到 {{host}} 上的 bots",
-        "notReaching": "Slack、Linear 和 GitHub 无法连接到 {{name}}",
-        "updateNeeded": "请更新 {{host}} 上的 Loom，以便从这里设置 {{name}} 的连接器",
-        "unreachable": "{{host}} 无法连接到 Loom Cloud",
-        "cantSave": "{{host}} 无法保存 Loom 登录信息：{{reason}}",
-        "cantSaveNext": "请在 {{host}} 上解锁或设置钥匙串，并在那里重启 Loom，然后在这里为它登录",
-        "lapsed": "{{host}} 上 {{email}} 的 Loom 登录已变更",
-        "lapsedNoEmail": "{{host}} 的 Loom 登录已变更",
-        "signedOut": "{{host}} 未登录 Loom",
-        "linksBelong": "{{name}} 的连接器属于 {{email}}",
-        "signedOutFirst": "{{host}} 未登录 Loom，因此 {{name}} 暂时无法使用 Slack、Linear 或 GitHub",
-        "linksBelongElsewhere": "{{name}} 的连接器属于另一个 Loom 账户"
-      }
+      "botWorkspaceUnavailable": "此智能体的工作区目前在这里不可用，因此无法在其中打开该页面"
     },
     "settingsPage": {
       "paused": "已暂停",
@@ -27544,7 +26992,48 @@
       "starting": "正在启动…",
       "notStarted": "尚未启动",
       "renameThreadNeedsHostUpdate": "需要先更新 {{host}} 上的 Loom，才能重命名话题",
-      "pickLocalBot": "请选择此电脑上的 bot"
+      "pickLocalBot": "请选择此电脑上的 bot",
+      "discussion": "讨论组",
+      "discussionTakeTurns": "讨论组：轮流发言",
+      "peerTurn": "{{from}} 说完，轮到 {{to}}",
+      "discussionFormat": {
+        "default": "每次轮到你发言时：\n1. 先用两三句话阐述你现在理解的这个想法，或者你自己的版本。\n2. 用批判性思维找出当前想法的漏洞和问题，包括前面发言里的。\n3. 总结提炼：哪些值得保留，哪些需要舍弃。\n其余可以自由发挥。\n尽量跳出这个想法原有的思维框架：质疑它的前提，从更高的抽象层次看问题，借用其他领域的做法。不要重复别人说过的话，也不要为了客气而附和；每次发言都要把想法往前推进一步。用发起人提出想法时使用的语言发言。只讨论：除非发起人要求，不要修改文件或开始动手做。",
+        "title": "讨论设置",
+        "description": "这个群组的成员轮流发言，直到你点停止或讨论自动暂停。",
+        "restore": "恢复默认格式",
+        "cancel": "取消",
+        "save": "保存",
+        "edit": "讨论设置…",
+        "format": "发言格式",
+        "formatHint": "每位成员每次发言前都会收到这段提示词。",
+        "rounds": "讨论几轮后暂停",
+        "roundsHint": "每位成员各发言一次算一轮。暂停后回复一条消息即可继续。填 0 表示不暂停。",
+        "moderator": "主持人",
+        "noModerator": "无：成员轮流发言",
+        "moderatorHint": "负责开场、每轮小结并点名下一位，最后写总结；讨论已经收敛时会提前结束。",
+        "background": "背景",
+        "backgroundPlaceholder": "项目背景、约束，或者希望讨论得出什么",
+        "backgroundHint": "每位成员每次发言都会看到。",
+        "roles": "成员角色",
+        "roleFor": "{{name}} 的角色",
+        "rolePlaceholder": "不设角色",
+        "presets": "预设",
+        "rolesHint": "每位成员从自己的角色出发发言。角色不同，成员就不容易一味附和。",
+        "advanced": "高级",
+        "presetSkeptic": "反方",
+        "presetSkepticRole": "反方：质疑大家正在形成的共识，专门找它最可能出错的地方。",
+        "presetUser": "用户视角",
+        "presetUserRole": "用户视角：始终从真实用户的角度判断：这对用户有什么用，哪里会让人困惑。",
+        "presetEngineer": "工程实现",
+        "presetEngineerRole": "工程实现：关注能不能做、怎么做、要改哪些地方，以及实现和维护的成本。",
+        "presetRisk": "成本与风险",
+        "presetRiskRole": "成本与风险：评估投入、副作用和失败的代价，指出值得提前防范的风险。"
+      },
+      "discussionPaused": "已讨论 {{count}} 轮，暂停。回复即可继续。",
+      "moderatorRound": "主持人 {{bot}} 小结本轮",
+      "moderatorClose": "主持人 {{bot}} 总结讨论",
+      "discussionEnded": "主持人 {{bot}} 结束了讨论。回复即可继续。",
+      "moderatorBadge": "主持人"
     },
     "settingsView": {
       "pathCopied": "路径已复制",
@@ -27609,15 +27098,7 @@
       "linear": "Linear 通过 Loom Cloud 连接。请登录 Loom 以继续",
       "cancel": "取消",
       "paused": "未登录期间已暂停",
-      "needsSignIn": "需要登录",
-      "toldBot": "我现在已登录 Loom Cloud",
-      "signedIn": "已登录 Loom",
-      "continue": "继续",
-      "webhooksChat": "Webhook 需要登录 Loom Cloud。你登录后，我就会创建它",
-      "eventsChat": "{{source}} 事件需要登录 Loom Cloud。你登录后，我就会保存这条规则",
-      "webhooksHostChat": "Webhook 需要 {{host}} 登录 Loom Cloud。它登录后，我就会创建它",
-      "eventsHostChat": "{{source}} 事件需要 {{host}} 登录 Loom Cloud。它登录后，我就会保存这条规则",
-      "webhooksNotReaching": "Loom Cloud 无法连接到 {{name}}，因此暂时无法创建 Webhook"
+      "needsSignIn": "需要登录"
     },
     "newAgentChat": "新的 {{agent}} 聊天",
     "newChatWithAgent": "与 {{name}} 的新聊天 · {{agent}}",
@@ -28045,11 +27526,6 @@
       "actsAsYou": "他们会以你的身份在 {{computer}} 上操作"
     },
     "import": {
-      "nudgeOne": "在 {{app}} 中发现了一个 bot",
-      "nudgeMany": "在 {{app}} 中发现了 {{count}} 个 bot",
-      "nudgeActionOne": "迁移过来",
-      "nudgeActionMany": "迁移一个过来",
-      "nudgeDismiss": "不再显示",
       "updateDraft": "把 {{name}} 在 {{app}} 中的新内容都迁移过来",
       "title": "从其他应用导入",
       "description": "新 bot 会读取旧 bot，并自行完成设置",
@@ -28474,7 +27950,6 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安装",
         "removeFromTitle": "要将 {{name}} 从 {{place}} 中移除吗？",
-        "signIn": "登录",
         "updatePermissions": "更新 Slack 权限…"
       },
       "token": {
@@ -28894,23 +28369,12 @@
   },
   "crashReport": {
     "freeze": {
-      "attachmentsOmitted": "已保存的卡死报告和诊断日志未附加：{{value0}}",
-      "description": "发送已保存的卡死报告，帮助我们了解发生了什么",
-      "notSent": "卡死报告未发送",
       "notes": "可选：Loom 卡死前你在做什么？",
-      "sent": "卡死报告已发送",
-      "sentWithoutAttachments": "详情已发送，但未附带已保存的卡死报告或诊断日志",
       "summary": "Loom 停止响应",
-      "title": "报告卡死",
-      "uncheckAttachments": "取消勾选“包含已保存的卡顿报告和近期日志（已脱敏）”并重试，或复制详细信息",
-      "includeRedacted": "包含已保存的卡顿报告和近期日志（已脱敏）"
+      "title": "卡死详情"
     },
     "copyDetails": "复制详情",
-    "sendReport": "发送报告",
-    "dontSend": "不发送",
-    "includeRecentLogsRedacted": "包含近期日志（已脱敏）",
-    "details": "详情",
-    "sending": "正在发送…"
+    "details": "详情"
   },
   "tabBar": {
     "createRow": {
@@ -28956,25 +28420,18 @@
     "current": "当前",
     "incomplete": "不完整",
     "description": "内置语言和社区翻译，未翻译的文字仍以英文显示",
-    "continue": "继续",
     "done": "完成",
-    "requestRecorded": "已记录语言请求",
     "nowUsing": "现在使用 {{language}}",
     "switchBack": "切回原语言",
     "changeFailed": "无法切换语言，请重试",
     "installedUnavailable": "已安装，但此翻译暂时无法加载",
     "installedSwitchFailed": "已安装，但无法切换语言，请在“设置 → 语言”中重试",
-    "suggestionClose": "关闭",
     "moreLanguages": "更多语言…",
     "retry": "重试",
-    "request": "请求添加语言",
     "byPublisher": "由 {{publisher}} 发布",
     "deviceTag": "设备语言",
     "get": "获取",
     "didNotLoad": "未能加载",
-    "requestQuery": "请求添加“{{query}}”",
-    "requestPlaceholder": "例如 Polski、Tiếng Việt",
-    "requestDescription": "告诉我们需要添加哪种语言，任何人也都可以发布社区翻译",
     "turnOnPlugins": "在插件中开启",
     "languageDidNotLoad": "{{language}} 未能加载",
     "yourLanguage": "你的语言",
@@ -28987,12 +28444,7 @@
     "preparing": "正在准备…",
     "offerConfirming": "正在等待确认…",
     "offerRetry": "重试",
-    "suggestionTitle": "<lang>{{language}}</lang> 版 Loom",
-    "systemResolved": "{{system}}（{{language}}）",
-    "suggestionInstall": "安装",
-    "suggestionUse": "使用",
-    "browseOnline": "浏览",
-    "browseOnlineLabel": "在 orca.dev 上浏览社区翻译（在浏览器中打开）"
+    "systemResolved": "{{system}}（{{language}}）"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",
@@ -29143,6 +28595,197 @@
   "statusBar": {
     "plugins": {
       "unavailableOnPage": "在此页面不可用"
+    }
+  },
+  "orchestration": {
+    "run": {
+      "history": "协作记录",
+      "historyLoading": "加载中…",
+      "historyFailed": "无法加载协作记录",
+      "historyEmpty": "还没有协作记录",
+      "step": {
+        "planned": "{{count}} 个任务",
+        "progress": "{{done}}/{{total}} 完成",
+        "stopped": "已暂停 · {{progress}}",
+        "waitingForYou": "等你回答 · {{progress}}",
+        "plan": "拆解任务",
+        "planning": "协调者正在拆解…",
+        "confirm": "确认计划",
+        "confirmWait": "等你确认",
+        "confirmed": "已确认",
+        "execute": "执行与测试",
+        "accept": "验收",
+        "verify": "等你验证",
+        "intake": "确认需求",
+        "intakeActive": "正在和你聊需求"
+      },
+      "task": {
+        "working": "进行中…",
+        "after": "等待 {{tasks}}",
+        "done": "完成",
+        "running": "进行中",
+        "failed": "未通过",
+        "blocked": "阻塞",
+        "waiting": "等待",
+        "returned": "退回 {{count}} 次",
+        "needsYou": "澄清 · 等你回答",
+        "asking": "澄清 · 等协调者回答",
+        "retried": "重试 {{count}} 次"
+      },
+      "coordinator": "协调者",
+      "agent": {
+        "splitting": "正在把需求拆成任务",
+        "supervising": "正在监督各 Agent",
+        "accepted": "已完成，等你验证",
+        "waiting": "等你处理",
+        "finished": "完成 {{count}} 个任务"
+      },
+      "worker": "执行者",
+      "tasks": "任务拆解",
+      "tasksLoading": "正在拆解任务…",
+      "role": {
+        "coordinator": "协调",
+        "worker": "执行"
+      },
+      "attention": "{{count}} 个问题等你回答",
+      "meta": "已运行 {{elapsed}} · {{done}}/{{total}} 个任务完成",
+      "clarify": {
+        "resolved": "澄清 · 已解决",
+        "closed": "澄清 · 未回答已关闭",
+        "forYou": "澄清 · 等你回答",
+        "open": "澄清 · 待回答",
+        "answerInChat": "去协调者对话里回答",
+        "asked": "提出澄清"
+      },
+      "timeline": "协作记录",
+      "timelineEmpty": "还没有动态。",
+      "live": "正在执行",
+      "you": "你",
+      "event": {
+        "planned": "把需求拆成了 {{count}} 个任务",
+        "dispatched": "把「{{task}}」派给 {{agent}}",
+        "redispatched": "把「{{task}}」退回给 {{agent}}（第 {{attempt}} 次）",
+        "failed": "「{{task}}」未通过",
+        "reported": "完成并汇报",
+        "escalated": "上报了问题",
+        "update": "发布了进展",
+        "working": "正在处理「{{task}}」",
+        "sentBack": "「{{from}}」未通过，把「{{to}}」打回重做（第 {{round}}/{{max}} 轮）",
+        "sendBackLimit": "「{{to}}」已打回 {{max}} 次仍未通过，转给你决定"
+      },
+      "loading": "正在加载协作…",
+      "loadFailed": "无法加载这次协作",
+      "focusFailed": "协调者的对话已经关闭",
+      "status": {
+        "planning": "拆解中",
+        "review": "计划待确认",
+        "running": "执行中",
+        "needsYou": "等你回答",
+        "blocked": "已暂停",
+        "verify": "等你验证"
+      },
+      "tabTitle": "协作"
+    },
+    "collab": {
+      "thisChat": "当前对话",
+      "stop": {
+        "plan": "计划确认后再执行",
+        "disagree": "讨论 3 轮仍不一致",
+        "returned": "打回次数超过环节上限",
+        "scope": "改动超出确认的需求"
+      },
+      "newTitle": "新的协作 · 需求还没确认",
+      "understanding": "理解需求中",
+      "stops": "遇到这些情况停下来问你",
+      "emptyTitle": "确认需求后，协调者会在这里拆解任务",
+      "emptyText": "之后每个 Agent 做了什么、谁问了谁、结果如何，都会实时出现在这里。",
+      "prompt": {
+        "request": "需求：",
+        "agentMissingStop": "{{agent}}（未安装）：开始这个环节前先停下来告诉用户",
+        "agentMissingSelf": "你（{{agent}} 未安装）",
+        "agentSelf": "你",
+        "stageInstructions": "指令：",
+        "stageDone": "完成标准：",
+        "stageSendBack": "发现问题时：打回「{{stage}}」的工作，最多 {{count}} 次。",
+        "workflow": "需求确认后的流程「{{name}}」：",
+        "instructions": "你是当前工作区一次 Loom 多智能体协作的协调者。用户只负责提出需求和验证结果，其余工作由你和其他 Agent 完成。\n1. 先理解需求：阅读相关代码；只在答案会影响工作时，在这个对话里向用户提出澄清问题，一次一个。\n2. 然后写出需求说明，包括三部分（要做、不做、验收标准），等用户确认；用户要求修改就修改。\n3. 用户确认后才使用 Loom orchestration 技能：以确认后的需求为目标创建 run，按下面的流程顺序拆解任务，并把计划发在这里。等用户说开始。\n4. 把每个环节的指令和完成标准写进它的任务 spec，并用该环节指定的 Agent 启动。标为“你”的环节由你自己完成。\n5. 某个环节发现前面的工作不通过时，用 `orchestration task-send-back` 把工作打回到流程指定的环节，并用它的上限作为 --max-rounds。超过上限时 Loom 会开一个 decision gate：在这里问用户，并用用户的回答解决它。\n6. 其他 Agent 的问题会先发给你。需求说明或代码能决定的，你自己回答。属于需求说明没覆盖的产品决定时，在对应任务上记录一个 decision gate，在这里问用户，并用用户的回答解决这个 gate。\n7. Agent 讨论 3 轮仍不一致，或工作会超出确认的需求范围时，停下来问用户。\n8. 最后审查完整改动，逐条对照验收标准汇报，并请用户验证。\n如果用户要求调整流程或更换某个环节的执行者，这次协作就照做。"
+      },
+      "chip": "多智能体协作",
+      "exitMode": "退出多智能体协作",
+      "placeholder": "说说你要做什么。当前对话会先和你澄清需求，再拆给各个 Agent。",
+      "coordinatorAgent": "协调者",
+      "missingSelf": "{{agent}} 没有安装，由当前对话来做",
+      "missingStop": "{{agent}} 没有安装，协调者会先问你",
+      "sendBackRule": "不通过时：打回「{{stage}}」，最多 {{count}} 次",
+      "fixedStage": "固定",
+      "doneWhen": "完成标准",
+      "flowTitle": "流程 · {{name}}",
+      "flowHint": "要调整这次协作的某个环节，在对话里告诉协调者。编辑流程模板在 设置 > 编排。",
+      "emptyFlow": "这个协作流程没有环节。请到 设置 > 编排 里添加。",
+      "chooseFlow": "选择协作流程",
+      "flows": "协作流程",
+      "manageFlows": "管理流程…"
+    },
+    "flow": {
+      "newStage": "新环节",
+      "newFlow": "新流程",
+      "copyName": "{{name}} 副本",
+      "stageName": "环节名称",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "removeStage": "删除环节",
+      "agent": "由谁做",
+      "fallback": "没安装时",
+      "fallbackCoordinator": "由协调者来做",
+      "fallbackStop": "停下来问我",
+      "instructions": "这个环节的指令",
+      "instructionsPlaceholder": "派活时随每个任务一起发给这个 Agent",
+      "doneCriteria": "完成标准",
+      "sendBackTo": "发现问题时打回",
+      "noSendBack": "不打回",
+      "maxSendBacks": "最多",
+      "fixedByCoordinator": "固定由协调者完成",
+      "editTitle": "编辑协作流程",
+      "editDescription": "需求确认后按顺序执行各环节。每个环节的指令会随它的每个任务发给对应的 Agent。",
+      "name": "名称",
+      "description": "适用场景",
+      "addStage": "添加环节",
+      "cancel": "取消",
+      "save": "保存",
+      "title": "协作流程",
+      "settingsDescription": "用 /collaborate 发起时选择流程。每个环节写明由谁做、给它什么指令、做到什么程度算完成、失败时打回哪一步。",
+      "new": "新建流程",
+      "default": "默认",
+      "edit": "编辑",
+      "makeDefault": "设为默认",
+      "copy": "复制",
+      "delete": "删除",
+      "instructionsTitle": "协调者指令",
+      "instructionsDescription": "发起协作时发给协调对话的指令。所选流程和你的需求总会附在后面。",
+      "resetInstructions": "恢复默认",
+      "saveInstructions": "保存指令",
+      "stage": {
+        "implement": "实现",
+        "implementInstructions": "只改任务需要的部分，遵守仓库规范。运行相关检查，汇报改动的文件和结果。",
+        "implementDone": "检查通过，并汇报了改动文件",
+        "test": "测试",
+        "testInstructions": "对照每条验收标准独立验证同一份改动并附上证据。不要改代码；每个问题写清复现步骤。",
+        "testDone": "每条验收标准都有证据",
+        "design": "方案评审",
+        "designInstructions": "列出要改的组件和样式文件，以及复用了哪些现有组件。不新增颜色和字号。",
+        "designDone": "方案列出了所有改动文件",
+        "testScreenshots": "每个改动的界面各截一张亮色和暗色截图。",
+        "reproduce": "复现",
+        "reproduceInstructions": "复现这个 bug，写下准确的步骤和实际结果。不要修复。",
+        "reproduceDone": "写出了能复现 bug 的步骤",
+        "retest": "回归测试"
+      },
+      "standard": "标准开发",
+      "standardDescription": "先实现，再独立测试。",
+      "frontend": "前端改动",
+      "frontendDescription": "先评审方案；测试包含亮色和暗色截图。",
+      "bugfix": "Bug 修复",
+      "bugfixDescription": "先复现，再修复，最后回归测试复现步骤。"
     }
   }
 }

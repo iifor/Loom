@@ -130,7 +130,6 @@ export abstract class RateLimitServiceLiveUsage extends RateLimitServiceFetchTar
     }
     // Kept snapshots can outlive a reset; never relabel a past-reset window as live.
     const inherited = previous ? withoutResetWindows(previous, now) : null
-    // Statusline posts carry no plan; keep the one read for this same login, with its account.
     const sameLogin = inherited?.usageMetadata?.authProvenance === snapshot.provenance
     // Partial statusline payloads leave unreported windows unchanged.
     const session = freshSession ?? inherited?.session ?? null
@@ -181,67 +180,17 @@ export abstract class RateLimitServiceLiveUsage extends RateLimitServiceFetchTar
     ) {
       return
     }
-    const fableWeekly = sameLogin ? (inherited.fableWeekly ?? null) : null
-    const liveByLimit = new Map([
-      ['five_hour', [session, previous?.session]],
-      ['seven_day', [weekly, previous?.weekly]],
-      ['seven_day_overage_included', [fableWeekly, previous?.fableWeekly]]
-    ])
-    const didWindowRollOver = (
-      next: RateLimitWindow | null,
-      prev: RateLimitWindow | null | undefined
-    ): boolean =>
-      Boolean(
-        next &&
-        prev &&
-        (next.usedPercent < prev.usedPercent ||
-          (typeof prev.resetsAt === 'number' &&
-            typeof next.resetsAt === 'number' &&
-            next.resetsAt > prev.resetsAt + 60_000))
-      )
-    const didWindowReset = (
-      next: RateLimitWindow | null,
-      prev: RateLimitWindow | null | undefined
-    ): boolean => Boolean(next && (next.usedPercent <= 0 || didWindowRollOver(next, prev)))
-    const inheritedExhausted = inherited?.claudeResetGrants?.exhausted ?? []
-    const retainedExhausted = inheritedExhausted.filter((limit) => {
-      const pair = liveByLimit.get(limit)
-      return !pair || (pair[0] ? !didWindowReset(pair[0], pair[1]) : !pair[1])
-    })
-    const clearedExhausted =
-      inheritedExhausted.length > 0
-        ? retainedExhausted.length === 0
-        : didWindowRollOver(session, previous?.session) ||
-          didWindowRollOver(weekly, previous?.weekly)
-    const claudeResetGrants =
-      sameLogin && inherited.claudeResetGrants
-        ? {
-            ...inherited.claudeResetGrants,
-            exhausted: retainedExhausted,
-            ...(clearedExhausted ? { atLimit: false } : {})
-          }
-        : undefined
     this.applyLiveUsage(
       {
         provider: 'claude',
         session,
         weekly,
-        // Statusline lacks Fable scope and credits; retain the latest OAuth values for this same login.
-        fableWeekly,
-        extraUsage: sameLogin ? (inherited.extraUsage ?? null) : null,
-        ...(sameLogin && inherited.planType ? { planType: inherited.planType } : {}),
-        ...(claudeResetGrants ? { claudeResetGrants } : {}),
-        ...(sameLogin && inherited.rateLimitResetCredits
-          ? { rateLimitResetCredits: inherited.rateLimitResetCredits }
-          : {}),
         updatedAt: now,
         error: null,
         status: 'ok',
         usageMetadata: {
           source: 'live-session',
           lastSuccessfulSource: 'live-session',
-          credentialSource: previous?.usageMetadata?.credentialSource,
-          retryAtMs: previous?.usageMetadata?.retryAtMs,
           authProvenance: snapshot.provenance,
           ...(readingAccount ? { readingAccount } : {})
         }
@@ -252,7 +201,7 @@ export abstract class RateLimitServiceLiveUsage extends RateLimitServiceFetchTar
     )
   }
 
-  private applyLiveUsage(
+  protected applyLiveUsage(
     rateLimits: ProviderRateLimits,
     provider: LiveUsageProvider,
     accountId: string | null,

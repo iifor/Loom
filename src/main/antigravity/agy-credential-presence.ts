@@ -13,23 +13,17 @@ import {
   waitForAntigravityCredentialSwitchSettlement
 } from './native-file-credential-switch-wait'
 import { readAntigravityMacOSCredentialPresence } from './native-macos-credentials'
-import {
-  AntigravityKeyringToolMissingError,
-  readAntigravityLinuxCredential
-} from './native-linux-credentials'
+import { hasAntigravityLinuxCredential } from './native-linux-credentials'
 import { hasAntigravityWindowsCredential } from './native-windows-credentials'
 
-/** `locked`: the keyring can't be read without unlocking it, or Loom can't tell, so asking agy
- *  could prompt. `keyring-tool-missing`: Linux Secret Service is unlocked, `secret-tool` is absent,
- *  and no token file confirms a login when `requireConfirmedCredentials` is set. */
-export type AgyCredentialPresence = 'present' | 'absent' | 'locked' | 'keyring-tool-missing'
+export type AgyCredentialPresence = 'present' | 'absent' | 'locked'
 
 export type AgyCredentialPresenceOptions = {
   env?: NodeJS.ProcessEnv
   /** True for chat readiness probes; false for background usage polling so a stale marker never spawns agy without a stored login. */
   trustKeyringFallbackMarker?: boolean
-  /** Require a confirmed stored credential; report `keyring-tool-missing` when Linux `secret-tool` is missing and no token file exists. */
-  requireConfirmedCredentials?: boolean
+  /** A background usage probe must never repair or replace credentials. */
+  readOnly?: boolean
   signal?: AbortSignal
 }
 
@@ -46,7 +40,7 @@ export async function agyCredentialPresence(
   const {
     env: envInput = process.env,
     trustKeyringFallbackMarker = true,
-    requireConfirmedCredentials = false,
+    readOnly = false,
     signal
   } = options
   if (signal?.aborted) {
@@ -66,6 +60,9 @@ export async function agyCredentialPresence(
     }
     const settlement = await waitForAntigravityCredentialSwitchSettlement(tokenPath, signal)
     if (settlement === 'pending') {
+      if (readOnly) {
+        return 'locked'
+      }
       const recovery = await reconcileAbandonedAntigravityCredentialSwitch(tokenPath)
       if (recovery.status !== 'reconciled' || signal?.aborted) {
         return 'locked'
@@ -97,28 +94,16 @@ export async function agyCredentialPresence(
     return macPresence === 'absent' ? tokenFile() : macPresence
   }
   if (process.platform === 'win32') {
-    const found = await hasAntigravityWindowsCredential().then(
+    const found = await hasAntigravityWindowsCredential(signal).then(
       (present) => (present ? 'present' : 'absent'),
       () => 'unread' as const
     )
     const file = found === 'present' ? 'present' : await tokenFile()
     return file === 'present' ? 'present' : found === 'unread' ? 'locked' : 'absent'
   }
-  // The read refuses a locked collection rather than unlocking it. Without gdbus Loom can't tell
-  // whether it is locked, so it stays `locked`; secret-tool is only needed after gdbus found the
-  // collection unlocked, where asking agy can't prompt (though background usage polling still needs
-  // a confirmed login so signed-out hosts never launch browser OAuth).
-  const keyring = await readAntigravityLinuxCredential({ signal }).then(
-    (credential): AgyCredentialPresence | 'tokenFile' => (credential ? 'present' : 'tokenFile'),
-    (error: unknown): AgyCredentialPresence =>
-      error instanceof AntigravityKeyringToolMissingError && error.program === 'secret-tool'
-        ? requireConfirmedCredentials
-          ? 'keyring-tool-missing'
-          : 'present'
-        : 'locked'
-  )
-  if (keyring === 'keyring-tool-missing') {
-    return (await tokenFile()) === 'present' ? 'present' : 'keyring-tool-missing'
+  try {
+    return (await hasAntigravityLinuxCredential(signal)) ? 'present' : await tokenFile()
+  } catch {
+    return 'locked'
   }
-  return keyring === 'tokenFile' ? tokenFile() : keyring
 }

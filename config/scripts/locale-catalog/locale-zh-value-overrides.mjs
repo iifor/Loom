@@ -158,7 +158,6 @@ export const ZH_VALUE_OVERRIDES = {
   'Loom first': 'Loom 优先',
   'Loom Mobile': 'Loom Mobile',
   'Loom logo': 'Loom 标志',
-  'Enjoying Loom?': '喜欢 Loom 吗？',
   'Get to know Loom': '了解 Loom',
   'Expand Loom': '展开 Loom',
   'Support Loom': '支持 Loom',

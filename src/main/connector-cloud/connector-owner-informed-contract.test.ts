@@ -17,7 +17,7 @@ const corpus = z
     JSON.parse(
       readFileSync(
         new URL(
-          '../../../cloud/packages/connector-contract/src/test-fixtures/owner-informed-contract.json',
+          '../../shared/connector-contract/test-fixtures/owner-informed-contract.json',
           import.meta.url
         ),
         'utf8'

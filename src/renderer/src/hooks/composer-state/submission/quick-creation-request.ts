@@ -1,5 +1,6 @@
 import type { AgentStartedTelemetry } from '@/lib/workspace/creation/worktree-startup-payload'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
+import type { ComposerModalData } from '@/components/new-workspace/composer/composer-modal-data'
 import type { AgentStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-startup'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
@@ -59,11 +60,15 @@ export type QuickCreationRequestInput = {
   quickTelemetry: AgentStartedTelemetry | null
   suppressTerminalFocusOnCompletion: boolean
   setupOnly: boolean
+  autoCreatedFrom?: ComposerModalData
+  replacesWorktreeId?: string
 }
 
 export type QuickSubmitOptions = {
   onLegacyPreparationFailure?: (error: unknown) => void
   setupOnly?: boolean
+  autoCreatedFrom?: ComposerModalData
+  replacesWorktreeId?: string
   launchChoice?: AgentLaunchChoice
   launchInputs?: WorktreeCreationRequest['launchInputs']
   legacyLaunchInputs?: WorktreeCreationRequest['legacyLaunchInputs']
@@ -137,6 +142,8 @@ export function buildQuickCreationRequest(
     promptDelivery: input.promptDelivery,
     quickTelemetry: input.quickTelemetry,
     ...(input.suppressTerminalFocusOnCompletion ? { suppressTerminalFocusOnCompletion: true } : {}),
-    ...(input.agent === null ? { setupOnly: input.setupOnly } : {})
+    ...(input.agent === null ? { setupOnly: input.setupOnly } : {}),
+    ...(input.autoCreatedFrom ? { autoCreatedFrom: input.autoCreatedFrom } : {}),
+    ...(input.replacesWorktreeId ? { replacesWorktreeId: input.replacesWorktreeId } : {})
   }
 }

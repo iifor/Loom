@@ -1,6 +1,5 @@
 // This host's link to the Loom Cloud connector, as whichever Loom account it is signed in to.
 import { connectorOutboundBody } from './connector-item-links'
-import { connectorAccountName } from './connector-token-mint'
 import type { z } from 'zod'
 import type { ConnectorCloudStatus } from '../../shared/bots/connector-cloud-status'
 import {
@@ -333,7 +332,7 @@ export class ConnectorCloud {
   }
 
   /** The signed-in Loom account's name, as a mirrored Slack post names its author. */
-  readonly loomAccountName = (): string => connectorAccountName(this.options.userDataPath)
+  readonly loomAccountName = (): string => ''
 
   /** Whether a rule's run can answer in its event's thread; an older cloud would bind none and drop the post. */
   takesThreadReplies(): boolean {

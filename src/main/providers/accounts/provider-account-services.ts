@@ -14,13 +14,9 @@ import { resolveKimiHome } from '../../kimi/kimi-runtime-home'
 import { resolveLocalAccountUsageTarget } from '../../../shared/agent-accounts/local-account-runtime'
 import { resolveCodexRateLimitHomeUnlessStopped } from '../../rate-limits/providers/codex/codex-rate-limit-wsl-home-gate'
 import { createAccountRuntimeTargetSettingsSync } from '../../rate-limits/service/account-runtime-target-sync'
-import { resolveInactiveCodexAccounts } from '../../rate-limits/inactive-codex-accounts'
-import { normalizeClaudeRuntimeSelection } from '../../claude-accounts/selection/runtime-selection'
-import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../shared/agent-accounts/host-system-default-usage'
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
-import { createAntigravityAccountUsageRecorder } from '../../rate-limits/providers/antigravity/antigravity-account-usage'
 import { resolveProviderUsagePolicy } from './provider-usage-policy'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
 
@@ -107,7 +103,6 @@ export function createProviderAccountServices(
     resolveKimiHome(resolveLocalAccountUsageTarget(store.getSettings()))
   )
   rateLimits.setAntigravityFetchTarget(resolveLocalAccountUsageTarget(store.getSettings()))
-  rateLimits.setAntigravityAccountUsageRecorder(createAntigravityAccountUsageRecorder())
   rateLimits.setClaudeFetchTarget(getInitialClaudeRateLimitTarget(store.getSettings()))
   const syncAccountRuntimeTargets = createAccountRuntimeTargetSettingsSync(
     rateLimits,
@@ -122,19 +117,6 @@ export function createProviderAccountServices(
       'geminiCliOAuthEnabled' in updates
     ) {
       rateLimits.reconcileProviderUsage()
-    }
-    if (updates.claudeOAuthUsageEnabled === false) {
-      rateLimits.discardClaudeOAuthUsage()
-    } else if (updates.claudeOAuthUsageEnabled === true) {
-      void rateLimits
-        .getState()
-        .then((state) => rateLimits.refreshClaudeForTarget(state.claudeTarget))
-        .catch((error: unknown) => {
-          console.warn(
-            '[rate-limits] Failed to refresh Claude usage after enabling polling:',
-            error
-          )
-        })
     }
     if (updates.geminiCliOAuthEnabled === true) {
       void rateLimits.refresh().catch((error: unknown) => {
@@ -182,15 +164,6 @@ export function createProviderAccountServices(
   rateLimits.setClaudeAuthPreparationResolver((target) =>
     claudeRuntimeAuth.prepareForRateLimitFetch(target)
   )
-  rateLimits.setSelectedHostClaudeAccountIdResolver(() => {
-    const settings = store.getSettings()
-    return (
-      settings.activeClaudeManagedAccountIdsByRuntime?.host ??
-      settings.activeClaudeManagedAccountId ??
-      null
-    )
-  })
-  // Live statusLine usage avoids OAuth endpoint polling and its 429s.
   options.setClaudeStatusLineListener((event) => {
     rateLimits.ingestLiveClaudeRateLimits(event)
   })
@@ -234,7 +207,6 @@ export function createProviderAccountServices(
     return { apiKey: resolved.apiKey ?? '', source: resolved.source }
   })
   rateLimits.setGeminiCliOAuthEnabledResolver(() => store.getSettings().geminiCliOAuthEnabled)
-  rateLimits.setClaudeOAuthUsageEnabledResolver(() => store.getSettings().claudeOAuthUsageEnabled)
   // Cache the two status-bar fields so policy lookups never rebuild full persisted UI maps.
   const initialUI = store.getUI()
   let lastStatusBarVisible = initialUI?.statusBarVisible !== false
@@ -262,26 +234,6 @@ export function createProviderAccountServices(
     rateLimits.reconcileProviderUsage()
   })
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
-  rateLimits.setInactiveClaudeAccountsResolver(() => {
-    const settings = store.getSettings()
-    const selection = normalizeClaudeRuntimeSelection(settings)
-    const activeIds = new Set([selection.host, ...Object.values(selection.wsl)].filter(Boolean))
-    const inactive = settings.claudeManagedAccounts
-      .filter((account) => !activeIds.has(account.id))
-      .map((account) => ({
-        id: account.id,
-        managedAuthRuntime: account.managedAuthRuntime,
-        wslDistro: account.wslDistro,
-        wslLinuxAuthPath: account.wslLinuxAuthPath
-      }))
-    // System default has no saved id, so it is read under its own key while a saved host account is selected.
-    return selection.host ? [...inactive, { id: HOST_SYSTEM_DEFAULT_USAGE_IDS.claude }] : inactive
-  })
-  rateLimits.setInactiveCodexAccountsResolver(() =>
-    resolveInactiveCodexAccounts(store.getSettings(), (account) =>
-      codexRuntimeHome.resolveCodexManagedAccountHomeForInactiveFetch(account)
-    )
-  )
   // Every host runs the poll timer; ticks fetch only while a window or remote reader watches.
   rateLimits.start({ fetchImmediately: false })
   return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }

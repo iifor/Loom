@@ -12,7 +12,10 @@ import { publishNativeChatPreferenceChanges } from './agent-session/launch/runti
 import { publishSettingsChanges } from './client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
 import { publishBotViewChanges } from '../bots/bot-view-change-publication'
-import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
+import {
+  syncGitHubCliEnabled,
+  syncPRAutoRefreshCadence
+} from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
 import { sidebarFactsRuntime } from './sidebar-inputs/loom-runtime-sidebar-temporal'
 import { LoomRuntimeWithClosedTabReopen } from './session-tabs/reopen/closed-tab-reopen-runtime'
 import { LOOM_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
@@ -216,6 +219,7 @@ class LoomRuntimeService extends LoomRuntimeWithClosedTabReopen {
     watchPairedServerAskListening(this, this.store?.onSettingsChanged?.bind(this.store))
     this.automation.botChat = botGroups.withGroupRoomChats(this, this.automation.botChat)
     syncPRAutoRefreshCadence(this.store)
+    syncGitHubCliEnabled(this.store)
   }
 
   private readonly structuredAgentAvailability = new LazyStructuredAgentAvailability(

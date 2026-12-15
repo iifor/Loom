@@ -40,7 +40,7 @@ import {
   parseRoutableExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
+import type { ConnectorConnectRedeem } from '../../../shared/connector-contract/connect-messages'
 
 import {
   IDLE,

@@ -1,5 +1,4 @@
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
-import { emitNativeChatToggled } from '@/components/native-chat/telemetry/native-chat-telemetry'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AppState } from '../../types'
 import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
@@ -92,7 +91,6 @@ export function createTabsLabelActions(
       agent: TuiAgent | null
     } | null
     if (committed) {
-      emitNativeChatToggled(committed)
       mirrorTabViewModeToHost(get(), tabId, committed.to)
     }
   }
@@ -100,13 +98,7 @@ export function createTabsLabelActions(
   /** Tab-bar id → the mode last sent to main and not yet answered: a toggle flips from that. */
   const viewModeSent = new Map<string, { mode: 'terminal' | 'chat' }>()
 
-  /** `shown`: the switch's own effects once main's frame draws it. */
-  function sendViewMode(
-    tabId: string,
-    mode: 'terminal' | 'chat',
-    local: () => void,
-    shown?: () => void
-  ): boolean {
+  function sendViewMode(tabId: string, mode: 'terminal' | 'chat', local: () => void): boolean {
     const state = get()
     // Why an object: only this send's answer clears its entry, not an earlier send's of the same mode.
     const entry = { mode }
@@ -127,7 +119,6 @@ export function createTabsLabelActions(
         drawAhead: () => drawTabViewModeInStore(tabId, mode),
         shown: () => {
           settle()
-          shown?.()
         },
         refused: settle
       }
@@ -143,17 +134,7 @@ export function createTabsLabelActions(
     const shown = found?.tab.viewMode
     const from = viewModeSent.get(tabId)?.mode ?? (shown === 'chat' ? 'chat' : 'terminal')
     const to = oppositeViewMode(from)
-    return sendViewMode(
-      tabId,
-      to,
-      () => toggleTabViewModeHere(tabId, to),
-      () =>
-        emitNativeChatToggled({
-          from,
-          to,
-          agent: found ? launchAgentOf(get(), found.worktreeId, found.tab.entityId) : null
-        })
-    )
+    return sendViewMode(tabId, to, () => toggleTabViewModeHere(tabId, to))
   }
 
   return {

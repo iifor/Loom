@@ -42,9 +42,9 @@ import {
   deriveNotesSendAgentTargets,
   type NotesSendAgentTarget
 } from '@/lib/agent-session/messaging/notes-send-agent-targets'
-import { agentKindForAgentType } from '@/lib/agent-status/aggregation/worktree-agent-status'
+
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { useNow } from '@/lib/window-activity/use-now'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
@@ -241,11 +241,6 @@ export function ReviewNotesSendMenuContent({
       () => {
         onPromptDelivered?.()
         // Match sidebar telemetry for follow-up notes sent through the dropdown.
-        track('agent_prompt_sent', {
-          agent_kind: agentKindForAgentType(target.agentType),
-          launch_source: launchSource,
-          request_kind: 'followup'
-        })
       },
       { explicitTarget: true, structured: target.messageTarget.kind === 'structured-session' }
     )

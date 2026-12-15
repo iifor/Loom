@@ -64,7 +64,6 @@ vi.mock('../ports/lazy-workspace-ports-handlers', () => ({
 }))
 vi.mock('../lazy-automations-handlers', () => ({ registerLazyAutomationHandlers: vi.fn() }))
 vi.mock('../lazy-keybindings-handlers', () => ({ registerLazyKeybindingHandlers: vi.fn() }))
-vi.mock('../telemetry', () => ({ registerTelemetryHandlers: vi.fn() }))
 vi.mock('../plugins/plugins', () => ({ registerPluginHandlers: vi.fn() }))
 vi.mock('../ui', () => ({
   registerUIHandlers: vi.fn(),

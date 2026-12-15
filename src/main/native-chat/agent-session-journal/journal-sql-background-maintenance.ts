@@ -5,7 +5,6 @@ import type { JournalBackgroundConversions } from './journal-sql-conversions'
 import type { JournalSqlActivity } from './journal-sql-activity'
 import type { JournalPagedMaintenanceKind, JournalSqlMaintenance } from './journal-sql-maintenance'
 import { JournalSavedChatConversion } from './journal-saved-chat-conversion'
-import { DeletedChatsDiscardPass } from '../../telemetry/deleted-chats-telemetry'
 import { JournalStoredOutputPass } from './journal-stored-output-pass'
 import { JournalDerivedJsonCleanupPass } from './journal-derived-json-cleanup-pass'
 import { completeJournalPromptEligibility } from './journal-sql-point-request'
@@ -186,31 +185,22 @@ export class JournalSqlBackgroundMaintenance {
 
   /** Rows of chats the record store deleted, page by page like retired epochs. */
   private async forgottenChats(): Promise<void> {
-    const pass = new DeletedChatsDiscardPass()
-    try {
-      for (let after: string | null = null; !this.stopped.signal.aborted;) {
-        await setImmediate()
-        const page = await this.readers.database({ kind: 'forgotten-chats', after })
-        if (page.kind !== 'forgotten-chats') {
-          throw new Error('journal reader returned no forgotten chats')
-        }
-        for (const sessionId of page.sessionIds) {
-          // Each page counts as it lands, so a later page's failure still reports what was freed.
-          await this.pages({ kind: 'chat-discard', sessionId }, Infinity, (done) => pass.note(done))
-          if (this.stopped.signal.aborted) {
-            return
-          }
-        }
-        after = page.sessionIds.at(-1) ?? null
-        if (after === null) {
+    for (let after: string | null = null; !this.stopped.signal.aborted;) {
+      await setImmediate()
+      const page = await this.readers.database({ kind: 'forgotten-chats', after })
+      if (page.kind !== 'forgotten-chats') {
+        throw new Error('journal reader returned no forgotten chats')
+      }
+      for (const sessionId of page.sessionIds) {
+        await this.pages({ kind: 'chat-discard', sessionId })
+        if (this.stopped.signal.aborted) {
           return
         }
       }
-    } catch (error) {
-      pass.failed = true
-      throw error
-    } finally {
-      pass.report()
+      after = page.sessionIds.at(-1) ?? null
+      if (after === null) {
+        return
+      }
     }
   }
 

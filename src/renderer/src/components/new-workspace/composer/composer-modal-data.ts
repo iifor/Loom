@@ -34,6 +34,10 @@ export type ComposerModalData = {
   initialParentWorktreeId?: string
   initialWorkspaceStatus?: WorkspaceStatus
   enableIssueAutomation?: boolean
+  /** Create from defaults without showing the dialog; it opens only when the user must decide. */
+  autoSubmit?: boolean
+  /** Reopened from an auto-created workspace: creating from here deletes that one. */
+  replacesWorktreeId?: string
   /** Creation-surface telemetry; each opener supplies it, otherwise use unknown. */
   telemetrySource?: WorkspaceCreateTelemetrySource
   contextualTourSource?: string

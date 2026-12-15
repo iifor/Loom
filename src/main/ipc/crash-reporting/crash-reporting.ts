@@ -1,4 +1,5 @@
-import { clipboard, ipcMain } from 'electron'
+import os from 'node:os'
+import { app, clipboard, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { nativeHangCaptureDirectory } from '../../hang-watchdog/native-hang-capture-store'
@@ -6,8 +7,8 @@ import { createPreviousNativeHangReport } from '../../hang-watchdog/previous-nat
 import { unrecoveredStallImportSettled } from '../../hang-watchdog/previous-unrecovered-stall-import'
 import {
   type CrashReportCopyDiagnosticsArgs,
-  type CrashReportSubmitArgs,
-  formatCrashReportText
+  formatCrashReportText,
+  formatUncapturedCrashReportText
 } from '../../../shared/crash-reporting/crash-reporting'
 import type { CrashReportStore } from '../../crash-reporting/reports/crash-report-store'
 import { rendererCrashBreadcrumbOrigin } from '../../../shared/crash-reporting/crash-breadcrumb-origin'
@@ -15,17 +16,27 @@ import {
   assertClipboardTextWriteWithinLimit,
   isClipboardTextWriteTooLargeError
 } from '../../../shared/clipboard/clipboard-text'
-import { formatCrashReportCopyText } from '../../crash-reporting/reports/crash-report-copy-text'
 import { recordRendererErrorReport } from './crash-reporting-renderer-error-report'
 import { recordRendererBreadcrumbFromRenderer } from './crash-reporting-renderer-breadcrumbs'
 import {
   getLatestPendingReport,
   getLatestSendableReport,
-  getRequestedCrashReport,
-  inFlightSubmissions,
-  submittedReportIds
+  getRequestedCrashReport
 } from './crash-reporting-sendable-reports'
-import { buildUncapturedCrashReportText, submitCrashReport } from './crash-reporting-submission'
+function buildUncapturedCrashReportText(notes: string | undefined): string {
+  return formatUncapturedCrashReportText(
+    {
+      createdAt: new Date().toISOString(),
+      appVersion: app.getVersion(),
+      platform: os.platform(),
+      osRelease: os.release(),
+      arch: os.arch(),
+      electronVersion: process.versions.electron ?? 'unknown',
+      chromeVersion: process.versions.chrome ?? 'unknown'
+    },
+    notes
+  )
+}
 
 export function registerCrashReportingHandlers(
   store: CrashReportStore,
@@ -46,8 +57,7 @@ export function registerCrashReportingHandlers(
       'crashReports:getLatestReport',
       'crashReports:dismiss',
       'crashReports:copyLatestDiagnostics',
-      'crashReports:recordRendererError',
-      'crashReports:submit'
+      'crashReports:recordRendererError'
     ]) {
       ipcMain.removeHandler(channel)
     }
@@ -73,13 +83,6 @@ export function registerCrashReportingHandlers(
   })
 
   ipc.handle('crashReports:dismiss', async (_event, args: { reportId: string }) => {
-    if (inFlightSubmissions.has(args.reportId)) {
-      return store.getById(args.reportId)
-    }
-    if (submittedReportIds.has(args.reportId)) {
-      const report = await store.getById(args.reportId)
-      return report ? { ...report, status: 'sent' as const } : null
-    }
     return store.dismiss(args.reportId)
   })
 
@@ -91,11 +94,7 @@ export function registerCrashReportingHandlers(
         ? formatCrashReportText(report, args?.notes)
         : buildUncapturedCrashReportText(args?.notes)
       try {
-        await clipboard.writeText(
-          assertClipboardTextWriteWithinLimit(
-            formatCrashReportCopyText(baseText, args?.submissionFailure)
-          )
-        )
+        await clipboard.writeText(assertClipboardTextWriteWithinLimit(baseText))
       } catch (error) {
         if (isClipboardTextWriteTooLargeError(error)) {
           return { ok: false as const, error: 'Crash diagnostics are too large to copy safely.' }
@@ -114,8 +113,4 @@ export function registerCrashReportingHandlers(
       return { ok: false, error: 'Failed to record renderer error report.' }
     }
   })
-
-  ipc.handle('crashReports:submit', async (_event, args: CrashReportSubmitArgs) =>
-    submitCrashReport(store, args)
-  )
 }

@@ -84,7 +84,6 @@ function allCommunity(overrides: Overrides = {}): LanguageRowModel[] {
 }
 
 const base: LanguagePickerViewProps = {
-  onboarding: false,
   query: '',
   onQueryChange: noop,
   pinned: null,
@@ -102,9 +101,6 @@ const base: LanguagePickerViewProps = {
   error: null,
   switchBackTo: null,
   onSwitchBack: noop,
-  requesting: false,
-  onRequest: noop,
-  onRequestBack: noop,
   onManagePlugins: noop,
   onDone: noop
 }
@@ -230,23 +226,12 @@ export const languageLoadFailed = picker({
   switchBackTo: { name: 'System' }
 })
 
-export const onboarding = picker({
-  onboarding: true,
-  onManagePlugins: undefined,
-  ...devicePinned()
-})
-
 /** Plugins run only on desktop: no catalog, no Get, no Plugins links. */
 export const webClient = picker({
   catalogSupported: false,
   community: [],
-  onRequest: undefined,
   onManagePlugins: undefined
 })
-
-export const requestForm = picker({ requesting: true })
-
-export const requestFormPrefilled = picker({ requesting: true, requestDraft: 'klingon' })
 
 export const narrow = picker(devicePinned({ ebbop: { needsInstall: true } }), { width: 452 })
 

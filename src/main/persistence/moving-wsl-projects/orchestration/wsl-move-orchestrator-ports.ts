@@ -6,10 +6,7 @@ import type {
 } from '../../../../shared/wsl-move/wsl-move-driver-types'
 import type { WslMoveInitiator } from '../../../../shared/wsl-move/wsl-move-cutover'
 import type { WslMoveNewHostRelease } from '../cutover-recovery/wsl-move-new-host-release'
-import type {
-  WslMoveOrchestratorRecord,
-  WslMoveOrchestratorTrigger
-} from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
+import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
 import type { WslMovedDistroVerdict } from './wsl-move-orchestrator-external-transitions'
 
 /** The sidecar's read; `unreadable` may hide a decline, so nothing moves on its own or saves. */
@@ -90,11 +87,6 @@ export type WslMoveOrchestratorPorts = {
   /** Returns the cancel. */
   schedule: (delayMs: number, run: () => void) => () => void
   /** One row per state change; `cause` is the preview or result behind it. */
-  track: (
-    trigger: WslMoveOrchestratorTrigger,
-    record: WslMoveOrchestratorRecord,
-    cause?: WslMovePreview | WslMoveResult
-  ) => void
   publish: (records: WslMoveOrchestratorRecord[], choicesLoaded: boolean) => void
   /** Runs a step the user asked for as their act on the distro (the WSL stopped-distro gates). */
   runAsUserAct: <T>(distro: string, act: () => Promise<T>) => Promise<T>

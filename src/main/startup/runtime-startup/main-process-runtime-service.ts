@@ -1,4 +1,3 @@
-import { SkillCloudService } from '../../skills/cloud/skill-cloud-package-service'
 import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
 import {
   applySessionSearchSettingsChange,
@@ -24,7 +23,6 @@ import { bindTerminalPaneStatusLifecycle } from '../../ipc/pty/pane/terminal-pan
 import { startAgentStateRulesLiveUpdates } from '../../runtime/agent-state-rules/agent-state-rules-live-update'
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
-import { installLegacyJournalRetirementReporting } from '../../native-chat/agent-session-journal/journal-legacy-retirement-reporting'
 import type { RuntimeDesktopHostPorts } from '../../backend/runtime-desktop-host-ports'
 import {
   attachSharedRuntimeHostPorts,
@@ -48,7 +46,6 @@ export function initializeMainProcessRuntime(
 ): LoomRuntimeService {
   const { store, stats } = deps
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
-  installLegacyJournalRetirementReporting()
   // Process-scope subscription covers desktop, headless serve and fleet status.
   const { runtime, observedPaneIdentities } = createSharedLoomRuntime({
     store,
@@ -140,7 +137,7 @@ export function initializeMainProcessRuntime(
 export function configureRuntimeServices(
   core: DesktopCore,
   runtime: LoomRuntimeService,
-  { store, userDataPath }: Pick<DesktopRuntimeServiceDeps, 'store' | 'userDataPath'>
+  { store }: Pick<DesktopRuntimeServiceDeps, 'store' | 'userDataPath'>
 ): void {
   const claudeAccounts = core.claudeAccounts
   const codexAccounts = core.codexAccounts
@@ -149,7 +146,6 @@ export function configureRuntimeServices(
     throw new Error('Account services must be initialized before runtime wiring')
   }
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
-  runtime.setSkillCloudService(new SkillCloudService(userDataPath))
   runtime.setCommitMessageAgentEnvironmentResolvers({
     // Resolve every Codex launch through runtime-home, including default-account hooks/auth.
     prepareForCodexLaunch: async (target) => {

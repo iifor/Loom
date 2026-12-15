@@ -1,3 +1,5 @@
+import type { NativeChatCollaborationChip } from '../submit/use-native-chat-collaboration-mode'
+import { NativeChatComposerCollaborationChip } from './NativeChatComposerCollaborationChip'
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
@@ -62,6 +64,7 @@ export type NativeChatComposerActionsProps = {
   focusComposer?: () => void
   /** Present while the composer is in goal mode; the chip calls it to leave. */
   onExitGoalMode?: () => void
+  collaboration?: NativeChatCollaborationChip
   /** Absent until the session has reported or the transcript can estimate. */
   contextUsage?: NativeChatContextUsageSummary | null
   /** The chat's agent, whose permission modes the picker describes. */
@@ -94,6 +97,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   sessionOptionsPickerRequest,
   harnessSwitch,
   onExitGoalMode,
+  collaboration,
   contextUsage,
   focusComposer,
   agent,
@@ -243,6 +247,18 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
                   close()
                 }}
               />
+            )
+          }
+        ]
+      : []),
+    ...(collaboration
+      ? [
+          {
+            id: 'collaborate',
+            priority: 4,
+            content: <NativeChatComposerCollaborationChip chip={collaboration} />,
+            overflow: (close: () => void) => (
+              <NativeChatComposerCollaborationChip chip={collaboration} onDone={close} />
             )
           }
         ]

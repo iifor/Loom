@@ -7,13 +7,12 @@ import {
   setInstalledBunAotRuntimePath
 } from '../../shared/runtime/desktop-bun-aot-runtime'
 import type { BunAotRuntimeStatus } from '../../shared/runtime/bun-aot-runtime-contract'
-import { track } from '../telemetry/client'
+
 import {
   bunAotRuntimeDownloadUrl,
   bunAotRuntimeInstallPath,
   downloadAndVerifyBunAotBinary,
-  resolveBunAotTarget,
-  sanitizeBunAotTelemetryErrorCode
+  resolveBunAotTarget
 } from './bun-aot-runtime-download'
 
 export { bunAotRuntimeDownloadUrl, bunAotRuntimeInstallPath }
@@ -28,30 +27,6 @@ async function fileExists(path: string): Promise<boolean> {
   } catch {
     return false
   }
-}
-
-function trackLifecycle(
-  action:
-    | 'download_started'
-    | 'download_stalled'
-    | 'download_cancelled'
-    | 'download_failed'
-    | 'download_succeeded'
-    | 'removed'
-    | 'boot_active'
-    | 'boot_fallback',
-  extra: { duration_ms?: number; bytes?: number; error_code?: string } = {}
-): void {
-  const target = resolveBunAotTarget()
-  if (!target) {
-    return
-  }
-  track('bun_aot_runtime_lifecycle', {
-    action,
-    platform: target.platform,
-    arch: target.arch,
-    ...extra
-  })
 }
 
 export async function initializeInstalledBunAotRuntime(options: {
@@ -70,11 +45,11 @@ export async function initializeInstalledBunAotRuntime(options: {
   const installPath = bunAotRuntimeInstallPath(options.userDataPath, options.appVersion)
   if (await fileExists(installPath)) {
     setInstalledBunAotRuntimePath(installPath)
-    trackLifecycle('boot_active')
+
     return true
   }
   setInstalledBunAotRuntimePath(null)
-  trackLifecycle('boot_fallback', { error_code: 'binary_missing' })
+
   return false
 }
 
@@ -163,7 +138,7 @@ export class BunAotRuntimeManager {
     const controller = new AbortController()
     this.abortController = controller
     const isCurrentAttempt = (): boolean => this.abortController === controller
-    const startedAt = Date.now()
+
     let lastProgressBroadcastAt = 0
     let stallTimer: ReturnType<typeof setTimeout> | null = null
     let stallTracked = false
@@ -182,10 +157,6 @@ export class BunAotRuntimeManager {
         }
         if (!stallTracked) {
           stallTracked = true
-          trackLifecycle('download_stalled', {
-            duration_ms: Date.now() - startedAt,
-            bytes: this.current.downloadedBytes
-          })
         }
         this.publish({
           state: 'stalled',
@@ -194,7 +165,6 @@ export class BunAotRuntimeManager {
       }, BUN_AOT_STALL_TIMEOUT_MS)
     }
 
-    trackLifecycle('download_started')
     this.publish({
       state: 'downloading',
       downloadedBytes: 0,
@@ -241,10 +211,7 @@ export class BunAotRuntimeManager {
       if (!isCurrentAttempt()) {
         return this.current
       }
-      trackLifecycle('download_succeeded', {
-        duration_ms: Date.now() - startedAt,
-        bytes: downloadedBytes
-      })
+
       return this.publish({
         state: 'ready',
         downloadedBytes,
@@ -258,10 +225,6 @@ export class BunAotRuntimeManager {
         return this.current
       }
       if (controller.signal.aborted) {
-        trackLifecycle('download_cancelled', {
-          duration_ms: Date.now() - startedAt,
-          bytes: this.current.downloadedBytes
-        })
         return this.publish({
           state: 'not-installed',
           downloadedBytes: 0,
@@ -272,11 +235,7 @@ export class BunAotRuntimeManager {
         })
       }
       const message = error instanceof Error ? error.message : String(error)
-      trackLifecycle('download_failed', {
-        duration_ms: Date.now() - startedAt,
-        bytes: this.current.downloadedBytes,
-        error_code: sanitizeBunAotTelemetryErrorCode(error)
-      })
+
       return this.publish({ state: 'error', error: message, stalledSeconds: 0 })
     } finally {
       clearStallTimer()
@@ -302,7 +261,7 @@ export class BunAotRuntimeManager {
     const installPath = bunAotRuntimeInstallPath(this.userDataPath, this.appVersion)
     await rm(installPath, { force: true }).catch(() => {})
     setInstalledBunAotRuntimePath(null)
-    trackLifecycle('removed')
+
     return this.publish({
       state: 'not-installed',
       downloadedBytes: 0,

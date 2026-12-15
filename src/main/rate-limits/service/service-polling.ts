@@ -87,19 +87,16 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
   }
 
   protected getActiveProviderState(): ActiveProviderState[] {
-    return collectActiveProviderStates(
-      this.state,
-      (provider) => this.isProviderActiveForPolling(provider),
-      this.isClaudeOAuthUsageEnabled()
+    return collectActiveProviderStates(this.state, (provider) =>
+      this.isProviderActiveForPolling(provider)
     )
   }
 
-  /** When a provider's reading was last checked; Claude counts its last completed check. */
   protected providerCheckedAt(
     provider: ActiveRateLimitProvider,
     limits: ProviderRateLimits
   ): number | null {
-    return provider === 'claude' ? this.lastClaudeCheckCompletedAt : limits.updatedAt
+    return provider === 'claude' ? null : limits.updatedAt
   }
 
   /** Whether a failing provider's backoff allows another automatic read now. */
@@ -277,7 +274,7 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
       isEligible: (p) =>
         canContinue() &&
         this.isProviderActiveForPolling(p) &&
-        (p !== 'claude' || this.isClaudeOAuthUsageEnabled()) &&
+        p !== 'claude' &&
         !this.isRetryAfterActive(this.state[p]) &&
         !this.shouldSkipAutomatedFetch(p, this.state[p]),
       resetBackoff: (p, now) => {

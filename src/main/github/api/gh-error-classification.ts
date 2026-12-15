@@ -1,5 +1,14 @@
 import type { ClassifiedError } from '../../../shared/errors/classified-error'
 import { classifiedCodeHostError as classified } from '../../../shared/source-control/code-host-failure-copy'
+import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
+
+export function isGhLoginRequired(error: unknown): boolean {
+  if (error && typeof error === 'object' && 'code' in error && error.code === 4) {
+    return true
+  }
+  const { stderr } = extractExecError(error)
+  return /\bgh auth login\b/i.test(stderr)
+}
 
 export function classifyGhError(stderr: string): ClassifiedError {
   const s = stderr.toLowerCase()

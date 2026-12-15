@@ -11,6 +11,7 @@ import { validResetAt } from '../../../../../shared/agent-usage/rate-limits/rate
 import { formatWindowLabel } from '../../../../../shared/agent-usage/rate-limits/rate-limit-window-label'
 import { formatCompactResetDuration } from '../usage/rate-limit-window-localized-label'
 import { getUsageHeadlineSection, isScopedUsageWindow } from '../usage/usage-headline-sections'
+import { pickFastestExhaustingWindow } from '../usage/fastest-exhausting-window'
 import { isGroupedUsagePool } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { USAGE_WARNING_PERCENT } from '../usage/usage-health-tone'
@@ -127,12 +128,15 @@ export function getStatusBarUsageSections(
       ? [{ key: 'fallback', window: fallback, label: formatSectionWindowLabel(fallback, t, now) }]
       : getHeadlineSections(p, t)
   }
+  const primaryWindows = [p.session, p.weekly].filter((w): w is RateLimitWindow => w != null)
+  const chosenPrimary = pickFastestExhaustingWindow(primaryWindows, now)
   return [
-    p.session
-      ? { key: 'session', window: p.session, label: formatSectionWindowLabel(p.session, t, now) }
-      : null,
-    p.weekly
-      ? { key: 'weekly', window: p.weekly, label: formatSectionWindowLabel(p.weekly, t, now) }
+    chosenPrimary
+      ? {
+          key: chosenPrimary === p.session ? 'session' : 'weekly',
+          window: chosenPrimary,
+          label: formatSectionWindowLabel(chosenPrimary, t, now)
+        }
       : null,
     p.fableWeekly
       ? {

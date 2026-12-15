@@ -1736,23 +1736,6 @@
         "missingHost": "Proxy URL must include a host."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "creating review files is disabled",
-        "sendingDisabled": "sending diagnostics is disabled",
-        "sendingNotConfigured": "sending diagnostics is not configured for this build",
-        "expiredBeforeSending": "review file has expired; create a new one before sending",
-        "expiredBeforeOpening": "review file has expired; create a new one before opening",
-        "previewNotOpened": "open the review file before sending",
-        "previewOpenFailed": "could not open review file",
-        "deleteNotConfigured": "diagnostic upload endpoint is not configured for this build",
-        "createFailed": "Could not create review file",
-        "openFailed": "Could not open review file",
-        "sendFailed": "Could not send diagnostics",
-        "discardFailed": "Could not discard review file",
-        "deleteFailed": "Could not delete sent diagnostics"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo icons must be PNG files.",
@@ -2847,7 +2830,7 @@
     "settings": "Settings",
     "exploreLoom": "Explore Loom",
     "gettingStarted": "Getting Started with Loom",
-    "reportCrash": "Report Crash...",
+    "reportCrash": "Crash details",
     "file": "File",
     "exit": "Exit",
     "quitApp": "Quit {{appName}}",
@@ -3774,6 +3757,12 @@
         "ownershipUnknown": "Loom could not confirm who owns this {{value0}} conversation. Refresh Session History and try again.",
         "preparationRefused": "Loom could not prepare this {{value0}} conversation. Start a new chat to continue."
       },
+      "autoCreatedWorkspaceBanner": {
+        "title": "Created {{name}} with defaults",
+        "edit": "Change settings",
+        "undo": "Undo",
+        "dismiss": "Dismiss"
+      },
       "composerCreateHandoff": {
         "reopen": "Reopen",
         "preparationTimedOut": "Worktree preparation timed out.",
@@ -4057,8 +4046,6 @@
         "225071c560": "Experimental",
         "e338c507c1": "Low-level compatibility settings for troubleshooting.",
         "580a04cd81": "Advanced",
-        "8400cfe1c1": "Anonymous usage data and telemetry controls.",
-        "3618579df6": "Privacy & Telemetry",
         "65ec7d1968": "macOS privacy access for terminal-launched developer tools.",
         "d91ae31fbd": "macOS Permissions",
         "b351014180": "Loom stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
@@ -4174,15 +4161,6 @@
         "d3e8a1f4b2": "Account switched",
         "9375620cc3": "Restart this session to use {{value0}}. It stays on the previous account until you do.",
         "6133594b12": "Keep old account"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Dismiss notice",
-        "94cc673726": "Got it",
-        "fc5cc29955": "Opt out",
-        "d1deebb050": "Privacy policy",
-        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.",
-        "9784b4d7bc": "Help us decide what to build next",
-        "fcbee32f08": "Telemetry notice"
       },
       "GitHubItemDialog": {
         "refreshTask": "Refresh task",
@@ -4481,7 +4459,6 @@
         "f9eaa9e12d": "Add project",
         "6ca6ff404e": "LOOM",
         "520304a067": "Loom logo",
-        "c1cf168479": "Hide",
         "00cee697c1": "Run \"gh auth login\" in a terminal to connect your GitHub account.",
         "9f96d018b7": "GitHub CLI is not authenticated",
         "73e1ad4282": "Loom uses the GitHub CLI (gh) to show pull requests, issues, and checks.",
@@ -4490,9 +4467,6 @@
         "e5b7296d9d": "Git is not installed",
         "cd21242762": "Add a project to get started.",
         "9c00bd4adf": "Select a workspace from the sidebar to begin.",
-        "0d0ace8861": "Star on GitHub",
-        "ec43b38ba7": "Starred on GitHub",
-        "157bb5ecbb": "Open GitHub",
         "preflightDismiss": "Dismiss",
         "moveUpWorkspace": "Move up workspace",
         "moveDownWorkspace": "Move down workspace",
@@ -4624,7 +4598,7 @@
         "803b7fe72f": "Checking setup configuration...",
         "92e34f0311": "local settings",
         "326a578923": "loom.yaml + local",
-        "ac3748dcda": "Create From",
+        "ac3748dcda": "Based On",
         "addProjectBeforeWorkspace": "Add a project before creating a workspace.",
         "connectProjectFirst": "Connect this project first",
         "defaultBranchUpdateFailed": "Could not update the project default branch. Try again.",
@@ -4894,16 +4868,6 @@
         "activityMonitorCount_other": "Monitoring {{count}} background tasks",
         "activityMonitorCount_one": "Monitoring {{count}} background task",
         "activitySubagentCount_one": "{{count}} subagent running"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom is open source. If it helped today, a GitHub star helps other developers find it.",
-        "b5e685e4d9": "Dismiss",
-        "5f6df21046": "Enjoying Loom?",
-        "2d67b6c849": "Star on GitHub",
-        "af3c9bbb37": "Starring…",
-        "d32015fec7": "Opening...",
-        "157bb5ecbb": "Open GitHub",
-        "8c967b4d15": "Later"
       },
       "TaskPage": {
         "issueFilterState": "State",
@@ -6472,26 +6436,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "Remove {{value0}}",
-            "cd8c6c654c": "Pet settings…",
-            "ed176ad68f": "Import .codex-pet bundle…",
-            "59b5955621": "Upload your own…",
-            "0608ad02a2": "Choose pet",
-            "b75484a01a": "Pet size",
-            "c6aa805b1b": "px",
-            "2f7bbaa457": "Size",
-            "34c25dfe9c": "Pet",
-            "aec479308a": "Pet menu",
-            "cef0ab4636": "Failed to import pet bundle",
-            "2021d4f6db": "Pet bundle import needs a full app restart (not just reload).",
-            "f395c9a685": "Failed to import file",
-            "e6234bcc17": "Custom pet upload needs a full app restart (not just reload).",
-            "6d0a8cd179": "Show pet",
-            "1fbc51cc77": "Hide pet",
-            "petFallbackLabel": "Pet",
-            "petHiddenLabel": "{{pet}} hidden"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "No external ports detected",
             "7dac3ecc9d": "External Ports",
@@ -7194,24 +7138,6 @@
           "rangeLast90Days": "Last 90 days",
           "rangeAllTime": "All time"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "Share on X",
-          "b295c1c75d": "Copy image",
-          "bd82c76a70": "Copied",
-          "bce08eccb9": "Share usage",
-          "cecefa7c32": "Share"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "sessions ·",
-          "66c83284cf": "Daily tokens",
-          "b760c0b622": "Top model",
-          "2d9eb39264": "Total tokens",
-          "beb6f24f37": "Est. cost",
-          "da62578d9d": "Usage",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "events",
-          "6adac63cfe": "turns"
-        },
         "StatsPane": {
           "42d3e0bdf7": "Usage analytics provider: {{value0}}",
           "c79f073d4c": "Usage Analytics",
@@ -7246,21 +7172,6 @@
           "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "output",
-              "5d66fdd7c2": "input",
-              "7080aeaebb": "Reasoning",
-              "4ee864629a": "Cached input",
-              "33d38e2177": "Output",
-              "c2d7b23d57": "Input",
-              "9d166247ee": "Cache write",
-              "cc28cb965e": "Cache read"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -8526,6 +8437,7 @@
           "79465e9034": "Group actions for {{value0}}",
           "bfbedc547b": "Worktrees",
           "bb85cd86ba": "Create workspace for {{value0}}",
+          "altClickForOptions": "{{key}}-click to choose options",
           "bd37a57ac8": "Create workspace for {{value0}}",
           "b667b59632": "Some projects could not be removed from Loom",
           "groupDeleteFailed": "Failed to delete group",
@@ -9788,9 +9700,6 @@
             "title": "Agent sleep",
             "toggleLabel": "Toggle agent sleep"
           },
-          "ca2219fe5e": "Shows a small animated pet pinned to the bottom-right corner. Pick a character (Claudino, OpenCode, Gremlin) or upload your own PNG, APNG, GIF, WebP, JPG, or SVG from the status-bar pet menu. Hide it any time from the same menu without disabling this setting.",
-          "dd6f0a1d45": "Pet",
-          "0e89a574ae": "Floating animated pet in the bottom-right corner.",
           "nativeChat": {
             "resumeTitle": "Resume working chats automatically after a restart",
             "resumeCopy": "When Loom quits or installs an update, chats that were working are automatically resumed when Loom is reopened.",
@@ -10126,7 +10035,6 @@
         "NotificationsPane": {
           "2772d2f257": "Skip notifications when the triggering worktree is already visible.",
           "2a42dd8d6f": "Notification sound volume",
-          "4aa5085cd7": "Custom:",
           "c258cb96dc": "Choose notification sound",
           "2a2033c388": "Choose the alert Loom plays when a desktop notification is delivered.",
           "b6fc369244": "A background terminal emits a bell character.",
@@ -10142,18 +10050,15 @@
           "d3d54e0915": "Test notification sent",
           "115437bc35": "If no macOS banner appeared, enable Allow notifications for Loom.",
           "7f45542625": "Test notification requested",
-          "98d70fb261": "Custom notification sound could not be played",
           "c83b05a055": "Notifications are not supported on this system",
           "e1b1724793": "A coding agent asks for permission or has a question.",
           "6bc7bd7b6e": "Terminal bell",
           "0acae1066d": "Agent task complete",
           "3b77513cd0": "Notify about hidden workspaces",
-          "0b8141ed49": "Change custom file",
           "badd7ed4cf": "Suppress while focused",
           "9c41a0d367": "Enable notifications",
           "f5b0498e1f": "Send test notification",
           "b3c7207c8f": "Notification sound",
-          "38e3bbeb25": "Choose custom file",
           "05f5c5ab50": "Agent needs input"
         },
         "OpenInMenuSetting": {
@@ -10207,38 +10112,6 @@
           "fullCoverage_other": "All {{value0}} detected agents have the skill.",
           "noCoverage": "Install the skill above, then re-check.",
           "partialCoverage": "{{value0}} of {{value1}} detected agents have the skill."
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Create diagnostic file",
-          "a5acaffdb6": "Discard",
-          "aca2c8a367": "Send to support",
-          "798b6f0be5": "Open review file",
-          "2ae9a6b63e": "Done",
-          "7f14a1733c": "Delete sent file",
-          "2801d4ce22": "Copy reference ID",
-          "d8be621237": "Open the review file first.",
-          "61676df223": "Diagnostics sent. Share this reference ID with support: {{value0}}.",
-          "fd7b3891af": "You opened the review file ({{value0}}). Send that file to support, or discard it.",
-          "62340d4439": "Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to support.",
-          "19ec5e29b3": "Collects recent app activity and errors into a redacted file you can review before sending. Nothing is uploaded until you choose to send it."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Send app diagnostics to support",
-          "c18cbe45df": "Sent diagnostics deleted",
-          "7a4944595b": "Could not copy reference ID",
-          "13eb2c65a1": "Reference ID copied",
-          "860bca9ec9": "Review file discarded",
-          "49fc6c80e8": "Diagnostics sent",
-          "db3228e01a": "Review file opened",
-          "a2b3505c77": "Review file created"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "environment variable. Unset it and restart to re-enable.",
-          "79a0f3c16c": "Telemetry is disabled by the",
-          "e3970bbbf5": "Telemetry is disabled because a CI environment variable is set. Unset it and restart.",
-          "fe904ac984": "Share anonymous usage data",
-          "77410e0566": "Privacy policy",
-          "8bfdd23a88": "Help us figure out what to build next. Loom sends anonymous counts of which features you use and where things break."
         },
         "QuickCommandsList": {
           "noSearchMatches": "No commands match this search."
@@ -10509,7 +10382,6 @@
           "8b017f2506": "Experimental",
           "499c1cd7f9": "Low-level compatibility settings for troubleshooting.",
           "1c87f8d024": "Advanced",
-          "c1b43dc4e2": "Anonymous usage data and telemetry controls.",
           "9b83cc62c2": "macOS privacy access for terminal-launched developer tools.",
           "65660d4548": "macOS Permissions",
           "8acf3f22e0": "Loom stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
@@ -10558,7 +10430,6 @@
           "3eac6fb97f": "Dev tools",
           "3f3e11cb5d": "Computer use",
           "084f34826d": "Stats & usage",
-          "742ca66ea6": "Privacy & telemetry",
           "c2bb9fc528": "Floating workspace",
           "f1fddf7764": "Input & editing",
           "d60b7f0e58": "Quick commands"
@@ -11585,15 +11456,6 @@
               "worktree": "worktree",
               "worktrees": "worktrees"
             },
-            "9af7a518db": "character",
-            "791fefc0b0": "corner",
-            "65df471ab2": "animated",
-            "9f5609bfb8": "overlay",
-            "2a33975d72": "mascot",
-            "b54cea709b": "sidekick",
-            "051203d37c": "pet",
-            "6b5a56ac35": "Floating animated pet in the bottom-right corner.",
-            "87d99e634b": "Pet",
             "agentDashboard": {
               "description": "Kanban board for monitoring agents across worktrees, in-window or as a pop-out.",
               "dashboard": "dashboard",
@@ -11939,14 +11801,7 @@
             "eeb6f77322": "Playback volume for non-system notification sounds.",
             "ef86a782cc": "bong",
             "3014ad1b8f": "ding",
-            "079c29aeb5": "flac",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "wav",
-            "5362074f19": "mp3",
             "6e08f78315": "audio",
-            "c718793e95": "Choose the built-in, system, or local audio file Loom plays for desktop notifications.",
             "4ada6bfde9": "filtering",
             "fa60d8e4ab": "suppress",
             "a4c3b29a3c": "focused",
@@ -12007,34 +11862,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "data",
-            "e8bc614a18": "disable",
-            "d8191ae5ca": "environment variable",
-            "94e04427f6": "env",
-            "664f1a8984": "continuous integration",
-            "5854a5c752": "ci",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "do not track",
-            "f7a2d9f137": "Environment variables that disable telemetry transmission.",
-            "e058a3c98d": "Telemetry environment variables",
-            "1686c07fee": "support",
-            "c0494ff48a": "diagnostics",
-            "8b08f32366": "App diagnostics and support sharing controls.",
-            "6d258d2ed6": "Diagnostics",
-            "ead1deded2": "share",
-            "27a27b2f63": "opt out",
-            "4d4bb76bf4": "opt in",
-            "b021b9cb81": "anonymous",
-            "79c319948b": "usage",
-            "77d3180def": "telemetry",
-            "b707cc3981": "Help improve Loom by sending anonymous feature-usage events.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "analytics",
-            "10124159f1": "privacy",
-            "aa3b794c17": "Anonymous product usage data, diagnostics, and telemetry controls.",
-            "a966af0840": "Privacy & telemetry",
-            "6776226be7": "Share anonymous usage data"
+            "ead1deded2": "share"
           }
         },
         "quick": {
@@ -12759,13 +12587,6 @@
           "applyRuntimeChange": "Apply runtime change",
           "distroMissingUnnamed": "This project's WSL distro is not installed. Choose an installed distro or switch this project to Windows.",
           "followsGlobalDefault": "This project follows the default in Settings > Project Runtime."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 is set — creating and sending diagnostic files is disabled.",
-          "63d03261d1": "LOOM_TELEMETRY_DISABLED=1 is set — creating and sending diagnostic files is disabled.",
-          "d37e92a06b": "LOOM_DIAGNOSTICS_DISABLED=1 is set — app diagnostics are off.",
-          "5ebb31e1fb": "Running in CI — diagnostics are off.",
-          "e27c8d45bf": "Diagnostics are disabled by an environment variable."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Press another shortcut, or Esc to cancel.",
@@ -13746,10 +13567,6 @@
         "AppearanceThemeControl": {
           "useTerminalTheme": "Use theme colors",
           "dynamic": "dynamic",
-          "browseThemes": "Browse themes",
-          "moreThemes": "More themes",
-          "moreThemesLoading": "Loading themes…",
-          "installingTheme": "Installing {{value0}}…",
           "searchThemes": "Search themes…",
           "noThemes": "No themes match your search.",
           "7ad388ec82": "Match terminal"
@@ -15952,15 +15769,6 @@
           "options": "Options"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "Gremlin",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "Claudino"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "Popular agents",
@@ -16006,8 +15814,6 @@
           "e52aacf380": "Loading notification settings…",
           "3cd5374e22": "Notification settings are still loading",
           "b6a994e36e": "Notification sound could not be played",
-          "c0692baa52": "Choose custom file",
-          "ac80d97e02": "Change custom file",
           "56b836215c": "Checking notification permission…",
           "fd84d3e9b8": "Notifications are enabled",
           "4f7bce5644": "macOS will alert you when agents finish or terminals need attention.",
@@ -16638,65 +16444,6 @@
             "reopenHint": "Reopen any time from Help > Explore Loom.",
             "done": "Done",
             "continue": "Continue"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code session started"
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "Rebind the shortcut anytime in <link>Settings → Shortcuts</link>."
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "Maybe Later",
-            "installing": "Installing...",
-            "turningOn": "Turning on...",
-            "working": "Working..."
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "Done",
-            "3c6c478462": "X finishes, send it the review task.”",
-            "298301b7a0": "worktree",
-            "864e2db28f": "“When the agent in",
-            "4795ac2d4a": "Try asking:",
-            "53905bd076": "Development preview: opening skills setup terminal.",
-            "1da82af45b": "Loom CLI needs attention",
-            "ce13a742d0": "Registered `loom` in PATH.",
-            "d1a86c7eb5": "Open Settings to finish CLI setup.",
-            "cliInstallFailed": "Failed to install Loom CLI.",
-            "splitPrPrompt": "“Split this PR into two <term>worktrees</term> and create PRs for each.”"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "Create worktree \"{{value0}}\""
-          },
-          "CliSkillSetupPanel": {
-            "title": "Skill setup",
-            "description": "Install the Loom CLI and orchestration skills for your agents."
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "Failed to copy skill command.",
-            "1953e90447": "Press Enter to install the Loom CLI orchestration skill for your agents.",
-            "84e9576dac": "Skill setup",
-            "43b60ec5c3": "Loom CLI and orchestration skill install terminal",
-            "5c3aee22c0": "Copy command",
-            "5eca672aac": "Copy skill install command",
-            "b8ad063571": "Copied the skill install command."
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "f98e9d1bad": "Search every agent session",
-                "990cc29865": "Find any past conversation by what was said in it, then pick up where the agent left off.",
-                "91e2719807": "Enable session search",
-                "3eacedec93": "Let agents drive Loom with the Loom CLI",
-                "8d54d0ff53": "Enable agents to coordinate child worktrees and communicate between worktrees.",
-                "0080bc86eb": "Install CLI & Skills",
-                "9b58bc5d7a": "Jump to a worktree with <shortcut>",
-                "655fc3cb5a": "Search worktrees, switch tabs, tweak settings, or spin up a new worktree, all without leaving the keyboard.",
-                "eb5e9e90ec": "Got it"
-              }
-            }
           }
         }
       },
@@ -17740,32 +17487,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "Crash report sent.",
-            "8b8473c544": "Crash report copied.",
-            "765591798d": "Checking for crash reports...",
-            "ead6fc0510": "No automatic crash report was captured. You can still send details and include recent diagnostic logs when available."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "The crash report request failed before it returned a reason.",
-              "ticketUploaded": "Diagnostic ticket {{value0}} was uploaded but not linked.",
-              "uncheckDiagnostics": "Uncheck \"Attach recent diagnostic logs\" and try again, or copy the details.",
-              "checkConnection": "Check your connection and try again, or copy the details.",
-              "notSent": "Crash report wasn't sent",
-              "copyDetails": "Copy Details",
-              "sentWithoutDiagnostics": "Crash report sent without diagnostic logs",
-              "diagnosticsReason": "Diagnostic logs were not attached: {{value0}}"
-            }
+            "8b8473c544": "Crash report copied."
           },
           "copy": {
             "copyFailed": "Crash report details could not be copied."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "Report a crash",
+            "reportTitle": "Crash details",
             "uiErrorTitle": "Loom hit a recoverable UI error",
             "closedTitle": "Loom closed unexpectedly",
-            "reportDescription": "Send a privacy-safe crash report. Recent redacted diagnostic logs are included when available.",
-            "uiErrorDescription": "Send a privacy-safe diagnostic report to help us understand the failed UI surface.",
             "reportNotesPlaceholder": "Optional: what happened?",
             "uiErrorNotesPlaceholder": "Optional: what were you doing before this UI error?",
             "renderError": "React render error",
@@ -17869,7 +17599,6 @@
                     "extensions": {
                       "intro": {
                         "title": "Bring your Chrome extensions",
-                        "everydayTitle": "Your everyday browser tools, in Loom",
                         "body": "Install from the Chrome Web Store and pin them next to the address bar.",
                         "action": "Open Web Store",
                         "secondaryAction": "Got it"
@@ -19164,22 +18893,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Double-tap {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Starred — thank you!",
-            "githubOpened": "GitHub opened",
-            "opening": "Opening…",
-            "starring": "Starring…",
-            "openGithub": "Open GitHub",
-            "starOnGithub": "Star on GitHub",
-            "onboardingCompleted": "Onboarding completed!",
-            "body": "If you’re enjoying Loom so far, a GitHub star helps other developers discover it.",
-            "dismiss": "Dismiss",
-            "later": "Later"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Copy"
@@ -19876,17 +19589,6 @@
             }
           }
         }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "Send",
-            "cancel": "Cancel",
-            "title": "Send this file to support?",
-            "message": "This uploads the redacted app diagnostics file you reviewed.",
-            "detail": "Diagnostic ID: {{id}}\nDiagnostic records: {{records}}\nSize: {{sizeKb}} KB"
-          }
-        }
       }
     },
     "startup": {
@@ -19940,18 +19642,14 @@
         },
         "looks": {
           "activeNow": "now",
-          "browsePlugins": "Browse plugins",
-          "browseThemePlugins": "Browse theme plugins",
           "colorMode": "Color mode",
           "darkLook": "Dark look",
           "darkLooks": "Dark looks",
           "lightLook": "Light look",
           "lightLooks": "Light looks",
-          "moreThemes": "More themes",
           "next": "More looks",
           "loomDark": "Loom Dark",
           "loomLight": "Loom Light",
-          "pluginsHint": "More themes are available as plugins.",
           "previous": "Previous looks",
           "showsWhenDark": "Shows when your system is dark",
           "showsWhenLight": "Shows when your system is light",
@@ -20002,21 +19700,12 @@
           "shortLabel": "Chat",
           "shortDescription": "Rendered messages and diffs",
           "label": "Chat UI",
-          "description": "Agents reply in a chat, with rendered messages and diffs.",
           "recommended": "Recommended",
-          "terminalFallback": "Agents without chat support fall back to a terminal.",
           "noneDetected": "None of your detected agents work in Chat UI."
         },
         "terminal": {
           "shortDescription": "Each agent’s own CLI",
-          "label": "Terminal",
-          "description": "Each agent's own CLI, exactly as it ships. Works with every CLI agent."
-        },
-        "switchNote": "Not a permanent choice. Switch any time in <em>Settings → Chat UI</em>.",
-        "preview": {
-          "userMessage": "Add retry to fetchUser",
-          "agentMessage": "Failed requests now retry up to 3 times.",
-          "composerPlaceholder": "Ask a follow-up…"
+          "label": "Terminal"
         }
       },
       "launchDemo": {
@@ -21300,7 +20989,6 @@
         "title": "Configure the terminal title",
         "statusline": "Configure the status line",
         "theme": "Choose a syntax highlighting theme",
-        "pets": "Choose or hide the terminal pet",
         "mcp": "List configured MCP tools",
         "plugins": "Browse plugins",
         "logout": "Log out of Codex",
@@ -22837,7 +22525,6 @@
         "usageLimitContinueToggleLabel": "Toggle continuing chats when a usage limit resets",
         "usageLimitContinueUnsupported": "Update Loom on {{host}} to change this setting there.",
         "usageLimitContinueUpdateFailed": "Couldn't update the setting on {{host}}.",
-        "usageLimitContinueForcedBySwitching": "Always on while Switch accounts automatically is on.",
         "idleStopTitle": "Stop idle agents after",
         "idleStopCopy": "Ends a chat's agent once the chat has been idle this long, to free memory. The chat stays, and your next message starts the agent again. Choose Never for agents that keep working in the background between turns.",
         "idleStopSearchIdle": "idle",
@@ -23223,25 +22910,6 @@
         "serverLoadFailed": "Couldn't load terminal themes from {{host}}.",
         "retry": "Try again"
       },
-      "wslHosts": {
-        "account": {
-          "signedOutHeading": "Signed out of Loom",
-          "expiredHeading": "Sign-in expired",
-          "signedOutDetail": "Needed for direct phone access.",
-          "updateFirst": "Update Loom to sign in for direct phone access.",
-          "cantSave": "Can’t save sign-in: {{reason}}",
-          "confirmCode": "Confirm <userCode>{{code}}</userCode> in your browser.",
-          "signIn": "Sign in",
-          "signInAgain": "Sign in again",
-          "mobileSignedOutShort": "Signed out",
-          "mobileExpiredShort": "Sign-in expired",
-          "mobileUpdateFirstShort": "Update Loom first",
-          "mobileSingleSignedOut": "isn’t signed in — needed for direct phone access.",
-          "mobileSingleExpired": "sign-in expired — needed for direct phone access.",
-          "mobileSingleUpdateFirst": "needs a Loom update for direct phone access.",
-          "mobileSingleCantSave": "can’t save sign-in: {{reason}}"
-        }
-      },
       "TerminalPredictiveEcho": {
         "allRemoteHosts": "All remote hosts",
         "modeOffDescription": "Disabled. Every keystroke waits for the remote host to echo back.",
@@ -23493,10 +23161,10 @@
       "fileMoveFailed": "Failed to move '{{name}}'.",
       "fileRenameFailed": "Failed to rename '{{name}}'.",
       "worktreeCreateFailed": "Failed to create worktree.",
-      "missingBaseBranchHelp": "Create an initial commit (for example on main), or select an existing branch in Create From, then try again.",
+      "missingBaseBranchHelp": "Create an initial commit (for example on main), or select an existing branch in Based On, then try again.",
       "baseBranchLookupFailedTitle": "Could not look up the base branch",
       "baseBranchLookupFailedMessage": "Git failed or timed out while looking up this repo's default base branch.",
-      "baseBranchLookupFailedHelp": "Try again, or select a base branch in Create From.",
+      "baseBranchLookupFailedHelp": "Try again, or select a base branch in Based On.",
       "dropTooManyPaths": "Drop contains too many paths.",
       "dropPathsTooLarge": "Drop path list is too large.",
       "fileOwnerResolveFailed": "Failed to resolve file owner."
@@ -23559,7 +23227,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "Send a privacy-safe report so we can fix it.",
           "closedNotesQuestion": "What were you doing? (optional)"
         }
       }
@@ -23711,83 +23378,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "enableFailed": "Could not turn on session search. Try again.",
-      "progressStarting": "Finding your sessions…",
-      "agentsInstruction": "Your agents can search it too. Ask one to “find the session where we fixed the login timeout.”",
-      "readyDescription": "Every agent session on this computer can now be found by what was said in it.",
-      "indexingDescription": "Loom is reading your past agent transcripts so you can search them. This can take a few minutes.",
-      "indexingTitle": "Indexing your agent sessions",
-      "readyTitle": "Session search is ready",
-      "continueInBackground": "Continue in background",
-      "startSearching": "Start searching",
-      "demoRoleAssistant": "Assistant",
-      "demoRoleUser": "User",
-      "recent1Title": "Tidy the settings sidebar",
-      "recent1Text": "Moved the search entries under Workflows and updated the tests.",
-      "ageMinutes": "12m",
-      "recent2Title": "Bump the lockfile",
-      "recent2Text": "Update the dependencies and make sure the build still passes.",
-      "ageHours": "2h",
-      "recent3Title": "Release notes draft",
-      "recent3Text": "Here is a first pass at the notes, grouped by area.",
-      "ageYesterday": "1d",
-      "demoQuery": "login timeout",
-      "demoHit1Title": "Fix flaky auth redirect",
-      "demoHit1Snippet": "Raised the [[login timeout]] to 30s and added a retry on the token refresh.",
-      "demoHit1Age": "3d",
-      "demoHit2Title": "Session refresh after sleep",
-      "demoHit2Snippet": "Why does the [[login]] page hang after a [[timeout]] on wake?",
-      "demoHit2Age": "1w",
-      "demoHit3Title": "Auth e2e hardening",
-      "demoHit3Snippet": "Added a test that covers the [[login timeout]] path end to end.",
-      "demoHit3Age": "2w",
-      "demoQuery2": "migration rollback",
-      "demoHit4Title": "Orders table migration",
-      "demoHit4Snippet": "The [[rollback]] drops the new index first, then restores the old column.",
-      "demoHit4Age": "5d",
-      "demoHit5Title": "Staging deploy failed",
-      "demoHit5Snippet": "Can you write a [[migration]] [[rollback]] plan before we retry?",
-      "demoHit5Age": "3w",
-      "demoHit6Title": "Schema review notes",
-      "demoHit6Snippet": "Every [[migration]] here is reversible except the enum rename.",
-      "demoHit6Age": "1mo",
-      "readyToast": "Session search is ready",
-      "readyToastOpen": "Open",
-      "changeInSettings": "Change or turn it off anytime in <link>Settings → Agent Session Search</link>.",
-      "title": "Search every agent session",
-      "description": "Find any past conversation by what was said in it, then pick up where the agent left off.",
-      "cta": "Enable session search"
-    },
-    "eyebrowNew": "New",
-    "eyebrowTip": "Tip",
-    "loomCli": {
-      "title": "Let agents drive Loom with the Loom CLI",
-      "description": "Enable agents to coordinate child worktrees and communicate between worktrees.",
-      "cta": "Install CLI & Skills"
-    },
-    "cmdJPalette": {
-      "title": "Jump to a worktree with <shortcut>",
-      "description": "Search worktrees, switch tabs, tweak settings, or spin up a new worktree, all without leaving the keyboard."
-    },
-    "gotIt": "Got it",
     "chatUiHere": {
-      "title": "Chat UI is here",
-      "offIntro": "Agents can now open as a chat, with rich messages, visuals and images.",
-      "offTerminal": "Prefer the terminal? It stays fully supported. Your agents keep opening there until you choose Chat.",
-      "onIntro": "Chat UI is out of Experimental and now part of Loom. Your agents keep opening as chats, with rich messages, visuals and images.",
-      "onTerminal": "The terminal stays fully supported too. Switch any agent back anytime.",
-      "changeInSettings": "Change anytime in <link>Settings → Chat UI</link>.",
-      "stayInTerminal": "Stay in terminal",
-      "switchToTerminal": "Switch to terminal",
-      "cta": "Use Chat UI",
-      "saveFailed": "Could not turn on Chat UI. Turn it on in Settings → Chat UI.",
-      "terminalSaveFailed": "Could not switch to terminal. Turn off Chat UI in Settings → Chat UI.",
-      "switched": "Chat UI is now the default for new agents. You can switch back any time in Settings → Chat UI.",
-      "switchedNoteTitle": "New agents will open in Chat UI",
-      "switchedNoteBody": "Prefer the terminal? Switch back anytime: search <term>Chat UI</term> in Settings.",
-      "openSettings": "Open Settings",
-      "dismiss": "Dismiss",
       "demoTabTitle": "Explain login",
       "demoPrompt": "Map out how login works",
       "demoReply": "Login starts in {{file}}: the browser posts to /login, the server checks the password and creates a session, then redirects you to the app. Here’s the flow:",
@@ -23796,96 +23387,6 @@
       "demoApp": "App",
       "demoPassword": "password",
       "demoCookie": "cookie"
-    },
-    "botsTeammate": {
-      "title": "Your AI teammate",
-      "itemsTitle": "Its work, in one list",
-      "groupTitle": "Bots work together",
-      "pageAnnounce": "Page {{number}} of {{count}}: {{title}}",
-      "product": "Loom Bots",
-      "groupName": "Launch crew",
-      "releaseBot": "Release bot",
-      "reviewBot": "Review bot",
-      "groupAsk": "Ship the new settings page.",
-      "groupBuilding": "Building it.",
-      "groupReview": "The save button overlaps the footer on small screens.",
-      "docsBot": "Docs bot",
-      "groupDocs": "Updated the settings docs.",
-      "groupAnswer": "Fixed the overlap. Ready for you:",
-      "groupPr": "#1302 New settings page",
-      "groupComposer": "Message {{group}}, @ to mention a bot",
-      "items": "Items",
-      "inProgress": "In progress",
-      "needsYou": "Needs you",
-      "itemMeta": "Item {{number}} · {{bot}} · now",
-      "activity": "Activity",
-      "activityAdded": "<b>{{bot}}</b> added this item",
-      "activityWorker": "Worker started: <b>{{name}}</b>",
-      "activityMoved": "<b>{{who}}</b> moved this to <b>{{status}}</b>",
-      "answering": "Answering:",
-      "addComment": "Add a comment…",
-      "now": "now",
-      "itemCsv": "Fix the CSV export",
-      "itemDocs": "Update the docs",
-      "idle": "Idle",
-      "inProgressCount": "{{count}} in progress",
-      "needsYouCount": "{{count}} needs you",
-      "itemsAsk": "Fix the CSV export, the Safari login bug and update the docs.",
-      "itemsReply": "On it. Tracking each one as an item.",
-      "askAnything": "Ask anything",
-      "closed": "Closed",
-      "description": "Ask it in a thread. It runs the work, gets it reviewed and brings back a pull request.",
-      "alwaysOnLead": "Always on.",
-      "alwaysOn": "Picks up work while you’re away.",
-      "teamLead": "Part of the team.",
-      "askIn": "Anyone can ask it in",
-      "askInPlaces": "Slack, GitHub or Linear",
-      "learnsLead": "Learns as it goes.",
-      "learns": "Remembers what you teach it.",
-      "agents": "Works with the agents you use",
-      "itemsDescription": "Ask for a few things at once. It tracks each one as an item until it’s done.",
-      "itemsListLead": "One list of its work.",
-      "itemsList": "Every task you hand it.",
-      "itemsMovesLead": "Moves it along itself.",
-      "itemsMoves": "In progress, then closed.",
-      "itemsAsksLead": "Asks you on the item.",
-      "itemsAsks": "Reply there and it carries on.",
-      "groupDescription": "Put a few bots in one group chat and give them one goal. They split the work and come back with one answer.",
-      "groupChatLead": "Put bots in one chat.",
-      "groupChat": "Mention one, or all of them.",
-      "groupHandLead": "They hand work to each other.",
-      "groupHand": "Each one picks up its part.",
-      "groupOneLead": "You get one answer.",
-      "groupOne": "With the pull request.",
-      "previousPage": "Previous page",
-      "pageNumber": "Page {{number}}",
-      "nextPage": "Next page",
-      "slackAppTag": "APP",
-      "taskDesktop": "Desktop settings layout",
-      "taskMobile": "Mobile settings screen",
-      "taskScreenshots": "Screenshot tests",
-      "taskTypes": "Type errors",
-      "slackThread": "Thread",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
-      "slackAsk": "the settings page breaks on mobile. Can you take it?",
-      "slackTyping": "{{name}} is typing",
-      "slackReply": "On it. Running 4 agents in parallel.",
-      "agentDone": "Done",
-      "agentRunning": "Running",
-      "agentsFinished": "4 agents finished",
-      "slackReview": "Reviewed the diff. Fixed two spacing issues on small screens.",
-      "slackMemory": "Noted for next time: check settings at the small breakpoint.",
-      "savedToMemory": "Saved to memory",
-      "slackReady": "Ready for review.",
-      "slackPrTitle": "#1284 Make the settings page responsive",
-      "slackPrBody": "Desktop and mobile layouts, with updated screenshot tests.",
-      "slackPrFiles": "6 files",
-      "checksPassed": "Checks passed",
-      "question": "Sign everyone out once, or keep current sessions?",
-      "answer": "Keep current sessions.",
-      "itemSafari": "Fix the Safari login bug",
-      "cta": "Create a bot"
     }
   },
   "quickOpen": {
@@ -24862,9 +24363,6 @@
     },
     "rename": {
       "unsupportedHost": "Update Loom on {{host}} to change this setting there."
-    },
-    "automaticSwitch": {
-      "saveFailed": "Could not save automatic account switching"
     }
   },
   "fileSearch": {
@@ -25738,11 +25236,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Languages",
-      "requestPrompt": "Which language would you like Loom to support?",
-      "requestError": "Could not record your request. Try again.",
       "retry": "Retry",
-      "requestAction": "Request language",
       "title": "Display language",
       "settingsError": "Could not load your settings.",
       "loadingSettings": "Loading settings…",
@@ -26329,15 +25823,11 @@
       "importCookies": "Import Cookies",
       "cookieFiles": "Cookie Files",
       "allFiles": "All Files",
-      "importPetBundle": "Pick a .codex-pet bundle",
-      "pickPet": "Pick pet",
-      "petImage": "Pet image",
       "importWarpTheme": "Import Warp Theme",
       "warpThemeYaml": "Warp theme YAML",
       "importWarpFolder": "Import Warp Theme Folder",
       "images": "Images",
       "repoIconImages": "Repo icon images",
-      "audio": "Audio",
       "importGhosttyConfig": "Import Ghostty Config",
       "importKittyConfig": "Import Kitty Config",
       "pickAppIcon": "Choose app icon",
@@ -26979,40 +26469,6 @@
     "repairFailed": "Loom could not repair them, which usually means the folder needs an administrator.",
     "runCommands": "Run these in an Administrator Command Prompt, then relaunch Loom:"
   },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "Unsupported file. Pick a PNG, APNG, JPG, GIF, WebP, or SVG.",
-      "fileUnreadable": "Could not read the selected file.",
-      "notAFile": "Selected path is not a file",
-      "fileTooLarge": "File is too large ({{size}} MB). Max is {{max}} MB.",
-      "saveFailed": "Could not save the pet.",
-      "pathUnreadable": "Could not read the selected path.",
-      "manifestMissing": "Bundle is missing pet.json.",
-      "manifestInvalid": "pet.json is invalid.",
-      "manifestSymlink": "pet.json must not be a symlink.",
-      "manifestParseFailed": "Invalid pet.json: {{detail}}",
-      "bundleSaveFailed": "Could not save the pet bundle.",
-      "sheetPathNotRelative": "spritesheetPath must be relative to the bundle.",
-      "sheetPathIsRoot": "spritesheetPath must point to a file, not the bundle root.",
-      "sheetPathEscapes": "spritesheetPath escapes the bundle.",
-      "sheetSymlink": "spritesheet must not be a symlink.",
-      "sheetUnsupportedType": "Spritesheet must be a PNG, APNG, JPG, GIF, or WebP.",
-      "sheetNotFound": "Spritesheet file not found.",
-      "sheetNotAFile": "Spritesheet path is not a file.",
-      "sheetTooLarge": "Spritesheet is too large ({{size}} MB).",
-      "sheetSizeLimitExceeded": "Spritesheet exceeded the size limit.",
-      "sheetUndecodable": "Could not decode the spritesheet image.",
-      "sheetFrameMismatch": "Spritesheet {{sheetWidth}}×{{sheetHeight}} is not a clean multiple of frame {{frameWidth}}×{{frameHeight}}.",
-      "animationRowOutOfRange": "Animation \"{{name}}\" references row {{row}} but sheet has {{rows}}.",
-      "animationTooManyFrames": "Animation \"{{name}}\" has {{frames}} frames but sheet only has {{columns}} columns.",
-      "animationDurationMismatch": "Animation \"{{name}}\" declares {{durations}} frame durations but {{frames}} frames.",
-      "defaultAnimationMissing": "defaultAnimation \"{{name}}\" not in animations."
-    },
-    "defaultLabels": {
-      "image": "Custom pet",
-      "bundle": "Pet bundle"
-    }
-  },
   "diffComments": {
     "lineRangeMeta": "lines {{start}}-{{end}}",
     "lineMeta": "line {{line}}"
@@ -27281,7 +26737,6 @@
         "update": "Update in Slack",
         "installedBy": "installed by {{installer}}",
         "removeFromTitle": "Remove {{name}} from {{place}}?",
-        "signIn": "Sign in",
         "updatePermissions": "Update Slack permissions…"
       },
       "token": {
@@ -28316,7 +27771,48 @@
       "deliveryUnconfirmed": "Delivery unconfirmed",
       "starting": "Starting…",
       "notStarted": "Not started",
-      "renameThreadNeedsHostUpdate": "Update Loom on {{host}} to rename threads."
+      "renameThreadNeedsHostUpdate": "Update Loom on {{host}} to rename threads.",
+      "discussion": "Discussion",
+      "discussionTakeTurns": "Discussion: take turns",
+      "peerTurn": "{{to}}'s turn, after {{from}}",
+      "discussionFormat": {
+        "default": "Each time you speak:\n1. State the idea as you now understand it, or your own version of it, in two or three sentences.\n2. Think critically: name the holes and problems in the current idea, including in what earlier speakers said.\n3. Sum up what is worth keeping and what should be dropped.\nBeyond that, say what you think matters.\nStep outside the frame the idea came in: question its premises, look from a higher level of abstraction, borrow from other fields. Do not repeat what was already said or agree to be polite; every turn must move the idea forward. Speak in the language the owner posted the idea in. Discuss only: do not change files or start work unless the owner asks.",
+        "title": "Discussion settings",
+        "description": "Members of this group take turns speaking until you stop them or the discussion pauses.",
+        "restore": "Restore default format",
+        "cancel": "Cancel",
+        "save": "Save",
+        "edit": "Discussion settings…",
+        "format": "Speaking format",
+        "formatHint": "Each member gets this with every turn.",
+        "rounds": "Pause after rounds",
+        "roundsHint": "A round is every member speaking once. After a pause, reply to continue. 0 never pauses.",
+        "moderator": "Moderator",
+        "noModerator": "None: members take turns",
+        "moderatorHint": "Opens, sums up each round and picks who speaks next, then writes the final summary. It ends the discussion early once it has converged.",
+        "background": "Background",
+        "backgroundPlaceholder": "Project context, constraints, or what the discussion should produce",
+        "backgroundHint": "Every member sees this with every turn.",
+        "roles": "Member roles",
+        "roleFor": "Role for {{name}}",
+        "rolePlaceholder": "No role",
+        "presets": "Presets",
+        "rolesHint": "Each member argues from its own role. Different roles keep members from agreeing by default.",
+        "advanced": "Advanced",
+        "presetSkeptic": "Devil’s advocate",
+        "presetSkepticRole": "Devil’s advocate: challenge the consensus forming in the room and look for where it is most likely wrong.",
+        "presetUser": "User’s view",
+        "presetUserRole": "User’s view: judge everything as a real user would: what it is good for and what would confuse them.",
+        "presetEngineer": "Engineering",
+        "presetEngineerRole": "Engineering: focus on whether and how it can be built, what has to change, and what it costs to build and maintain.",
+        "presetRisk": "Cost and risk",
+        "presetRiskRole": "Cost and risk: weigh the effort, side effects and cost of failure, and name the risks worth guarding against early."
+      },
+      "discussionPaused": "Paused after round {{count}}. Reply to continue.",
+      "moderatorRound": "Moderator {{bot}} sums up the round",
+      "moderatorClose": "Moderator {{bot}} closes the discussion",
+      "discussionEnded": "Moderator {{bot}} ended the discussion. Reply to continue.",
+      "moderatorBadge": "Moderator"
     },
     "google": {
       "turnOn": {
@@ -28616,11 +28112,6 @@
       "stop": "Stop setup"
     },
     "import": {
-      "nudgeOne": "We found a bot in {{app}}.",
-      "nudgeMany": "We found {{count}} bots in {{app}}.",
-      "nudgeActionOne": "Bring it over",
-      "nudgeActionMany": "Bring one over",
-      "nudgeDismiss": "Don't show again",
       "updateDraft": "Bring over anything new from {{name}} in {{app}}.",
       "title": "Import from another app",
       "description": "Your new bot reads the old one and sets itself up.",
@@ -29744,36 +29235,7 @@
       "createBotToConnect": "Create a bot on {{host}} to connect this.",
       "botWorkspaceUnavailable": "This agent’s workspace isn’t available here now, so the page can’t open in it.",
       "signIn": {
-        "waitingFirst": "Log in with the Loom account {{host}} should use, in Loom’s browser for {{host}}. Check the page shows {{code}}.",
-        "waiting": "Approve in Loom’s browser for {{host}}. Check the page shows {{code}}.",
-        "copied": "Link copied.",
-        "copyLink": "Copy link",
-        "cancel": "Cancel",
-        "again": "Sign {{host}} in again",
-        "start": "Sign in on {{host}}",
-        "trust": "Anyone paired to {{host}} can use its account’s connectors.",
-        "updateFirst": "Update Loom on {{host}}, then sign it in from here.",
-        "unconfigured": "Loom on {{host}} was built without Loom Cloud sign-in. Install Loom’s release build there to sign it in.",
-        "unread": "Couldn’t read {{host}}’s Loom sign-in.",
-        "readAgain": "Try again",
-        "waitingFirstSystemBrowser": "Log in with the Loom account {{host}} should use in your browser. Check the page shows {{code}}.",
-        "waitingSystemBrowser": "Approve in your browser. Check the page shows {{code}}.",
-        "otherSite": "The server sent a sign-in link for another site, so it wasn’t opened.",
         "openBrowserFailed": "Couldn’t open your browser. Try again."
-      },
-      "notice": {
-        "notReachingHost": "Slack, Linear and GitHub aren’t reaching bots on {{host}}.",
-        "notReaching": "Slack, Linear and GitHub aren’t reaching {{name}}.",
-        "updateNeeded": "Update Loom on {{host}} to set up {{name}}’s connectors from here.",
-        "unreachable": "{{host}} can’t reach Loom Cloud.",
-        "cantSave": "{{host}} can’t save a Loom sign-in: {{reason}}",
-        "cantSaveNext": "Unlock or set up a keychain on {{host}} and restart Loom there, then sign it in here.",
-        "lapsed": "{{host}}’s Loom sign-in for {{email}} changed.",
-        "lapsedNoEmail": "{{host}}’s Loom sign-in changed.",
-        "signedOut": "{{host}} is signed out of Loom.",
-        "linksBelong": "{{name}}’s connectors belong to {{email}}.",
-        "signedOutFirst": "{{host}} is signed out of Loom, so {{name}} can’t use Slack, Linear or GitHub yet.",
-        "linksBelongElsewhere": "{{name}}’s connectors belong to another Loom account."
       }
     },
     "chats": {
@@ -29851,14 +29313,6 @@
       "cancel": "Cancel",
       "paused": "Paused while signed out",
       "needsSignIn": "Needs sign-in",
-      "toldBot": "I’m signed in to Loom Cloud now.",
-      "signedIn": "Signed in to Loom",
-      "continue": "Continue",
-      "webhooksChat": "Webhooks need Loom Cloud sign-in. I’ll make it once you’re in.",
-      "eventsChat": "{{source}} events need Loom Cloud sign-in. I’ll save this rule once you’re in.",
-      "webhooksHostChat": "Webhooks need {{host}} signed in to Loom Cloud. I’ll make it once it is.",
-      "eventsHostChat": "{{source}} events need {{host}} signed in to Loom Cloud. I’ll save this rule once it is.",
-      "webhooksNotReaching": "Loom Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.",
       "discord": "Discord connects through Loom Cloud. Sign in to Loom to continue."
     },
     "tabs": {
@@ -30880,23 +30334,12 @@
   },
   "crashReport": {
     "freeze": {
-      "attachmentsOmitted": "The saved freeze report and diagnostic logs were not attached: {{value0}}",
-      "description": "Send the saved freeze report to help us understand what happened.",
-      "notSent": "Freeze report wasn't sent",
       "notes": "Optional: what were you doing before Loom froze?",
-      "sent": "Freeze report sent.",
-      "sentWithoutAttachments": "Details sent without the saved freeze report or diagnostic logs",
       "summary": "Loom stopped responding",
-      "title": "Report a freeze",
-      "uncheckAttachments": "Uncheck \"Include the saved freeze report and recent logs (redacted)\" and try again, or copy the details.",
-      "includeRedacted": "Include the saved freeze report and recent logs (redacted)"
+      "title": "Freeze details"
     },
-    "includeRecentLogsRedacted": "Include recent logs (redacted)",
     "details": "Details",
-    "copyDetails": "Copy details",
-    "dontSend": "Don’t send",
-    "sending": "Sending…",
-    "sendReport": "Send report"
+    "copyDetails": "Copy details"
   },
   "tabBar": {
     "createRow": {
@@ -30942,25 +30385,18 @@
     "current": "Current",
     "incomplete": "Incomplete",
     "description": "Built-in languages and community translations. Untranslated text stays in English.",
-    "continue": "Continue",
     "done": "Done",
-    "requestRecorded": "Language request recorded.",
     "nowUsing": "Now using {{language}}",
     "switchBack": "Switch back",
     "changeFailed": "Could not change language. Try again.",
     "installedUnavailable": "Installed, but this translation can’t load yet.",
     "installedSwitchFailed": "Installed, but couldn’t switch language. Try again from Settings → Language.",
-    "suggestionClose": "Close",
     "moreLanguages": "More languages…",
     "retry": "Retry",
-    "request": "Request a language",
     "byPublisher": "by {{publisher}}",
     "deviceTag": "your device",
     "get": "Get",
     "didNotLoad": "Didn’t load",
-    "requestQuery": "Request “{{query}}”",
-    "requestPlaceholder": "e.g. Polski, Tiếng Việt",
-    "requestDescription": "Tell us which language to add. Anyone can also publish a community translation.",
     "turnOnPlugins": "Turn on in Plugins",
     "languageDidNotLoad": "{{language}} didn’t load.",
     "yourLanguage": "Your language",
@@ -30974,12 +30410,7 @@
     "preparing": "Preparing…",
     "offerConfirming": "Waiting for confirmation…",
     "offerRetry": "Try again",
-    "suggestionTitle": "Loom in <lang>{{language}}</lang>",
-    "systemResolved": "{{system}} ({{language}})",
-    "suggestionInstall": "Install",
-    "suggestionUse": "Use",
-    "browseOnline": "Browse",
-    "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
+    "systemResolved": "{{system}} ({{language}})"
   },
   "agentCliUpdate": {
     "updating": "Updating…",
@@ -31178,6 +30609,195 @@
     "progressNote": {
       "earlierSuffix": "(earlier note)",
       "fromSuffix": "(note from {{clock}})"
+    },
+    "run": {
+      "history": "Collaboration history",
+      "historyLoading": "Loading…",
+      "historyFailed": "Could not load collaborations",
+      "historyEmpty": "No collaborations yet",
+      "step": {
+        "planned": "{{count}} tasks",
+        "progress": "{{done}}/{{total}} done",
+        "stopped": "Stopped · {{progress}}",
+        "waitingForYou": "Waiting for you · {{progress}}",
+        "plan": "Split tasks",
+        "planning": "Coordinator is splitting…",
+        "confirm": "Confirm plan",
+        "confirmWait": "Waiting for your go-ahead",
+        "confirmed": "Confirmed",
+        "execute": "Build and test",
+        "accept": "Accept",
+        "verify": "Waiting for you to verify",
+        "intake": "Confirm request",
+        "intakeActive": "Talking it through with you"
+      },
+      "task": {
+        "working": "Working…",
+        "after": "After {{tasks}}",
+        "done": "Done",
+        "running": "Running",
+        "failed": "Did not pass",
+        "blocked": "Blocked",
+        "waiting": "Waiting",
+        "returned": "Sent back {{count}} times",
+        "needsYou": "Question for you",
+        "asking": "Asking the coordinator",
+        "retried": "Retried {{count}} times"
+      },
+      "coordinator": "Coordinator",
+      "agent": {
+        "splitting": "Splitting the request into tasks",
+        "supervising": "Supervising workers",
+        "accepted": "Done, waiting for you to verify",
+        "waiting": "Waiting for you",
+        "finished": "{{count}} tasks done"
+      },
+      "worker": "Worker",
+      "tasks": "Tasks",
+      "tasksLoading": "Splitting the request into tasks…",
+      "role": {
+        "coordinator": "Coordinates",
+        "worker": "Works"
+      },
+      "attention": "{{count}} questions for you",
+      "meta": "Running for {{elapsed}} · {{done}}/{{total}} tasks done",
+      "clarify": {
+        "resolved": "Clarified",
+        "closed": "Closed unanswered",
+        "forYou": "Waiting for your answer",
+        "open": "Waiting for an answer",
+        "answerInChat": "Answer in the coordinator chat",
+        "asked": "asked for clarification"
+      },
+      "timeline": "Activity",
+      "timelineEmpty": "Nothing has happened yet.",
+      "live": "is working",
+      "you": "You",
+      "event": {
+        "planned": "Split the request into {{count}} tasks",
+        "dispatched": "Gave \"{{task}}\" to {{agent}}",
+        "redispatched": "Sent \"{{task}}\" back to {{agent}} (attempt {{attempt}})",
+        "failed": "\"{{task}}\" did not pass",
+        "reported": "Finished and reported",
+        "escalated": "Raised a problem",
+        "update": "Posted an update",
+        "working": "Working on \"{{task}}\"",
+        "sentBack": "Sent \"{{to}}\" back for round {{round}} of {{max}}, after \"{{from}}\" failed",
+        "sendBackLimit": "\"{{to}}\" was sent back {{max}} times and still fails; asking you how to continue"
+      },
+      "loading": "Loading collaboration…",
+      "loadFailed": "Could not load this collaboration",
+      "focusFailed": "The coordinator chat is no longer open",
+      "status": {
+        "planning": "Splitting tasks",
+        "review": "Plan ready",
+        "running": "Running",
+        "needsYou": "Needs your answer",
+        "blocked": "Stopped",
+        "verify": "Ready to verify"
+      },
+      "tabTitle": "Collaboration"
+    },
+    "collab": {
+      "thisChat": "This chat",
+      "stop": {
+        "plan": "Confirm the plan before building",
+        "disagree": "Agents still disagree after 3 rounds",
+        "returned": "Work is sent back more times than its stage allows",
+        "scope": "Work goes beyond the confirmed request"
+      },
+      "newTitle": "New collaboration · request not confirmed yet",
+      "understanding": "Understanding the request",
+      "stops": "Stops to ask you when",
+      "emptyTitle": "Once you confirm the request, the coordinator splits it into tasks here",
+      "emptyText": "What each agent does, who asked whom, and how it was settled will appear here as it happens.",
+      "prompt": {
+        "request": "Request:",
+        "agentMissingStop": "{{agent}}, which is not installed: stop and tell the user before this stage",
+        "agentMissingSelf": "you ({{agent}} is not installed)",
+        "agentSelf": "you",
+        "stageInstructions": "Instructions:",
+        "stageDone": "Done when:",
+        "stageSendBack": "If it finds problems: send the work of \"{{stage}}\" back, at most {{count}} times.",
+        "workflow": "Workflow \"{{name}}\", after the requirement is confirmed:",
+        "instructions": "You coordinate a Loom multi-agent collaboration in the current workspace. The user only states the request and verifies the result; handle everything else with the other agents.\n1. Understand the request first: read the relevant code, and ask the user clarifying questions in this chat, one at a time, only where the answer changes the work.\n2. Then write a requirement summary with three parts (Do, Do not, Acceptance criteria) and wait for the user to confirm it. Change it if they ask.\n3. Only after the user confirms, use the Loom orchestration skill: create the run with the confirmed requirement as its objective, split it into tasks that follow the workflow below in order, and post the plan here. Wait for the user to say start.\n4. Put each stage's instructions and done criteria into the spec of its tasks and start them with that stage's agent. A stage marked for you is yours to do.\n5. When a stage finds that earlier work fails, send that work back with `orchestration task-send-back` to the stage the workflow names, with its limit as --max-rounds. Past the limit Loom opens a decision gate: ask the user here and resolve it with their answer.\n6. Questions from other agents come to you. Answer them yourself when the confirmed requirement or the code decides them. When one is a product decision the requirement does not cover, record it as a decision gate on that task, ask the user here, and resolve the gate with their answer.\n7. Stop and ask the user when agents still disagree after 3 rounds or when the work would go beyond the confirmed requirement.\n8. Finally review the whole diff, report against each acceptance criterion, and ask the user to verify.\nIf the user asks to change the workflow or who does a stage, follow that for this collaboration."
+      },
+      "chip": "Multi-agent",
+      "exitMode": "Exit multi-agent collaboration",
+      "placeholder": "Describe what you need. This chat clarifies it with you, then splits it across agents.",
+      "coordinatorAgent": "Coordinator",
+      "missingSelf": "{{agent}} is not installed, so this chat does it",
+      "missingStop": "{{agent}} is not installed; the coordinator will ask you",
+      "sendBackRule": "On failure: send \"{{stage}}\" back, at most {{count}} times",
+      "fixedStage": "Always",
+      "doneWhen": "Done when",
+      "flowTitle": "Flow · {{name}}",
+      "flowHint": "To change a stage for this collaboration, tell the coordinator in the chat. Edit flows in Settings > Orchestration.",
+      "emptyFlow": "This collaboration flow has no stages. Add one in Settings > Orchestration.",
+      "chooseFlow": "Choose collaboration flow",
+      "flows": "Collaboration flow",
+      "manageFlows": "Manage flows…"
+    },
+    "flow": {
+      "newStage": "New stage",
+      "newFlow": "New flow",
+      "copyName": "{{name}} copy",
+      "stageName": "Stage name",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeStage": "Remove stage",
+      "agent": "Done by",
+      "fallback": "If not installed",
+      "fallbackCoordinator": "The coordinator does it",
+      "fallbackStop": "Stop and ask me",
+      "instructions": "Instructions for this stage",
+      "instructionsPlaceholder": "Sent to the agent with each of its tasks",
+      "doneCriteria": "Done when",
+      "sendBackTo": "When it finds problems, send back",
+      "noSendBack": "Nothing",
+      "maxSendBacks": "At most",
+      "fixedByCoordinator": "Always done by the coordinator",
+      "editTitle": "Edit collaboration flow",
+      "editDescription": "Stages run in order after the request is confirmed. Each stage’s instructions go to its agent with every task.",
+      "name": "Name",
+      "description": "When to use it",
+      "addStage": "Add stage",
+      "cancel": "Cancel",
+      "save": "Save",
+      "title": "Collaboration flows",
+      "settingsDescription": "Choose a flow when you start /collaborate. Each stage says who does it, what they are told, when it is done and what to send back on failure.",
+      "new": "New flow",
+      "default": "Default",
+      "edit": "Edit",
+      "makeDefault": "Make default",
+      "copy": "Copy",
+      "delete": "Delete",
+      "instructionsTitle": "Coordinator instructions",
+      "instructionsDescription": "What the coordinating chat is told when a collaboration starts. The chosen flow and your request are always added after it.",
+      "resetInstructions": "Restore default",
+      "saveInstructions": "Save instructions",
+      "stage": {
+        "implement": "Implement",
+        "implementInstructions": "Change only what the task needs and follow the repository rules. Run the relevant checks and report the changed files and results.",
+        "implementDone": "Checks pass and the changed files are reported",
+        "test": "Test",
+        "testInstructions": "Independently verify the same changes against each acceptance criterion and attach evidence. Do not change code; for each failure give the steps to reproduce it.",
+        "testDone": "Every acceptance criterion has evidence",
+        "design": "Approach review",
+        "designInstructions": "List the components and style files to change and which existing components are reused. Add no new colors or font sizes.",
+        "designDone": "The approach names every changed file",
+        "testScreenshots": "Take one light and one dark screenshot of each changed screen.",
+        "reproduce": "Reproduce",
+        "reproduceInstructions": "Reproduce the bug and write down the exact steps and the observed result. Do not fix it.",
+        "reproduceDone": "Written steps that reproduce the bug",
+        "retest": "Retest"
+      },
+      "standard": "Standard",
+      "standardDescription": "Implement, then test independently.",
+      "frontend": "Frontend change",
+      "frontendDescription": "Review the approach first; tests include light and dark screenshots.",
+      "bugfix": "Bug fix",
+      "bugfixDescription": "Reproduce first, fix, then retest the reproduction."
     }
   },
   "statusBar": {

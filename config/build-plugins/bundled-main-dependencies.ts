@@ -21,6 +21,5 @@ export const BUNDLED_MAIN_DEPENDENCIES = new Set([
   'semver',
   'chardet',
   // Loaded via dynamic import() in pairing flows; bundling avoids shipping 29 CLI-only yargs/pngjs deps.
-  'qrcode',
-  'posthog-node'
+  'qrcode'
 ])

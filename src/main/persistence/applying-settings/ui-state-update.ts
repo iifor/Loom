@@ -24,7 +24,6 @@ import {
 import { workspaceHostScopeForVisibleHosts } from '../../../shared/workspace-view/workspace-host-visibility'
 import { normalizeManualRepoOrder } from '../../../shared/repository/manual-repo-order'
 import { normalizeBrowserPageZoomLevel } from '../../../shared/browser/site-settings/browser-page-zoom'
-import { normalizeFeatureTipIds } from '../../../shared/feature-education/feature-tips'
 import { normalizeContextualTourIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
 import { mergeWorkspaceCleanupUIState } from '../../../shared/workspace-cleanup/workspace-cleanup-ui-state'
@@ -44,7 +43,6 @@ import {
 } from './ui-selection-normalization'
 import {
   mergeContextualTourSeenIds,
-  mergeFeatureTipSeenIds,
   mergeFeatureInteractions,
   stripMainOwnedTelemetryMarkerFromUI
 } from './ui-interaction-merge'
@@ -236,13 +234,6 @@ export function updatePersistedUI(
         ? normalizeNotificationsMutedByWorktree(sanitizedUpdates.notificationsMutedByWorktree)
         : normalizeNotificationsMutedByWorktree(operations.state.ui?.notificationsMutedByWorktree),
     // Union dismissals so stale clients cannot revive one-time tips.
-    featureTipsSeenIds:
-      sanitizedUpdates.featureTipsSeenIds !== undefined
-        ? mergeFeatureTipSeenIds(
-            operations.state.ui?.featureTipsSeenIds,
-            sanitizedUpdates.featureTipsSeenIds
-          )
-        : normalizeFeatureTipIds(operations.state.ui?.featureTipsSeenIds),
     // Union seen tours across stale renderer and paired-client snapshots.
     contextualToursSeenIds:
       sanitizedUpdates.contextualToursSeenIds !== undefined

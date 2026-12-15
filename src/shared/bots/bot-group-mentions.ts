@@ -169,6 +169,10 @@ export function botGroupReplyMentions(
 function replyModeAudience(group: Room): string[] {
   const { replyMode } = group
   const members = roomMemberIds(group)
+  if (replyMode.kind === 'discussion') {
+    // Speakers take turns on this computer; a remote member answers only when mentioned.
+    return group.members.map((member) => member.botId)
+  }
   return replyMode.kind === 'all'
     ? members
     : replyMode.kind === 'bot' && members.includes(replyMode.botId)
@@ -179,6 +183,15 @@ function replyModeAudience(group: Room): string[] {
 const unique = (mentions: readonly BotGroupMention[]) => [
   ...new Set(mentions.flatMap((mention) => mention.ids))
 ]
+
+/** Whether `text` names who should answer, rather than leaving it to the room's reply mode. */
+export function botGroupAddressesMembers(
+  text: string,
+  group: Room,
+  bots: readonly Named[]
+): boolean {
+  return unique(roomMentions(text, group, bots)).length > 0
+}
 
 /** `draft` prefixed to address `botId` by its current name; unchanged once it left the room, so an
  *  old turn's reply never reaches whoever now holds its historical name. */
@@ -258,6 +271,9 @@ export function formatBotGroupAudience(
   const { ids } = audience
   if (!audience.addressed && group.replyMode.kind === 'all') {
     return t('bots.groups.allBots', 'All bots')
+  }
+  if (!audience.addressed && group.replyMode.kind === 'discussion') {
+    return t('bots.groups.discussion', 'Discussion')
   }
   if (ids.length === 0) {
     return t('bots.groups.onlyWhenMentioned', 'Only when mentioned')

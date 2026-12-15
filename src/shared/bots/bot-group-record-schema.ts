@@ -16,11 +16,41 @@ export const StoredBotFailureSchema = lazyZodSchema(() =>
     .catch(undefined)
 )
 
+export const BOT_GROUP_DISCUSSION_PROMPT_MAX = 8_000
+export const BOT_GROUP_DISCUSSION_ROUNDS_MAX = 99
+export const BOT_GROUP_DISCUSSION_BACKGROUND_MAX = 8_000
+export const BOT_GROUP_DISCUSSION_ROLE_MAX = 1_000
+
 export const BotGroupReplyMode = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('bot'), botId: z.string().min(1) }),
     z.object({ kind: z.literal('all') }),
-    z.object({ kind: z.literal('mentions') })
+    z.object({ kind: z.literal('mentions') }),
+    /** Members speak one at a time, each after the last, until the owner stops the room. */
+    z.object({
+      kind: z.literal('discussion'),
+      /** The owner's speaking format; absent means the built-in one. */
+      prompt: z.string().trim().min(1).max(BOT_GROUP_DISCUSSION_PROMPT_MAX).optional(),
+      /** Rounds (every member speaking once) before the discussion pauses for its owner; 0 never
+       *  pauses, absent means the built-in count. */
+      pauseAfterRounds: z.number().int().min(0).max(BOT_GROUP_DISCUSSION_ROUNDS_MAX).optional(),
+      /** What every speaker is told the discussion is about, beside the owner's post. */
+      background: z
+        .string()
+        .trim()
+        .min(1)
+        .max(BOT_GROUP_DISCUSSION_BACKGROUND_MAX)
+        .optional()
+        .catch(undefined),
+      /** A member who opens, sums up each round, picks who speaks and closes; absent, members take
+       *  turns in order. */
+      moderatorBotId: z.string().min(1).optional().catch(undefined),
+      /** Each member's stance, by bot id, told only to that member. */
+      roles: z
+        .record(z.string().min(1), z.string().trim().min(1).max(BOT_GROUP_DISCUSSION_ROLE_MAX))
+        .optional()
+        .catch(undefined)
+    })
   ])
 )
 

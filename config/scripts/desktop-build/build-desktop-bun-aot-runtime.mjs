@@ -174,12 +174,7 @@ if (shouldSmoke) {
         // Answer minimal usage control RPCs so usage-role bootstrap completes cleanly.
         if (raw.__loomBackendIpc === 'port-msg' && raw.data?.type === 'request') {
           const req = raw.data
-          const result =
-            req.method === 'usage.catalog'
-              ? { repos: [], worktrees: [] }
-              : req.method === 'usage.telemetry.enabled'
-                ? false
-                : []
+          const result = req.method === 'usage.catalog' ? { repos: [], worktrees: [] } : []
           child.send({
             __loomBackendIpc: 'port-msg',
             portId: raw.portId,

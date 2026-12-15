@@ -18,7 +18,6 @@ import { cancelConnectorConnect } from '@/lib/connector-connect-state'
 import { useResumeAfterConnect } from '@/lib/use-resume-after-connect'
 import { botLinearCalls } from '@/lib/bot-connector-host-calls'
 import { connectorBrowserChoices } from '@/lib/connector-page-browser-policy'
-import { BotHostSignInButton } from '../BotHostSignInButton'
 import { ConnectorPageBrowserPicker } from '../ConnectorPageBrowserPicker'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { botLinearWorkspaces, type Bot } from '../../../../../shared/bot-types'
@@ -231,9 +230,8 @@ export function BotLinearSetupFlow({
             </p>
             <DialogFooter>
               {closeButton}
-              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (
-                <BotHostSignInButton bot={bot} onClose={onClose} />
-              ) : step.code === 'linear_off' ? null : (
+              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? null : step.code ===
+                'linear_off' ? null : (
                 <Button onClick={() => void refreshBotLinear(bot.hostId)}>
                   {t('bots.linear.setup.retry', 'Try again')}
                 </Button>

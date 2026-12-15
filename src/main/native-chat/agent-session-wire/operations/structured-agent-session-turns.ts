@@ -2,10 +2,6 @@ import type { JournalForkInstall } from '../../agent-session-journal/journal-for
 // Admission already passed; journal before adapter effects so a crash leaves recoverable unknown work.
 // Calling the adapter first could lose a turn it accepted.
 
-import {
-  forgetNativeChatPrompt,
-  rememberNativeChatPrompt
-} from '../../../telemetry/native-chat-prompt-submissions'
 import { captureStructuredExecutionOptions } from '../options/structured-agent-session-execution-options'
 import type { AgentSessionFailureWordsContext } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import type {
@@ -139,8 +135,8 @@ export async function performSend(
     options?: Readonly<Record<string, string>>
     selection?: Readonly<Record<string, string>>
   },
-  userClient?: 'desktop' | 'mobile',
-  telemetryOwnerKey?: string
+  _userClient?: 'desktop' | 'mobile',
+  _telemetryOwnerKey?: string
 ): Promise<TurnOutcome<AgentSessionSendResult>> {
   const existing = await ctx.journal.reads.submission(input.clientMessageId)
   if (existing && existing.payloadFingerprint !== input.payloadFingerprint) {
@@ -160,15 +156,6 @@ export async function performSend(
     return { ok: false, refusal: captured.refusal }
   }
   try {
-    if (!input.body.command) {
-      rememberNativeChatPrompt(
-        ctx.journal,
-        input.clientMessageId,
-        ctx.agent,
-        userClient,
-        telemetryOwnerKey
-      )
-    }
     const submission = {
       ...input,
       options: captured.options,
@@ -187,7 +174,6 @@ export async function performSend(
       sending()
     }
   } catch (error) {
-    forgetNativeChatPrompt(ctx.journal, input.clientMessageId)
     return agentSessionAdmissionWriteRefusal(ctx, error)
   }
   return {

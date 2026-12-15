@@ -1,5 +1,5 @@
 // The Slack mirror routes (`slack.mirror`): the owner's Loom-typed messages posted into the chat's
-// Slack thread under their name. Mirror of cloud/packages/connector-contract's slack-mirror messages.
+// Slack thread under their name. Mirror of connector-contract's slack-mirror messages.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { CONNECTOR_PATHS, type ConnectorConversation } from './connector-cloud-contract'

@@ -1576,23 +1576,6 @@
         "missingHost": "Die Proxy-URL muss einen Host enthalten."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "das Erstellen von Dateien zur Prüfung ist deaktiviert",
-        "sendingDisabled": "das Senden von Diagnosedaten ist deaktiviert",
-        "sendingNotConfigured": "das Senden von Diagnosedaten ist für diesen Build nicht konfiguriert",
-        "expiredBeforeSending": "die Datei zur Prüfung ist abgelaufen; vor dem Senden eine neue erstellen",
-        "expiredBeforeOpening": "die Datei zur Prüfung ist abgelaufen; vor dem Öffnen eine neue erstellen",
-        "previewNotOpened": "die Datei zur Prüfung vor dem Senden öffnen",
-        "previewOpenFailed": "die Datei zur Prüfung konnte nicht geöffnet werden",
-        "deleteNotConfigured": "der Upload-Endpunkt für Diagnosedaten ist für diesen Build nicht konfiguriert",
-        "createFailed": "Datei zur Prüfung konnte nicht erstellt werden",
-        "openFailed": "Datei zur Prüfung konnte nicht geöffnet werden",
-        "sendFailed": "Diagnosedaten konnten nicht gesendet werden",
-        "discardFailed": "Datei zur Prüfung konnte nicht verworfen werden",
-        "deleteFailed": "Gesendete Diagnosedaten konnten nicht gelöscht werden"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repository-Symbole müssen PNG-Dateien sein.",
@@ -2265,7 +2248,7 @@
     "settings": "Einstellungen",
     "exploreLoom": "Loom erkunden",
     "gettingStarted": "Erste Schritte mit Loom",
-    "reportCrash": "Absturz melden…",
+    "reportCrash": "Absturzdetails",
     "file": "Datei",
     "exit": "Beenden",
     "quitApp": "{{appName}} beenden",
@@ -3433,8 +3416,6 @@
         "225071c560": "Experimentell",
         "e338c507c1": "Systemnahe Kompatibilitätseinstellungen zur Fehlerbehebung.",
         "580a04cd81": "Erweitert",
-        "8400cfe1c1": "Anonyme Nutzungsdaten und Telemetrieeinstellungen.",
-        "3618579df6": "Datenschutz & Telemetrie",
         "65ec7d1968": "macOS-Datenschutzberechtigungen für Entwicklerwerkzeuge, die im Terminal gestartet werden.",
         "d91ae31fbd": "macOS-Berechtigungen",
         "b351014180": "Loom-Statistiken, Token-Analysen für Claude, Codex, OpenCode und Muse sowie Nutzung des Grok-Abonnements.",
@@ -3550,15 +3531,6 @@
         "d3e8a1f4b2": "Konto gewechselt",
         "9375620cc3": "Diese Sitzung neu starten, um {{value0}} zu verwenden. Bis dahin bleibt das bisherige Konto aktiv.",
         "6133594b12": "Bisheriges Konto beibehalten"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Hinweis verwerfen",
-        "94cc673726": "Bestätigen",
-        "fc5cc29955": "Nicht teilnehmen",
-        "d1deebb050": "Datenschutzerklärung",
-        "958d2cc31b": "Anonyme Zählungen der genutzten Funktionen helfen uns, die weitere Entwicklung zu priorisieren. Keine Dateiinhalte, Prompts, Terminalausgaben oder sonstigen Daten, die Rückschlüsse auf die Person zulassen. Jederzeit unter Einstellungen -> Datenschutz & Telemetrie änderbar.",
-        "9784b4d7bc": "Mitentscheiden, was als Nächstes entwickelt wird",
-        "fcbee32f08": "Telemetriehinweis"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "Keine Dateien geändert.",
@@ -3857,7 +3829,6 @@
         "f9eaa9e12d": "Projekt hinzufügen",
         "6ca6ff404e": "LOOM",
         "520304a067": "Loom-Logo",
-        "c1cf168479": "Ausblenden",
         "00cee697c1": "\"gh auth login\" in einem Terminal ausführen, um das GitHub-Konto zu verbinden.",
         "9f96d018b7": "GitHub CLI ist nicht authentifiziert",
         "73e1ad4282": "Loom verwendet die GitHub CLI (gh), um Pull Requests, Issues und Checks anzuzeigen.",
@@ -3866,9 +3837,6 @@
         "e5b7296d9d": "Git ist nicht installiert",
         "cd21242762": "Zum Einstieg ein Projekt hinzufügen.",
         "9c00bd4adf": "Zum Einstieg einen Arbeitsbereich in der Seitenleiste auswählen.",
-        "0d0ace8861": "Stern auf GitHub vergeben",
-        "ec43b38ba7": "Auf GitHub mit einem Stern markiert",
-        "157bb5ecbb": "GitHub öffnen",
         "preflightDismiss": "Ausblenden",
         "moveUpWorkspace": "Vorherigen Arbeitsbereich auswählen",
         "moveDownWorkspace": "Nächsten Arbeitsbereich auswählen",
@@ -4255,16 +4223,6 @@
         "activitySubagentCount_other": "{{count}} Unteragenten laufen",
         "activityMonitorCount_one": "{{count}} Hintergrundaufgabe wird überwacht",
         "activityMonitorCount_other": "{{count}} Hintergrundaufgaben werden überwacht"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom ist Open Source. Wenn es heute hilfreich war, hilft ein Stern auf GitHub anderen Entwicklern, Loom zu finden.",
-        "b5e685e4d9": "Ausblenden",
-        "5f6df21046": "Zufrieden mit Loom?",
-        "2d67b6c849": "Stern auf GitHub vergeben",
-        "af3c9bbb37": "Stern wird vergeben…",
-        "d32015fec7": "Wird geöffnet…",
-        "157bb5ecbb": "GitHub öffnen",
-        "8c967b4d15": "Später"
       },
       "TaskPage": {
         "issueFilterState": "Status",
@@ -5830,26 +5788,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "{{value0}} entfernen",
-            "cd8c6c654c": "Haustiereinstellungen…",
-            "ed176ad68f": ".codex-pet-Paket importieren…",
-            "59b5955621": "Eigenes hochladen…",
-            "0608ad02a2": "Haustier auswählen",
-            "b75484a01a": "Haustiergröße",
-            "c6aa805b1b": "px",
-            "2f7bbaa457": "Größe",
-            "34c25dfe9c": "Haustier",
-            "aec479308a": "Haustiermenü",
-            "cef0ab4636": "Import des Haustierpakets fehlgeschlagen",
-            "2021d4f6db": "Der Import eines Haustierpakets erfordert einen vollständigen Neustart der App (bloßes Neuladen reicht nicht).",
-            "f395c9a685": "Dateiimport fehlgeschlagen",
-            "e6234bcc17": "Das Hochladen eines eigenen Haustiers erfordert einen vollständigen Neustart der App (bloßes Neuladen reicht nicht).",
-            "6d0a8cd179": "Haustier anzeigen",
-            "1fbc51cc77": "Haustier ausblenden",
-            "petFallbackLabel": "Haustier",
-            "petHiddenLabel": "{{pet}} ausgeblendet"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "Keine externen Ports erkannt",
             "7dac3ecc9d": "Externe Ports",
@@ -6522,24 +6460,6 @@
           "rangeLast90Days": "Letzte 90 Tage",
           "rangeAllTime": "Gesamter Zeitraum"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "Auf X teilen",
-          "b295c1c75d": "Bild kopieren",
-          "bd82c76a70": "Kopiert",
-          "bce08eccb9": "Nutzungsdaten teilen",
-          "cecefa7c32": "Teilen"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "Sitzungen ·",
-          "66c83284cf": "Token pro Tag",
-          "b760c0b622": "Meistgenutztes Modell",
-          "2d9eb39264": "Token insgesamt",
-          "beb6f24f37": "Geschätzte Kosten",
-          "da62578d9d": "Nutzung",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "Ereignisse",
-          "6adac63cfe": "Dialogschritte"
-        },
         "StatsPane": {
           "42d3e0bdf7": "Anbieter der Nutzungsanalyse: {{value0}}",
           "c79f073d4c": "Nutzungsanalyse",
@@ -6574,21 +6494,6 @@
           "providersEnabledWithData": "{{enabled}} aktiviert - {{withData}} mit Daten",
           "sessionCount_one": "{{formatted}} Sitzung",
           "sessionCount_other": "{{formatted}} Sitzungen"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "Ausgabe",
-              "5d66fdd7c2": "Eingabe",
-              "7080aeaebb": "Denkprozess",
-              "4ee864629a": "Zwischengespeicherte Eingabe",
-              "33d38e2177": "Ausgabe",
-              "c2d7b23d57": "Eingabe",
-              "9d166247ee": "Cache-Schreiben",
-              "cc28cb965e": "Cache-Lesen"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -9063,9 +8968,6 @@
             "title": "Agenten-Ruhezustand",
             "toggleLabel": "Agenten-Ruhezustand umschalten"
           },
-          "ca2219fe5e": "Zeigt ein kleines animiertes Haustier, das unten rechts angeheftet ist. Im Haustiermenü der Statusleiste eine Figur (Claudino, OpenCode, Gremlin) auswählen oder eine eigene PNG-, APNG-, GIF-, WebP-, JPG- oder SVG-Datei hochladen. Es lässt sich jederzeit über dasselbe Menü ausblenden, ohne diese Einstellung zu deaktivieren.",
-          "dd6f0a1d45": "Haustier",
-          "0e89a574ae": "Schwebendes animiertes Haustier unten rechts.",
           "nativeChat": {
             "resumeTitle": "Laufende Chats nach einem Neustart automatisch fortsetzen",
             "resumeCopy": "Wenn Loom beendet oder ein Update installiert wird, werden zuvor laufende Chats beim erneuten Öffnen von Loom automatisch fortgesetzt.",
@@ -9401,7 +9303,6 @@
         "NotificationsPane": {
           "2772d2f257": "Benachrichtigungen überspringen, wenn der auslösende Worktree bereits sichtbar ist.",
           "2a42dd8d6f": "Lautstärke des Benachrichtigungstons",
-          "4aa5085cd7": "Benutzerdefiniert:",
           "c258cb96dc": "Benachrichtigungston auswählen",
           "2a2033c388": "Den Ton auswählen, den Loom beim Zustellen einer Desktop-Benachrichtigung abspielt.",
           "b6fc369244": "Ein Terminal im Hintergrund gibt ein Signalzeichen aus.",
@@ -9417,17 +9318,14 @@
           "d3d54e0915": "Testbenachrichtigung gesendet",
           "115437bc35": "Falls kein macOS-Banner angezeigt wurde, die Option „Allow notifications“ für Loom aktivieren.",
           "7f45542625": "Testbenachrichtigung angefordert",
-          "98d70fb261": "Benutzerdefinierter Benachrichtigungston konnte nicht abgespielt werden",
           "c83b05a055": "Benachrichtigungen werden auf diesem System nicht unterstützt",
           "6bc7bd7b6e": "Terminal-Signalton",
           "0acae1066d": "Agentenaufgabe abgeschlossen",
           "3b77513cd0": "Über ausgeblendete Arbeitsbereiche benachrichtigen",
-          "0b8141ed49": "Benutzerdefinierte Datei ändern",
           "badd7ed4cf": "Bei Fokus unterdrücken",
           "9c41a0d367": "Benachrichtigungen aktivieren",
           "f5b0498e1f": "Testbenachrichtigung senden",
           "b3c7207c8f": "Benachrichtigungston",
-          "38e3bbeb25": "Benutzerdefinierte Datei auswählen",
           "e1b1724793": "Ein Coding-Agent bittet um eine Berechtigung oder hat eine Frage.",
           "05f5c5ab50": "Agent benötigt Eingabe"
         },
@@ -9482,38 +9380,6 @@
           "fullCoverage_other": "Alle {{value0}} erkannten Agenten verfügen über den Skill.",
           "noCoverage": "Den Skill oben installieren und anschließend erneut prüfen.",
           "partialCoverage": "{{value0}} von {{value1}} erkannten Agenten verfügen über den Skill."
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Diagnosedatei erstellen",
-          "a5acaffdb6": "Verwerfen",
-          "aca2c8a367": "An den Support senden",
-          "798b6f0be5": "Datei zur Prüfung öffnen",
-          "2ae9a6b63e": "Abschließen",
-          "7f14a1733c": "Gesendete Datei löschen",
-          "2801d4ce22": "Referenz-ID kopieren",
-          "d8be621237": "Zuerst die Datei zur Prüfung öffnen.",
-          "61676df223": "Diagnosedaten gesendet. Diese Referenz-ID an den Support weitergeben: {{value0}}.",
-          "fd7b3891af": "Die Datei zur Prüfung ({{value0}}) wurde geöffnet. Die Datei an den Support senden oder verwerfen.",
-          "62340d4439": "Die Datei zur Prüfung ist bereit ({{value0}}). Öffnen, um den vorgesehenen Inhalt zu prüfen, und anschließend entscheiden, ob sie an den Support gesendet werden soll.",
-          "19ec5e29b3": "Fasst aktuelle App-Aktivitäten und Fehler in einer Datei mit unkenntlich gemachten sensiblen Daten zusammen, die vor dem Senden geprüft werden kann. Erst beim Senden wird die Datei hochgeladen."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "App-Diagnosedaten an den Support senden",
-          "c18cbe45df": "Gesendete Diagnosedaten gelöscht",
-          "7a4944595b": "Referenz-ID konnte nicht kopiert werden",
-          "13eb2c65a1": "Referenz-ID kopiert",
-          "860bca9ec9": "Datei zur Prüfung verworfen",
-          "49fc6c80e8": "Diagnosedaten gesendet",
-          "db3228e01a": "Datei zur Prüfung geöffnet",
-          "a2b3505c77": "Datei zur Prüfung erstellt"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "deaktiviert. Zum erneuten Aktivieren die Variable entfernen und neu starten.",
-          "79a0f3c16c": "Telemetrie ist durch die Umgebungsvariable",
-          "e3970bbbf5": "Telemetrie ist deaktiviert, weil eine CI-Umgebungsvariable gesetzt ist. Die Variable entfernen und neu starten.",
-          "fe904ac984": "Anonyme Nutzungsdaten teilen",
-          "77410e0566": "Datenschutzerklärung",
-          "8bfdd23a88": "Hilft bei der Entscheidung, welche Funktionen als Nächstes entwickelt werden. Loom sendet anonymisierte Zählwerte zur Nutzung von Funktionen und zu auftretenden Fehlern."
         },
         "QuickCommandsList": {
           "noSearchMatches": "Keine Befehle entsprechen dieser Suche."
@@ -9784,7 +9650,6 @@
           "8b017f2506": "Experimentell",
           "499c1cd7f9": "Systemnahe Kompatibilitätseinstellungen zur Fehlerbehebung.",
           "1c87f8d024": "Erweitert",
-          "c1b43dc4e2": "Anonyme Nutzungsdaten und Telemetrieeinstellungen.",
           "9b83cc62c2": "macOS-Datenschutzberechtigungen für Entwicklerwerkzeuge, die im Terminal gestartet werden.",
           "65660d4548": "macOS-Berechtigungen",
           "8acf3f22e0": "Loom-Statistiken, Token-Analysen für Claude, Codex, OpenCode und Muse sowie Nutzung des Grok-Abonnements.",
@@ -9833,7 +9698,6 @@
           "3eac6fb97f": "Entwicklerwerkzeuge",
           "3f3e11cb5d": "Computersteuerung",
           "084f34826d": "Statistiken & Nutzung",
-          "742ca66ea6": "Datenschutz & Telemetrie",
           "c2bb9fc528": "Schwebender Arbeitsbereich",
           "f1fddf7764": "Eingabe & Bearbeitung",
           "d60b7f0e58": "Schnellbefehle"
@@ -10838,15 +10702,6 @@
               "worktree": "Worktree",
               "worktrees": "Worktrees"
             },
-            "9af7a518db": "Figur",
-            "791fefc0b0": "Ecke",
-            "65df471ab2": "animiert",
-            "9f5609bfb8": "Überlagerung",
-            "2a33975d72": "Maskottchen",
-            "b54cea709b": "Begleiter",
-            "051203d37c": "Haustier",
-            "6b5a56ac35": "Schwebendes animiertes Haustier unten rechts.",
-            "87d99e634b": "Haustier",
             "agentDashboard": {
               "description": "Kanban-Board zur Überwachung von Agenten über mehrere Worktrees hinweg, im Fenster oder als separates Fenster.",
               "dashboard": "Dashboard",
@@ -11192,14 +11047,7 @@
             "eeb6f77322": "Wiedergabelautstärke für Benachrichtigungstöne, die nicht vom System stammen.",
             "ef86a782cc": "Gong",
             "3014ad1b8f": "Klingeln",
-            "079c29aeb5": "flac",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "wav",
-            "5362074f19": "mp3",
             "6e08f78315": "Audio",
-            "c718793e95": "Den integrierten Ton, Systemton oder die lokale Audiodatei auswählen, die Loom für Desktop-Benachrichtigungen abspielt.",
             "4ada6bfde9": "Filterung",
             "fa60d8e4ab": "Unterdrücken",
             "a4c3b29a3c": "Fokussiert",
@@ -11260,34 +11108,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "Daten",
-            "e8bc614a18": "Deaktivieren",
-            "d8191ae5ca": "Umgebungsvariable",
-            "94e04427f6": "env",
-            "664f1a8984": "Kontinuierliche Integration",
-            "5854a5c752": "CI",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "Nicht verfolgen",
-            "f7a2d9f137": "Umgebungsvariablen, die die Übertragung von Telemetriedaten deaktivieren.",
-            "e058a3c98d": "Telemetrie-Umgebungsvariablen",
-            "1686c07fee": "Support",
-            "c0494ff48a": "Diagnose",
-            "8b08f32366": "App-Diagnose und Einstellungen zum Teilen von Daten mit dem Support.",
-            "6d258d2ed6": "Diagnose",
-            "ead1deded2": "teilen",
-            "27a27b2f63": "Widersprechen",
-            "4d4bb76bf4": "Einwilligen",
-            "b021b9cb81": "Anonym",
-            "79c319948b": "Nutzung",
-            "77d3180def": "Telemetrie",
-            "b707cc3981": "Zur Verbesserung von Loom anonyme Ereignisse zur Funktionsnutzung senden.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "Analyse",
-            "10124159f1": "Datenschutz",
-            "aa3b794c17": "Anonyme Produktnutzungsdaten, Diagnosen und Telemetrie-Einstellungen.",
-            "a966af0840": "Datenschutz & Telemetrie",
-            "6776226be7": "Anonyme Nutzungsdaten teilen"
+            "ead1deded2": "teilen"
           }
         },
         "quick": {
@@ -12007,13 +11828,6 @@
           "applyRuntimeChange": "Änderung der Laufzeitumgebung anwenden",
           "distroMissingUnnamed": "Die WSL-Distribution dieses Projekts ist nicht installiert. Wähle eine installierte Distribution oder stelle dieses Projekt auf Windows um.",
           "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Projektlaufzeitumgebung."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
-          "63d03261d1": "LOOM_TELEMETRY_DISABLED=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
-          "d37e92a06b": "LOOM_DIAGNOSTICS_DISABLED=1 ist gesetzt – die App-Diagnose ist ausgeschaltet.",
-          "5ebb31e1fb": "Ausführung in CI – die Diagnose ist ausgeschaltet.",
-          "e27c8d45bf": "Die Diagnose ist durch eine Umgebungsvariable deaktiviert."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Ein anderes Tastenkürzel drücken oder mit Esc abbrechen.",
@@ -13415,11 +13229,7 @@
           "searchThemes": "Themes suchen…",
           "noThemes": "Keine Themes entsprechen deiner Suche.",
           "7ad388ec82": "An Terminal anpassen",
-          "useTerminalTheme": "Designfarben verwenden",
-          "browseThemes": "Designs durchsuchen",
-          "moreThemes": "Weitere Designs",
-          "moreThemesLoading": "Designs werden geladen…",
-          "installingTheme": "{{value0}} wird installiert…"
+          "useTerminalTheme": "Designfarben verwenden"
         },
         "SettingsSearchableSelect": {
           "noMatches": "Keine Treffer.",
@@ -15141,15 +14951,6 @@
           "options": "Optionen"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "Gremlin",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "Claudino"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "Beliebte Agenten",
@@ -15195,8 +14996,6 @@
           "e52aacf380": "Benachrichtigungseinstellungen werden geladen…",
           "3cd5374e22": "Benachrichtigungseinstellungen werden noch geladen",
           "b6a994e36e": "Benachrichtigungston konnte nicht abgespielt werden",
-          "c0692baa52": "Eigene Datei auswählen",
-          "ac80d97e02": "Andere Datei auswählen",
           "56b836215c": "Benachrichtigungsberechtigung wird geprüft…",
           "fd84d3e9b8": "Benachrichtigungen sind aktiviert",
           "4f7bce5644": "macOS zeigt Benachrichtigungen an, wenn Agenten fertig sind oder Terminals Aufmerksamkeit erfordern.",
@@ -15821,65 +15620,6 @@
             "reopenHint": "Jederzeit über Hilfe > Loom erkunden erneut öffnen.",
             "done": "Fertig",
             "continue": "Fortfahren"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code-Sitzung gestartet"
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "Das Tastenkürzel lässt sich jederzeit unter <link>Einstellungen → Tastenkürzel</link> ändern."
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "Vielleicht später",
-            "installing": "Wird installiert…",
-            "turningOn": "Wird aktiviert…",
-            "working": "In Arbeit…"
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "Abschließen",
-            "3c6c478462": "X fertig ist, ihm die Review-Aufgabe zuweisen.“",
-            "298301b7a0": "Worktree",
-            "864e2db28f": "„Wenn der Agent im",
-            "4795ac2d4a": "Beispielanfragen:",
-            "53905bd076": "Entwicklungsvorschau: Das Terminal zur Skill-Einrichtung wird geöffnet.",
-            "1da82af45b": "Bei der Loom CLI besteht Handlungsbedarf",
-            "ce13a742d0": "`loom` wurde in PATH registriert.",
-            "d1a86c7eb5": "Einstellungen öffnen, um die CLI-Einrichtung abzuschließen.",
-            "cliInstallFailed": "Loom CLI konnte nicht installiert werden.",
-            "splitPrPrompt": "„Teile diesen PR auf zwei <term>Worktrees</term> auf und erstelle für jeden einen PR.“"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "Worktree „{{value0}}“ erstellen"
-          },
-          "CliSkillSetupPanel": {
-            "title": "Skill-Einrichtung",
-            "description": "Loom CLI und Orchestrierungs-Skills für Agenten installieren."
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "Skill-Befehl konnte nicht kopiert werden.",
-            "1953e90447": "Enter drücken, um den Orchestrierungs-Skill der Loom CLI für Agenten zu installieren.",
-            "84e9576dac": "Skill-Einrichtung",
-            "43b60ec5c3": "Terminal zur Installation der Loom CLI und des Orchestrierungs-Skills",
-            "5c3aee22c0": "Befehl kopieren",
-            "5eca672aac": "Skill-Installationsbefehl kopieren",
-            "b8ad063571": "Skill-Installationsbefehl kopiert."
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "91e2719807": "Sitzungssuche aktivieren",
-                "f98e9d1bad": "Alle Agentensitzungen durchsuchen",
-                "990cc29865": "Finde jede frühere Unterhaltung anhand ihres Inhalts und mach dort weiter, wo der Agent aufgehört hat.",
-                "3eacedec93": "Lass Agenten Loom mit der Loom CLI steuern",
-                "8d54d0ff53": "Ermögliche Agenten, untergeordnete Worktrees zu koordinieren und zwischen Worktrees zu kommunizieren.",
-                "0080bc86eb": "CLI & Skills installieren",
-                "9b58bc5d7a": "Mit <shortcut> zu einem Worktree springen",
-                "655fc3cb5a": "Worktrees durchsuchen, Tabs wechseln, Einstellungen anpassen oder einen neuen Worktree starten – alles ohne die Tastatur zu verlassen.",
-                "eb5e9e90ec": "Verstanden"
-              }
-            }
           }
         }
       },
@@ -16920,32 +16660,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "Absturzbericht gesendet.",
-            "8b8473c544": "Absturzbericht kopiert.",
-            "765591798d": "Es wird nach Absturzberichten gesucht…",
-            "ead6fc0510": "Es wurde kein automatischer Absturzbericht erfasst. Details können dennoch gesendet und aktuelle Diagnoseprotokolle beigefügt werden, sofern verfügbar."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "Die Anfrage zum Absturzbericht ist fehlgeschlagen, bevor ein Grund zurückgegeben wurde.",
-              "ticketUploaded": "Diagnoseticket {{value0}} wurde hochgeladen, aber nicht verknüpft.",
-              "uncheckDiagnostics": "„Aktuelle Diagnoseprotokolle anhängen“ deaktivieren und erneut versuchen oder die Details kopieren.",
-              "checkConnection": "Verbindung prüfen und erneut versuchen oder die Details kopieren.",
-              "notSent": "Absturzbericht wurde nicht gesendet",
-              "copyDetails": "Details kopieren",
-              "sentWithoutDiagnostics": "Absturzbericht ohne Diagnoseprotokolle gesendet",
-              "diagnosticsReason": "Diagnoseprotokolle wurden nicht angehängt: {{value0}}"
-            }
+            "8b8473c544": "Absturzbericht kopiert."
           },
           "copy": {
             "copyFailed": "Die Details des Absturzberichts konnten nicht kopiert werden."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "Absturz melden",
+            "reportTitle": "Absturzdetails",
             "uiErrorTitle": "In Loom ist ein behebbarer Fehler der Benutzeroberfläche aufgetreten",
             "closedTitle": "Loom wurde unerwartet geschlossen",
-            "reportDescription": "Datenschutzfreundlichen Absturzbericht senden. Aktuelle bereinigte Diagnoseprotokolle werden beigefügt, sofern verfügbar.",
-            "uiErrorDescription": "Datenschutzfreundlichen Diagnosebericht senden, um den Fehler im betroffenen Bereich der Benutzeroberfläche besser zu verstehen.",
             "reportNotesPlaceholder": "Optional: Was ist passiert?",
             "uiErrorNotesPlaceholder": "Optional: Welche Aktionen wurden vor diesem Fehler in der Benutzeroberfläche ausgeführt?",
             "renderError": "React-Renderfehler",
@@ -17049,7 +16772,6 @@
                     "extensions": {
                       "intro": {
                         "title": "Bring deine Chrome-Erweiterungen mit",
-                        "everydayTitle": "Deine täglichen Browser-Tools, in Loom",
                         "body": "Installiere Erweiterungen aus dem Chrome Web Store und hefte sie neben der Adressleiste an.",
                         "action": "Web Store öffnen",
                         "secondaryAction": "Verstanden"
@@ -18344,22 +18066,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} zweimal drücken"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Stern vergeben — vielen Dank!",
-            "githubOpened": "GitHub geöffnet",
-            "opening": "Wird geöffnet…",
-            "starring": "Stern wird vergeben…",
-            "openGithub": "GitHub öffnen",
-            "starOnGithub": "Stern auf GitHub vergeben",
-            "onboardingCompleted": "Einführung abgeschlossen!",
-            "body": "Wenn dir Loom bisher gefällt, hilft ein Stern auf GitHub anderen Entwicklern, die App zu entdecken.",
-            "dismiss": "Ausblenden",
-            "later": "Später"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopieren"
@@ -19025,17 +18731,6 @@
             }
           }
         }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "Senden",
-            "cancel": "Abbrechen",
-            "title": "Diese Datei an den Support senden?",
-            "message": "Dadurch wird die geprüfte, geschwärzte App-Diagnosedatei hochgeladen.",
-            "detail": "Diagnose-ID: {{id}}\nDiagnoseeinträge: {{records}}\nGröße: {{sizeKb}} KB"
-          }
-        }
       }
     },
     "startup": {
@@ -19089,18 +18784,14 @@
         },
         "looks": {
           "activeNow": "jetzt",
-          "browsePlugins": "Plugins durchsuchen",
-          "browseThemePlugins": "Design-Plugins durchsuchen",
           "colorMode": "Farbmodus",
           "darkLook": "Dunkler Look",
           "darkLooks": "Dunkle Looks",
           "lightLook": "Heller Look",
           "lightLooks": "Helle Looks",
-          "moreThemes": "Weitere Designs",
           "next": "Weitere Looks",
           "loomDark": "Loom Dunkel",
           "loomLight": "Loom Hell",
-          "pluginsHint": "Weitere Designs gibt es als Plugins.",
           "previous": "Vorherige Looks",
           "showsWhenDark": "Wird angezeigt, wenn dein System dunkel ist",
           "showsWhenLight": "Wird angezeigt, wenn dein System hell ist",
@@ -19151,21 +18842,12 @@
           "shortLabel": "Chat",
           "shortDescription": "Formatierte Nachrichten und Diffs",
           "label": "Chat-Oberfläche",
-          "description": "Agenten antworten in einem Chat mit formatierten Nachrichten und Diffs.",
           "recommended": "Empfohlen",
-          "terminalFallback": "Agenten ohne Chat-Unterstützung werden in einem Terminal geöffnet.",
           "noneDetected": "Keiner deiner erkannten Agenten funktioniert in der Chat-Oberfläche."
         },
         "terminal": {
           "shortDescription": "Die eigene CLI jedes Agenten",
-          "label": "Terminal",
-          "description": "Die eigene CLI jedes Agenten, genau so, wie sie ausgeliefert wird. Funktioniert mit jedem CLI-Agenten."
-        },
-        "switchNote": "Keine endgültige Wahl. Wechsle jederzeit unter <em>Einstellungen → Chat-Oberfläche</em>.",
-        "preview": {
-          "userMessage": "Füge Retry zu fetchUser hinzu",
-          "agentMessage": "Fehlgeschlagene Anfragen werden jetzt bis zu 3-mal wiederholt.",
-          "composerPlaceholder": "Folgefrage stellen…"
+          "label": "Terminal"
         }
       },
       "launchDemo": {
@@ -20364,7 +20046,6 @@
         "title": "Terminal-Titel konfigurieren",
         "statusline": "Statuszeile konfigurieren",
         "theme": "Design für die Syntaxhervorhebung auswählen",
-        "pets": "Terminal-Haustier auswählen oder ausblenden",
         "mcp": "Konfigurierte MCP-Werkzeuge auflisten",
         "plugins": "Plugins durchsuchen",
         "logout": "Von Codex abmelden",
@@ -22364,7 +22045,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "Sende einen datenschutzfreundlichen Bericht, damit wir das beheben können.",
           "closedNotesQuestion": "Was hast du gerade gemacht? (optional)"
         }
       }
@@ -22541,74 +22221,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "enableFailed": "Die Sitzungssuche konnte nicht aktiviert werden. Erneut versuchen.",
-      "progressStarting": "Sitzungen werden gesucht…",
-      "agentsInstruction": "Auch Agenten können darin suchen. Dazu einen Agenten bitten: „Finde die Sitzung, in der wir den Anmelde-Timeout behoben haben.“",
-      "readyDescription": "Jede Agentensitzung auf diesem Computer kann jetzt anhand ihrer Gesprächsinhalte gefunden werden.",
-      "indexingDescription": "Loom liest frühere Agentenprotokolle ein, um sie durchsuchbar zu machen. Das kann einige Minuten dauern.",
-      "indexingTitle": "Agentensitzungen werden indexiert",
-      "readyTitle": "Sitzungssuche ist bereit",
-      "continueInBackground": "Im Hintergrund fortfahren",
-      "startSearching": "Suche starten",
-      "demoRoleAssistant": "Assistent",
-      "demoRoleUser": "Benutzer",
-      "recent1Title": "Seitenleiste der Einstellungen aufräumen",
-      "recent1Text": "Die Sucheinträge unter „Arbeitsabläufe“ verschoben und die Tests aktualisiert.",
-      "ageMinutes": "12 Min.",
-      "recent2Title": "Sperrdatei aktualisieren",
-      "recent2Text": "Abhängigkeiten aktualisieren und sicherstellen, dass der Build weiterhin erfolgreich ist.",
-      "ageHours": "2 Std.",
-      "recent3Title": "Entwurf der Versionshinweise",
-      "recent3Text": "Hier ist ein erster Entwurf der Hinweise, nach Bereichen gruppiert.",
-      "ageYesterday": "1 T.",
-      "demoQuery": "Anmelde-Timeout",
-      "demoHit1Title": "Unzuverlässige Weiterleitung bei der Authentifizierung beheben",
-      "demoHit1Snippet": "Den [[Anmelde-Timeout]] auf 30s erhöht und einen erneuten Versuch bei der Token-Aktualisierung ergänzt.",
-      "demoHit1Age": "3 T.",
-      "demoHit2Title": "Sitzungsaktualisierung nach dem Ruhezustand",
-      "demoHit2Snippet": "Warum hängt die Seite zur [[Anmeldung]] nach einem [[Timeout]] beim Aufwachen?",
-      "demoHit2Age": "1 Wo.",
-      "demoHit3Title": "e2e-Authentifizierung absichern",
-      "demoHit3Snippet": "Einen Test hinzugefügt, der den Pfad für den [[Anmelde-Timeout]] von Anfang bis Ende abdeckt.",
-      "demoHit3Age": "2 Wo.",
-      "demoQuery2": "Migration zurücksetzen",
-      "demoHit4Title": "Migration der Bestellungstabelle",
-      "demoHit4Snippet": "Beim [[Zurücksetzen]] wird zuerst der neue Index gelöscht und dann die alte Spalte wiederhergestellt.",
-      "demoHit4Age": "5 T.",
-      "demoHit5Title": "Staging-Bereitstellung fehlgeschlagen",
-      "demoHit5Snippet": "Kann vor dem nächsten Versuch ein Plan zum [[Zurücksetzen]] der [[Migration]] erstellt werden?",
-      "demoHit5Age": "3 Wo.",
-      "demoHit6Title": "Notizen zum Schema-Review",
-      "demoHit6Snippet": "Jede [[Migration]] hier lässt sich rückgängig machen, außer der Enum-Umbenennung.",
-      "demoHit6Age": "1 Mon.",
-      "readyToast": "Sitzungssuche ist bereit",
-      "readyToastOpen": "Öffnen",
-      "changeInSettings": "Jederzeit unter <link>Einstellungen → Suche in Agentensitzungen</link> ändern oder deaktivieren.",
-      "title": "Alle Agentensitzungen durchsuchen",
-      "description": "Frühere Unterhaltungen anhand ihres Inhalts finden und dort weitermachen, wo der Agent aufgehört hat.",
-      "cta": "Sitzungssuche aktivieren"
-    },
-    "eyebrowNew": "Neu",
-    "eyebrowTip": "Tipp",
-    "loomCli": {
-      "title": "Agenten Loom mit der Loom CLI steuern lassen",
-      "description": "Agenten ermöglichen, untergeordnete Worktrees zu koordinieren und zwischen Worktrees zu kommunizieren.",
-      "cta": "CLI & Skills installieren"
-    },
-    "cmdJPalette": {
-      "title": "Mit <shortcut> zu einem Worktree wechseln",
-      "description": "Worktrees suchen, Tabs wechseln, Einstellungen anpassen oder einen neuen Worktree erstellen – alles per Tastatur."
-    },
-    "gotIt": "Verstanden",
     "chatUiHere": {
-      "title": "Die Chat-Oberfläche ist da",
-      "offIntro": "Agenten können jetzt als Chat geöffnet werden, mit formatierten Nachrichten, Grafiken und Bildern.",
-      "offTerminal": "Lieber das Terminal? Es wird weiterhin voll unterstützt. Deine Agenten öffnen sich dort, bis du Chat wählst.",
-      "onIntro": "Die Chat-Oberfläche ist nicht mehr experimentell und jetzt fester Teil von Loom. Deine Agenten öffnen sich weiterhin als Chats, mit formatierten Nachrichten, Grafiken und Bildern.",
-      "onTerminal": "Auch das Terminal wird weiterhin voll unterstützt. Jeder Agent lässt sich jederzeit zurückstellen.",
-      "stayInTerminal": "Im Terminal bleiben",
-      "cta": "Chat-Oberfläche nutzen",
       "demoTabTitle": "Anmeldung erklären",
       "demoPrompt": "Zeig mir, wie die Anmeldung funktioniert",
       "demoReply": "Die Anmeldung beginnt in {{file}}: Der Browser sendet an /login, der Server prüft das Passwort und erstellt eine Sitzung, dann leitet er dich zur App weiter. So läuft es ab:",
@@ -22616,106 +22229,7 @@
       "demoSession": "Sitzung",
       "demoApp": "App",
       "demoPassword": "Passwort",
-      "demoCookie": "Cookie",
-      "switchedNoteTitle": "Neue Agenten werden in der Chat-Oberfläche geöffnet",
-      "switchedNoteBody": "Lieber das Terminal? Du kannst jederzeit zurückwechseln: Suche in den Einstellungen nach <term>Chat-Oberfläche</term>.",
-      "openSettings": "Einstellungen öffnen",
-      "changeInSettings": "Jederzeit änderbar unter <link>Einstellungen → Chat-Oberfläche</link>.",
-      "switchToTerminal": "Zum Terminal wechseln",
-      "saveFailed": "Die Chat-Oberfläche konnte nicht aktiviert werden. Aktiviere sie unter Einstellungen → Chat-Oberfläche.",
-      "terminalSaveFailed": "Wechsel zum Terminal fehlgeschlagen. Deaktiviere die Chat-Oberfläche unter Einstellungen → Chat-Oberfläche.",
-      "switched": "Die Chat-Oberfläche ist jetzt der Standard für neue Agenten. Du kannst jederzeit unter Einstellungen → Chat-Oberfläche zurückwechseln.",
-      "dismiss": "Ausblenden"
-    },
-    "botsTeammate": {
-      "title": "Dein KI-Teammitglied",
-      "itemsTitle": "Seine Arbeit in einer Liste",
-      "groupTitle": "Bots arbeiten zusammen",
-      "pageAnnounce": "Seite {{number}} von {{count}}: {{title}}",
-      "product": "Loom Bots",
-      "groupName": "Launch-Team",
-      "releaseBot": "Release-Bot",
-      "reviewBot": "Review-Bot",
-      "groupAsk": "Setzt die neue Einstellungsseite um.",
-      "groupBuilding": "Ich setze sie um.",
-      "groupReview": "Die Speichern-Schaltfläche überlappt auf kleinen Bildschirmen die Fußzeile.",
-      "docsBot": "Doku-Bot",
-      "groupDocs": "Dokumentation zu den Einstellungen aktualisiert.",
-      "groupAnswer": "Überlappung behoben. Bereit für dich:",
-      "groupPr": "#1302 Neue Einstellungsseite",
-      "groupComposer": "Schreib {{group}}, @ erwähnt einen Bot",
-      "items": "Elemente",
-      "inProgress": "In Bearbeitung",
-      "needsYou": "Braucht dich",
-      "itemMeta": "Element {{number}} · {{bot}} · jetzt",
-      "activity": "Aktivität",
-      "activityAdded": "<b>{{bot}}</b> hat dieses Element hinzugefügt",
-      "activityWorker": "Worker gestartet: <b>{{name}}</b>",
-      "activityMoved": "<b>{{who}}</b> hat den Status auf <b>{{status}}</b> gesetzt",
-      "answering": "Antwort auf:",
-      "addComment": "Kommentar hinzufügen…",
-      "now": "jetzt",
-      "itemCsv": "CSV-Export reparieren",
-      "itemDocs": "Dokumentation aktualisieren",
-      "idle": "Inaktiv",
-      "inProgressCount": "{{count}} in Bearbeitung",
-      "needsYouCount": "{{count}} braucht dich",
-      "itemsAsk": "Repariere den CSV-Export, behebe den Safari-Anmeldefehler und aktualisiere die Dokumentation.",
-      "itemsReply": "Bin dran. Ich erfasse jede Aufgabe als Element.",
-      "askAnything": "Frag, was du möchtest",
-      "closed": "Geschlossen",
-      "description": "Frag den Bot in einem Thread. Er erledigt die Arbeit, lässt sie prüfen und liefert dir einen Pull Request.",
-      "alwaysOnLead": "Immer aktiv.",
-      "alwaysOn": "Übernimmt Aufgaben, während du weg bist.",
-      "teamLead": "Teil des Teams.",
-      "askIn": "Jeder kann ihn fragen, direkt in",
-      "askInPlaces": "Slack, GitHub oder Linear",
-      "learnsLead": "Lernt bei der Arbeit.",
-      "learns": "Merkt sich, was du ihm beibringst.",
-      "agents": "Arbeitet mit den Agenten, die du nutzt",
-      "itemsDescription": "Gib ihm mehrere Aufgaben auf einmal. Er erfasst jede als Element, bis sie erledigt ist.",
-      "itemsListLead": "Seine Arbeit in einer Liste.",
-      "itemsList": "Jede Aufgabe, die du ihm gibst.",
-      "itemsMovesLead": "Bringt die Arbeit selbst voran.",
-      "itemsMoves": "In Bearbeitung, dann geschlossen.",
-      "itemsAsksLead": "Fragt dich direkt im Element.",
-      "itemsAsks": "Antworte dort, und er macht weiter.",
-      "groupDescription": "Füge mehrere Bots zu einem Gruppenchat hinzu und gib ihnen ein gemeinsames Ziel. Sie teilen die Arbeit auf und liefern dir eine gemeinsame Antwort.",
-      "groupChatLead": "Bring Bots in einem Chat zusammen.",
-      "groupChat": "Erwähne einen Bot oder alle.",
-      "groupHandLead": "Sie geben Arbeit aneinander weiter.",
-      "groupHand": "Jeder übernimmt seinen Teil.",
-      "groupOneLead": "Du bekommst eine Antwort.",
-      "groupOne": "Mit dem Pull Request.",
-      "previousPage": "Vorherige Seite",
-      "pageNumber": "Seite {{number}}",
-      "nextPage": "Nächste Seite",
-      "slackAppTag": "APP",
-      "taskDesktop": "Desktop-Layout der Einstellungen",
-      "taskMobile": "Mobile Einstellungsansicht",
-      "taskScreenshots": "Screenshot-Tests",
-      "taskTypes": "Typfehler",
-      "slackThread": "Thread",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
-      "slackAsk": "die Einstellungsseite funktioniert mobil nicht. Kannst du das übernehmen?",
-      "slackTyping": "{{name}} schreibt",
-      "slackReply": "Bin dran. 4 Agenten laufen parallel.",
-      "agentDone": "Erledigt",
-      "agentRunning": "Läuft",
-      "agentsFinished": "4 Agenten fertig",
-      "slackReview": "Diff geprüft. Zwei Abstandsprobleme auf kleinen Bildschirmen behoben.",
-      "slackMemory": "Fürs nächste Mal notiert: Einstellungen bei kleiner Bildschirmbreite prüfen.",
-      "savedToMemory": "Im Gedächtnis gespeichert",
-      "slackReady": "Bereit zum Review.",
-      "slackPrTitle": "#1284 Einstellungsseite responsiv machen",
-      "slackPrBody": "Layouts für Desktop und Mobilgeräte mit aktualisierten Screenshot-Tests.",
-      "slackPrFiles": "6 Dateien",
-      "checksPassed": "Checks bestanden",
-      "question": "Alle einmal abmelden oder aktuelle Sitzungen beibehalten?",
-      "answer": "Aktuelle Sitzungen beibehalten.",
-      "itemSafari": "Safari-Anmeldefehler beheben",
-      "cta": "Bot erstellen"
+      "demoCookie": "Cookie"
     }
   },
   "quickOpen": {
@@ -24430,11 +23944,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Sprachen",
-      "requestPrompt": "Welche Sprache soll Loom unterstützen?",
-      "requestError": "Die Anfrage konnte nicht erfasst werden. Erneut versuchen.",
       "retry": "Erneut versuchen",
-      "requestAction": "Sprache anfragen",
       "title": "Anzeigesprache",
       "settingsError": "Die Einstellungen konnten nicht geladen werden.",
       "loadingSettings": "Einstellungen werden geladen…",
@@ -24933,16 +24443,12 @@
     },
     "dialog": {
       "allFiles": "Alle Dateien",
-      "audio": "Audio",
       "cookieFiles": "Cookie-Dateien",
       "dashboardTitle": "Loom-Agenten-Dashboard",
       "images": "Bilder",
       "importCookies": "Cookies importieren",
-      "importPetBundle": "Ein .codex-pet-Paket auswählen",
       "importWarpFolder": "Warp-Designordner importieren",
       "importWarpTheme": "Warp-Design importieren",
-      "petImage": "Haustierbild",
-      "pickPet": "Haustier auswählen",
       "repoIconImages": "Bilder für Repository-Symbole",
       "spaceTitle": "Loom Space Beta",
       "warpThemeYaml": "Warp-Design-YAML",
@@ -25578,40 +25084,6 @@
     "repairing": "Loom repariert gerade die Berechtigungen.",
     "repairFailed": "Loom konnte sie nicht reparieren. Meist sind für den Ordner Administratorrechte erforderlich.",
     "runCommands": "Diese Befehle in einer Eingabeaufforderung mit Administratorrechten ausführen und Loom anschließend erneut starten:"
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "Nicht unterstützte Datei. PNG, APNG, JPG, GIF, WebP oder SVG auswählen.",
-      "fileUnreadable": "Die ausgewählte Datei konnte nicht gelesen werden.",
-      "notAFile": "Der ausgewählte Pfad ist keine Datei",
-      "fileTooLarge": "Die Datei ist zu groß ({{size}} MB). Maximal {{max}} MB.",
-      "saveFailed": "Das Haustier konnte nicht gespeichert werden.",
-      "pathUnreadable": "Der ausgewählte Pfad konnte nicht gelesen werden.",
-      "manifestMissing": "Im Paket fehlt pet.json.",
-      "manifestInvalid": "pet.json ist ungültig.",
-      "manifestSymlink": "pet.json darf kein symbolischer Link sein.",
-      "manifestParseFailed": "Ungültige pet.json: {{detail}}",
-      "bundleSaveFailed": "Das Haustierpaket konnte nicht gespeichert werden.",
-      "sheetPathNotRelative": "spritesheetPath muss relativ zum Paket sein.",
-      "sheetPathIsRoot": "spritesheetPath muss auf eine Datei verweisen, nicht auf das Stammverzeichnis des Pakets.",
-      "sheetPathEscapes": "spritesheetPath liegt außerhalb des Pakets.",
-      "sheetSymlink": "Das Spritesheet darf kein symbolischer Link sein.",
-      "sheetUnsupportedType": "Das Spritesheet muss eine PNG-, APNG-, JPG-, GIF- oder WebP-Datei sein.",
-      "sheetNotFound": "Spritesheet-Datei nicht gefunden.",
-      "sheetNotAFile": "Der Spritesheet-Pfad ist keine Datei.",
-      "sheetTooLarge": "Das Spritesheet ist zu groß ({{size}} MB).",
-      "sheetSizeLimitExceeded": "Das Spritesheet überschreitet die Größenbegrenzung.",
-      "sheetUndecodable": "Das Spritesheet-Bild konnte nicht dekodiert werden.",
-      "sheetFrameMismatch": "Spritesheet {{sheetWidth}}×{{sheetHeight}} ist kein ganzzahliges Vielfaches der Frame-Größe {{frameWidth}}×{{frameHeight}}.",
-      "animationRowOutOfRange": "Animation „{{name}}“ verweist auf Zeile {{row}}, aber die Zeilenanzahl im Spritesheet beträgt nur {{rows}}.",
-      "animationTooManyFrames": "Die Frame-Anzahl der Animation „{{name}}“ ({{frames}}) übersteigt die Spaltenanzahl des Spritesheets ({{columns}}).",
-      "animationDurationMismatch": "Bei der Animation „{{name}}“ stimmt die Anzahl der angegebenen Frame-Dauern ({{durations}}) nicht mit der Frame-Anzahl ({{frames}}) überein.",
-      "defaultAnimationMissing": "defaultAnimation „{{name}}“ ist nicht in animations enthalten."
-    },
-    "defaultLabels": {
-      "image": "Benutzerdefiniertes Haustier",
-      "bundle": "Haustierpaket"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "Zeilen {{start}}-{{end}}",
@@ -27352,7 +26824,6 @@
         "update": "In Slack aktualisieren",
         "installedBy": "installiert von {{installer}}",
         "removeFromTitle": "{{name}} aus {{place}} entfernen?",
-        "signIn": "Anmelden",
         "updatePermissions": "Slack-Berechtigungen aktualisieren…"
       },
       "token": {
@@ -28127,11 +27598,6 @@
       "stop": "Einrichtung stoppen"
     },
     "import": {
-      "nudgeOne": "Wir haben einen Bot in {{app}} gefunden.",
-      "nudgeMany": "Wir haben {{count}} Bots in {{app}} gefunden.",
-      "nudgeActionOne": "Übernehmen",
-      "nudgeActionMany": "Einen übernehmen",
-      "nudgeDismiss": "Nicht mehr anzeigen",
       "updateDraft": "Übernimm alles Neue von {{name}} aus {{app}}.",
       "title": "Aus einer anderen App importieren",
       "description": "Dein neuer Bot liest den alten und richtet sich selbst ein.",
@@ -28458,35 +27924,7 @@
       "thisComputer": "diesem Computer",
       "pageUnrouted": "{{host}} ist nicht erreichbar, um diese Seite in seinem Browser zu öffnen. Verbinde {{host}} erneut und versuche es dann noch einmal.",
       "createBotToConnect": "Erstelle einen Bot auf {{host}}, um dies zu verbinden.",
-      "botWorkspaceUnavailable": "Der Arbeitsbereich dieses Agenten ist hier gerade nicht verfügbar. Deshalb kann die Seite darin nicht geöffnet werden.",
-      "signIn": {
-        "waitingFirst": "Melde dich im Loom-Browser für {{host}} mit dem Loom-Konto an, das {{host}} verwenden soll. Prüfe, ob die Seite {{code}} anzeigt.",
-        "waiting": "Bestätige im Loom-Browser für {{host}}. Prüfe, ob die Seite {{code}} anzeigt.",
-        "copied": "Link kopiert.",
-        "copyLink": "Link kopieren",
-        "cancel": "Abbrechen",
-        "again": "{{host}} erneut anmelden",
-        "start": "Auf {{host}} anmelden",
-        "trust": "Alle, deren Gerät mit {{host}} gekoppelt ist, können die Konnektoren des dort angemeldeten Kontos nutzen.",
-        "updateFirst": "Aktualisiere Loom auf {{host}} und melde es dann von hier aus an.",
-        "unconfigured": "Loom auf {{host}} wurde ohne Unterstützung für die Anmeldung bei Loom Cloud erstellt. Installiere dort die Release-Version von Loom, um es anzumelden.",
-        "unread": "Die Loom-Anmeldung von {{host}} konnte nicht gelesen werden.",
-        "readAgain": "Erneut versuchen"
-      },
-      "notice": {
-        "notReachingHost": "Slack, Linear und GitHub erreichen die Bots auf {{host}} nicht.",
-        "notReaching": "Slack, Linear und GitHub erreichen {{name}} nicht.",
-        "updateNeeded": "Aktualisiere Loom auf {{host}}, um die Konnektoren von {{name}} von hier aus einzurichten.",
-        "unreachable": "{{host}} kann Loom Cloud nicht erreichen.",
-        "cantSave": "{{host}} kann keine Loom-Anmeldung speichern: {{reason}}",
-        "cantSaveNext": "Entsperre auf {{host}} den Schlüsselbund oder richte einen ein. Starte Loom dort neu und melde den Host hier an.",
-        "lapsed": "Die Loom-Anmeldung von {{host}} für {{email}} hat sich geändert.",
-        "lapsedNoEmail": "Die Loom-Anmeldung von {{host}} hat sich geändert.",
-        "signedOut": "{{host}} ist bei Loom abgemeldet.",
-        "linksBelong": "Die Konnektoren von {{name}} gehören zum Konto {{email}}.",
-        "signedOutFirst": "{{host}} ist bei Loom abgemeldet, daher kann {{name}} Slack, Linear oder GitHub noch nicht nutzen.",
-        "linksBelongElsewhere": "Die Konnektoren von {{name}} gehören zu einem anderen Loom-Konto."
-      }
+      "botWorkspaceUnavailable": "Der Arbeitsbereich dieses Agenten ist hier gerade nicht verfügbar. Deshalb kann die Seite darin nicht geöffnet werden."
     },
     "cloudSignIn": {
       "automationScheduledOnly": "Läuft nur nach Zeitplan: Seine Ereignisse sind pausiert, solange du bei Loom abgemeldet bist",
@@ -28499,15 +27937,7 @@
       "linear": "Linear wird über Loom Cloud verbunden. Melde dich bei Loom an, um fortzufahren.",
       "cancel": "Abbrechen",
       "paused": "Pausiert, solange abgemeldet",
-      "needsSignIn": "Anmeldung erforderlich",
-      "toldBot": "Ich bin jetzt bei Loom Cloud angemeldet.",
-      "signedIn": "Bei Loom angemeldet",
-      "continue": "Weiter",
-      "webhooksChat": "Webhooks erfordern eine Loom-Cloud-Anmeldung. Ich erstelle den Webhook, sobald du angemeldet bist.",
-      "eventsChat": "{{source}}-Ereignisse erfordern eine Loom-Cloud-Anmeldung. Ich speichere diese Regel, sobald du angemeldet bist.",
-      "webhooksHostChat": "Für Webhooks muss {{host}} bei Loom Cloud angemeldet sein. Ich erstelle ihn, sobald das der Fall ist.",
-      "eventsHostChat": "Für {{source}}-Ereignisse muss {{host}} bei Loom Cloud angemeldet sein. Ich speichere diese Regel, sobald das der Fall ist.",
-      "webhooksNotReaching": "Loom Cloud erreicht {{name}} nicht. Deshalb lassen sich noch keine Webhooks erstellen."
+      "needsSignIn": "Anmeldung erforderlich"
     },
     "tabs": {
       "homeDetail": "Home: der Hauptchat des Bots. Hier findest du sein Gedächtnis, seine Automatisierungen und die Anfragen anderer.",
@@ -29141,23 +28571,12 @@
   },
   "crashReport": {
     "freeze": {
-      "includeRedacted": "Gespeicherten Freeze-Bericht und aktuelle Protokolle anhängen (bereinigt)",
-      "uncheckAttachments": "Entferne das Häkchen bei „Gespeicherten Freeze-Bericht und aktuelle Protokolle anhängen (bereinigt)“ und versuche es erneut, oder kopiere die Details.",
-      "attachmentsOmitted": "Der gespeicherte Freeze-Bericht und die Diagnoseprotokolle wurden nicht angehängt: {{value0}}",
-      "description": "Sende den gespeicherten Freeze-Bericht, damit wir verstehen, was passiert ist.",
-      "notSent": "Freeze-Bericht wurde nicht gesendet",
       "notes": "Optional: Was hast du gemacht, bevor Loom eingefroren ist?",
-      "sent": "Freeze-Bericht gesendet.",
-      "sentWithoutAttachments": "Details ohne den gespeicherten Freeze-Bericht oder Diagnoseprotokolle gesendet",
       "summary": "Loom reagiert nicht mehr",
-      "title": "Einfrieren melden"
+      "title": "Details zum Einfrieren"
     },
-    "includeRecentLogsRedacted": "Aktuelle Protokolle anhängen (bereinigt)",
     "details": "Details",
-    "copyDetails": "Details kopieren",
-    "dontSend": "Nicht senden",
-    "sending": "Wird gesendet…",
-    "sendReport": "Bericht senden"
+    "copyDetails": "Details kopieren"
   },
   "tabBar": {
     "createRow": {
@@ -29203,25 +28622,18 @@
     "current": "Aktuell",
     "incomplete": "Unvollständig",
     "description": "Integrierte Sprachen und Community-Übersetzungen. Nicht übersetzter Text bleibt auf Englisch.",
-    "continue": "Fortfahren",
     "done": "Fertig",
-    "requestRecorded": "Sprachwunsch erfasst.",
     "nowUsing": "Jetzt auf {{language}}",
     "switchBack": "Zurückwechseln",
     "changeFailed": "Die Sprache konnte nicht geändert werden. Versuche es erneut.",
     "installedUnavailable": "Installiert, aber diese Übersetzung kann noch nicht geladen werden.",
     "installedSwitchFailed": "Installiert, aber die Sprache konnte nicht gewechselt werden. Versuche es erneut unter Einstellungen → Sprache.",
-    "suggestionClose": "Schließen",
     "moreLanguages": "Weitere Sprachen…",
     "retry": "Erneut versuchen",
-    "request": "Sprache anfragen",
     "byPublisher": "von {{publisher}}",
     "deviceTag": "dein Gerät",
     "get": "Laden",
     "didNotLoad": "Nicht geladen",
-    "requestQuery": "„{{query}}“ anfragen",
-    "requestPlaceholder": "z. B. Polski, Tiếng Việt",
-    "requestDescription": "Sag uns, welche Sprache hinzukommen soll. Jeder kann außerdem eine Community-Übersetzung veröffentlichen.",
     "turnOnPlugins": "In Plugins aktivieren",
     "languageDidNotLoad": "{{language}} wurde nicht geladen.",
     "yourLanguage": "Deine Sprache",
@@ -29235,12 +28647,7 @@
     "preparing": "Wird vorbereitet…",
     "offerConfirming": "Warten auf Bestätigung…",
     "offerRetry": "Erneut versuchen",
-    "suggestionTitle": "Loom auf <lang>{{language}}</lang>",
-    "systemResolved": "{{system}} ({{language}})",
-    "suggestionInstall": "Installieren",
-    "suggestionUse": "Verwenden",
-    "browseOnline": "Durchsuchen",
-    "browseOnlineLabel": "Community-Übersetzungen auf orca.dev durchsuchen (öffnet sich im Browser)"
+    "systemResolved": "{{system}} ({{language}})"
   },
   "agentCliUpdate": {
     "updating": "Wird aktualisiert…",

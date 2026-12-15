@@ -9,7 +9,6 @@ import {
 import { BACKEND_RUNTIME_RPC_LIMITS } from '../../shared/backend/backend-runtime-contract'
 import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { agentTokenUsageDailySchema } from '../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
 import { backendMessagePort, type BackendNativePort } from './backend-message-port'
 import { createBackendChildIpcParent, type BackendParentChannel } from './backend-ipc-port'
 import { createDesktopBackendEnvironment } from './node-service-environment'
@@ -217,14 +216,6 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
         openCodeAccountDataDirs: async () => {
           const dirs = await call('usage.openCodeAccountDataDirs')
           return Array.isArray(dirs) ? dirs.filter((dir) => typeof dir === 'string') : []
-        },
-        telemetry: {
-          isEnabled: async () => (await call('usage.telemetry.enabled')) === true,
-          capture: async (totals) =>
-            (await call(
-              'usage.telemetry.captureDaily',
-              agentTokenUsageDailySchema.parse(totals)
-            )) === true
         }
       })
       registerCleanup(() => usage!.stop())

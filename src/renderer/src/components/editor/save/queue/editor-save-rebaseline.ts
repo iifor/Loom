@@ -9,7 +9,7 @@ import { getWrittenContentDiskSignature } from '../../../../../../shared/file-wr
 import type { FileWriteDiskConflict } from '../../../../../../shared/file-write/file-write-disk-precondition'
 import { notifyEditorFileCacheStale } from '../../autosave/editor-autosave'
 import { hasPendingEditorBufferChange } from '../flush/editor-pending-flush'
-import { trackExternalChangeConflictAction } from '../../external-changes/editor-external-change-telemetry'
+
 import {
   pauseAutosaveForNonUtf8File,
   resumeAutosaveForNonUtf8File
@@ -140,9 +140,7 @@ export function settleEditorRecordAfterWrite(
     }
     noteEditorBaselineWrite(file.id)
     resumeAutosaveForNonUtf8File(file)
-    if (file.externalMutation === 'changed' && !discarded) {
-      trackExternalChangeConflictAction(file, 'save_overwrite')
-    }
+
     if (
       file.id !== source.id &&
       !store.getState().openFiles.find((peer) => peer.id === file.id)?.isDirty

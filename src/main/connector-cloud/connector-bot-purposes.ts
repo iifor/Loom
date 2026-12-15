@@ -2,7 +2,7 @@
 // for the hello, which is said without reading files: the cloud shows it to the people it is shared with.
 import { teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import { join } from 'node:path'
-import { CONNECTOR_LIMITS } from '../../../cloud/packages/connector-contract/src/connector-limits'
+import { CONNECTOR_LIMITS } from '../../shared/connector-contract/connector-limits'
 import type { Bot } from '../../shared/bot-types'
 import { soulSpecialty } from '../../shared/bot-roster'
 import { SerialRerun } from '../../shared/concurrency/serial-rerun'

@@ -1,33 +1,12 @@
-import { useState } from 'react'
 import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { usesCustomNotificationSound } from '../../../../../shared/notifications/notification-settings-types'
+import { usesBuiltInNotificationSound } from '../../../../../shared/notifications/notification-settings-types'
 import { Label } from '../../ui/label'
 import { Slider } from '../../ui/slider'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue
-} from '../../ui/select'
-import { FileAudio, Upload, Volume2 } from 'lucide-react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
+import { FileAudio, Volume2 } from 'lucide-react'
 import { getNotificationSoundOptions } from '@/components/notifications/notification-sound-options'
-import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
-
-const CHOOSE_CUSTOM_SOUND_VALUE = 'choose-custom-file'
-
-type NotificationSoundSelectValue =
-  | GlobalSettings['notifications']['customSoundId']
-  | typeof CHOOSE_CUSTOM_SOUND_VALUE
-
-function isNotificationSoundId(
-  value: NotificationSoundSelectValue
-): value is GlobalSettings['notifications']['customSoundId'] {
-  return value !== CHOOSE_CUSTOM_SOUND_VALUE
-}
 
 type NotificationSoundSectionProps = {
   notificationSettings: GlobalSettings['notifications']
@@ -47,13 +26,11 @@ export function NotificationSoundSection({
   onUpdateNotificationSettings
 }: NotificationSoundSectionProps): React.JSX.Element {
   const t = useTranslate()
-  const mountedRef = useMountedRef()
-  const [isPickingSound, setIsPickingSound] = useState(false)
 
   const previewSound = async (
     customSoundId: GlobalSettings['notifications']['customSoundId']
   ): Promise<void> => {
-    if (!usesCustomNotificationSound(customSoundId)) {
+    if (!usesBuiltInNotificationSound(customSoundId)) {
       return
     }
     const result = await window.api.notifications.playSound({
@@ -70,32 +47,17 @@ export function NotificationSoundSection({
     }
   }
 
-  const handleChooseCustomSound = async (): Promise<void> => {
-    setIsPickingSound(true)
-    try {
-      const soundPath = await window.api.shell.pickAudio()
-      if (soundPath) {
-        await onUpdateNotificationSettings({ customSoundId: 'custom', customSoundPath: soundPath })
-        await previewSound('custom')
-      }
-    } finally {
-      if (mountedRef.current) {
-        setIsPickingSound(false)
-      }
-    }
-  }
-
-  const handleSoundSelect = async (value: NotificationSoundSelectValue): Promise<void> => {
-    if (!isNotificationSoundId(value)) {
-      await handleChooseCustomSound()
+  const soundOptions = getNotificationSoundOptions()
+  const handleSoundSelect = async (value: string): Promise<void> => {
+    const option = soundOptions.find((candidate) => candidate.id === value)
+    if (!option) {
       return
     }
-    await onUpdateNotificationSettings({ customSoundId: value })
-    await previewSound(value)
+    await onUpdateNotificationSettings({ customSoundId: option.id })
+    await previewSound(option.id)
   }
 
   const selectedSoundId = notificationSettings.customSoundId
-  const soundOptions = getNotificationSoundOptions(notificationSettings.customSoundPath)
 
   return (
     <div data-settings-row="" className="space-y-2 py-2">
@@ -115,8 +77,8 @@ export function NotificationSoundSection({
       </div>
       <Select
         value={selectedSoundId}
-        disabled={!notificationsEnabled || isPickingSound}
-        onValueChange={(value) => void handleSoundSelect(value as NotificationSoundSelectValue)}
+        disabled={!notificationsEnabled}
+        onValueChange={(value) => void handleSoundSelect(value)}
       >
         <SelectTrigger className="w-full max-w-[360px]" size="sm">
           <SelectValue
@@ -136,27 +98,9 @@ export function NotificationSoundSection({
               </SelectItem>
             )
           })}
-          <SelectSeparator />
-          <SelectItem value={CHOOSE_CUSTOM_SOUND_VALUE}>
-            <Upload className="size-4" />
-            <span>
-              {notificationSettings.customSoundPath
-                ? t('auto.components.settings.NotificationsPane.0b8141ed49', 'Change custom file')
-                : t('auto.components.settings.NotificationsPane.38e3bbeb25', 'Choose custom file')}
-            </span>
-          </SelectItem>
         </SelectContent>
       </Select>
-      {notificationSettings.customSoundPath ? (
-        <p
-          className="truncate font-mono text-[11px] text-muted-foreground"
-          title={notificationSettings.customSoundPath}
-        >
-          {t('auto.components.settings.NotificationsPane.4aa5085cd7', 'Custom:')}{' '}
-          {notificationSettings.customSoundPath}
-        </p>
-      ) : null}
-      {usesCustomNotificationSound(selectedSoundId) ? (
+      {usesBuiltInNotificationSound(selectedSoundId) ? (
         <div className="flex items-center gap-3 pt-1">
           <Volume2 className="size-4 text-muted-foreground" />
           <Slider

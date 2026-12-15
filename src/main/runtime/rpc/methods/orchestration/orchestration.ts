@@ -8,6 +8,8 @@ import { ORCHESTRATION_SEND_METHODS } from './messaging/send-methods'
 import { ORCHESTRATION_CHECK_METHODS } from './messaging/check-methods'
 import { ORCHESTRATION_MESSAGE_METHODS } from './messaging/message-methods'
 import { ORCHESTRATION_DISPATCH_METHODS } from './runs/dispatch-methods'
+import { ORCHESTRATION_RUN_ACTIVITY_METHODS } from './runs/run-activity-methods'
+import { ORCHESTRATION_TASK_SEND_BACK_METHODS } from './runs/task-send-back-methods'
 import { ORCHESTRATION_ASK_METHODS } from './messaging/ask-methods'
 import { ORCHESTRATION_GATE_METHODS } from './gates/gates'
 import { ORCHESTRATION_RESET_METHODS } from './runs/reset-methods'
@@ -25,6 +27,8 @@ export const ORCHESTRATION_METHODS = requiringLoomdFeature('orchestration', [
   ...ORCHESTRATION_CHECK_METHODS,
   ...ORCHESTRATION_MESSAGE_METHODS,
   ...ORCHESTRATION_DISPATCH_METHODS,
+  ...ORCHESTRATION_RUN_ACTIVITY_METHODS,
+  ...ORCHESTRATION_TASK_SEND_BACK_METHODS,
   ...ORCHESTRATION_ASK_METHODS,
   ...ORCHESTRATION_GATE_METHODS,
   ...ORCHESTRATION_RESET_METHODS,

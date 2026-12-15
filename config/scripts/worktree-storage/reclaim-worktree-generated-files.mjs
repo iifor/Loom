@@ -5,14 +5,7 @@ import { localRepositoryWorktrees } from './local-repository-worktrees.mjs'
 import { parseReclaimArguments } from './reclaim-worktree-command.mjs'
 
 const OUTPUTS = ['node_modules', 'out', 'dist', 'build']
-const PACKAGE_ROOTS = [
-  [],
-  ['mobile'],
-  ['native', '*'],
-  ['src', 'packages', '*'],
-  ['cloud', 'apps', '*'],
-  ['cloud', 'packages', '*']
-]
+const PACKAGE_ROOTS = [[], ['mobile'], ['native', '*'], ['src', 'packages', '*']]
 
 async function info(path) {
   try {

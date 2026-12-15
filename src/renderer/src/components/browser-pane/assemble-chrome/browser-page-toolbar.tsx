@@ -18,7 +18,6 @@ import {
   BrowserPageStateChips
 } from './address-bar/browser-address-chips'
 import { useBrowserExtensionToolbar } from './extensions/use-browser-extension-toolbar'
-import { useBrowserExtensionsTour } from './extensions/use-browser-extensions-tour'
 import { SshEgressIndicator } from './feedback/browser-egress-indicator'
 import { getShareableBrowserArtifactFile } from '../describe-page/browser-artifact-upload'
 import {
@@ -139,7 +138,6 @@ export function BrowserPageToolbar({
     (state) =>
       isActive && state.activeTabType === 'browser' && state.activeBrowserTabId === workspaceId
   )
-  useBrowserExtensionsTour(extensionDiscoveryTarget, extensionToolbar !== null)
 
   return (
     <BrowserChromeToolbar

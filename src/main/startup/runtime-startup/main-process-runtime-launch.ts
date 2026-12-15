@@ -6,12 +6,11 @@ import {
   bindTerminalRuntimeStartupServices,
   startTerminalRuntimeStartupServices
 } from '../pty-startup/main-process-pty-startup'
-import { installCloudSessionShutdownFlush } from '../cloud-startup/cloud-session-shutdown-flush'
 import { triggerStartupNotificationRegistration } from '../../ipc/notifications/startup-notification-registration'
-import {
-  connectMainProcessConnectorCloud,
-  installMainProcessConnectorCloud
-} from '../cloud-startup/main-process-connector-startup'
+import { join } from 'node:path'
+import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
+import { installGoogleSetupHostWatch } from '../../google/google-setup-host-watch'
+import { getProfileUserDataPath } from '../../loom-profiles/profile-storage-paths'
 import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
@@ -69,7 +68,6 @@ async function launchDesktopMode(
       showRuntimeRpcStartupFailureDialog(win, runtimeRpcStartResult.error)
     })
   }
-  connectMainProcessConnectorCloud()
   // Create the window before awaiting proxy readiness; the request guard already fences fetches.
   await state.initialProxyApplicationReady
   // Request macOS notification permission after reveal or the maximized window can hide it.
@@ -96,9 +94,12 @@ export async function initializeMainProcessRuntimeLaunch(
   if (state.isServeMode) {
     throw new Error('Loom server mode has been removed')
   }
-  installCloudSessionShutdownFlush()
   const runtimeRpc = installRuntimeRpc(runtime)
-  installMainProcessConnectorCloud()
+  installGoogleSetupHostWatch(runtime, {
+    setStandingDownloadClaim: (resolver) => browserManager.setStandingDownloadClaim(resolver),
+    getWorktreeIdForTab: (id) => browserManager.getWorktreeIdForTab(id),
+    keyStagingDir: join(getProfileUserDataPath(), 'google-setup-keys')
+  })
   const shellPathReady = shellPathHydration ? shellPathHydration.whenReady() : Promise.resolve()
   // Publish the same shell-PATH generation to renderer Git and terminal startup barriers.
   state.shellPathReady = shellPathReady

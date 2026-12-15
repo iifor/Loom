@@ -13,7 +13,7 @@ import { JournalIndeterminateWriteError } from '../../../native-chat/agent-sessi
 import { forgetHostChatFiles } from '../../../native-chat/chat-files/chat-file-cleanup'
 import { agentSessionRecordLastUsedAt } from '../../../runtime/agent-session/records/agent-session-record-forget'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
-import type { ChatHistoryCleanupAgentTotals } from '../../../telemetry/deleted-chats-telemetry'
+import type { ChatHistoryCleanupAgentTotals } from './chat-history-cleanup-totals'
 import { isLocalBotHomeDirectory } from './deleted-bot-home-paths'
 import type { ListedFolders } from './deleted-workspace-folders'
 import {

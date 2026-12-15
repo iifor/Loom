@@ -3,7 +3,7 @@ title: Managed Configuration (MDM)
 description: Configure Loom Desktop, loomd, and the Loom CLI via OS-level managed policies on macOS, Windows, and Linux.
 ---
 
-By default, Loom is local-first and sign-in is optional. Administrators can optionally deploy a read-only OS-level managed configuration via MDM (Jamf Pro, Kandji, Microsoft Intune, Fleet, Group Policy, or Linux `/etc`) to disable telemetry or require signing in with an approved organization.
+By default, Loom is local-first and sign-in is optional. Administrators can optionally deploy a read-only OS-level managed configuration via MDM (Jamf Pro, Kandji, Microsoft Intune, Fleet, Group Policy, or Linux `/etc`) to require signing in with an approved organization.
 
 Unmanaged machines are unaffected and keep Loom's default local-first behavior.
 
@@ -17,13 +17,12 @@ Unmanaged machines are unaffected and keep Loom's default local-first behavior.
 
 ## Configuration keys
 
-| Key                 | Type                                 | Default                            | Behavior                                                                                                  |
-| ------------------- | ------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Loom Desktop, `loomd`, or `loom` CLI.      |
-| `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).                    |
-| `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                       |
-| `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.                 |
-| `disableTelemetry`  | Boolean (or DWORD `1`)               | `false`                            | Forces desktop telemetry off regardless of local settings. Works standalone or alongside `requireSignIn`. |
+| Key                 | Type                                 | Default                            | Behavior                                                                                             |
+| ------------------- | ------------------------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Loom Desktop, `loomd`, or `loom` CLI. |
+| `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).               |
+| `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                  |
+| `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.            |
 
 Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` are both accepted).
 

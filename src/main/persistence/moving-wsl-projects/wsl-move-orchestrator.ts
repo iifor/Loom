@@ -339,7 +339,7 @@ export class WslMoveOrchestrator {
     key: string,
     trigger: WslMoveOrchestratorTrigger,
     next: WslMoveOrchestratorRecord,
-    cause?: WslMovePreview | WslMoveResult,
+    _cause?: WslMovePreview | WslMoveResult,
     replay: Take = () => next,
     retakeSettled = false
   ): WslMoveOrchestratorRecord {
@@ -355,13 +355,8 @@ export class WslMoveOrchestrator {
     if (trigger === 'user') {
       this.sidecar.release(key)
     }
-    // Saved first: a telemetry throw must never leave the sidecar behind memory.
     this.saveAndPublish()
     this.timers.scheduleFor(key, next, this.disposed)
-    // Every new attempt is reported too, so a backoff series shows each failure.
-    if (previous?.state.kind !== next.state.kind || previous.attempts !== next.attempts) {
-      this.ports.track(trigger, next, cause)
-    }
     return next
   }
 

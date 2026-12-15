@@ -115,6 +115,16 @@ function sameReplyMode(a: BotGroup['replyMode'], b: BotGroup['replyMode']): bool
   if (!a || !b || a.kind !== b.kind) {
     return false
   }
+  if (a.kind === 'discussion') {
+    return (
+      b.kind === 'discussion' &&
+      a.prompt === b.prompt &&
+      a.pauseAfterRounds === b.pauseAfterRounds &&
+      a.background === b.background &&
+      a.moderatorBotId === b.moderatorBotId &&
+      JSON.stringify(a.roles ?? {}) === JSON.stringify(b.roles ?? {})
+    )
+  }
   return a.kind !== 'bot' || (b.kind === 'bot' && a.botId === b.botId)
 }
 

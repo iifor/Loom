@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 import { AgentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import { StructuredAgentSessionStatusOwnership } from '../observations/structured-agent-session-status-ownership'
 import { StructuredAgentSessionBackgroundTaskChannel } from '../publication/subscribers/structured-agent-session-background-task-channel'

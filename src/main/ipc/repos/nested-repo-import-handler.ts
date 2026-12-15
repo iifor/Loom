@@ -24,7 +24,7 @@ import {
 import { detectRepoLocalMetadata } from '../../repository-icons/repo-icon-autodetect'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
-import { emitRepoAdded } from './repo-added-telemetry'
+
 import { notifyReposChanged } from './repos-changed-notification'
 import { ProjectGroupImportNestedArgs, parseProjectGroupIpcArgs } from './repo-ipc-arg-schemas'
 import { getCompletedNestedRepoScan, scanNestedReposForIpc } from './nested-repo-scan-ipc'
@@ -69,7 +69,6 @@ export function registerNestedRepoImportHandler(
         })
         if (addedRepos.length > 0) {
           enqueueMetadata(addedRepos)
-          emitRepoAdded('folder_picker', false, true)
         }
         invalidateAuthorizedRootsCache()
         notifyReposChanged(mainWindow)
@@ -190,7 +189,6 @@ export function registerNestedRepoImportHandler(
           await prepareLocalWorktreeRootForRepo(store, repo)
           importedProjectIdsByRepoPath.set(normalizedImportRepoPath, repo.id)
           results.push({ path: repoPath, projectId: repo.id, status: 'imported' })
-          emitRepoAdded('folder_picker', false, true)
         } catch (error) {
           results.push({
             path: repoPath,

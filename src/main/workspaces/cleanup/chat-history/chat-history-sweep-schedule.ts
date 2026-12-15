@@ -7,11 +7,10 @@ import {
   deleteChatHistoryOfDeletedWorkspaces,
   type ChatHistorySweepOptions
 } from './deleted-workspace-chat-history'
-import {
-  reportChatHistoryCleanupRun,
-  type ChatHistoryCleanupOutcome,
-  type ChatHistoryCleanupTelemetry
-} from '../../../telemetry/deleted-chats-telemetry'
+import type {
+  ChatHistoryCleanupOutcome,
+  ChatHistoryCleanupTelemetry
+} from './chat-history-cleanup-totals'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import { withSpan } from '../../../observability/tracer'
@@ -311,21 +310,12 @@ export class ChatHistorySweepSchedule {
   }
 
   private reportRun(
-    trigger: WorkspaceCleanupRunTrigger | 'retry',
-    outcome: ChatHistoryCleanupOutcome,
-    started: number,
-    settings: ReturnType<RuntimeStore['getSettings']>,
-    telemetry?: ChatHistoryCleanupTelemetry
-  ): void {
-    reportChatHistoryCleanupRun({
-      trigger,
-      outcome,
-      loomChatsOn: settings.deleteLoomChatsWithWorkspace === true,
-      transcriptsOn: settings.deleteAgentTranscriptsWithWorkspace === true,
-      telemetry,
-      elapsedMs: performance.now() - started
-    })
-  }
+    _trigger: WorkspaceCleanupRunTrigger | 'retry',
+    _outcome: ChatHistoryCleanupOutcome,
+    _started: number,
+    _settings: ReturnType<RuntimeStore['getSettings']>,
+    _telemetry?: ChatHistoryCleanupTelemetry
+  ): void {}
 
   private clearSettle(): void {
     clearTimeout(this.settleTimer ?? undefined)

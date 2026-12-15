@@ -299,7 +299,6 @@ export async function runTerminalBinarySubscription(args: TerminalSubscriptionAr
   if (registration.released) {
     return
   }
-  args.onEstablished?.()
   activateTerminalSubscribeBinaryLive(args, state, outputCredit)
   await streamClosed
 }

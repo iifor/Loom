@@ -16,7 +16,7 @@ import {
   waitConnectorTrip
 } from '../../../connector-cloud/connector-connect-trips'
 import { keepConnectedLinearLogin } from '../../../linear/accounts/linear-login-store'
-import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../../../../cloud/packages/connector-contract/src/connect-messages'
+import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../../../shared/connector-contract/connect-messages'
 import type { ConnectorConnectSource } from '../../../../shared/connectors/connector-cloud-contract'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { requireTeamSharing } from './bots-caller-gates'

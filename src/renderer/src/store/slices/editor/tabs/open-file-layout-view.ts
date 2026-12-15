@@ -33,6 +33,11 @@ function editorTabViewOf(file: OpenFile): EditorTabView | null {
       return { mode: 'conflict-review', ...pickStoredFields(file, ['conflictReview']) }
     case 'git-graph':
       return { mode: 'git-graph' }
+    case 'orchestration-run':
+      return {
+        mode: 'orchestration-run',
+        ...pickStoredFields(file, ['orchestrationRunId', 'orchestrationCoordinatorSessionId'])
+      }
     case 'check-details':
       return { mode: 'check-details', ...pickStoredFields(file, ['checkRunDetails']) }
   }

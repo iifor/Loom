@@ -16,9 +16,6 @@ import {
 import { isHookRequestTruncatedError } from '../../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
 import { respondAfterAgentToolPluginHooks } from '../../tool-events/agent-tool-plugin-hooks'
 
-vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 let root: string
 let server: AgentHookServer
 

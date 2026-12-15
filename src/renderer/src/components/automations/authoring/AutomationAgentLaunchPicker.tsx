@@ -97,8 +97,16 @@ export function AutomationAgentLaunchPicker({
   const showLegacyArguments =
     surface === 'terminal' &&
     (!modern || Boolean(draft.extraAgentArgs || draft.launchArgumentsInput))
-  const model: NewTabAgentMenuModel = useMemo(
-    () => ({
+  const model: NewTabAgentMenuModel = useMemo(() => {
+    const detected = observation.detection.detectedIds
+    if (host?.kind === 'local' && detected === null && observation.model.state === 'loading') {
+      return observation.model
+    }
+    const agents =
+      host?.kind === 'local'
+        ? visibleAgents.filter(({ id }) => detected?.includes(id))
+        : visibleAgents
+    return {
       ...(observation.model.state === 'settled'
         ? observation.model
         : {
@@ -111,25 +119,23 @@ export function AutomationAgentLaunchPicker({
               key: observation.contextKey
             }
           }),
-      // Automation authors a future launch, independently of today's detected installation.
-      rows: visibleAgents.map(({ id }) => ({
+      rows: agents.map(({ id }) => ({
         kind: 'cli' as const,
         agent: id,
         executionHostId: host?.id
       }))
-    }),
-    [
-      observation.model,
-      observation.detection,
-      observation.contextKey,
-      visibleAgents,
-      host?.id,
-      host?.kind,
-      route.executionHostId,
-      settings,
-      workspace
-    ]
-  )
+    }
+  }, [
+    observation.model,
+    observation.detection,
+    observation.contextKey,
+    visibleAgents,
+    host?.id,
+    host?.kind,
+    route.executionHostId,
+    settings,
+    workspace
+  ])
 
   const observed = useAgentLaunchPickerInventory(
     workspace.worktreeId,

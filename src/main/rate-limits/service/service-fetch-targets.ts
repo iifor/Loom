@@ -1,14 +1,12 @@
 import { RateLimitServiceResultPolicy } from './service-result-policy'
 import { withUsageReadingAccount } from '../providers/usage-reading-account'
 import {
-  isSystemDefaultClaudeAuth,
   type MiniMaxResolvedConfig,
   type ZcodePlanResolvedConfig,
   type DeepSeekResolvedConfig,
   type OpenCodeGoResolvedConfig,
   toErrorMessage
 } from './service-types'
-import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type {
   CodexAccountSelectionTarget,
   NormalizedCodexAccountSelectionTarget
@@ -221,21 +219,6 @@ export abstract class RateLimitServiceFetchTargets extends RateLimitServiceResul
 
     // Return the redeemed target even if global selection changed mid-request.
     return { ...stateBeforeReset, codex: scopedCodex, codexTarget: target }
-  }
-
-  protected shouldAllowClaudePtyFallback(
-    authPreparation: ClaudeRuntimeAuthPreparation | undefined
-  ): boolean {
-    // Hidden Windows PTYs are less reliable; keep this supplement disabled.
-    if (process.platform === 'win32') {
-      return false
-    }
-    // System Default may read OAuth but must not launch Claude auth/browser flows.
-    return !isSystemDefaultClaudeAuth(authPreparation)
-  }
-
-  protected shouldAllowClaudeUsagePanelSupplement(): boolean {
-    return process.platform !== 'win32'
   }
 
   protected async resolveOpenCodeGoConfig(): Promise<OpenCodeGoResolvedConfig> {

@@ -2,7 +2,6 @@ import { RefreshCw } from 'lucide-react'
 import type { PluginMarketplaceHostSourceState } from '../../../../../preload/api/plugins/plugin-host-api'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import type { PluginListFilter } from './plugin-list-filter'
 import { PluginFilterPopover } from './PluginFilterPopover'
 
@@ -37,22 +36,10 @@ export function PluginListToolbar({
       {sources.length > 0 ? (
         <PluginFilterPopover filter={filter} sources={sources} onChange={onFilterChange} />
       ) : null}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={refreshBusy}
-            aria-label={refreshLabel}
-            onClick={onRefresh}
-          >
-            <RefreshCw className={refreshBusy ? 'animate-spin' : undefined} />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          {refreshLabel}
-        </TooltipContent>
-      </Tooltip>
+      <Button variant="ghost" size="sm" disabled={refreshBusy} onClick={onRefresh}>
+        <RefreshCw className={refreshBusy ? 'animate-spin' : undefined} />
+        {refreshLabel}
+      </Button>
     </>
   )
 }

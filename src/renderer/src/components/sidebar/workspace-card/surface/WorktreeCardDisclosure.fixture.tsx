@@ -15,7 +15,15 @@ const seeds: WorkspaceSeed[] = [
   {
     id: 'disclosure-single',
     name: 'single-agent',
-    agents: [{ agentType: 'claude', state: 'done', minutesAgo: 6, message: 'Finished the review' }]
+    agents: [
+      {
+        agentType: 'codex',
+        model: 'gpt-5.5-codex',
+        state: 'done',
+        minutesAgo: 6,
+        message: 'Finished the review'
+      }
+    ]
   },
   {
     id: 'disclosure-many',

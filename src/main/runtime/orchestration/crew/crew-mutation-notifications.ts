@@ -3,6 +3,8 @@ import type { OrchestrationDb } from '../db/orchestration-db'
 import {
   collectDispatchWrites,
   createdDispatchParties,
+  crewMutations,
+  type CrewMutationName,
   dispatchMutations,
   dispatchOf,
   noticedMutations,
@@ -12,65 +14,6 @@ import {
 
 type CrewMutationPrototype = Partial<OrchestrationDb>
 type CrewMutationInvocation = (this: OrchestrationDb, ...args: unknown[]) => unknown
-
-const mutations = [
-  'createRemoteDispatchAttachment',
-  'prepareRemoteAttachmentAuthority',
-  'markRemoteAttachmentReady',
-  'recordRemoteAttachmentStage',
-  'settleRemoteAttachmentInRelayTransaction',
-  'updateRemoteAttachmentSetupEvidence',
-  'failRemoteAttachment',
-  'beginRemoteAttachmentStop',
-  'settleRemoteAttachmentStop',
-  'markRemoteAttachmentStopUnknown',
-  'requestRemoteAttachmentTerminalRelease',
-  'routeDirectMessagePage',
-  'routeUnreadDispatchMailboxToRunMailbox',
-  'routeForeignDirectMessagesToOwnedMailboxes',
-  'registerFederatedQuestion',
-  'answerRemoteQuestion',
-  'convertLifecycleMessageToRejection',
-  'createWorkerTerminalResourceStatement',
-  'transferWorkerTerminalResourceStatement',
-  'rekeyWorkerTerminalResourcePaneKey',
-  'createDispatchContext',
-  'createStartingWorkerDispatch',
-  'prepareStartingWorkerAuthority',
-  'markWorkerDispatchReady',
-  'recordWorkerStage',
-  'recordWorkerProgress',
-  'retainWorkerLaunchObservation',
-  'completeDispatch',
-  'completeActiveDispatchesForTask',
-  'failActiveDispatchForTask',
-  'failDispatch',
-  'settleWorkerReport',
-  'settleWorkerReportInTransaction',
-  'reconcileFederatedWorkerStart',
-  'reconcileMissingWorkerTerminal',
-  'promoteReadyTasks',
-  'createRun',
-  'createQuestion',
-  'answerQuestion',
-  'closeQuestionsForDispatch',
-  'createGate',
-  'resolveGate',
-  'timeoutGate',
-  'updateTaskStatus',
-  'transitionLifecycle',
-  'abandonWorkerDispatch',
-  'failWorkerStart',
-  'markWorkerStartUnknown',
-  'beginWorkerStop',
-  'settleWorkerStop',
-  'settleDeadWorkerTerminalReleases',
-  'markWorkerStopUnknown',
-  'recordAttemptObservation',
-  'resetAll',
-  'resetTasks',
-  'resetMessages'
-] as const satisfies readonly (keyof OrchestrationDb)[]
 
 const trafficMutations: ReadonlySet<keyof OrchestrationDb> = new Set([
   'routeDirectMessagePage',
@@ -106,7 +49,7 @@ const namedDispatch: MailboxScope = ([id]) =>
 
 /** The mailboxes whose owner a mutation can change, named by the mutation itself; progress records
  *  touch none. Mutations without an entry leave their scope unknown, which consumers treat as all. */
-const mailboxScopes: Partial<Record<(typeof mutations)[number], MailboxScope>> = {
+const mailboxScopes: Partial<Record<CrewMutationName, MailboxScope>> = {
   createRun: createdRun,
   createDispatchContext: createdDispatch,
   markWorkerDispatchReady: namedDispatch,
@@ -127,6 +70,7 @@ const mailboxScopes: Partial<Record<(typeof mutations)[number], MailboxScope>> =
   },
   recordWorkerStage: () => [],
   recordWorkerProgress: () => [],
+  createTask: () => [],
   recordAttemptObservation: () => []
 }
 
@@ -210,7 +154,7 @@ export function attachCrewMutationNotifications(ctor: { prototype: CrewMutationP
     }
     return result
   }
-  for (const name of mutations) {
+  for (const name of crewMutations) {
     if (!hasCrewMutationInvocation(prototype, name)) {
       continue
     }
@@ -309,7 +253,7 @@ function hasDomainMethod<K extends keyof OrchestrationDb>(
   return name in prototype && typeof prototype[name] === 'function'
 }
 
-function hasCrewMutationInvocation<K extends (typeof mutations)[number]>(
+function hasCrewMutationInvocation<K extends CrewMutationName>(
   prototype: CrewMutationPrototype,
   name: K
 ): prototype is CrewMutationPrototype & Record<K, CrewMutationInvocation> {

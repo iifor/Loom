@@ -1,8 +1,6 @@
-import { recordStructuredChatAgentStart } from '../../../telemetry/structured-chat-dispatch'
 import { takeProviderRelayRunPlacement } from '../../../provider-relay/app-provider-relays'
 import { takeProviderRelayFrontPin } from '../../../provider-relay/provider-relay-front-pins'
-import { tuiAgentToAgentKind } from '../../../../shared/agent-status/identity/agent-kind'
-import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+
 import { isDeepStrictEqual } from 'node:util'
 import { abortSignalReason } from '../../../../shared/concurrency/abort-signal-reason'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
@@ -134,16 +132,7 @@ export async function acquireOwner(
         : {}),
       now: input.now()
     })
-    if (record.lease.claimStatus !== 'live') {
-      recordStructuredChatAgentStart(
-        {
-          agent_kind: isTuiAgent(record.provider) ? tuiAgentToAgentKind(record.provider) : 'other',
-          launch_source: 'unknown',
-          request_kind: record.providerHandleChain.length > 0 ? 'resume' : 'new'
-        },
-        input.telemetryCaller ?? (() => input.callerKey)
-      )
-    }
+
     return {
       record: proved,
       acquisitionGeneration: acquired.acquisitionGeneration,

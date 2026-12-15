@@ -114,7 +114,6 @@ export function getDefaultPersistedState(homedir: string): PersistedState {
     automations: [],
     automationRuns: [],
     onboarding: getDefaultOnboardingState(),
-    featureInteractionTelemetryBuckets: {},
     codexResetCreditAttemptLedger: structuredClone(EMPTY_CODEX_RESET_CREDIT_ATTEMPT_LEDGER)
   }
 }
@@ -212,7 +211,6 @@ export function getDefaultUIState(): PersistedUIState {
     usagePercentageDisplayChangeNoticeDismissed: true,
     statusBarCompactChangeNoticeDismissed: true,
     workspaceCleanup: { dismissals: {} },
-    featureTipsSeenIds: [],
     featureInteractions: {},
     contextualToursSeenIds: [],
     browserDefaultZoomLevel: DEFAULT_BROWSER_PAGE_ZOOM_LEVEL

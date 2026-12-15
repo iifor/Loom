@@ -49,17 +49,13 @@ function stopPluginsAndSessions(
   structuredAgentSessionShutdown: Promise<unknown>
 } {
   // Final stats flush closes working sessions synchronously; quit supplies no terminating hook to preserve their duration.
-  core.starNag?.stop()
   core.automations?.stop()
-  core.stopTeamPolicyRefresh?.()
-  core.stopTeamPolicyRefresh = null
   core.stopTeamPluginPolicy?.()
   core.stopTeamPluginPolicy = null
   if (core.runtime) {
     getWorkspaceCleanupRunner(core.runtime)?.stop()
   }
   // Plugin hosts are forked children; dispose escalates to SIGKILL, and the teardown join keeps Electron from exiting first and orphaning them.
-  core.pluginKillListService?.dispose()
   core.pluginKillListService = null
   core.pluginMarketplaceService = null
   core.pluginMarketplaceInstaller = null
@@ -138,7 +134,6 @@ export function beginDesktopCoreShutdown(
       return false
     }
   )
-  core.desktopPushService?.stop()
   core.rateLimits?.stop()
   native.afterPushStopped()
   const { pluginHostShutdown, codexBackfillRecoveryShutdown, structuredAgentSessionShutdown } =

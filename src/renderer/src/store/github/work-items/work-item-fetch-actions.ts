@@ -121,6 +121,9 @@ export const createWorkItemFetchActions = (
       return []
     }
     const requestState = get()
+    if (requestState.settings?.githubCliEnabled === false) {
+      return []
+    }
     const repo = findGitHubWorkItemRepo(requestState, repoId, repoPath, options?.sourceContext)
     const ownerHostId = getGitHubWorkItemSourceHostId(repo, options?.sourceContext)
     const cacheScope = getGitHubWorkItemSourceCacheScope(repo, options?.sourceContext)
@@ -213,9 +216,8 @@ export const createWorkItemFetchActions = (
         if (options?.requireComplete && (envelope.errors?.issues || envelope.errors?.prs)) {
           throw new Error('GitHub work-item fetch returned a partial result.')
         }
-        // Why: only surface issues-side errors here; PR-side failures predate the issue-source split (#1076) and are out of scope for this banner (design doc §2).
         const issuesError = envelope.errors?.issues
-        // Why: errors.issues without sources.issues has no slug for the banner, so it's dropped from the cache; log it so this rare case is visible in devtools.
+        const prsError = envelope.errors?.prs
         if (issuesError && !envelope.sources.issues) {
           console.warn(
             '[workItems] dropping issues-side error with no resolved source:',
@@ -225,7 +227,9 @@ export const createWorkItemFetchActions = (
         const errorForCache: WorkItemsCacheError | undefined =
           issuesError && envelope.sources.issues
             ? { ...issuesError, source: envelope.sources.issues }
-            : undefined
+            : prsError?.code === 'github.loginRequired' && envelope.sources.prs
+              ? { ...prsError, source: envelope.sources.prs }
+              : undefined
         // TaskPage shallow-selects entries; fresh wrappers remap rows even on no-op. IPC clones nested records, so reconcile structurally and preserve unchanged refs, mutating only fetchedAt for equal data.
         set((s) => {
           const previousEntry = s.workItemsCache[key]

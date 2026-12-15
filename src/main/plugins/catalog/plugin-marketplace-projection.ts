@@ -1,5 +1,6 @@
 import {
   OFFICIAL_MARKETPLACE_OWNER,
+  isMarketplaceListingSupported,
   isOfficialMarketplaceGitSource,
   isOfficialOrganizationGitSource,
   type PluginMarketplaceEntry,
@@ -13,6 +14,7 @@ import type {
   PluginMarketplaceCachedSnapshot,
   PluginMarketplaceRegisteredSource
 } from './plugin-marketplace-store'
+import { pluginCatalogReleaseTypes } from '../../../shared/plugins/catalog/plugin-catalog-types'
 import { selectPluginCatalogRelease } from '../../../shared/plugins/catalog/plugin-catalog'
 import {
   pluginShaImageUrl,
@@ -164,6 +166,9 @@ export function pluginMarketplaceListing(input: {
   managedByTeams?: string[] | undefined
 }): PluginMarketplaceListing | null {
   const { source, snapshot, entry, blocked, requiredRules } = input
+  if (!isMarketplaceListingSupported(entry.categories)) {
+    return null
+  }
   const rules = requiredRules?.filter(({ pluginKey }) => pluginKey === entry.id)
   const releases = rules?.length
     ? entry.releases?.filter((release) =>
@@ -171,6 +176,17 @@ export function pluginMarketplaceListing(input: {
       )
     : entry.releases
   const release = offeredCatalogRelease(releases, input.hostVersion)
+  // Some catalogs omit categories and describe themes only in release metadata.
+  if (release) {
+    const types = pluginCatalogReleaseTypes(release)
+    if (
+      release.themePreview?.length ||
+      types.includes('app-theme') ||
+      types.includes('terminal-theme')
+    ) {
+      return null
+    }
+  }
   if (rules?.length && !release) {
     return null
   }

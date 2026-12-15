@@ -4,7 +4,7 @@ import { createAppIconImage } from '../window/desktop-integration/app-icon'
 import { translateMain } from '../i18n/main-i18n'
 import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
-import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
+import { createMacMenuBarImage } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement, type TrayMenuItem } from './mac-menu-bar-tray'
 
 import type { MenuBarQACommand } from './mac-menu-bar-protocol'
@@ -22,7 +22,7 @@ export type SystemTray = Tray | MacMenuBarTray
 export type SystemTrayOptions = {
   /** App icon id from settings; the tray reuses the app icon image. */
   appIcon: unknown
-  /** True for dev/unpackaged instances; shows a DEV marker on the tray. */
+  /** Identifies dev instances in the tray menu and tooltip. */
   isDevInstance: boolean
   /** Worktree/branch label identifying the dev instance, when known. */
   devInstanceLabel: string | null
@@ -180,9 +180,6 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
     baseTrayImage = createMacMenuBarImage()
     if (!baseTrayImage) {
       return null
-    }
-    if (devIndicator) {
-      baseTrayImage = stampMacDevBadge(baseTrayImage)
     }
   } else {
     baseTrayImage = createAppIconImage(opts.appIcon).resize({

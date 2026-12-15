@@ -21,11 +21,7 @@ import type {
   PluginLockEntry,
   PluginLockfile
 } from '../../../shared/plugins/installation/plugin-install-lockfile'
-import {
-  pluginInstallKind,
-  trackPluginInstalled,
-  type PluginInstallTrigger
-} from '../../telemetry/plugin-install-telemetry'
+
 import type {
   PluginMarketplaceInstallPreview,
   PluginMarketplaceInstallResult,
@@ -143,7 +139,7 @@ export class PluginMarketplaceInstaller {
       requireInstalled?: boolean
       requireMissing?: boolean
       expectedInstalledContentHash?: string
-      trigger?: PluginInstallTrigger
+      trigger?: 'catalog' | 'deep_link' | 'auto_update'
       stillAllowed?: () => boolean
     } = {}
   ): Promise<PluginMarketplaceInstallResult> {
@@ -225,15 +221,7 @@ export class PluginMarketplaceInstaller {
       // or rejects after the drop must still stop what the dropped approval was running.
       await replaced.applyRevokedConsent?.()
     }
-    if (result.ok) {
-      trackPluginInstalled({
-        marketplaceUrl: sourceState.source.url,
-        plugin_key: result.pluginKey,
-        version: result.version,
-        kind: pluginInstallKind(replaced.version, result.version),
-        trigger: options.trigger ?? 'catalog'
-      })
-    }
+
     return result.ok && replaced.repositoryMoved ? { ...result, repositoryMoved: true } : result
   }
 

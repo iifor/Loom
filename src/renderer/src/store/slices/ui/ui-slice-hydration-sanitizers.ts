@@ -175,16 +175,6 @@ export function normalizeHydratedVisibleWorkspaceHostIds(
   return resolveVisibleWorkspaceHostIds(ui.visibleWorkspaceHostIds, ui.workspaceHostScope)
 }
 
-export function clampPetSize(
-  size: number,
-  defaults: { min: number; max: number; fallback: number }
-): number {
-  if (!Number.isFinite(size)) {
-    return defaults.fallback
-  }
-  return Math.max(defaults.min, Math.min(defaults.max, Math.round(size)))
-}
-
 export function hydrateUnexpectedSignoutDismissal(
   state: Pick<UISlice, 'unexpectedSignoutDismissedVersions'>,
   version: string | null | undefined

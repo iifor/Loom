@@ -17,13 +17,13 @@ import {
 import {
   CONNECTOR_WAKE_FEATURE,
   ConnectorHelloWakeOfferSchema
-} from '../../../cloud/packages/connector-contract/src/wake-messages'
+} from '../../shared/connector-contract/wake-messages'
 import {
   CONNECTOR_CLOUD_BOT_SHARES_FEATURE,
   CONNECTOR_SHARE_NAMES_FEATURE
 } from '../../shared/connector-cloud-features'
 import type { ConnectorResult } from './connector-cloud-request'
-import { ITEM_LINKS_FEATURE } from '../../../cloud/packages/connector-contract/src/item-links'
+import { ITEM_LINKS_FEATURE } from '../../shared/connector-contract/item-links'
 import type { ConnectorMachine, ConnectorTransport } from './connector-machine'
 import { jsonBytes } from './connector-snapshot'
 

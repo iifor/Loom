@@ -345,7 +345,6 @@
     "pele": "1.13.0",
     "playwright-core": "1.64.1",
     "pngjs": "^7.0.0",
-    "posthog-node": "^5.52.5",
     "qrcode": "^1.5.4",
     "radix-ui": "^1.6.7",
     "react": "~19.2.9",
@@ -393,14 +392,14 @@
     "@vscode/windows-process-tree": "0.8.0"
   },
   "lint-staged": {
-    "{*.{ts,tsx,js,jsx,mjs,mts,cts},!(cloud)/**/*.{ts,tsx,js,jsx,mjs,mts,cts}}": [
+    "{*.{ts,tsx,js,jsx,mjs,mts,cts},**/*.{ts,tsx,js,jsx,mjs,mts,cts}}": [
       "oxlint --no-error-on-unmatched-pattern",
       "oxlint --config config/oxlint-js-plugins.json --no-error-on-unmatched-pattern",
       "ast-grep scan --config config/sgconfig.yml --min-severity warning",
       "oxlint --config config/oxlint-react-doctor.json --no-error-on-unmatched-pattern",
       "oxfmt --write --no-error-on-unmatched-pattern"
     ],
-    "{*.{json,css,md,mdx,yml,yaml},!(cloud)/**/*.{json,css,md,mdx,yml,yaml}}": [
+    "{*.{json,css,md,mdx,yml,yaml},**/*.{json,css,md,mdx,yml,yaml}}": [
       "oxfmt --write --no-error-on-unmatched-pattern"
     ]
   },

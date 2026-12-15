@@ -1,4 +1,3 @@
-import { recordBrowserExtensionInstalled } from '../../telemetry/browser-extensions-banner'
 import { startBrowserExtensionsForSettings } from './profile-sessions/browser-extension-idle-profiles'
 import { isAbsolute } from 'node:path'
 import type {
@@ -280,9 +279,6 @@ export function addUnpackedBrowserExtension(
         withExtensionEnabled(byProfile, browserProfileId, loaded.id, true)
       )
       await loadBrowserExtensionWhereProfileRuns(browserProfileId, saved)
-      if (!existing) {
-        recordBrowserExtensionInstalled('unpacked')
-      }
     })
     notifyBrowserExtensionListChanged()
   })

@@ -1,10 +1,7 @@
 import type { PtyRegistrationClaim } from '../../../runtime/terminal/records/runtime-terminal-state-records'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import type { LoomRuntimeService } from '../../../runtime/loom-runtime'
-import { classifyError } from '../../../telemetry/classify-error'
-import { track } from '../../../telemetry/client'
-import { getCohortAtEmit } from '../../../telemetry/cohort-classifier'
-import { agentKindSchema } from '../../../../shared/telemetry/schemas/telemetry-property-schemas'
+
 import { normalizeNodePtySpawnError } from '../provider/liveness'
 import { restoreProvisionalPtySize, type PtySpawnSizeSeed } from './spawn-options-assembly'
 import { clearProviderPtyState } from '../provider/state-cleanup'
@@ -57,22 +54,5 @@ export function failPtySpawnExecute(
   }
   // Restore the pre-start grid after teardown, which also clears its provisional cache entry.
   restoreProvisionalPtySize(ctx, { exitedBeforeSpawnReply })
-  // Attribute validated agent identity; telemetry never receives raw provider errors.
-  const threadedKind =
-    lane.telemetry?.agent_kind !== undefined
-      ? agentKindSchema.safeParse(lane.telemetry.agent_kind)
-      : null
-  const agentKind = threadedKind?.success
-    ? threadedKind.data
-    : ctx.isClaudeLaunch
-      ? ('claude-code' as const)
-      : null
-  if (agentKind && !lane.joinedAnotherStart) {
-    track('agent_error', {
-      agent_kind: agentKind,
-      error_class: classifyError(spawnError).error_class,
-      ...getCohortAtEmit()
-    })
-  }
   return spawnError
 }

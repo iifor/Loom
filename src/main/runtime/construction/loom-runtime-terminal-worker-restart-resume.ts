@@ -124,7 +124,7 @@ export abstract class LoomRuntimeWithTerminalWorkerRestartResume extends LoomRun
   private offersNoticeQueued = false
   protected readonly terminalWorkerRestartResume = createTerminalWorkerRestartResume(this, {
     resumeWorkOnRestart: () => this.store?.getSettings?.()?.nativeChatResumeWorkOnRestart === true,
-    reportResting: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey, true),
+    reportResting: (paneKey) => this.terminalWorkerTurnStops.reportRestingPane(paneKey),
     reportContinueWithheld: (dispatchId, handle, hold) =>
       this.reportWithheldRestartContinue(dispatchId, handle, hold),
     decideHeldRest: (dispatchId) =>

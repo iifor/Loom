@@ -122,7 +122,6 @@ export const PERSISTED_STATE_DISPOSITIONS = {
   loomdMigrationEvictedReceipts: notApplicableDisposition(67, 'Mover-owned.'),
   loomdMigrationStagedCatalogs: notApplicableDisposition(68, 'Mover-owned.'),
   onboarding: notApplicableDisposition(62),
-  featureInteractionTelemetryBuckets: notApplicableDisposition(62),
   codexResetCreditAttemptLedger: notApplicableDisposition(62),
   chatUiLaunchTipAudience: notApplicableDisposition(62)
 } as const satisfies Record<keyof PersistedState, WslMoveFieldDisposition>

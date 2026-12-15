@@ -87,9 +87,6 @@ export const CONNECTOR_CLOUD_TURN_ACTIVITY_FEATURE = 'turn.activity'
  *  constant, as the cloud's contract keeps it. */
 export const CONNECTOR_CLOUD_WORKERS_STATUS_FEATURE = 'workers.status'
 
-/** The cloud keeps a bot's sharedWith, serves the shares routes and sends the share deliveries
- *  (cloud/packages/connector-contract/src/share-messages.ts); this Loom lists it once it takes them.
- *  Its own constant, as the cloud's contract keeps it. */
 export const CONNECTOR_CLOUD_BOT_SHARES_FEATURE = 'bots.shares'
 
 /** Listed by this Loom, which names an existing teammate share from a repeat share_resolved's `name`;

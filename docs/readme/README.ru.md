@@ -259,9 +259,6 @@ yay -S stably-loom-bin
 
 Хотите внести вклад в проект или запустить его локально? Загляните в наше руководство [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
-Сервис-посредник для подключения мобильного приложения к компьютеру тоже находится в этом репозитории —
-в [`cloud/`](../../cloud/README.md), с отдельным рабочим пространством pnpm и руководством по настройке.
-
 <a href="https://github.com/iifor/Loom/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/loom" alt="Участники проекта Loom" />
 </a>

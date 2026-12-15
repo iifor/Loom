@@ -1422,23 +1422,6 @@
         "missingHost": "代理 URL 必須包含主機。"
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "已停用建立檢視檔案",
-        "sendingDisabled": "已停用傳送診斷資訊",
-        "sendingNotConfigured": "此建置版本未設定診斷資訊傳送功能",
-        "expiredBeforeSending": "檢視檔案已過期；請在傳送前建立新檔案",
-        "expiredBeforeOpening": "檢視檔案已過期；請在開啟前建立新檔案",
-        "previewNotOpened": "請在傳送前開啟檢視檔案",
-        "previewOpenFailed": "無法開啟檢視檔案",
-        "deleteNotConfigured": "此建置版本未設定診斷資訊上傳端點",
-        "createFailed": "無法建立檢視檔案",
-        "openFailed": "無法開啟檢視檔案",
-        "sendFailed": "無法傳送診斷資訊",
-        "discardFailed": "無法丟棄檢視檔案",
-        "deleteFailed": "無法刪除已傳送的診斷資訊"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "存放庫圖示必須是 PNG 檔案。",
@@ -2281,7 +2264,7 @@
     "settings": "設定",
     "exploreLoom": "探索 Loom",
     "gettingStarted": "Loom 入門",
-    "reportCrash": "傳送當機報告...",
+    "reportCrash": "當機詳情",
     "file": "檔案",
     "exit": "退出",
     "quitApp": "退出 {{appName}}",
@@ -3172,6 +3155,12 @@
         "ownershipUnknown": "Loom 無法確認此 {{value0}} 對話的歸屬。請重新整理工作階段歷史記錄並重試。",
         "preparationRefused": "Loom 無法準備此 {{value0}} 對話。請開啟新聊天以繼續。"
       },
+      "autoCreatedWorkspaceBanner": {
+        "title": "已用預設設定建立 {{name}}",
+        "edit": "修改設定",
+        "undo": "復原",
+        "dismiss": "關閉"
+      },
       "composerCreateHandoff": {
         "reopen": "重新開啟",
         "preparationTimedOut": "工作樹準備逾時。",
@@ -3448,8 +3437,6 @@
         "225071c560": "實驗性",
         "e338c507c1": "用於故障排除的低階相容性設定。",
         "580a04cd81": "進階",
-        "8400cfe1c1": "匿名使用資料和遙測控制。",
-        "3618579df6": "隱私與遙測",
         "65ec7d1968": "由終端機啟動的開發者工具所需的 macOS 隱私存取權限。",
         "d91ae31fbd": "macOS 權限",
         "b351014180": "Loom 統計、Claude／Codex／OpenCode／Muse Token 分析及 Grok 訂閱用量。",
@@ -3565,15 +3552,6 @@
         "d3e8a1f4b2": "帳戶已切換",
         "9375620cc3": "重新啟動此工作階段以使用 {{value0}}。在重新啟動之前，它將繼續使用舊帳戶。",
         "6133594b12": "保留舊帳戶"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "關閉通知",
-        "94cc673726": "知道了",
-        "fc5cc29955": "不參與",
-        "d1deebb050": "隱私政策",
-        "958d2cc31b": "匿名統計你使用各項功能的次數，協助我們決定功能開發的優先順序。不會收集檔案內容、提示詞、終端機輸出或任何可識別你身分的資訊。你可隨時在「設定」->「隱私與遙測」中變更設定。",
-        "9784b4d7bc": "幫助我們決定下一步要建置什麼",
-        "fcbee32f08": "遙測通知"
       },
       "GitHubItemDialog": {
         "refreshTask": "重新整理任務",
@@ -3868,7 +3846,6 @@
         "f9eaa9e12d": "新增專案",
         "6ca6ff404e": "LOOM",
         "520304a067": "Loom 標誌",
-        "c1cf168479": "隱藏",
         "00cee697c1": "在終端機中執行「gh auth login」以連結你的 GitHub 帳戶。",
         "9f96d018b7": "GitHub CLI 未經過身分驗證",
         "73e1ad4282": "Loom 使用 GitHub CLI (gh) 來顯示 PR、議題和檢查。",
@@ -3877,9 +3854,6 @@
         "e5b7296d9d": "未安裝 Git",
         "cd21242762": "新增一個專案即可開始。",
         "9c00bd4adf": "從側邊欄中選擇一個工作區開始。",
-        "0d0ace8861": "在 GitHub 上加星標",
-        "ec43b38ba7": "已在 GitHub 上加星標",
-        "157bb5ecbb": "開啟 GitHub",
         "preflightDismiss": "關閉",
         "moveUpWorkspace": "選取上一個工作區",
         "moveDownWorkspace": "選取下一個工作區",
@@ -4011,7 +3985,7 @@
         "803b7fe72f": "正在檢查設定…",
         "92e34f0311": "本機設定",
         "326a578923": "loom.yaml + 本機",
-        "ac3748dcda": "建立來源",
+        "ac3748dcda": "基於",
         "addProjectBeforeWorkspace": "在建立工作區之前新增專案。",
         "connectProjectFirst": "請先連線此專案",
         "defaultBranchUpdateFailed": "無法更新專案預設分支。再試一次。",
@@ -4262,16 +4236,6 @@
         "expandNode": "展開 {{value0}}",
         "activitySubagentCount_other": "{{count}} 個子代理程式正在執行",
         "activityMonitorCount_other": "正在監控 {{count}} 個背景工作"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom 是開放原始碼專案。如果它今天幫到了你，在 GitHub 上給顆星能幫助其他開發者找到它。",
-        "b5e685e4d9": "關閉",
-        "5f6df21046": "喜歡 Loom 嗎？",
-        "2d67b6c849": "在 GitHub 上給星",
-        "af3c9bbb37": "正在給星…",
-        "d32015fec7": "正在開啟...",
-        "157bb5ecbb": "開啟 GitHub",
-        "8c967b4d15": "稍後"
       },
       "TaskPage": {
         "issueFilterState": "狀態",
@@ -5821,26 +5785,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "刪除 {{value0}}",
-            "cd8c6c654c": "寵物設定…",
-            "ed176ad68f": "匯入 .codex-pet 套件…",
-            "59b5955621": "上傳你自己的…",
-            "0608ad02a2": "選擇寵物",
-            "b75484a01a": "寵物尺寸",
-            "c6aa805b1b": "像素",
-            "2f7bbaa457": "尺寸",
-            "34c25dfe9c": "寵物",
-            "aec479308a": "寵物選單",
-            "cef0ab4636": "匯入寵物套件失敗",
-            "2021d4f6db": "匯入寵物套件需要完全重新啟動應用程式（不僅是重新載入）。",
-            "f395c9a685": "匯入檔案失敗",
-            "e6234bcc17": "自訂寵物上傳需要完全重新啟動應用程式（不僅是重新載入）。",
-            "6d0a8cd179": "顯示寵物",
-            "1fbc51cc77": "隱藏寵物",
-            "petFallbackLabel": "寵物",
-            "petHiddenLabel": "{{pet}} 已隱藏"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "未偵測到外部連接埠",
             "7dac3ecc9d": "外部連接埠",
@@ -6476,24 +6420,6 @@
           "rangeLast90Days": "過去 90 天",
           "rangeAllTime": "全部時間"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "分享到 X",
-          "b295c1c75d": "複製影像",
-          "bd82c76a70": "已複製",
-          "bce08eccb9": "分享用量",
-          "cecefa7c32": "分享"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "工作階段 ·",
-          "66c83284cf": "每日 token",
-          "b760c0b622": "用量最高的模型",
-          "2d9eb39264": "token 總數",
-          "beb6f24f37": "預計成本",
-          "da62578d9d": "用量",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "事件",
-          "6adac63cfe": "輪次"
-        },
         "StatsPane": {
           "42d3e0bdf7": "用量分析供應商：{{value0}}",
           "c79f073d4c": "用量分析",
@@ -6527,21 +6453,6 @@
           "noLocalUsageYet": "目前尚未找到本機 Claude、Codex、OpenCode 或 Muse 用量。下一次代理程式工作階段寫入 Token 記錄後，這裡就會顯示資料。",
           "providersEnabledWithData": "{{enabled}} 個已啟用 - {{withData}} 個有資料",
           "sessionCount_other": "{{formatted}} 個工作階段"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "輸出",
-              "5d66fdd7c2": "輸入",
-              "7080aeaebb": "推理",
-              "4ee864629a": "快取輸入",
-              "33d38e2177": "輸出",
-              "c2d7b23d57": "輸入",
-              "9d166247ee": "快取寫入",
-              "cc28cb965e": "快取讀取"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -7732,6 +7643,7 @@
           "79465e9034": "{{value0}} 的群組操作",
           "bfbedc547b": "工作樹",
           "bb85cd86ba": "為 {{value0}} 建立工作區",
+          "altClickForOptions": "按住 {{key}} 點擊可選擇選項",
           "bd37a57ac8": "為 {{value0}} 建立工作區",
           "b667b59632": "部分專案無法從 Loom 中移除",
           "groupDeleteFailed": "刪除群組失敗",
@@ -8957,9 +8869,6 @@
             "title": "代理程式睡眠",
             "toggleLabel": "切換代理程式睡眠"
           },
-          "ca2219fe5e": "顯示固定在右下角的小動畫寵物。從狀態列寵物選單中選擇一個角色（Claudino、OpenCode、Gremlin）或上傳你自己的 PNG、APNG、GIF、WebP、JPG 或 SVG。隨時從同一選單隱藏它，而不停用此設定。",
-          "dd6f0a1d45": "寵物",
-          "0e89a574ae": "右下角漂浮的動畫寵物。",
           "nativeChat": {
             "resumeTitle": "重新啟動後自動恢復處理中的聊天",
             "resumeCopy": "當 Loom 結束或安裝更新時，原本正在處理任務的聊天會在重新開啟 Loom 後自動恢復。",
@@ -9295,7 +9204,6 @@
         "NotificationsPane": {
           "2772d2f257": "當觸發工作樹已經可見時跳過通知。",
           "2a42dd8d6f": "通知音量",
-          "4aa5085cd7": "自訂：",
           "c258cb96dc": "選擇通知聲音",
           "2a2033c388": "選擇傳送桌面通知時 Loom 播放的警報。",
           "b6fc369244": "背景終端機發出響鈴字元。",
@@ -9311,18 +9219,15 @@
           "d3d54e0915": "已傳送測試通知",
           "115437bc35": "如果沒有出現 macOS 橫幅，請啟用 Loom 的允許通知。",
           "7f45542625": "已要求測試通知",
-          "98d70fb261": "自訂通知聲音無法播放",
           "c83b05a055": "該系統不支援通知",
           "e1b1724793": "程式設計代理程式要求權限或提出問題。",
           "6bc7bd7b6e": "終端機響鈴",
           "0acae1066d": "代理程式任務完成",
           "3b77513cd0": "接收已隱藏工作區的通知",
-          "0b8141ed49": "變更自訂檔案",
           "badd7ed4cf": "取得焦點時抑制通知",
           "9c41a0d367": "啟用通知",
           "f5b0498e1f": "傳送測試通知",
           "b3c7207c8f": "通知聲音",
-          "38e3bbeb25": "選擇自訂檔案",
           "05f5c5ab50": "代理程式需要輸入"
         },
         "OpenInMenuSetting": {
@@ -9376,38 +9281,6 @@
           "fullCoverage_other": "偵測到的 {{value0}} 個代理程式均具備此技能。",
           "noCoverage": "安裝上面的技能，然後重新檢查。",
           "partialCoverage": "偵測到的 {{value1}} 個代理程式中，有 {{value0}} 個具備此技能。"
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "建立診斷檔案",
-          "a5acaffdb6": "放棄",
-          "aca2c8a367": "傳送給支援團隊",
-          "798b6f0be5": "開啟檢視檔案",
-          "2ae9a6b63e": "完成",
-          "7f14a1733c": "刪除已傳送檔案",
-          "2801d4ce22": "複製參考 ID",
-          "d8be621237": "請先開啟檢視檔案。",
-          "61676df223": "診斷資訊已傳送。請將此參考 ID 分享給支援團隊：{{value0}}。",
-          "fd7b3891af": "你已開啟檢視檔案（{{value0}}）。可以將此檔案傳送給支援團隊，或將其丟棄。",
-          "62340d4439": "檢視檔案已準備好（{{value0}}）。開啟它檢視將傳送的內容，然後選擇是否傳送給支援團隊。",
-          "19ec5e29b3": "將最近的應用程式活動和錯誤收集到一個已遮蔽敏感資訊的檔案中，供你在傳送前檢視。只有在你選擇傳送後才會上傳。"
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "將應用程式診斷資訊傳送給支援團隊",
-          "c18cbe45df": "已刪除傳送的診斷資訊",
-          "7a4944595b": "無法複製參考 ID",
-          "13eb2c65a1": "已複製參考 ID",
-          "860bca9ec9": "已丟棄檢視檔案",
-          "49fc6c80e8": "診斷資訊已傳送",
-          "db3228e01a": "已開啟檢視檔案",
-          "a2b3505c77": "已建立檢視檔案"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "環境變數。取消設定並重新啟動以重新啟用。",
-          "79a0f3c16c": "遙測已停用，因為設定了",
-          "e3970bbbf5": "由於設定了 CI 環境變數，遙測被停用。取消設定並重新啟動。",
-          "fe904ac984": "共用匿名使用資料",
-          "77410e0566": "隱私權政策",
-          "8bfdd23a88": "幫助我們弄清楚下一步要建置什麼。Loom 會傳送匿名計數，記錄你使用的功能以及出現故障的位置。"
         },
         "QuickCommandsList": {
           "noSearchMatches": "沒有命令與此搜尋相符。"
@@ -9678,7 +9551,6 @@
           "8b017f2506": "實驗性",
           "499c1cd7f9": "用於故障排除的低階相容性設定。",
           "1c87f8d024": "進階",
-          "c1b43dc4e2": "匿名使用資料和遙測控制。",
           "9b83cc62c2": "從終端機啟動的開發工具所需的 macOS 隱私權限。",
           "65660d4548": "macOS 權限",
           "8acf3f22e0": "Loom 統計、Claude／Codex／OpenCode／Muse token 分析及 Grok 訂閱用量。",
@@ -9727,7 +9599,6 @@
           "3eac6fb97f": "開發工具",
           "3f3e11cb5d": "電腦控制",
           "084f34826d": "統計和用量",
-          "742ca66ea6": "隱私與遙測",
           "c2bb9fc528": "浮動工作區",
           "f1fddf7764": "輸入與編輯",
           "d60b7f0e58": "快速命令"
@@ -10732,15 +10603,6 @@
               "worktree": "工作樹",
               "worktrees": "工作樹"
             },
-            "9af7a518db": "角色",
-            "791fefc0b0": "角落",
-            "65df471ab2": "動畫",
-            "9f5609bfb8": "覆蓋",
-            "2a33975d72": "吉祥物",
-            "b54cea709b": "夥伴",
-            "051203d37c": "寵物",
-            "6b5a56ac35": "右下角漂浮的動畫寵物。",
-            "87d99e634b": "寵物",
             "agentDashboard": {
               "description": "用於監控跨工作樹的代理程式的看板，支援視窗內或彈出視窗顯示。",
               "dashboard": "儀錶板",
@@ -11086,14 +10948,7 @@
             "eeb6f77322": "非系統通知聲音的播放音量。",
             "ef86a782cc": "咚",
             "3014ad1b8f": "叮",
-            "079c29aeb5": "flac",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "wav",
-            "5362074f19": "mp3",
             "6e08f78315": "音訊",
-            "c718793e95": "選擇 Loom 為桌面通知播放的內建、系統或本機音訊檔案。",
             "4ada6bfde9": "篩選",
             "fa60d8e4ab": "抑制",
             "a4c3b29a3c": "已聚焦",
@@ -11154,34 +11009,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "資料",
-            "e8bc614a18": "停用",
-            "d8191ae5ca": "環境變數",
-            "94e04427f6": "環境",
-            "664f1a8984": "持續整合",
-            "5854a5c752": "ci",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "不追蹤",
-            "f7a2d9f137": "停用遙測傳輸的環境變數。",
-            "e058a3c98d": "遙測環境變數",
-            "1686c07fee": "支援",
-            "c0494ff48a": "診斷",
-            "8b08f32366": "應用程式診斷和支援共用控制項。",
-            "6d258d2ed6": "診斷",
-            "ead1deded2": "分享",
-            "27a27b2f63": "選擇退出",
-            "4d4bb76bf4": "選擇加入",
-            "b021b9cb81": "匿名的",
-            "79c319948b": "用量",
-            "77d3180def": "遙測",
-            "b707cc3981": "透過傳送匿名功能使用事件來幫助改進 Loom。",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "分析",
-            "10124159f1": "隱私",
-            "aa3b794c17": "匿名產品使用資料、診斷和遙測控制。",
-            "a966af0840": "隱私與遙測",
-            "6776226be7": "共用匿名使用資料"
+            "ead1deded2": "分享"
           }
         },
         "quick": {
@@ -11901,13 +11729,6 @@
           "applyRuntimeChange": "套用執行環境變更",
           "distroMissingUnnamed": "此專案的 WSL 發行版未安裝。請選擇已安裝的發行版，或將此專案切換到 Windows。",
           "followsGlobalDefault": "此專案遵循「設定 > 專案執行環境」中的預設值。"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "已設定 DO_NOT_TRACK=1，建立和傳送診斷檔案已停用。",
-          "63d03261d1": "已設定 LOOM_TELEMETRY_DISABLED=1，建立和傳送診斷檔案已停用。",
-          "d37e92a06b": "已設定 LOOM_DIAGNOSTICS_DISABLED=1，應用程式診斷已關閉。",
-          "5ebb31e1fb": "正在 CI 中執行，診斷已關閉。",
-          "e27c8d45bf": "診斷已被環境變數停用。"
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "按下其他快速鍵，或按 Esc 取消。",
@@ -13307,10 +13128,6 @@
         "AppearanceThemeControl": {
           "useTerminalTheme": "使用主題顏色",
           "dynamic": "動態",
-          "browseThemes": "瀏覽主題",
-          "moreThemes": "更多主題",
-          "moreThemesLoading": "正在載入主題…",
-          "installingTheme": "正在安裝 {{value0}}…",
           "searchThemes": "搜尋主題…",
           "noThemes": "沒有符合搜尋條件的主題。",
           "7ad388ec82": "與終端機一致"
@@ -14998,15 +14815,6 @@
           "options": "選項"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "格雷姆林",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "克勞迪諾"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "熱門代理程式",
@@ -15051,8 +14859,6 @@
           "e52aacf380": "正在載入通知設定…",
           "3cd5374e22": "通知設定仍在載入中",
           "b6a994e36e": "無法播放通知聲音",
-          "c0692baa52": "選擇自訂檔案",
-          "ac80d97e02": "更改自訂檔案",
           "56b836215c": "正在檢查通知權限…",
           "fd84d3e9b8": "通知已啟用",
           "4f7bce5644": "當代理程式完成或終端機需要處理時，macOS 會提醒你。",
@@ -15677,65 +15483,6 @@
             "reopenHint": "可隨時從「說明」>「探索 Loom」重新開啟。",
             "done": "完成",
             "continue": "繼續"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code 工作階段已啟動"
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "可隨時在 <link>設定 → 快速鍵</link> 中變更快速鍵。"
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "也許稍後",
-            "installing": "正在安裝…",
-            "turningOn": "正在啟用…",
-            "working": "正在處理…"
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "完成",
-            "3c6c478462": "X 中的代理程式完成後，把審查任務發給它。」",
-            "298301b7a0": "工作樹",
-            "864e2db28f": "「當",
-            "4795ac2d4a": "嘗試詢問：",
-            "53905bd076": "開發預覽：開啟技能設定終端機。",
-            "1da82af45b": "Loom CLI 需要注意",
-            "ce13a742d0": "在 PATH 中註冊了 `loom`。",
-            "d1a86c7eb5": "開啟「設定」以完成 CLI 設定。",
-            "cliInstallFailed": "Loom CLI 安裝失敗。",
-            "splitPrPrompt": "「將這個 PR 拆分到兩個<term>工作樹</term>，並各自建立 PR。」"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "建立工作樹「{{value0}}」"
-          },
-          "CliSkillSetupPanel": {
-            "title": "技能設定",
-            "description": "為代理程式安裝 Loom CLI 和編排技能。"
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "複製技能命令失敗。",
-            "1953e90447": "按 Enter 為你的代理程式安裝 Loom CLI 編排技能。",
-            "84e9576dac": "技能設定",
-            "43b60ec5c3": "Loom CLI 和編排技能安裝終端機",
-            "5c3aee22c0": "複製命令",
-            "5eca672aac": "複製技能安裝命令",
-            "b8ad063571": "已複製技能安裝命令。"
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "f98e9d1bad": "搜尋所有代理程式工作階段",
-                "990cc29865": "根據對話內容找出任何過往對話，再從代理程式上次停下的地方繼續。",
-                "91e2719807": "啟用工作階段搜尋",
-                "3eacedec93": "讓代理程式透過 Loom CLI 操控 Loom",
-                "8d54d0ff53": "讓代理程式協調子工作樹，並在工作樹之間通訊。",
-                "0080bc86eb": "安裝 CLI 與技能",
-                "9b58bc5d7a": "使用 <shortcut> 跳至工作樹",
-                "655fc3cb5a": "搜尋工作樹、切換分頁、調整設定或建立工作樹，全程不必離開鍵盤。",
-                "eb5e9e90ec": "知道了"
-              }
-            }
           }
         }
       },
@@ -16763,32 +16510,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "已傳送當機報告。",
-            "8b8473c544": "已複製當機報告。",
-            "765591798d": "正在檢查當機報告...",
-            "ead6fc0510": "未擷取到自動當機報告。你仍然可以傳送詳情，並在有最近的診斷記錄時一併附上。"
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "當機報告請求失敗，且未傳回原因。",
-              "ticketUploaded": "診斷工單 {{value0}} 已上傳但未關聯。",
-              "uncheckDiagnostics": "取消勾選「附加最近的診斷記錄」並重試，或複製詳細資訊。",
-              "checkConnection": "請檢查網路連線並重試，或複製詳細資訊。",
-              "notSent": "當機報告未傳送",
-              "copyDetails": "複製詳情",
-              "sentWithoutDiagnostics": "當機報告已傳送，但未附帶診斷記錄",
-              "diagnosticsReason": "診斷記錄未附加：{{value0}}"
-            }
+            "8b8473c544": "已複製當機報告。"
           },
           "copy": {
             "copyFailed": "無法複製當機報告詳細資訊。"
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "回報當機",
+            "reportTitle": "當機詳情",
             "uiErrorTitle": "Loom 遇到可復原的介面錯誤",
             "closedTitle": "Loom 意外關閉",
-            "reportDescription": "傳送保護隱私的當機報告。如有近期的診斷記錄，會在遮蔽敏感資訊後一併附上。",
-            "uiErrorDescription": "傳送保護隱私的診斷報告，協助我們了解發生錯誤的介面。",
             "reportNotesPlaceholder": "選填：發生了什麼事？",
             "uiErrorNotesPlaceholder": "選填：介面發生此錯誤前，正在進行什麼操作？",
             "renderError": "React 渲染錯誤",
@@ -16892,7 +16622,6 @@
                     "extensions": {
                       "intro": {
                         "title": "帶上你的 Chrome 擴充功能",
-                        "everydayTitle": "你常用的瀏覽器工具，盡在 Loom",
                         "body": "從 Chrome Web Store 安裝擴充功能，並將其釘選在網址列旁。",
                         "action": "開啟 Chrome Web Store",
                         "secondaryAction": "知道了"
@@ -18159,22 +17888,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "連按兩下 {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "已加星，謝謝！",
-            "githubOpened": "已開啟 GitHub",
-            "opening": "正在開啟…",
-            "starring": "正在加星…",
-            "openGithub": "開啟 GitHub",
-            "starOnGithub": "在 GitHub 上加星",
-            "onboardingCompleted": "入門流程已完成！",
-            "body": "如果你目前喜歡 Loom，在 GitHub 上加星可以幫助其他開發者發現它。",
-            "dismiss": "關閉",
-            "later": "稍後"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "複製"
@@ -18825,17 +18538,6 @@
             }
           }
         }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "傳送",
-            "cancel": "取消",
-            "title": "要將此檔案傳送給支援團隊嗎？",
-            "message": "這會上傳已檢閱且已遮蔽敏感資訊的應用程式診斷檔案。",
-            "detail": "診斷 ID：{{id}}\n診斷記錄：{{records}}\n大小：{{sizeKb}} KB"
-          }
-        }
       }
     },
     "startup": {
@@ -18889,18 +18591,14 @@
         },
         "looks": {
           "activeNow": "目前",
-          "browsePlugins": "瀏覽外掛程式",
-          "browseThemePlugins": "瀏覽主題外掛程式",
           "colorMode": "色彩模式",
           "darkLook": "深色外觀",
           "darkLooks": "深色外觀",
           "lightLook": "淺色外觀",
           "lightLooks": "淺色外觀",
-          "moreThemes": "更多主題",
           "next": "更多外觀",
           "loomDark": "Loom 深色",
           "loomLight": "Loom 淺色",
-          "pluginsHint": "更多主題以外掛程式形式提供。",
           "previous": "上一組外觀",
           "showsWhenDark": "系統為深色時顯示",
           "showsWhenLight": "系統為淺色時顯示",
@@ -18951,21 +18649,12 @@
           "shortLabel": "聊天",
           "shortDescription": "格式化訊息與差異",
           "label": "聊天介面",
-          "description": "代理程式在聊天中回覆，並呈現格式化的訊息和差異。",
           "recommended": "推薦",
-          "terminalFallback": "不支援聊天的代理程式會改用終端機。",
           "noneDetected": "偵測到的代理程式都無法在聊天介面中使用。"
         },
         "terminal": {
           "shortDescription": "各個代理程式的 CLI",
-          "label": "終端機",
-          "description": "各代理程式自己的 CLI，與原版完全相同。支援所有 CLI 代理程式。"
-        },
-        "switchNote": "這不是永久的選擇。隨時可在<em>設定 → 聊天介面</em>中切換。",
-        "preview": {
-          "userMessage": "為 fetchUser 加入重試",
-          "agentMessage": "失敗的要求現在最多會重試 3 次。",
-          "composerPlaceholder": "提出後續問題…"
+          "label": "終端機"
         }
       },
       "launchDemo": {
@@ -20116,7 +19805,6 @@
         "title": "設定終端機標題",
         "statusline": "設定狀態列",
         "theme": "選擇語法醒目提示佈景主題",
-        "pets": "選擇或隱藏終端機寵物",
         "mcp": "列出已設定的 MCP 工具",
         "plugins": "瀏覽外掛",
         "logout": "登出 Codex",
@@ -22051,10 +21739,10 @@
       "fileMoveFailed": "無法移動「{{name}}」。",
       "fileRenameFailed": "無法重新命名「{{name}}」。",
       "worktreeCreateFailed": "無法建立工作樹。",
-      "missingBaseBranchHelp": "請建立初始提交（例如在 main 上），或在「建立來源」中選擇現有分支，然後重試。",
+      "missingBaseBranchHelp": "請建立初始提交（例如在 main 上），或在「基於」中選擇現有分支，然後重試。",
       "baseBranchLookupFailedTitle": "無法查詢基準分支",
       "baseBranchLookupFailedMessage": "查詢此儲存庫的預設基準分支時，Git 執行失敗或逾時。",
-      "baseBranchLookupFailedHelp": "請重試，或在「建立來源」中選擇基準分支。",
+      "baseBranchLookupFailedHelp": "請重試，或在「基於」中選擇基準分支。",
       "dropTooManyPaths": "拖放包含過多路徑。",
       "dropPathsTooLarge": "拖放的路徑清單過大。",
       "fileOwnerResolveFailed": "無法確認此檔案屬於哪台主機。",
@@ -22081,7 +21769,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "傳送保護隱私的報告，協助我們修正問題。",
           "closedNotesQuestion": "你當時在做什麼？（選填）"
         }
       }
@@ -22253,79 +21940,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "enableFailed": "無法開啟工作階段搜尋。請重試。",
-      "progressStarting": "正在尋找你的工作階段…",
-      "agentsInstruction": "你的代理程式也可以搜尋。請它「找到我們修正登入逾時的那次工作階段」。",
-      "readyDescription": "現在可以透過工作階段內容找到此電腦上的每個代理程式工作階段。",
-      "indexingDescription": "Loom 正在讀取你過去的代理程式工作階段記錄，以便你可以搜尋它們。這可能需要幾分鐘。",
-      "indexingTitle": "正在為你的代理程式工作階段建立索引",
-      "readyTitle": "工作階段搜尋已就緒",
-      "continueInBackground": "在背景繼續",
-      "startSearching": "開始搜尋",
-      "demoRoleAssistant": "助手",
-      "demoRoleUser": "使用者",
-      "recent1Title": "整理設定側邊欄",
-      "recent1Text": "將搜尋項目移至「工作流程」下，並更新了測試。",
-      "ageMinutes": "12 分鐘",
-      "recent2Title": "更新鎖定檔",
-      "recent2Text": "更新相依項目並確保建置仍然通過。",
-      "ageHours": "2 小時",
-      "recent3Title": "釋出說明草稿",
-      "recent3Text": "這是依領域分組的說明初稿。",
-      "ageYesterday": "1 天",
-      "demoQuery": "登入逾時",
-      "demoHit1Title": "修正不穩定的身分驗證重新導向",
-      "demoHit1Snippet": "將 [[登入逾時]] 延長至 30 秒，並在更新權杖時新增了重試機制。",
-      "demoHit1Age": "3 天",
-      "demoHit2Title": "睡眠後重新整理工作階段",
-      "demoHit2Snippet": "為什麼喚醒後 [[登入]] 頁面在 [[逾時]] 後卡住？",
-      "demoHit2Age": "1 週",
-      "demoHit3Title": "強化身分驗證的端對端測試",
-      "demoHit3Snippet": "新增了涵蓋 [[登入逾時]] 路徑的端對端測試。",
-      "demoHit3Age": "2 週",
-      "demoQuery2": "遷移回復",
-      "demoHit4Title": "訂單表遷移",
-      "demoHit4Snippet": "[[回復]] 會先刪除新索引，再還原舊欄位。",
-      "demoHit4Age": "5 天",
-      "demoHit5Title": "預備環境部署失敗",
-      "demoHit5Snippet": "在重試之前，你能寫一份 [[遷移]] [[回復]] 計畫嗎？",
-      "demoHit5Age": "3 週",
-      "demoHit6Title": "結構描述審查記錄",
-      "demoHit6Snippet": "這裡的每個 [[遷移]] 都是可逆的，除了列舉重新命名。",
-      "demoHit6Age": "1 個月",
-      "readyToast": "工作階段搜尋已就緒",
-      "readyToastOpen": "開啟",
-      "changeInSettings": "隨時在<link>設定 → 代理程式工作階段搜尋</link>中變更或關閉。",
-      "title": "搜尋所有代理程式工作階段",
-      "description": "根據對話內容找出任何過往對話，再從代理程式上次停下的地方繼續。",
-      "cta": "啟用工作階段搜尋"
-    },
-    "eyebrowNew": "新功能",
-    "eyebrowTip": "提示",
-    "loomCli": {
-      "title": "讓代理程式透過 Loom CLI 操控 Loom",
-      "description": "讓代理程式協調子工作樹，並在工作樹之間通訊。",
-      "cta": "安裝 CLI 與技能"
-    },
-    "cmdJPalette": {
-      "title": "使用 <shortcut> 跳至工作樹",
-      "description": "搜尋工作樹、切換分頁、調整設定或建立工作樹，全程不必離開鍵盤。"
-    },
-    "gotIt": "知道了",
     "chatUiHere": {
-      "title": "聊天介面來了",
-      "offIntro": "代理程式現在可以用聊天方式開啟，支援豐富訊息、視覺內容和圖片。",
-      "offTerminal": "比較喜歡終端機？終端機仍會獲得完整支援。在你選擇聊天之前，代理程式都會繼續在終端機中開啟。",
-      "onIntro": "聊天介面已結束實驗階段，正式成為 Loom 的一部分。你的代理程式會繼續以聊天方式開啟，支援豐富訊息、視覺內容和圖片。",
-      "onTerminal": "終端機同樣會獲得完整支援。你隨時可以把任何代理程式切換回終端機。",
-      "changeInSettings": "隨時可在<link>設定 → 聊天介面</link>中變更。",
-      "stayInTerminal": "繼續使用終端機",
-      "switchToTerminal": "切換到終端機",
-      "cta": "使用聊天介面",
-      "saveFailed": "無法開啟聊天介面。請在「設定 → 聊天介面」中開啟。",
-      "terminalSaveFailed": "無法切換到終端機。請在「設定 → 聊天介面」中關閉聊天介面。",
-      "switched": "聊天介面現在是新代理程式的預設。你隨時可以在「設定 → 聊天介面」中切換回來。",
       "demoTabTitle": "說明登入流程",
       "demoPrompt": "說明登入是怎麼運作的",
       "demoReply": "登入從 {{file}} 開始：瀏覽器送出到 /login，伺服器檢查密碼並建立工作階段，然後將你重新導向到應用程式。流程如下：",
@@ -22333,101 +21948,7 @@
       "demoSession": "工作階段",
       "demoApp": "應用程式",
       "demoPassword": "密碼",
-      "demoCookie": "Cookie",
-      "switchedNoteTitle": "新的代理程式將在聊天介面中開啟",
-      "switchedNoteBody": "偏好終端機？隨時可以切換回來：在設定中搜尋 <term>聊天介面</term>。",
-      "openSettings": "開啟設定",
-      "dismiss": "關閉"
-    },
-    "botsTeammate": {
-      "title": "你的 AI 隊友",
-      "itemsTitle": "工作一覽",
-      "groupTitle": "機器人一起合作",
-      "pageAnnounce": "第 {{number}} 頁，共 {{count}} 頁：{{title}}",
-      "product": "Loom Bots",
-      "groupName": "上線小隊",
-      "releaseBot": "發布機器人",
-      "reviewBot": "審查機器人",
-      "groupAsk": "推出新版設定頁面。",
-      "groupBuilding": "正在開發。",
-      "groupReview": "小螢幕上，儲存按鈕與頁尾重疊。",
-      "docsBot": "文件機器人",
-      "groupDocs": "已更新設定文件。",
-      "groupAnswer": "已修正重疊問題，請查看：",
-      "groupPr": "#1302 新版設定頁面",
-      "groupComposer": "傳訊息給 {{group}}，@ 提及機器人",
-      "items": "項目",
-      "inProgress": "進行中",
-      "needsYou": "需要你",
-      "itemMeta": "項目 {{number}} · {{bot}} · 現在",
-      "activity": "活動",
-      "activityAdded": "<b>{{bot}}</b> 新增了此項目",
-      "activityWorker": "工作者已啟動：<b>{{name}}</b>",
-      "activityMoved": "<b>{{who}}</b> 將此項目移至 <b>{{status}}</b>",
-      "answering": "正在回覆：",
-      "addComment": "新增留言…",
-      "now": "現在",
-      "itemCsv": "修正 CSV 匯出功能",
-      "itemDocs": "更新文件",
-      "idle": "閒置",
-      "inProgressCount": "{{count}} 個進行中",
-      "needsYouCount": "{{count}} 個需要你",
-      "itemsAsk": "修正 CSV 匯出功能和 Safari 登入錯誤，並更新文件。",
-      "itemsReply": "開始處理了。每件事都會列為項目追蹤。",
-      "askAnything": "有什麼想問的？",
-      "closed": "已關閉",
-      "description": "在討論串中交辦工作。它會執行任務、完成審查，再帶回 PR。",
-      "alwaysOnLead": "隨時待命。",
-      "alwaysOn": "你不在時，也會接手工作。",
-      "teamLead": "團隊的一員。",
-      "askIn": "任何人都能在這些平台向它交辦工作：",
-      "askInPlaces": "Slack、GitHub 或 Linear",
-      "learnsLead": "邊做邊學。",
-      "learns": "記住你教它的事。",
-      "agents": "支援你慣用的代理程式",
-      "itemsDescription": "一次交辦幾件事。它會將每件事列為項目，追蹤到完成為止。",
-      "itemsListLead": "一份清單，列出所有工作。",
-      "itemsList": "你交辦的每一項任務。",
-      "itemsMovesLead": "自行推進工作。",
-      "itemsMoves": "從「進行中」到「已關閉」。",
-      "itemsAsksLead": "在項目中向你提問。",
-      "itemsAsks": "直接在項目中回覆，它就會繼續處理。",
-      "groupDescription": "將幾個機器人加入同一個群組聊天，交給它們一個共同目標。它們會分工合作，再一起給你一個答覆。",
-      "groupChatLead": "讓機器人加入同一個聊天。",
-      "groupChat": "提及其中一個機器人，或一次提及全部。",
-      "groupHandLead": "它們會互相交接工作。",
-      "groupHand": "各自接手負責的部分。",
-      "groupOneLead": "你會收到一個答覆。",
-      "groupOne": "附上 PR。",
-      "previousPage": "前往上一頁",
-      "pageNumber": "第 {{number}} 頁",
-      "nextPage": "前往下一頁",
-      "slackAppTag": "APP",
-      "taskDesktop": "桌面版設定頁面排版",
-      "taskMobile": "行動版設定畫面",
-      "taskScreenshots": "截圖測試",
-      "taskTypes": "型別錯誤",
-      "slackThread": "討論串",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
-      "slackAsk": "設定頁面在行動裝置上顯示有問題。你能處理嗎？",
-      "slackTyping": "{{name}} 正在輸入",
-      "slackReply": "開始處理了。正在並行執行 4 個代理程式。",
-      "agentDone": "完成",
-      "agentRunning": "執行中",
-      "agentsFinished": "4 個代理程式已完成",
-      "slackReview": "已審查差異。修正了小螢幕上的兩處間距問題。",
-      "slackMemory": "已記下：下次檢查設定頁面在小尺寸斷點下的顯示。",
-      "savedToMemory": "已儲存至記憶",
-      "slackReady": "已可供審查。",
-      "slackPrTitle": "#1284 讓設定頁面支援響應式配置",
-      "slackPrBody": "桌面版與行動版配置，並更新截圖測試。",
-      "slackPrFiles": "6 個檔案",
-      "checksPassed": "檢查已通過",
-      "question": "要讓所有人登出一次，還是保留目前的工作階段？",
-      "answer": "保留目前的工作階段。",
-      "itemSafari": "修復 Safari 登入錯誤",
-      "cta": "建立機器人"
+      "demoCookie": "Cookie"
     }
   },
   "quickOpen": {
@@ -23306,9 +22827,6 @@
     "rename": {
       "unsupportedHost": "請更新 {{host}} 上的 Loom，才能在那裡變更此設定。"
     },
-    "automaticSwitch": {
-      "saveFailed": "無法儲存自動切換帳戶設定"
-    },
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} 用量已用完。你只儲存了一個 {{agent}} 帳戶，因此沒有可切換的其他帳戶。",
       "allCoolingDown": "所有已儲存的 {{agent}} 帳戶用量皆已用完。任一帳戶重設後，此對話會繼續。",
@@ -23885,11 +23403,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "語言",
-      "requestPrompt": "希望 Loom 支援哪種語言？",
-      "requestError": "無法記錄需求。請重試。",
       "retry": "重試",
-      "requestAction": "申請語言支援",
       "title": "顯示語言",
       "settingsError": "無法載入設定。",
       "loadingSettings": "正在載入設定…",
@@ -24397,7 +23911,6 @@
     },
     "dialog": {
       "allFiles": "所有檔案",
-      "audio": "音訊",
       "importGhosttyConfig": "匯入 Ghostty 設定",
       "importKittyConfig": "匯入 Kitty 設定",
       "pickAppIcon": "選擇應用程式圖示",
@@ -24406,11 +23919,8 @@
       "dashboardTitle": "Loom 代理程式儀表板",
       "images": "圖片",
       "importCookies": "匯入 Cookie",
-      "importPetBundle": "選擇 .codex-pet 套件",
       "importWarpFolder": "匯入 Warp 主題資料夾",
       "importWarpTheme": "匯入 Warp 主題",
-      "petImage": "寵物圖片",
-      "pickPet": "選擇寵物",
       "repoIconImages": "存放庫圖示圖片",
       "spaceTitle": "Loom Space Beta",
       "warpThemeYaml": "Warp 主題 YAML"
@@ -25276,40 +24786,6 @@
     "repairing": "Loom 正在修復權限。",
     "repairFailed": "Loom 無法修復權限，這通常表示該資料夾需要系統管理員權限。",
     "runCommands": "在以系統管理員身分開啟的命令提示字元中執行以下指令，然後重新啟動 Loom："
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "不支援此檔案。請選擇 PNG、APNG、JPG、GIF、WebP 或 SVG。",
-      "fileUnreadable": "無法讀取所選檔案。",
-      "notAFile": "所選路徑不是檔案",
-      "fileTooLarge": "檔案過大（{{size}} MB）。上限為 {{max}} MB。",
-      "saveFailed": "無法儲存寵物。",
-      "pathUnreadable": "無法讀取所選路徑。",
-      "manifestMissing": "套件缺少 pet.json。",
-      "manifestInvalid": "pet.json 無效。",
-      "manifestSymlink": "pet.json 不得為符號連結。",
-      "manifestParseFailed": "無效的 pet.json：{{detail}}",
-      "bundleSaveFailed": "無法儲存寵物套件。",
-      "sheetPathNotRelative": "spritesheetPath 必須是相對於套件的路徑。",
-      "sheetPathIsRoot": "spritesheetPath 必須指向檔案，而非套件的根目錄。",
-      "sheetPathEscapes": "spritesheetPath 指向套件以外的路徑。",
-      "sheetSymlink": "精靈圖集不得為符號連結。",
-      "sheetUnsupportedType": "精靈圖集必須是 PNG、APNG、JPG、GIF 或 WebP 檔案。",
-      "sheetNotFound": "找不到精靈圖集檔案。",
-      "sheetNotAFile": "精靈圖集路徑不是檔案。",
-      "sheetTooLarge": "精靈圖集過大（{{size}} MB）。",
-      "sheetSizeLimitExceeded": "精靈圖集超過大小限制。",
-      "sheetUndecodable": "無法解碼精靈圖集影像。",
-      "sheetFrameMismatch": "精靈圖集尺寸 {{sheetWidth}}×{{sheetHeight}} 不是影格尺寸 {{frameWidth}}×{{frameHeight}} 的整數倍。",
-      "animationRowOutOfRange": "動畫「{{name}}」參照第 {{row}} 列，但精靈圖集只有 {{rows}} 列。",
-      "animationTooManyFrames": "動畫「{{name}}」有 {{frames}} 個影格，但精靈圖集只有 {{columns}} 欄。",
-      "animationDurationMismatch": "動畫「{{name}}」宣告了 {{durations}} 個影格持續時間，但有 {{frames}} 個影格。",
-      "defaultAnimationMissing": "defaultAnimation 「{{name}}」不在 animations 中。"
-    },
-    "defaultLabels": {
-      "image": "自訂寵物",
-      "bundle": "寵物套件"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "第 {{start}}-{{end}} 行",
@@ -27069,7 +26545,6 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安裝",
         "removeFromTitle": "要將 {{name}} 從 {{place}} 中移除嗎？",
-        "signIn": "登入",
         "updatePermissions": "更新 Slack 權限…"
       },
       "token": {
@@ -27693,7 +27168,48 @@
       "deliveryUnconfirmed": "傳送未確認",
       "starting": "正在啟動…",
       "notStarted": "尚未啟動",
-      "renameThreadNeedsHostUpdate": "請更新 {{host}} 上的 Loom，才能重新命名討論串。"
+      "renameThreadNeedsHostUpdate": "請更新 {{host}} 上的 Loom，才能重新命名討論串。",
+      "discussion": "討論組",
+      "discussionTakeTurns": "討論組：輪流發言",
+      "peerTurn": "{{from}} 說完，輪到 {{to}}",
+      "discussionFormat": {
+        "default": "每次輪到你發言時：\n1. 先用兩三句話闡述你現在理解的這個想法，或者你自己的版本。\n2. 用批判性思維找出目前想法的漏洞和問題，包括前面發言裡的。\n3. 總結提煉：哪些值得保留，哪些需要捨棄。\n其餘可以自由發揮。\n盡量跳出這個想法原有的思維框架：質疑它的前提，從更高的抽象層次看問題，借用其他領域的做法。不要重複別人說過的話，也不要為了客氣而附和；每次發言都要把想法往前推進一步。用發起人提出想法時使用的語言發言。只討論：除非發起人要求，不要修改檔案或開始動手做。",
+        "title": "討論設定",
+        "description": "這個群組的成員輪流發言，直到你按停止或討論自動暫停。",
+        "restore": "恢復預設格式",
+        "cancel": "取消",
+        "save": "儲存",
+        "edit": "討論設定…",
+        "format": "發言格式",
+        "formatHint": "每位成員每次發言前都會收到這段提示詞。",
+        "rounds": "討論幾輪後暫停",
+        "roundsHint": "每位成員各發言一次算一輪。暫停後回覆一則訊息即可繼續。填 0 表示不暫停。",
+        "moderator": "主持人",
+        "noModerator": "無：成員輪流發言",
+        "moderatorHint": "負責開場、每輪小結並點名下一位，最後寫總結；討論已經收斂時會提前結束。",
+        "background": "背景",
+        "backgroundPlaceholder": "專案背景、限制，或者希望討論得出什麼",
+        "backgroundHint": "每位成員每次發言都會看到。",
+        "roles": "成員角色",
+        "roleFor": "{{name}} 的角色",
+        "rolePlaceholder": "不設角色",
+        "presets": "預設",
+        "rolesHint": "每位成員從自己的角色出發發言。角色不同，成員就不容易一味附和。",
+        "advanced": "進階",
+        "presetSkeptic": "反方",
+        "presetSkepticRole": "反方：質疑大家正在形成的共識，專門找它最可能出錯的地方。",
+        "presetUser": "使用者視角",
+        "presetUserRole": "使用者視角：始終從真實使用者的角度判斷：這對使用者有什麼用，哪裡會讓人困惑。",
+        "presetEngineer": "工程實作",
+        "presetEngineerRole": "工程實作：關注能不能做、怎麼做、要改哪些地方，以及實作和維護的成本。",
+        "presetRisk": "成本與風險",
+        "presetRiskRole": "成本與風險：評估投入、副作用和失敗的代價，指出值得提前防範的風險。"
+      },
+      "discussionPaused": "已討論 {{count}} 輪，暫停。回覆即可繼續。",
+      "moderatorRound": "主持人 {{bot}} 小結本輪",
+      "moderatorClose": "主持人 {{bot}} 總結討論",
+      "discussionEnded": "主持人 {{bot}} 結束了討論。回覆即可繼續。",
+      "moderatorBadge": "主持人"
     },
     "googleSetup": {
       "receipt": {
@@ -27801,11 +27317,6 @@
       "stop": "停止設定"
     },
     "import": {
-      "nudgeOne": "我們在 {{app}} 中找到了一個機器人。",
-      "nudgeMany": "我們在 {{app}} 中找到了 {{count}} 個機器人。",
-      "nudgeActionOne": "遷移過來",
-      "nudgeActionMany": "遷移其中一個",
-      "nudgeDismiss": "不再顯示",
       "updateDraft": "把 {{name}} 在 {{app}} 中的新內容都遷移過來。",
       "title": "從其他應用程式匯入",
       "description": "你的新機器人會讀取舊機器人，並自行完成設定。",
@@ -28132,35 +27643,7 @@
       "thisComputer": "這台電腦",
       "pageUnrouted": "無法連線至 {{host}}，因此無法在其瀏覽器中開啟此頁面。請重新連線 {{host}}，然後再試一次。",
       "createBotToConnect": "請在 {{host}} 上建立機器人以連接此項目。",
-      "botWorkspaceUnavailable": "此代理程式的工作區目前無法在這裡使用，因此無法在該工作區開啟此頁面。",
-      "signIn": {
-        "waitingFirst": "請在 Loom 為 {{host}} 開啟的瀏覽器中，登入要供 {{host}} 使用的 Loom 帳戶。確認頁面顯示 {{code}}。",
-        "waiting": "請在 Loom 為 {{host}} 開啟的瀏覽器中核准。確認頁面顯示 {{code}}。",
-        "copied": "已複製連結。",
-        "copyLink": "複製連結",
-        "cancel": "取消",
-        "again": "讓 {{host}} 重新登入",
-        "start": "在 {{host}} 上登入",
-        "trust": "任何已與 {{host}} 配對的人都可以使用其帳戶的連接器。",
-        "updateFirst": "請更新 {{host}} 上的 Loom，再從這裡讓它登入。",
-        "unconfigured": "{{host}} 上的 Loom 版本未包含 Loom Cloud 登入功能。請在該電腦安裝 Loom 的正式版以登入。",
-        "unread": "無法讀取 {{host}} 上的 Loom 登入狀態。",
-        "readAgain": "重試"
-      },
-      "notice": {
-        "notReachingHost": "Slack、Linear 和 GitHub 無法連線到 {{host}} 上的機器人。",
-        "notReaching": "Slack、Linear 和 GitHub 無法連線到 {{name}}。",
-        "updateNeeded": "請更新 {{host}} 上的 Loom，才能從這裡設定 {{name}} 的連接器。",
-        "unreachable": "{{host}} 無法連線到 Loom Cloud。",
-        "cantSave": "{{host}} 無法儲存 Loom 登入資訊：{{reason}}",
-        "cantSaveNext": "請在 {{host}} 上解鎖或設定鑰匙圈，並在該電腦重新啟動 Loom，然後從這裡讓它登入。",
-        "lapsed": "{{host}} 上 {{email}} 的 Loom 登入已變更。",
-        "lapsedNoEmail": "{{host}} 的 Loom 登入已變更。",
-        "signedOut": "{{host}} 已登出 Loom。",
-        "linksBelong": "{{name}} 的連接器屬於 {{email}}。",
-        "signedOutFirst": "{{host}} 已登出 Loom，因此 {{name}} 目前還無法使用 Slack、Linear 或 GitHub。",
-        "linksBelongElsewhere": "{{name}} 的連接器屬於另一個 Loom 帳戶。"
-      }
+      "botWorkspaceUnavailable": "此代理程式的工作區目前無法在這裡使用，因此無法在該工作區開啟此頁面。"
     },
     "cloudSignIn": {
       "automationScheduledOnly": "僅依排程執行：登出 Loom 期間，其事件已暫停",
@@ -28173,15 +27656,7 @@
       "linear": "Linear 透過 Loom Cloud 連線。請登入 Loom 以繼續。",
       "cancel": "取消",
       "paused": "未登入期間已暫停",
-      "needsSignIn": "需要登入",
-      "toldBot": "我現在已登入 Loom Cloud。",
-      "signedIn": "已登入 Loom",
-      "continue": "繼續",
-      "webhooksChat": "Webhook 需要登入 Loom Cloud。你登入後我就會建立。",
-      "eventsChat": "{{source}} 事件需要登入 Loom Cloud。你登入後我就會儲存這條規則。",
-      "webhooksHostChat": "Webhook 需要 {{host}} 登入 Loom Cloud。登入後我就會建立。",
-      "eventsHostChat": "{{source}} 事件需要 {{host}} 登入 Loom Cloud。登入後我就會儲存這條規則。",
-      "webhooksNotReaching": "Loom Cloud 無法連線到 {{name}}，因此目前無法建立 Webhook。"
+      "needsSignIn": "需要登入"
     },
     "tabs": {
       "homeDetail": "Home：機器人的主要聊天。它的記憶、自動化和他人的請求都會送到這裡。",
@@ -28815,23 +28290,12 @@
   },
   "crashReport": {
     "freeze": {
-      "attachmentsOmitted": "未附加已儲存的凍結報告與診斷記錄：{{value0}}",
-      "description": "傳送已儲存的凍結報告，協助我們了解發生了什麼事。",
-      "notSent": "凍結報告未傳送",
       "notes": "選填：Loom 凍結前你正在做什麼？",
-      "sent": "已傳送凍結報告。",
-      "sentWithoutAttachments": "已傳送詳細資訊，但未包含已儲存的凍結報告或診斷記錄",
       "summary": "Loom 停止回應",
-      "title": "回報凍結問題",
-      "includeRedacted": "包含已儲存的凍結報告與近期記錄（已遮蔽）",
-      "uncheckAttachments": "取消勾選「包含已儲存的凍結報告與近期記錄（已遮蔽）」後再試一次，或複製詳情。"
+      "title": "凍結詳情"
     },
-    "includeRecentLogsRedacted": "包含近期記錄（已遮蔽）",
     "details": "詳情",
-    "copyDetails": "複製詳情",
-    "dontSend": "不要傳送",
-    "sending": "正在傳送…",
-    "sendReport": "傳送報告"
+    "copyDetails": "複製詳情"
   },
   "tabBar": {
     "createRow": {
@@ -28877,25 +28341,18 @@
     "current": "目前使用",
     "incomplete": "不完整",
     "description": "內建語言與社群翻譯。未翻譯的文字會維持英文。",
-    "continue": "繼續",
     "done": "完成",
-    "requestRecorded": "已收到你的語言支援申請。",
     "nowUsing": "現在使用 {{language}}",
     "switchBack": "切換回去",
     "changeFailed": "無法變更語言，請再試一次。",
     "installedUnavailable": "已安裝，但此翻譯目前還無法載入。",
     "installedSwitchFailed": "已安裝，但無法切換語言。請從「設定 → 語言」再試一次。",
-    "suggestionClose": "關閉",
     "moreLanguages": "更多語言…",
     "retry": "重試",
-    "request": "申請語言支援",
     "byPublisher": "由 {{publisher}} 發布",
     "deviceTag": "你的裝置",
     "get": "取得",
     "didNotLoad": "載入失敗",
-    "requestQuery": "申請支援「{{query}}」",
-    "requestPlaceholder": "例如 Polski、Tiếng Việt",
-    "requestDescription": "告訴我們要新增哪種語言。任何人也都可以發布社群翻譯。",
     "turnOnPlugins": "在外掛中開啟",
     "languageDidNotLoad": "無法載入「{{language}}」。",
     "yourLanguage": "你的語言",
@@ -28908,12 +28365,7 @@
     "preparing": "正在準備…",
     "offerConfirming": "正在等待確認…",
     "offerRetry": "再試一次",
-    "suggestionTitle": "<lang>{{language}}</lang> 版的 Loom",
-    "systemResolved": "{{system}}（{{language}}）",
-    "suggestionInstall": "安裝",
-    "suggestionUse": "使用",
-    "browseOnline": "瀏覽",
-    "browseOnlineLabel": "在 orca.dev 瀏覽社群翻譯（在瀏覽器中開啟）"
+    "systemResolved": "{{system}}（{{language}}）"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",
@@ -29078,6 +28530,197 @@
   "statusBar": {
     "plugins": {
       "unavailableOnPage": "在此頁面無法使用"
+    }
+  },
+  "orchestration": {
+    "run": {
+      "history": "協作記錄",
+      "historyLoading": "載入中…",
+      "historyFailed": "無法載入協作記錄",
+      "historyEmpty": "還沒有協作記錄",
+      "step": {
+        "planned": "{{count}} 個任務",
+        "progress": "{{done}}/{{total}} 完成",
+        "stopped": "已暫停 · {{progress}}",
+        "waitingForYou": "等你回答 · {{progress}}",
+        "plan": "拆解任務",
+        "planning": "協調者正在拆解…",
+        "confirm": "確認計畫",
+        "confirmWait": "等你確認",
+        "confirmed": "已確認",
+        "execute": "執行與測試",
+        "accept": "驗收",
+        "verify": "等你驗證",
+        "intake": "確認需求",
+        "intakeActive": "正在和你討論需求"
+      },
+      "task": {
+        "working": "進行中…",
+        "after": "等待 {{tasks}}",
+        "done": "完成",
+        "running": "進行中",
+        "failed": "未通過",
+        "blocked": "阻塞",
+        "waiting": "等待",
+        "returned": "退回 {{count}} 次",
+        "needsYou": "澄清 · 等你回答",
+        "asking": "澄清 · 等協調者回答",
+        "retried": "重試 {{count}} 次"
+      },
+      "coordinator": "協調者",
+      "agent": {
+        "splitting": "正在把需求拆成任務",
+        "supervising": "正在監督各 Agent",
+        "accepted": "已完成，等你驗證",
+        "waiting": "等你處理",
+        "finished": "完成 {{count}} 個任務"
+      },
+      "worker": "執行者",
+      "tasks": "任務拆解",
+      "tasksLoading": "正在拆解任務…",
+      "role": {
+        "coordinator": "協調",
+        "worker": "執行"
+      },
+      "attention": "{{count}} 個問題等你回答",
+      "meta": "已執行 {{elapsed}} · {{done}}/{{total}} 個任務完成",
+      "clarify": {
+        "resolved": "澄清 · 已解決",
+        "closed": "澄清 · 未回答已關閉",
+        "forYou": "澄清 · 等你回答",
+        "open": "澄清 · 待回答",
+        "answerInChat": "到協調者對話中回答",
+        "asked": "提出澄清"
+      },
+      "timeline": "協作記錄",
+      "timelineEmpty": "還沒有動態。",
+      "live": "正在執行",
+      "you": "你",
+      "event": {
+        "planned": "把需求拆成了 {{count}} 個任務",
+        "dispatched": "把「{{task}}」派給 {{agent}}",
+        "redispatched": "把「{{task}}」退回給 {{agent}}（第 {{attempt}} 次）",
+        "failed": "「{{task}}」未通過",
+        "reported": "完成並回報",
+        "escalated": "回報了問題",
+        "update": "發布了進展",
+        "working": "正在處理「{{task}}」",
+        "sentBack": "「{{from}}」未通過，把「{{to}}」退回重做（第 {{round}}/{{max}} 輪）",
+        "sendBackLimit": "「{{to}}」已退回 {{max}} 次仍未通過，轉給你決定"
+      },
+      "loading": "正在載入協作…",
+      "loadFailed": "無法載入這次協作",
+      "focusFailed": "協調者的對話已經關閉",
+      "status": {
+        "planning": "拆解中",
+        "review": "計畫待確認",
+        "running": "執行中",
+        "needsYou": "等你回答",
+        "blocked": "已暫停",
+        "verify": "等你驗證"
+      },
+      "tabTitle": "協作"
+    },
+    "collab": {
+      "thisChat": "目前對話",
+      "stop": {
+        "plan": "計畫確認後再執行",
+        "disagree": "討論 3 輪仍不一致",
+        "returned": "退回次數超過環節上限",
+        "scope": "變更超出確認的需求"
+      },
+      "newTitle": "新的協作 · 需求尚未確認",
+      "understanding": "理解需求中",
+      "stops": "遇到這些情況停下來問你",
+      "emptyTitle": "確認需求後，協調者會在這裡拆解任務",
+      "emptyText": "之後每個 Agent 做了什麼、誰問了誰、結果如何，都會即時出現在這裡。",
+      "prompt": {
+        "request": "需求：",
+        "agentMissingStop": "{{agent}}（未安裝）：開始這個環節前先停下來告訴使用者",
+        "agentMissingSelf": "你（{{agent}} 未安裝）",
+        "agentSelf": "你",
+        "stageInstructions": "指令：",
+        "stageDone": "完成標準：",
+        "stageSendBack": "發現問題時：退回「{{stage}}」的工作，最多 {{count}} 次。",
+        "workflow": "需求確認後的流程「{{name}}」：",
+        "instructions": "你是目前工作區一次 Loom 多智能體協作的協調者。使用者只負責提出需求和驗證結果，其餘工作由你和其他 Agent 完成。\n1. 先理解需求：閱讀相關程式碼；只在答案會影響工作時，在這個對話中向使用者提出澄清問題，一次一個。\n2. 接著寫出需求說明，包含三部分（要做、不做、驗收標準），等使用者確認；使用者要求修改就修改。\n3. 使用者確認後才使用 Loom orchestration 技能：以確認後的需求為目標建立 run，依下面的流程順序拆解任務，並把計畫發在這裡。等使用者說開始。\n4. 把每個環節的指令和完成標準寫進它的任務 spec，並用該環節指定的 Agent 啟動。標為「你」的環節由你自己完成。\n5. 某個環節發現前面的工作未通過時，用 `orchestration task-send-back` 把工作退回到流程指定的環節，並用它的上限作為 --max-rounds。超過上限時 Loom 會開一個 decision gate：在這裡問使用者，並用使用者的回答解決它。\n6. 其他 Agent 的問題會先送到你這裡。需求說明或程式碼能決定的，你自己回答。屬於需求說明未涵蓋的產品決定時，在對應任務上記錄一個 decision gate，在這裡問使用者，並用使用者的回答解決這個 gate。\n7. Agent 討論 3 輪仍不一致，或工作會超出確認的需求範圍時，停下來問使用者。\n8. 最後審查完整變更，逐條對照驗收標準回報，並請使用者驗證。\n如果使用者要求調整流程或更換某個環節的執行者，這次協作就照做。"
+      },
+      "chip": "多智能體協作",
+      "exitMode": "退出多智能體協作",
+      "placeholder": "說說你要做什麼。目前對話會先和你澄清需求，再拆給各個 Agent。",
+      "coordinatorAgent": "協調者",
+      "missingSelf": "{{agent}} 未安裝，由目前對話來做",
+      "missingStop": "{{agent}} 未安裝，協調者會先問你",
+      "sendBackRule": "未通過時：退回「{{stage}}」，最多 {{count}} 次",
+      "fixedStage": "固定",
+      "doneWhen": "完成標準",
+      "flowTitle": "流程 · {{name}}",
+      "flowHint": "要調整這次協作的某個環節，在對話中告訴協調者。編輯流程範本在 設定 > 編排。",
+      "emptyFlow": "這個協作流程沒有環節。請到 設定 > 編排 新增。",
+      "chooseFlow": "選擇協作流程",
+      "flows": "協作流程",
+      "manageFlows": "管理流程…"
+    },
+    "flow": {
+      "newStage": "新環節",
+      "newFlow": "新流程",
+      "copyName": "{{name}} 副本",
+      "stageName": "環節名稱",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "removeStage": "刪除環節",
+      "agent": "由誰做",
+      "fallback": "未安裝時",
+      "fallbackCoordinator": "由協調者來做",
+      "fallbackStop": "停下來問我",
+      "instructions": "這個環節的指令",
+      "instructionsPlaceholder": "派工時隨每個任務一起傳給這個 Agent",
+      "doneCriteria": "完成標準",
+      "sendBackTo": "發現問題時退回",
+      "noSendBack": "不退回",
+      "maxSendBacks": "最多",
+      "fixedByCoordinator": "固定由協調者完成",
+      "editTitle": "編輯協作流程",
+      "editDescription": "需求確認後依序執行各環節。每個環節的指令會隨它的每個任務傳給對應的 Agent。",
+      "name": "名稱",
+      "description": "適用情境",
+      "addStage": "新增環節",
+      "cancel": "取消",
+      "save": "儲存",
+      "title": "協作流程",
+      "settingsDescription": "用 /collaborate 發起時選擇流程。每個環節寫明由誰做、給它什麼指令、做到什麼程度算完成、失敗時退回哪一步。",
+      "new": "新增流程",
+      "default": "預設",
+      "edit": "編輯",
+      "makeDefault": "設為預設",
+      "copy": "複製",
+      "delete": "刪除",
+      "instructionsTitle": "協調者指令",
+      "instructionsDescription": "發起協作時傳給協調對話的指令。所選流程和你的需求一定會附在後面。",
+      "resetInstructions": "還原預設",
+      "saveInstructions": "儲存指令",
+      "stage": {
+        "implement": "實作",
+        "implementInstructions": "只改任務需要的部分，遵守儲存庫規範。執行相關檢查，回報變更的檔案和結果。",
+        "implementDone": "檢查通過，並回報了變更檔案",
+        "test": "測試",
+        "testInstructions": "對照每條驗收標準獨立驗證同一份變更並附上證據。不要改程式碼；每個問題寫清重現步驟。",
+        "testDone": "每條驗收標準都有證據",
+        "design": "方案審查",
+        "designInstructions": "列出要改的元件和樣式檔，以及重用了哪些現有元件。不新增顏色和字級。",
+        "designDone": "方案列出了所有變更檔案",
+        "testScreenshots": "每個變更的畫面各截一張亮色和暗色截圖。",
+        "reproduce": "重現",
+        "reproduceInstructions": "重現這個 bug，寫下準確的步驟和實際結果。不要修復。",
+        "reproduceDone": "寫出了能重現 bug 的步驟",
+        "retest": "回歸測試"
+      },
+      "standard": "標準開發",
+      "standardDescription": "先實作，再獨立測試。",
+      "frontend": "前端變更",
+      "frontendDescription": "先審查方案；測試包含亮色和暗色截圖。",
+      "bugfix": "Bug 修復",
+      "bugfixDescription": "先重現，再修復，最後回歸測試重現步驟。"
     }
   }
 }

@@ -43,30 +43,6 @@ async function completeOnboarding(page: Page): Promise<void> {
   await expect(page.getByRole('dialog', { name: /Add a project/i })).toHaveCount(0)
 }
 
-async function assertSettingsBoundary(page: Page): Promise<void> {
-  const { before, after, consent } = await page.evaluate(async () => {
-    const before = (await window.api.settings.get()).telemetry!
-    const after = await window.api.settings.set({
-      telemetry: {
-        ...before,
-        installId: 'renderer',
-        optedIn: false,
-        onboardingAgentSurfaceCohort: 'control'
-      },
-      theme: 'dark'
-    })
-    await window.api.telemetrySetOptIn(false)
-    return { before, after, consent: (await window.api.settings.get()).telemetry }
-  })
-  expect(after.theme).toBe('dark')
-  expect(after.telemetry).toEqual(before)
-  expect(consent).toMatchObject({
-    installId: before.installId,
-    onboardingAgentSurfaceCohort: 'treatment',
-    optedIn: false
-  })
-}
-
 async function assertHydrationGuard(page: Page): Promise<void> {
   const before = await page.evaluate(() => window.api.onboarding.get())
   await page.keyboard.press('Escape')
@@ -223,77 +199,59 @@ async function assertLiveHomeTerminal(electronApp: ElectronApplication, loomPage
     .toContain(normalizePath(homePath))
 }
 
-for (const arm of ['control', 'treatment'] as const) {
-  test.describe(arm, () => {
-    test.use({ loomAppExtraEnv: { LOOM_E2E_ONBOARDING_AGENT_SURFACE_ARM: arm } })
-
-    test('fresh profile opens a live Home terminal @golden', async ({ electronApp, loomPage }) => {
-      await waitForSessionReady(loomPage)
-      const modal = loomPage.locator('[data-onboarding-modal]')
-      const title = modal.getByRole('heading', { name: 'How do you want to work with agents?' })
-      await expect(title).toBeVisible({ timeout: 30_000 })
-      await expect(
-        modal.getByText(
-          arm === 'control' ? 'Pick where new agents open.' : 'Change any time in Settings.',
-          {
-            exact: true
-          }
-        )
-      ).toBeVisible()
-      const telemetry = await loomPage.evaluate(
-        async () => (await window.api.settings.get()).telemetry
-      )
-      expect(telemetry?.onboardingAgentSurfaceCohort).toBe(arm)
-      const chat = modal.getByRole('radio', { name: /^Chat\b/ })
-      await expect(chat).toHaveAttribute('aria-checked', 'true')
-      const surfaceBefore = await loomPage.evaluate(
-        async () => (await window.api.settings.get()).agentDefaultSurface
-      )
-      if (arm === 'treatment') {
-        await assertHydrationGuard(loomPage)
-        await assertBoundaryRetryGuard(loomPage)
-        // One radio group: arrows move and select, and Tab leaves the group.
-        const terminal = modal.getByRole('radio', { name: /^Terminal\b/ })
-        await chat.focus()
-        // Held until checked, like a real keypress: Radix moves roving focus a tick later and selects
-        // only while the arrow is still down.
-        await loomPage.keyboard.down('ArrowRight')
-        await expect(terminal).toBeFocused()
-        await expect(terminal).toHaveAttribute('aria-checked', 'true')
-        await loomPage.keyboard.up('ArrowRight')
-        await loomPage.keyboard.down('ArrowLeft')
-        await expect(chat).toBeFocused()
-        await expect(chat).toHaveAttribute('aria-checked', 'true')
-        await loomPage.keyboard.up('ArrowLeft')
-        await loomPage.keyboard.press('Tab')
-        await expect(modal.getByRole('button', { name: 'Set up later' })).toBeFocused()
-        await loomPage.keyboard.press('Tab')
-        await expect(modal.getByRole('button', { name: /^Continue\b/ })).toBeFocused()
-        await assertPreferenceWriteFailure(loomPage)
-        await chooseOnboardingAgentSurface(loomPage, 'chat')
-        expect(
-          await loomPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
-        ).toBe(surfaceBefore)
-        // Back through the step bar: the focused bar stays mounted across the treatment page's bare stepper.
-        const surfaceStep = modal.getByRole('button', {
-          name: /^Go to onboarding step \d+: Chat or Terminal$/
-        })
-        await surfaceStep.focus()
-        await loomPage.keyboard.press('Enter')
-        await expect(title).toBeVisible()
-        await expect(surfaceStep).toBeFocused()
-      }
-      await chooseOnboardingAgentSurface(loomPage)
-      expect(
-        await loomPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
-      ).toBe(surfaceBefore)
-      await configureGoldenStubAgent(loomPage)
-      await modal.getByRole('button', { name: /^Codex\b/ }).click()
-      await completeOnboarding(loomPage)
-      await assertLiveHomeTerminal(electronApp, loomPage)
-      if (arm === 'treatment') {
-        await assertSettingsBoundary(loomPage)
-      }
+test('fresh profile opens a live Home terminal @golden', async ({ electronApp, loomPage }) => {
+  await waitForSessionReady(loomPage)
+  const modal = loomPage.locator('[data-onboarding-modal]')
+  const title = modal.getByRole('heading', { name: 'How do you want to work with agents?' })
+  await expect(title).toBeVisible({ timeout: 30_000 })
+  await expect(
+    modal.getByText('Change any time in Settings.', {
+      exact: true
     })
+  ).toBeVisible()
+  const chat = modal.getByRole('radio', { name: /^Chat\b/ })
+  await expect(chat).toHaveAttribute('aria-checked', 'true')
+  const surfaceBefore = await loomPage.evaluate(
+    async () => (await window.api.settings.get()).agentDefaultSurface
+  )
+  await assertHydrationGuard(loomPage)
+  await assertBoundaryRetryGuard(loomPage)
+  // One radio group: arrows move and select, and Tab leaves the group.
+  const terminal = modal.getByRole('radio', { name: /^Terminal\b/ })
+  await chat.focus()
+  // Held until checked, like a real keypress: Radix moves roving focus a tick later and selects
+  // only while the arrow is still down.
+  await loomPage.keyboard.down('ArrowRight')
+  await expect(terminal).toBeFocused()
+  await expect(terminal).toHaveAttribute('aria-checked', 'true')
+  await loomPage.keyboard.up('ArrowRight')
+  await loomPage.keyboard.down('ArrowLeft')
+  await expect(chat).toBeFocused()
+  await expect(chat).toHaveAttribute('aria-checked', 'true')
+  await loomPage.keyboard.up('ArrowLeft')
+  await loomPage.keyboard.press('Tab')
+  await expect(modal.getByRole('button', { name: 'Set up later' })).toBeFocused()
+  await loomPage.keyboard.press('Tab')
+  await expect(modal.getByRole('button', { name: /^Continue\b/ })).toBeFocused()
+  await assertPreferenceWriteFailure(loomPage)
+  await chooseOnboardingAgentSurface(loomPage, 'chat')
+  expect(
+    await loomPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
+  ).toBe(surfaceBefore)
+  // Back through the step bar: the focused bar stays mounted across the treatment page's bare stepper.
+  const surfaceStep = modal.getByRole('button', {
+    name: /^Go to onboarding step \d+: Chat or Terminal$/
   })
-}
+  await surfaceStep.focus()
+  await loomPage.keyboard.press('Enter')
+  await expect(title).toBeVisible()
+  await expect(surfaceStep).toBeFocused()
+  await chooseOnboardingAgentSurface(loomPage)
+  expect(
+    await loomPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
+  ).toBe(surfaceBefore)
+  await configureGoldenStubAgent(loomPage)
+  await modal.getByRole('button', { name: /^Codex\b/ }).click()
+  await completeOnboarding(loomPage)
+  await assertLiveHomeTerminal(electronApp, loomPage)
+})

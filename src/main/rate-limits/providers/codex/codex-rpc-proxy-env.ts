@@ -11,13 +11,10 @@ import {
   isProxyAuthenticationError,
   shouldRetrySystemProxyConnectionFailure
 } from '../../../network/system-proxy-pac-rules'
-import { getCodexHomePath } from './codex-backend-auth'
+import { getCodexHomePath } from './codex-auth-presence'
 import { abortedCodexRateLimitResult } from './codex-rate-limit-fetch-result'
 
-const CODEX_USAGE_PROXY_PROBE_URLS = [
-  'https://chatgpt.com/backend-api/wham/usage',
-  'https://api.openai.com/'
-] as const
+const CODEX_USAGE_PROXY_PROBE_URLS = ['https://chatgpt.com/', 'https://api.openai.com/'] as const
 const EMPTY_PROXY_SETTINGS: NetworkProxySettings = { httpProxyUrl: '', httpProxyBypassRules: '' }
 const CODEX_SYSTEM_PROXY_CACHE_TTL_MS = 60_000
 const FAILED_PAC_PROXY_TTL_MS = 5 * 60 * 1000
@@ -230,30 +227,4 @@ export function codexAuthPresenceFailureMessage(
   return presence === 'timeout'
     ? 'Timed out while checking Codex sign-in status'
     : 'Codex sign-in status is unavailable'
-}
-
-export async function resolveManagedCodexAuthFallback(
-  rejection: ProviderRateLimits,
-  isWslHome: boolean,
-  codexHomePath: string | null | undefined,
-  signal: AbortSignal | undefined,
-  readBackendUsage: () => Promise<ProviderRateLimits | null>
-): Promise<ProviderRateLimits> {
-  if (
-    rejection.usageMetadata?.failureKind === 'usage-unavailable' ||
-    isWslHome ||
-    !isManagedHostCodexHome(codexHomePath)
-  ) {
-    return rejection
-  }
-  // Fall back to direct auth.json HTTP usage on managed homes if app-server hit a keyring mismatch (#59150).
-  const backendResult = await readBackendUsage()
-  if (signal?.aborted) {
-    return abortedCodexRateLimitResult()
-  }
-  return backendResult?.status === 'ok' ||
-    backendResult?.usageMetadata?.failureKind === 'rate-limited' ||
-    backendResult?.usageMetadata?.retryAtMs !== undefined
-    ? backendResult
-    : rejection
 }

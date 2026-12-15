@@ -1,5 +1,5 @@
 // Who asked a bot, as Loom Cloud resolved them: the machine side's mirror of
-// cloud/packages/connector-contract's asker (see connector-cloud-contract.ts).
+// connector-contract's asker (see connector-cloud-contract.ts).
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 
@@ -38,7 +38,7 @@ export const ConnectorContextItem = lazyZodSchema(() => {
 })
 export type ConnectorContextItem = z.infer<typeof ConnectorContextItem>
 
-// Mirrors cloud/packages/connector-contract's CONNECTOR_LIMITS for asker.earlierOwn.
+// Mirrors connector-contract's CONNECTOR_LIMITS for asker.earlierOwn.
 const MAX_EARLIER_OWN_MESSAGES = 10
 const MAX_EARLIER_OWN_TEXT = 4000
 const MAX_EARLIER_OWN_FILES = 10

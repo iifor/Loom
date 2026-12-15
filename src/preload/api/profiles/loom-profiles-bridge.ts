@@ -2,8 +2,6 @@ import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../../api-types'
 import {
   LOOM_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  LOOM_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
-  type LoomCloudSignInProgress,
   type LoomProfileListResult,
   type SwitchLoomProfileResult,
   type TransferLoomProfileProjectResult
@@ -11,25 +9,27 @@ import {
 import { prepareAndInvokeAppRestart } from '../../renderer/restart/renderer-restart-wiring'
 import { awaitBeforeUnloadCheckpoint } from '../../renderer/renderer-runtime'
 
+const list = (): Promise<LoomProfileListResult> => ipcRenderer.invoke('loomProfiles:list')
+const authStatus: PreloadApi['loomProfiles']['authStatus'] = () =>
+  ipcRenderer.invoke('loomProfiles:authStatus')
+const unavailable = async () => ({ status: 'unconfigured' as const })
+const unavailableWithAuth = async () => ({
+  status: 'unconfigured' as const,
+  auth: await authStatus()
+})
+
 export const loomProfilesApi = {
   initialManagedDevice: process.argv.includes('--loom-managed-device'),
-  list: () => ipcRenderer.invoke('loomProfiles:list'),
-  authStatus: () => ipcRenderer.invoke('loomProfiles:authStatus'),
+  list,
+  authStatus,
   onAuthStatusChanged: (callback: () => void): (() => void) => {
     const listener = (): void => callback()
     ipcRenderer.on(LOOM_PROFILE_AUTH_STATUS_CHANGED_CHANNEL, listener)
     return () => ipcRenderer.removeListener(LOOM_PROFILE_AUTH_STATUS_CHANGED_CHANNEL, listener)
   },
-  onSignInProgressChanged: (
-    callback: (progress: LoomCloudSignInProgress | null) => void
-  ): (() => void) => {
-    const listener = (_event: unknown, progress: LoomCloudSignInProgress | null): void =>
-      callback(progress)
-    ipcRenderer.on(LOOM_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, listener)
-    return () => ipcRenderer.removeListener(LOOM_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, listener)
-  },
+  onSignInProgressChanged: () => () => {},
   createLocal: (args) => ipcRenderer.invoke('loomProfiles:createLocal', args),
-  createCloudLinked: (args) => ipcRenderer.invoke('loomProfiles:createCloudLinked', args),
+  createCloudLinked: unavailableWithAuth,
   switchProfile: (args) =>
     prepareAndInvokeAppRestart(
       window,
@@ -55,18 +55,26 @@ export const loomProfilesApi = {
     )
   },
   findProjectProfiles: (args) => ipcRenderer.invoke('loomProfiles:findProjectProfiles', args),
-  connectCurrent: () => ipcRenderer.invoke('loomProfiles:connectCurrent'),
-  signInProgress: () => ipcRenderer.invoke('loomProfiles:signInProgress'),
-  cancelSignIn: () => ipcRenderer.invoke('loomProfiles:cancelSignIn'),
-  refreshAuth: () => ipcRenderer.invoke('loomProfiles:refreshAuth'),
-  signOutCurrent: () => ipcRenderer.invoke('loomProfiles:signOutCurrent'),
-  selectOrg: (args) => ipcRenderer.invoke('loomProfiles:selectOrg', args),
-  orgMembersList: (args) => ipcRenderer.invoke('loomProfiles:orgMembersList', args),
-  orgMemberInvite: (args) => ipcRenderer.invoke('loomProfiles:orgMemberInvite', args),
-  orgInviteRevoke: (args) => ipcRenderer.invoke('loomProfiles:orgInviteRevoke', args),
-  orgMemberChangeRole: (args) => ipcRenderer.invoke('loomProfiles:orgMemberChangeRole', args),
-  orgMemberRemove: (args) => ipcRenderer.invoke('loomProfiles:orgMemberRemove', args),
-  openCloudConsole: (args) => ipcRenderer.invoke('loomProfiles:openCloudConsole', args),
-  accountDeletionPreview: () => ipcRenderer.invoke('loomProfiles:accountDeletionPreview'),
-  accountDeletionStart: (args) => ipcRenderer.invoke('loomProfiles:accountDeletionStart', args)
+  connectCurrent: unavailableWithAuth,
+  signInProgress: async () => null,
+  cancelSignIn: async () => {},
+  refreshAuth: unavailableWithAuth,
+  signOutCurrent: async () => ({
+    ...(await list()),
+    status: 'signed-out',
+    auth: await authStatus()
+  }),
+  selectOrg: unavailableWithAuth,
+  orgMembersList: unavailable,
+  orgMemberInvite: unavailable,
+  orgInviteRevoke: unavailable,
+  orgMemberChangeRole: unavailable,
+  orgMemberRemove: unavailable,
+  openCloudConsole: unavailable,
+  accountDeletionPreview: unavailable,
+  accountDeletionStart: async () => ({
+    status: 'failed',
+    error: 'Cloud accounts are unavailable.',
+    errorCode: 'unconfigured'
+  })
 } satisfies PreloadApi['loomProfiles']

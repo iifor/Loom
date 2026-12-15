@@ -5,7 +5,7 @@ import type { z } from 'zod'
 import {
   CONNECTOR_WAKE_CLOSE_CODE,
   ConnectorWakeOfferSchema
-} from '../../../cloud/packages/connector-contract/src/wake-messages'
+} from '../../shared/connector-contract/wake-messages'
 import type { LoomCloudWakeToken } from '../loom-profiles/cloud-session/profile-cloud-session-exchange'
 import { LoomCloudRequestError } from '../loom-profiles/cloud-auth/profile-cloud-client'
 import {

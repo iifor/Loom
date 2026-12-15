@@ -21,28 +21,12 @@ import {
   startDesktopPresenceReporter
 } from '../notifications/desktop-presence-reporter'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
-import { initTelemetry, isTelemetryEnabled, track } from '../telemetry/client'
-import { trackRustNativeDaemonLaunch } from '../telemetry/rust-native-daemon-telemetry'
-import {
-  getLastRustPtyHostLaunchStatus,
-  setRustPtyHostLaunchObserver,
-  type RustPtyHostLaunchStatus
-} from '../pty/rust-pty-host/pty-backend'
-import { setCodexTrustGrantTelemetry } from '../codex/trust/grants/codex-trust-grant-telemetry'
-import {
-  dedupeCodexSharedServerProblemTelemetry,
-  setCodexServerLaunchTelemetry,
-  setCodexSharedServerProblemTelemetry
-} from '../codex/app-server/codex-server-launch-telemetry'
+
 import { initObservability } from '../observability/index'
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { reportPreviousHangDetection } from '../hang-watchdog/previous-hang-detection'
-import type { NativeHangTelemetry } from '../hang-watchdog/previous-native-hang-telemetry'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { mainProcessState as state } from './main-process-state'
-import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
-
-const TELEMETRY_CLIENT_START_FALLBACK_MS = 15_000
 
 function feedWakeSignalClock(): () => void {
   const onResume = (): void => recordWakeSignal('resume')
@@ -58,7 +42,7 @@ function feedWakeSignalClock(): () => void {
   }
 }
 
-/** Main's power, presence, awake, telemetry and hang observers; core observers start in composition. */
+/** Main's power, presence, awake and hang observers; core observers start in composition. */
 export function initializeMainProcessObservers(store: Store): void {
   state.unsubscribeSystemResumeBroadcast = registerSystemResumeBroadcast()
   if (process.platform === 'darwin') {
@@ -131,61 +115,6 @@ export function initializeMainProcessObservers(store: Store): void {
     stopWslHostAgentAwake?.()
     stopWslHostAgentAwake = null
   }
-  // Initialize before IPC/renderers can track; the telemetry client gates dev/disabled cases itself.
-  // Load the SDK after first paint (#35752); headless serve and GPU failures never show a window.
-  initTelemetry(store, (start) =>
-    runAfterFirstWindowShown(start, TELEMETRY_CLIENT_START_FALLBACK_MS)
-  )
-  // Inject tracking because plain-Node daemon/CLI imports of pty-backend cannot load Electron telemetry.
-  const reportMainRustPtyHostLaunch = (status: RustPtyHostLaunchStatus): void => {
-    trackRustNativeDaemonLaunch({
-      daemon: 'terminal_host',
-      outcome: status.outcome,
-      reason: status.reason
-    })
-  }
-  setRustPtyHostLaunchObserver(reportMainRustPtyHostLaunch)
-  const existingRustPtyHostLaunch = getLastRustPtyHostLaunchStatus()
-  if (existingRustPtyHostLaunch) {
-    reportMainRustPtyHostLaunch(existingRustPtyHostLaunch)
-  }
-  const codexModesTracked = new Set<string>()
-  setCodexServerLaunchTelemetry((mode, reason) => {
-    const key = reason ? `${mode}:${reason}` : mode
-    if (
-      !codexModesTracked.has(key) &&
-      track('codex_server_launched', reason ? { mode, reason } : { mode })
-    ) {
-      codexModesTracked.add(key)
-    }
-  })
-  setCodexSharedServerProblemTelemetry(
-    dedupeCodexSharedServerProblemTelemetry(isTelemetryEnabled, (props) =>
-      track('codex_shared_server_problem', props)
-    )
-  )
-  const profileStateStartup = state.profileStateStartup
-  if (profileStateStartup) {
-    track('profile_state_authority_selected', {
-      backend: profileStateStartup.backend,
-      classification: profileStateStartup.classification,
-      authority_mode: 'sqlite-established',
-      runtime: profileStateStartup.runtime,
-      migrated: profileStateStartup.migrated
-    })
-  }
-  // Inject tracking because plain-Node CLI imports cannot load the telemetry client.
-  setCodexTrustGrantTelemetry(({ outcome, hostKind, lane, reason, errorClass, verifyClass }) => {
-    track('codex_trust_grant', {
-      outcome,
-      host_kind: hostKind,
-      lane,
-      ...(reason !== undefined ? { fallback_reason: reason } : {}),
-      ...(errorClass !== undefined ? { error_class: errorClass } : {}),
-      ...(verifyClass !== undefined ? { verify_class: verifyClass } : {})
-    })
-  })
-  // Initialize the independent error-tracking sink before any IPC/runtime span; it enforces diagnostics/privacy gates internally.
   initObservability()
   recordDurableCrashBreadcrumb('main_process_lifecycle_started', {
     packaged: app.isPackaged,
@@ -214,26 +143,6 @@ export function initializeMainProcessObservers(store: Store): void {
       .catch((error) => {
         console.warn('[hang-watchdog] Failed to load unrecovered stall tracker:', error)
       })
-  }
-  if (state.hangDetection) {
-    const marker = state.hangDetection
-    const report = (details: NativeHangTelemetry): void => {
-      track('main_thread_hang_detected', {
-        unresponsive_ms: Math.round(marker.unresponsiveMs),
-        self_recovered: marker.selfRecovered,
-        ...(marker.appVersion ? { detected_app_version: marker.appVersion } : {}),
-        ...details
-      })
-    }
-    if (process.platform === 'darwin') {
-      void import('../hang-watchdog/previous-native-hang-telemetry')
-        .then(({ readPreviousNativeHangTelemetry }) =>
-          readPreviousNativeHangTelemetry(getCanonicalUserDataPath(), marker)
-        )
-        .then(report, () => report({}))
-    } else {
-      report({})
-    }
   }
 }
 

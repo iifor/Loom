@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type {
   Repo,
@@ -37,7 +38,10 @@ export type RepoHeaderProjectActions = {
   onRemoveProjectFromGroup: (repo: Repo) => void
   onRemoveProject: (repo: Repo) => void
   /** `pinHost`: the header's rows all sit on its repo's host; `hostLocalized`: header is scoped under a host section. */
-  onCreateForRepo: (repo: Repo, options: { pinHost: boolean; hostLocalized?: boolean }) => void
+  onCreateForRepo: (
+    repo: Repo,
+    options: { pinHost: boolean; hostLocalized?: boolean; openDialog?: boolean }
+  ) => void
 }
 
 // Memoized: the sidebar re-renders every header row when the active workspace changes.
@@ -163,7 +167,8 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
             onClick={(event) => {
               event.preventDefault()
               event.stopPropagation()
-              onCreateForRepo(repo, { pinHost, hostLocalized })
+              // Alt-click keeps the full composer for name, source, agent or setup choices.
+              onCreateForRepo(repo, { pinHost, hostLocalized, openDialog: event.altKey })
             }}
           >
             <Plus className="size-3" />
@@ -171,7 +176,16 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
         )}
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
-        {createState?.tooltip ?? fallbackLabel}
+        <div>{createState?.tooltip ?? fallbackLabel}</div>
+        {createState?.disabled ? null : (
+          <div className="text-muted-foreground">
+            {t(
+              'auto.components.sidebar.WorktreeList.altClickForOptions',
+              '{{key}}-click to choose options',
+              { key: getShortcutPlatform() === 'darwin' ? '⌥' : 'Alt' }
+            )}
+          </div>
+        )}
       </TooltipContent>
     </Tooltip>
   )

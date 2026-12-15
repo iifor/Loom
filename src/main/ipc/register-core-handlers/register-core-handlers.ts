@@ -36,7 +36,6 @@ import {
 import { registerLazyWorkspacePortHandlers } from '../ports/lazy-workspace-ports-handlers'
 import { registerLazyAutomationHandlers } from '../lazy-automations-handlers'
 import { registerLazyKeybindingHandlers } from '../lazy-keybindings-handlers'
-import { registerTelemetryHandlers } from '../telemetry'
 import { registerPluginHandlers } from '../plugins/plugins'
 import { registerUIHandlers, setTrustedUIRendererWebContentsId } from '../ui'
 import { registerLoomProfileHandlers } from '../profiles/loom-profiles'
@@ -146,7 +145,6 @@ export async function registerCoreHandlers(
     if (pluginService) {
       registerPluginHandlers(store, pluginService, marketplaceServices)
     }
-    registerTelemetryHandlers(store)
     registerLoomProfileHandlers(store, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
       onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted

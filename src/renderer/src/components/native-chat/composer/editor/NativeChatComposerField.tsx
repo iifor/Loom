@@ -80,6 +80,7 @@ export function NativeChatComposerField({
   sessionOptionsPickerRequest,
   harnessSwitch,
   goalMode,
+  collaboration,
   agent,
   launchPrompt,
   workspaceFooter,
@@ -317,15 +318,20 @@ export function NativeChatComposerField({
                     ? launchPrompt.placeholder
                     : editSession
                       ? t('components.native-chat.queuedMessages.editMessage', 'Edit message')
-                      : goalMode?.active
+                      : collaboration
                         ? t(
-                            'components.native-chat.goal.placeholder',
-                            'Describe your goal, define measurable outcomes for best results'
+                            'orchestration.collab.placeholder',
+                            'Describe what you need. This chat clarifies it with you, then splits it across agents.'
                           )
-                        : (placeholderHint ??
-                          suggestion ??
-                          idleHint ??
-                          nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
+                        : goalMode?.active
+                          ? t(
+                              'components.native-chat.goal.placeholder',
+                              'Describe your goal, define measurable outcomes for best results'
+                            )
+                          : (placeholderHint ??
+                            suggestion ??
+                            idleHint ??
+                            nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
                 }
                 // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six; a queued edit: one line growing to eight) without JavaScript measurement.
                 // An empty launch prompt also grows to fit a wrapping placeholder: a paragraph-wide float that keeps its height, with a zero-width margin box so the caret line stays put.
@@ -394,6 +400,7 @@ export function NativeChatComposerField({
                 harnessSwitch={harnessSwitch}
                 focusComposer={focusComposer}
                 onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
+                collaboration={collaboration}
                 launchPrompt={launch}
                 {...(agent ? { agent } : {})}
               />

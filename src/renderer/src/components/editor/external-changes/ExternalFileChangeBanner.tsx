@@ -12,7 +12,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { ExternalFileChangeCompareDialog } from './ExternalFileChangeCompareDialog'
 import { getDiskBaselineSignature } from '../../../../../shared/file-write/disk-baseline-signature'
-import { trackExternalChangeConflictAction } from './editor-external-change-telemetry'
+
 import { attemptEditorFileSave } from '../save/commands/editor-file-save-attempt'
 import {
   editorModelDraftHolder,
@@ -81,7 +81,6 @@ export function reloadTabContentFromDisk(
             // Restored edits still differ from disk, so restore the conflict and autosave suspension too.
             current.setExternalMutation(tab.id, 'changed')
           }
-          trackExternalChangeConflictAction(file, 'undo_reload')
         }
       }
     }
@@ -174,11 +173,9 @@ export function ExternalFileChangeBanner({
   })
 
   const handleReload = (): void => {
-    trackExternalChangeConflictAction(file, 'reload')
     reloadTabContentFromDisk(file, reloadContent)
   }
   const handleKeepEdits = (): void => {
-    trackExternalChangeConflictAction(file, 'keep')
     keepTabEditsOverExternalChange(file)
   }
   const handleOverwrite = (): void => {
@@ -187,7 +184,6 @@ export function ExternalFileChangeBanner({
       : overwriteDiskWithTabEdits(file))
   }
   const handleCompare = (): void => {
-    trackExternalChangeConflictAction(file, 'compare')
     setCompareOpen(true)
   }
 

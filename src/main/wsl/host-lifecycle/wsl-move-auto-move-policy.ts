@@ -12,7 +12,6 @@ import { createHash } from 'node:crypto'
 import type { WslHostsAutoMove } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-policy'
 import { wslMoveAutoMovesBridgeProjects } from '../../../shared/wsl-move/wsl-move-rollout-stage'
 import type { Store } from '../../persistence/loading-store/store'
-import { readInstallId } from '../../telemetry/install-id'
 
 let atLaunch: WslHostsAutoMove = false
 // The narrowest percent any download allowed this run (a latch: a later "on" never widens it).
@@ -90,7 +89,6 @@ export function wslMoveAutoMoveEffectivePercent(): number {
   return confirmed ? Math.min(percentOf(atLaunch), liveCap ?? 100) : 0
 }
 
-/** This install's answer; a percent rollout buckets by the anonymous telemetry install id. */
-export function wslMoveAutoMovesBridgeProjectsFor(store: Store): boolean {
-  return wslMoveAutoMovesBridgeProjectsForInstall(readInstallId(store))
+export function wslMoveAutoMovesBridgeProjectsFor(_store: Store): boolean {
+  return wslMoveAutoMovesBridgeProjectsForInstall(undefined)
 }

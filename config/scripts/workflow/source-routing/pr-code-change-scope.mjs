@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url'
 import { XTERM_PREFIXES } from './pr-xterm-patch-prefixes.mjs'
 import { prAddsPackageImport } from './pr-added-package-imports.mjs'
 import {
-  isCloudTestRunnerInput,
   isWindowsBoundaryPath,
   LINUX_PACKAGE_PREFIXES,
   WINDOWS_PACKAGE_PREFIXES
@@ -238,8 +237,6 @@ const NATIVE_CACHE_PREFIXES = [
   'native/windows-security/'
 ]
 
-const DESKTOP_IRRELEVANT_PREFIXES = ['cloud/', '.github/workflows/cloud-']
-
 const STATIC_ANALYSIS_AUDIT_SCRIPTS = [
   'lint:js-plugins',
   'audit:code-quality:native',
@@ -313,7 +310,7 @@ export function shouldRunPrChecks(changedFiles) {
   if (changedFiles.length === 0) {
     return true
   }
-  return changedFiles.some((file) => !isDocsOnlyPath(file) && !isDesktopIrrelevantPath(file))
+  return changedFiles.some((file) => !isDocsOnlyPath(file))
 }
 
 export const DAEMON_INIT_TEST_SUPPORT =
@@ -419,16 +416,10 @@ function isTestFile(file) {
   )
 }
 
-function isDesktopIrrelevantPath(file) {
-  return matchesPrefix(file, DESKTOP_IRRELEVANT_PREFIXES)
-}
-
 function isStaticAnalysisScannedPath(file) {
   // Fail closed: roots we failed to parse must keep the gate, not silently drop it.
   return (
-    STATIC_ANALYSIS_SCAN_PREFIXES.length === 0 ||
-    matchesPrefix(file, STATIC_ANALYSIS_SCAN_PREFIXES) ||
-    isCloudTestRunnerInput(file)
+    STATIC_ANALYSIS_SCAN_PREFIXES.length === 0 || matchesPrefix(file, STATIC_ANALYSIS_SCAN_PREFIXES)
   )
 }
 

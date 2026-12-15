@@ -60,8 +60,6 @@ export const shellApi = {
   pickRepoIconImage: (): Promise<RepoIconPickResult> =>
     ipcRenderer.invoke('shell:pickRepoIconImage'),
 
-  pickAudio: (): Promise<string | null> => ipcRenderer.invoke('shell:pickAudio'),
-
   pickDirectory: (args: { defaultPath?: string }): Promise<string | null> =>
     ipcRenderer.invoke('shell:pickDirectory', args)
 } satisfies PreloadApi['shell']

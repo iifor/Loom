@@ -1,3 +1,4 @@
+import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '../../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import { textGenerationErrorText } from '@/lib/text-generation/text-generation-error-copy'
 import React, { useMemo } from 'react'
 import { TriangleAlert } from 'lucide-react'
@@ -220,6 +221,7 @@ export function SourceControlTextGenerationDialog({
           generateLabel={generateLabel}
           settings={settings}
           repo={repo ?? null}
+          local={discoveryHostKey === LOCAL_COMMIT_MESSAGE_HOST_KEY}
           baseParams={baseParams}
           basePromptPreview={buildBasePromptPreview(actionId)}
           linkedIssue={linkedIssue}

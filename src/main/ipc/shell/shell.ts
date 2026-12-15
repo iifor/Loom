@@ -308,23 +308,4 @@ export function registerShellHandlers(
       fileName: basename(filePath)
     }
   })
-
-  ipc.handle('shell:pickAudio', async (event): Promise<string | null> => {
-    const result = await showSingleFlightOpenDialog(
-      {
-        properties: ['openFile'],
-        filters: [
-          {
-            name: translateMain('native.dialog.audio', 'Audio'),
-            extensions: ['ogg', 'mp3', 'wav', 'm4a', 'aac', 'flac']
-          }
-        ]
-      },
-      BrowserWindow.fromWebContents(event.sender)
-    )
-    if (result.canceled || result.filePaths.length === 0) {
-      return null
-    }
-    return result.filePaths[0]
-  })
 }

@@ -105,7 +105,7 @@ export function NewWorkspaceComposerNameSection({
       <div className="flex items-center justify-between gap-2">
         <label className="min-w-0 truncate text-xs font-medium text-muted-foreground">
           {selectedRepoIsGit
-            ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Create From')
+            ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Based On')
             : t('auto.components.NewWorkspaceComposerCard.0ee17638fe', 'Workspace name')}{' '}
           <span className="text-muted-foreground/70">
             {t('auto.components.NewWorkspaceComposerCard.0c5d6a479c', '[Optional]')}

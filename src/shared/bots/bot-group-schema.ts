@@ -140,7 +140,21 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     handoffs: z.number().int().nonnegative().optional(),
     /** Woken by an `@Name` in the requester's reply. */
     mentioned: z.literal(true).optional(),
-    /** Legacy: the paused line older builds saved after a hand-off cap; it starts no turn. */
+    /** On a discussion room's line: which speech of its request the line is, the request's own
+     *  line being the first. Beside `mentioned` it is that speaker's turn; beside `pausedAfter` the
+     *  discussion paused there, after that many rounds. */
+    discussionTurn: z.number().int().positive().optional(),
+    /** On a moderated discussion's line for its moderator: whether it opens, sums up a round or
+     *  closes. */
+    discussionModeration: z.enum(['open', 'round', 'close']).optional().catch(undefined),
+    /** On a moderated discussion's line: member speeches of its request through this line, and of
+     *  its round; the moderator's are not counted. */
+    discussionSpoken: z.number().int().nonnegative().optional(),
+    discussionRoundSpoken: z.number().int().nonnegative().optional(),
+    /** Beside `pausedAfter`: the moderator ended the discussion, rather than its round limit. */
+    discussionEnded: z.literal(true).optional(),
+    /** A line that starts no turn: a discussion's pause, or the one older builds saved after a
+     *  hand-off cap. */
     pausedAfter: z.number().int().positive().optional(),
     /** A member's line for a change to its items made outside the room, such as the owner's answer: a
      *  request of its own, like a person's post, that hand-offs, peer mail and Stop attach to. */

@@ -81,7 +81,6 @@ const CODEX_COMMANDS: readonly SlashCommandSuggestion[] = [
   { name: 'title', description: 'Configure the terminal title', opensInTerminal: true },
   { name: 'statusline', description: 'Configure the status line', opensInTerminal: true },
   { name: 'theme', description: 'Choose a syntax highlighting theme', opensInTerminal: true },
-  { name: 'pets', description: 'Choose or hide the terminal pet', opensInTerminal: true },
   { name: 'mcp', description: 'List configured MCP tools' },
   { name: 'plugins', description: 'Browse plugins', opensInTerminal: true },
   { name: 'logout', description: 'Log out of Codex' },

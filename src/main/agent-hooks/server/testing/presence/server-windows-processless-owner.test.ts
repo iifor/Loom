@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../../agent-hook-server'
 import { buildBody, PANE, postHookEvent } from '../server.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 vi.mock('../../../../windows/windows-process-table', () => ({
   // This host can check Windows identities, whatever addon the test machine has.
   isWindowsProcessStartTimeAvailable: () => true,

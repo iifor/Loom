@@ -17,6 +17,8 @@ import { selectFolderWorkspaceOnHost } from '../../store/folder-workspaces/folde
 export type BotChatIdentity = {
   showName?: boolean
   name: string
+  /** A short role shown after the name, such as a discussion's moderator. */
+  badge?: string
   src: string | null
   /** The outfit's art, drawn over `src`. */
   outfit?: BotOutfitArt | null

@@ -28,7 +28,6 @@ import {
   type ConnectorDiscordGuildListEntry
 } from '../../../../../shared/connector-bot-discord-contract'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
-import { BotHostSignInButton } from '../BotHostSignInButton'
 import {
   ConnectWaiting,
   ConnectorSetupHeader,
@@ -352,15 +351,13 @@ export function BotDiscordSetupFlow({
             <Button variant="ghost" onClick={onClose}>
               {t('bots.discord.setup.close', 'Close')}
             </Button>
-            {step.kind === 'failed' && step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (
-              <BotHostSignInButton bot={bot} onClose={onClose} />
-            ) : (
-              retryable && (
-                <Button onClick={() => void refreshBotDiscord(bot.hostId)}>
-                  {t('bots.discord.setup.retry', 'Try again')}
-                </Button>
-              )
-            )}
+            {step.kind === 'failed' && step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut
+              ? null
+              : retryable && (
+                  <Button onClick={() => void refreshBotDiscord(bot.hostId)}>
+                    {t('bots.discord.setup.retry', 'Try again')}
+                  </Button>
+                )}
           </DialogFooter>
         </div>
       )}

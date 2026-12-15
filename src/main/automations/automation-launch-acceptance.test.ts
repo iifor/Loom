@@ -211,7 +211,7 @@ function groupRoom(): BotGroupRuntime {
     store: {
       memberOf: () => ({ member: { botId: bot.id }, group: { id: 'room-1' }, threadId: null }),
       room: () => ({ members: [{ sessionId: ROOM }] }),
-      get: () => ({ name: 'Room' }),
+      get: () => ({ name: 'Room', replyMode: { kind: 'all' } }),
       append: (message: BotGroupMessage) => (posted = { ...message, sequence: 1 }),
       setLatest: () => {},
       pendingContext: () => '',

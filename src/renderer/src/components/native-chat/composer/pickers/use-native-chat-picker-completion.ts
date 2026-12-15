@@ -3,7 +3,7 @@ import type { AgentType } from '../../../../../../shared/agent-status/contracts/
 import type { ComposerAutocomplete } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { applyPickerSuggestion } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-triggers'
-import { emitNativeChatPickerItemAccepted } from '@/components/native-chat/telemetry/native-chat-telemetry'
+
 import {
   applyNativeChatMention as applyMention,
   writeNativeChatComposerText,
@@ -69,7 +69,6 @@ export function useNativeChatPickerCompletion(args: {
   completeMention: (path: string, token?: Parameters<typeof applyMention>[4], from?: number) => void
 } {
   const {
-    agent,
     terminalTabId,
     draft,
     caret,
@@ -110,10 +109,8 @@ export function useNativeChatPickerCompletion(args: {
         result
       })
       skillOriginRef.current = item.kind === 'skill' ? result.insertedToken : null
-      emitNativeChatPickerItemAccepted({ agent, itemKind: item.kind })
     },
     [
-      agent,
       autocomplete,
       caret,
       clearDismissed,

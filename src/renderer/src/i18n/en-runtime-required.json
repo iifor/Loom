@@ -12,9 +12,6 @@
         "reviewBody_other": "{{count}} Antigravity sessions weren't moved to {{next}}."
       }
     },
-    "automaticSwitch": {
-      "saveFailed": "Could not save automatic account switching"
-    },
     "claude": {
       "switchSessions": {
         "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
@@ -85,6 +82,8 @@
       "invalidResultsSkipped_one": "Skipped {{count}} invalid Agent Session History result entry.",
       "invalidResultsSkipped_other": "Skipped {{count}} invalid Agent Session History result entries.",
       "issuesOmitted": "Additional scan issues were omitted.",
+      "loomJournalScanIncomplete": "Loom chat history scan incomplete: {{detail}}",
+      "loomJournalScannerUnavailable": "Loom chat history was skipped because its scanner could not start.",
       "openCodeDatabaseBusy": "{{label}} is writing to {{name}} right now, so its history was skipped. It is read again on the next refresh.",
       "openCodeDatabaseUnreadable": "{{label}} history in {{name}} could not be read: {{detail}}",
       "openCodeScanIncomplete": "OpenCode history scan did not complete: {{detail}}",
@@ -93,8 +92,6 @@
       "openCodeWslDatabaseUnsupported": "{{label}} sessions inside WSL can't be searched from Windows yet.",
       "openCodeWslReaderNotPrepared": "The WSL SQLite reader is not prepared. Refresh Vault to retry.",
       "openCodeWslReaderPreparing": "Preparing the WSL SQLite reader. Refresh Vault after setup finishes.",
-      "loomJournalScanIncomplete": "Loom chat history scan incomplete: {{detail}}",
-      "loomJournalScannerUnavailable": "Loom chat history was skipped because its scanner could not start.",
       "scanTimedOut": "Session scan timed out after {{seconds}}s — the machine may be busy. Refresh to try again.",
       "scanTimedOutOnSshHost": "Session scan timed out after {{seconds}}s on this SSH host. Refresh to try again.",
       "scannerBusy": "Too many session scans in flight. Wait a moment, then refresh.",
@@ -886,6 +883,11 @@
         "computerUseSummary": {
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
+        },
+        "privacy": {
+          "search": {
+            "ead1deded2": "share"
+          }
         },
         "repository": {
           "search": {
@@ -1813,6 +1815,10 @@
     "groups": {
       "allBotsCount": "All bots · {{count}}",
       "correctMention": "Correct mention",
+      "discussion": "Discussion",
+      "discussionFormat": {
+        "default": "Each time you speak:\n1. State the idea as you now understand it, or your own version of it, in two or three sentences.\n2. Think critically: name the holes and problems in the current idea, including in what earlier speakers said.\n3. Sum up what is worth keeping and what should be dropped.\nBeyond that, say what you think matters.\nStep outside the frame the idea came in: question its premises, look from a higher level of abstraction, borrow from other fields. Do not repeat what was already said or agree to be polite; every turn must move the idea forward. Speak in the language the owner posted the idea in. Discuss only: do not change files or start work unless the owner asks."
+      },
       "mentionedCount": "{{count}} mentioned",
       "remoteAsked": "Asked on {{computer}}",
       "remoteMayAnswer": "May still answer on {{computer}}.",
@@ -1842,7 +1848,8 @@
         "waitExpired": "Wait {{name}} expired without waking",
         "waitWoke": "Wait {{name}} woke",
         "waitWokeAtDeadline": "Wait {{name}} woke at its deadline",
-        "waitWokeOn": "Wait {{name}} woke when {{event}}"
+        "waitWokeOn": "Wait {{name}} woke when {{event}}",
+        "you": "You"
       },
       "link": {
         "automation": "Automation",
@@ -3027,7 +3034,6 @@
         "historyItemTooLarge": "This part of the chat was too large to show.",
         "historyRepaired": "Part of this chat's history couldn't be loaded.",
         "idleCompaction": "Context compacted while idle",
-        "modelFallback": "Claude switched models: {{from}} → {{to}}.",
         "loomStopCanContinue": "You can continue in this conversation.",
         "loomStopCrash": "Loom on {{machine}} stopped unexpectedly while this response was in progress.",
         "loomStopQuit": "Loom on {{machine}} was closed while this response was in progress.",
@@ -3036,6 +3042,7 @@
         "loomStopRemote": "Loom on {{machine}} stopped while this response was in progress.",
         "loomStopUnnamedServer": "the remote server",
         "loomStopUpdate": "Loom on {{machine}} restarted for an update while this response was in progress.",
+        "modelFallback": "Claude switched models: {{from}} → {{to}}.",
         "permissionNextMessage": "{{mode}} applies from your next message. Stop this reply to apply it now.",
         "permissionOwnNextMessage": "{{agent}} settings apply from your next message. Stop this reply to apply them now.",
         "plan": "Plan",
@@ -3425,11 +3432,6 @@
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
           "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces."
         }
-      },
-      "wslHosts": {
-        "account": {
-          "confirmCode": "Confirm <userCode>{{code}}</userCode> in your browser."
-        }
       }
     },
     "tab": {
@@ -3635,40 +3637,6 @@
       "description_other": "You have {{count}} tabs you haven't viewed in over {{hours}} hours. Turn on Memory Saver to free up their memory."
     }
   },
-  "pet": {
-    "defaultLabels": {
-      "bundle": "Pet bundle",
-      "image": "Custom pet"
-    },
-    "importErrors": {
-      "animationDurationMismatch": "Animation \"{{name}}\" declares {{durations}} frame durations but {{frames}} frames.",
-      "animationRowOutOfRange": "Animation \"{{name}}\" references row {{row}} but sheet has {{rows}}.",
-      "animationTooManyFrames": "Animation \"{{name}}\" has {{frames}} frames but sheet only has {{columns}} columns.",
-      "bundleSaveFailed": "Could not save the pet bundle.",
-      "defaultAnimationMissing": "defaultAnimation \"{{name}}\" not in animations.",
-      "fileTooLarge": "File is too large ({{size}} MB). Max is {{max}} MB.",
-      "fileUnreadable": "Could not read the selected file.",
-      "manifestInvalid": "pet.json is invalid.",
-      "manifestMissing": "Bundle is missing pet.json.",
-      "manifestParseFailed": "Invalid pet.json: {{detail}}",
-      "manifestSymlink": "pet.json must not be a symlink.",
-      "notAFile": "Selected path is not a file",
-      "pathUnreadable": "Could not read the selected path.",
-      "saveFailed": "Could not save the pet.",
-      "sheetFrameMismatch": "Spritesheet {{sheetWidth}}×{{sheetHeight}} is not a clean multiple of frame {{frameWidth}}×{{frameHeight}}.",
-      "sheetNotAFile": "Spritesheet path is not a file.",
-      "sheetNotFound": "Spritesheet file not found.",
-      "sheetPathEscapes": "spritesheetPath escapes the bundle.",
-      "sheetPathIsRoot": "spritesheetPath must point to a file, not the bundle root.",
-      "sheetPathNotRelative": "spritesheetPath must be relative to the bundle.",
-      "sheetSizeLimitExceeded": "Spritesheet exceeded the size limit.",
-      "sheetSymlink": "spritesheet must not be a symlink.",
-      "sheetTooLarge": "Spritesheet is too large ({{size}} MB).",
-      "sheetUndecodable": "Could not decode the spritesheet image.",
-      "sheetUnsupportedType": "Spritesheet must be a PNG, APNG, JPG, GIF, or WebP.",
-      "unsupportedFile": "Unsupported file. Pick a PNG, APNG, JPG, GIF, WebP, or SVG."
-    }
-  },
   "plugins": {
     "displayText": {
       "t0b4f7e19": "Unofficial ports of VS Code's default color themes: Dark Modern, Light Modern, Dark+ and Light+.",
@@ -3840,18 +3808,6 @@
         "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
         "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
         "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
-      }
-    },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "creating review files is disabled",
-        "deleteNotConfigured": "diagnostic upload endpoint is not configured for this build",
-        "expiredBeforeOpening": "review file has expired; create a new one before opening",
-        "expiredBeforeSending": "review file has expired; create a new one before sending",
-        "previewNotOpened": "open the review file before sending",
-        "previewOpenFailed": "could not open review file",
-        "sendingDisabled": "sending diagnostics is disabled",
-        "sendingNotConfigured": "sending diagnostics is not configured for this build"
       }
     },
     "mcp": {

@@ -6,11 +6,6 @@ import { AgentHookServer, _internals } from '../../agent-hook-server'
 import { GOOD_PANE, PANE } from '../server.test-fixtures'
 import { holdSavedStatusLock, readSavedStatus } from './last-status.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({
-  getCohortAtEmit: () => ({ nth_repo_added: 2 })
-}))
-
 // A restart that skips the quit flush (crash, relaunch) restores a reattached agent's turn from
 // these rows, so a turn edge must reach disk without waiting for the 3-minute batched save, and
 // only the edged pane's row is written ahead of the batch.

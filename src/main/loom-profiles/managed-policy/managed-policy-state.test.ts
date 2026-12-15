@@ -11,13 +11,12 @@ afterEach(() => {
 })
 
 describe('isSignInRequiredByManagedPolicy', () => {
-  it('stays false for a telemetry-only policy so local profiles keep working', () => {
+  it('stays false for a policy without sign-in so local profiles keep working', () => {
     setManagedPolicyStateForTests({
       status: 'active',
       policy: {
         requireSignIn: false,
         offlineGraceHours: 72,
-        disableTelemetry: true,
         source: 'macos-mdm'
       }
     })

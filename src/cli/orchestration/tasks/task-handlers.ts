@@ -20,6 +20,7 @@ import { ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY } from '../../../shar
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { readInjectedAgentSessionId } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { callOrchestrationMutation } from '../recovery/mutation-request'
+import { ORCHESTRATION_TASK_SEND_BACK_HANDLERS } from './task-send-back-handler'
 import { readTextOrFileFlag } from '../../arguments/command-body-input'
 import {
   resolveCoordinatorTerminalHandle,
@@ -42,6 +43,7 @@ function isTaskStatusValue(value: string): value is (typeof TASK_STATUS_VALUES)[
 }
 
 export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
+  ...ORCHESTRATION_TASK_SEND_BACK_HANDLERS,
   'orchestration task-create': async ({ flags, client, cwd, json }) => {
     // Validate flags before the caller lookup so a bad flag fails without any RPC.
     const params = {

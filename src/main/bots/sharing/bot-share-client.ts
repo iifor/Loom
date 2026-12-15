@@ -2,12 +2,8 @@
 // request, auth and direct-upload modules. Bot responses are parsed as bot types, never skill ones.
 import { createHash } from 'node:crypto'
 import * as z from 'zod'
-import type {
-  SkillCloudOperation,
-  SkillCloudOptions
-} from '../../../shared/skills/sharing/skill-cloud-contract'
+import type { SkillCloudOperation } from '../../../shared/skills/sharing/skill-cloud-contract'
 import { resolveArtifactCloudApiUrl } from '../../artifacts/artifact-cloud-config'
-import { runSkillCloudOperation } from '../../skills/cloud/skill-cloud-auth'
 import { uploadSkillPackageToSignedPolicy } from '../../skills/cloud/skill-cloud-direct-upload'
 import { skillCloudRequest } from '../../skills/cloud/skill-cloud-request'
 import {
@@ -106,14 +102,6 @@ export class BotShareClient {
   constructor(
     private readonly options: { auth: BotCloudAuth; apiUrl?: string; fetcher?: typeof fetch }
   ) {}
-
-  /** Signed in through the active Loom profile, as skill sharing is. */
-  static forProfile(userDataPath: string, options: SkillCloudOptions = {}): BotShareClient {
-    return new BotShareClient({
-      apiUrl: options.apiUrl,
-      auth: (operation) => runSkillCloudOperation({ userDataPath, options, operation })
-    })
-  }
 
   private request<T>(input: Parameters<typeof skillCloudRequest>[0]): Promise<T> {
     return skillCloudRequest<T>({ ...input, fetcher: this.options.fetcher }).catch(

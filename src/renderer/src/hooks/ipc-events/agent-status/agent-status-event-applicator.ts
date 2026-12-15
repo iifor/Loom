@@ -7,7 +7,7 @@ import { isDecorativeAgentTitleFrameChange } from '../../../../../shared/agent-s
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { normalizeProgramStatusFacet } from '../../../../../shared/program-status/facet'
 import { resolveAgentStatusTerminalTitle } from '@/lib/agent-status/evidence/agent-status-terminal-title'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { resolveAgentPaneAuthorityKey } from '@/store/slices/agent-status/pane-authority/agent-pane-authority'
 import type { AgentStatusUpdate } from '@/store/slices/agent-status/contracts/agent-status-contract'
 import { observeAgentHookCompletionForNotification } from '../../../components/terminal-pane/agent-completion/hook-lane/agent-hook-completion-notifications'
@@ -122,15 +122,6 @@ export function createAgentStatusEventApplicator(
         return 'dropped'
       }
       if (options?.retry !== true) {
-        if (
-          attributionDiagnostics.shouldReport('unknown_tab_id', {
-            paneKey,
-            connectionId: data.connectionId,
-            worktreeId: data.worktreeId
-          })
-        ) {
-          track('agent_hook_unattributed', { reason: 'unknown_tab_id' })
-        }
         enqueuePendingAgentStatus(data)
       }
       return 'pending'

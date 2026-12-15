@@ -6,9 +6,6 @@ import { RelayAgentHookServer } from '../../../../../../wsl-guest/agent-hooks/se
 import { AgentHookServer } from '../../../agent-hook-server'
 import { buildBody, PANE, postHookEvent } from '../../server.test-fixtures'
 
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const CONNECTION = 'wsl:Ubuntu'
 const SESSION = { session_id: 'pi-1', session_file: '/home/me/.pi/pi-1.jsonl' }
 const OTHER_SESSION = { session_id: 'pi-2', session_file: '/home/me/.pi/pi-2.jsonl' }

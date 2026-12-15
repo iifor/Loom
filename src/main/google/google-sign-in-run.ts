@@ -17,7 +17,7 @@ import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn
 } from '../loom-profiles/cloud-auth/loopback-callback'
-import { createLoomCloudPkceSecrets } from '../loom-profiles/cloud-auth/profile-cloud-pkce'
+import { createPkceSecrets } from '../loom-profiles/cloud-auth/profile-cloud-pkce'
 import { checkGoogleClientKey } from './google-client-check'
 import { exchangeFailureCategory, signInFailure } from './google-sign-in-failures'
 import { checkGoogleServices } from './google-readiness'
@@ -138,7 +138,7 @@ export async function runGoogleSignIn(
     throw new Error(NO_GOOGLE_CLIENT)
   }
   channel.signal.throwIfAborted()
-  const { codeVerifier, codeChallenge, state } = createLoomCloudPkceSecrets()
+  const { codeVerifier, codeChallenge, state } = createPkceSecrets()
   const expiresAt = deps.now() + GOOGLE_SIGN_IN_TTL_MS
   const expected: { current: GoogleSignInExpectation | null } = { current: null }
 

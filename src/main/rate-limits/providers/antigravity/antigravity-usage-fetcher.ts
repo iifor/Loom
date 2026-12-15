@@ -22,6 +22,8 @@ import {
   ANTIGRAVITY_PROBE_ENV,
   ANTIGRAVITY_SIGN_IN_HOLD_RETRY_AT_MS,
   ANTIGRAVITY_USAGE_ARGS,
+  ANTIGRAVITY_USAGE_SUBCOMMAND,
+  ANTIGRAVITY_USAGE_SUBCOMMAND_VERSION,
   ANTIGRAVITY_USAGE_MAX_OUTPUT_BYTES,
   ANTIGRAVITY_USAGE_TIMEOUT_MS,
   ANTIGRAVITY_VERSION_ARGS,
@@ -250,7 +252,11 @@ async function readAntigravityUsage(
     )
   }
 
-  const result = await run(ANTIGRAVITY_USAGE_ARGS, ANTIGRAVITY_USAGE_TIMEOUT_MS)
+  const args =
+    detectedVersion && hasReachedAppVersion(detectedVersion, ANTIGRAVITY_USAGE_SUBCOMMAND_VERSION)
+      ? ANTIGRAVITY_USAGE_SUBCOMMAND
+      : ANTIGRAVITY_USAGE_ARGS
+  const result = await run(args, ANTIGRAVITY_USAGE_TIMEOUT_MS)
 
   const reading = parseAntigravityUsageStdout(result.stdout)
   // Check valid reading before model-turn evidence (even on timeout/abort) so a billed turn latches unsupported immediately.

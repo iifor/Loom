@@ -1,6 +1,5 @@
 import { readFile, stat } from 'node:fs/promises'
-import { AgentTokenUsageReporter } from '../reporting/token-usage/agent-token-usage-reporter'
-import { join, parse } from 'node:path'
+
 import type { UsageStoreHost } from '../usage-store-host'
 import { UsageCacheSnapshotWriter } from '../cache/usage-cache-snapshot-writer'
 import {
@@ -31,7 +30,6 @@ export abstract class UsageProviderStoreLifecycle<
   private readonly schemaVersion: number
   private scanPromise: Promise<void> | null = null
   private stopping = false
-  private tokenReporter: AgentTokenUsageReporter | null = null
   private readonly writer: UsageCacheSnapshotWriter
   private readonly inlineCache = new UsageInlineCachePreservation()
 
@@ -81,7 +79,6 @@ export abstract class UsageProviderStoreLifecycle<
       await this.loadPromise
     }
     await this.inlineCache.settle()
-    await this.tokenReporter?.flush()
     await this.writer.flush()
   }
 
@@ -275,7 +272,6 @@ export abstract class UsageProviderStoreLifecycle<
         this.state.scanState.lastScanError = null
         // Persistence failures do not turn a successful source scan into a scan failure.
         await this.writeToDisk().catch(() => {})
-        await this.reportTokenUsage()
       } catch (error) {
         if (this.stopping || this.host.signal.aborted) {
           return
@@ -288,33 +284,6 @@ export abstract class UsageProviderStoreLifecycle<
     })()
 
     await this.scanPromise
-  }
-
-  private async reportTokenUsage(): Promise<void> {
-    const config = this.config.tokenUsage
-    if (!config) {
-      return
-    }
-    try {
-      if (!(await this.host.telemetry.isEnabled()) || !this.state.scanState.enabled) {
-        return
-      }
-      if (!this.tokenReporter) {
-        const { dir, name } = parse(this.config.resolveCacheFile())
-        this.tokenReporter = new AgentTokenUsageReporter(
-          join(dir, `${name}-token-usage-daily.json`),
-          join(dir, `${name}-token-usage.json`),
-          config.provider,
-          this.host.telemetry
-        )
-      }
-      await this.tokenReporter.report(config.selectDays(this.state))
-    } catch {
-      // Reporting failures must not invalidate a successful local usage scan.
-      console.warn(
-        '[agent-token-usage] Could not report token usage; will retry after the next scan'
-      )
-    }
   }
 }
 

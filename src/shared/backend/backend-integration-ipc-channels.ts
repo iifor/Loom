@@ -54,8 +54,6 @@ export const BACKEND_INTEGRATION_IPC_INVOKE_CHANNELS = [
   'gh:listLabels',
   'gh:listAssignableUsers',
   'gh:viewer',
-  'gh:checkLoomStarred',
-  'gh:starLoom',
   'gh:rateLimit',
   'gh:diagnoseAuth',
   'gh:listBindableAccounts',

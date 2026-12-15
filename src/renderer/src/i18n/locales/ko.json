@@ -699,23 +699,6 @@
         "missingHost": "프록시 URL에는 호스트가 포함되어야 합니다."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "검토 파일 생성이 비활성화되어 있습니다",
-        "sendingDisabled": "진단 정보 전송이 비활성화되어 있습니다",
-        "sendingNotConfigured": "이 빌드에는 진단 정보 전송이 구성되어 있지 않습니다",
-        "expiredBeforeSending": "검토 파일이 만료되었습니다. 보내기 전에 새로 만드세요",
-        "expiredBeforeOpening": "검토 파일이 만료되었습니다. 열기 전에 새로 만드세요",
-        "previewNotOpened": "보내기 전에 검토 파일을 여세요",
-        "previewOpenFailed": "검토 파일을 열지 못했습니다",
-        "deleteNotConfigured": "이 빌드에는 진단 정보 업로드 엔드포인트가 구성되어 있지 않습니다",
-        "createFailed": "검토 파일을 만들지 못했습니다",
-        "openFailed": "검토 파일을 열지 못했습니다",
-        "sendFailed": "진단 정보를 보내지 못했습니다",
-        "discardFailed": "검토 파일을 버리지 못했습니다",
-        "deleteFailed": "전송한 진단 정보를 삭제하지 못했습니다"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "저장소 아이콘은 PNG 파일이어야 합니다.",
@@ -1512,7 +1495,7 @@
     "settings": "설정",
     "exploreLoom": "Loom 둘러보기",
     "gettingStarted": "Loom 시작하기",
-    "reportCrash": "크래시 신고...",
+    "reportCrash": "충돌 세부 정보",
     "file": "파일",
     "exit": "종료",
     "quitApp": "{{appName}} 종료",
@@ -2687,8 +2670,6 @@
         "225071c560": "실험적",
         "e338c507c1": "문제 해결을 위한 낮은 수준의 호환성 설정입니다.",
         "580a04cd81": "고급",
-        "8400cfe1c1": "익명의 사용 데이터 및 텔레메트리 제어.",
-        "3618579df6": "개인정보 및 텔레메트리",
         "65ec7d1968": "터미널에서 실행되는 개발자 도구에 대한 macOS 개인 정보 보호 액세스입니다.",
         "d91ae31fbd": "macOS 권한",
         "b351014180": "Loom 통계와 Claude, Codex, OpenCode, Muse 토큰 분석 및 Grok 구독 사용량.",
@@ -2800,15 +2781,6 @@
         "d3e8a1f4b2": "계정 전환됨",
         "9375620cc3": "{{value0}}을(를) 사용하려면 이 세션을 다시 시작하세요. 다시 시작하기 전까지는 이전 계정이 유지됩니다.",
         "6133594b12": "이전 계정 유지"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "알림 닫기",
-        "94cc673726": "확인",
-        "fc5cc29955": "거부",
-        "d1deebb050": "개인 정보 보호 정책",
-        "958d2cc31b": "어떤 기능을 사용하는지에 대한 익명 집계는 무엇을 우선 개발할지 정하는 데 도움이 됩니다. 파일 내용, 프롬프트, 터미널 출력 등 사용자를 식별할 수 있는 정보는 수집하지 않습니다. 설정 -> 개인 정보 보호 및 텔레메트리에서 언제든지 변경할 수 있습니다.",
-        "9784b4d7bc": "다음에 무엇을 빌드할지 결정하는 데 도움을 주세요.",
-        "fcbee32f08": "텔레메트리 알림"
       },
       "GitHubItemDialog": {
         "refreshTask": "작업 새로고침",
@@ -3107,7 +3079,6 @@
         "f9eaa9e12d": "프로젝트 추가",
         "6ca6ff404e": "Loom",
         "520304a067": "Loom 로고",
-        "c1cf168479": "숨기기",
         "00cee697c1": "GitHub 계정을 연결하려면 터미널에서 \"gh auth login\"을 실행하세요.",
         "9f96d018b7": "GitHub CLI가 인증되지 않았습니다.",
         "73e1ad4282": "Loom는 GitHub CLI(gh)를 사용하여 PR, 이슈 및 체크를 표시합니다.",
@@ -3116,9 +3087,6 @@
         "e5b7296d9d": "Git이 설치되지 않았습니다.",
         "cd21242762": "시작하려면 프로젝트를 추가하세요.",
         "9c00bd4adf": "시작하려면 사이드바에서 워크스페이스를 선택하세요.",
-        "0d0ace8861": "GitHub에서 별표 주기",
-        "ec43b38ba7": "GitHub에 별표 표시됨",
-        "157bb5ecbb": "GitHub 열기",
         "preflightDismiss": "닫기",
         "moveUpWorkspace": "이전 워크스페이스 선택",
         "moveDownWorkspace": "다음 워크스페이스 선택",
@@ -3489,16 +3457,6 @@
       },
       "SelectedTextCopyMenu": {
         "9b40d7b018": "복사"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom는 오픈 소스입니다. 오늘 도움이 되었다면 GitHub 스타가 다른 개발자가 Loom를 찾는 데 도움이 됩니다.",
-        "b5e685e4d9": "닫기",
-        "5f6df21046": "Loom를 즐기고 있나요?",
-        "2d67b6c849": "GitHub에서 별표 주기",
-        "af3c9bbb37": "스타 표시 중…",
-        "d32015fec7": "여는 중...",
-        "157bb5ecbb": "GitHub 열기",
-        "8c967b4d15": "나중에"
       },
       "TaskPage": {
         "issueFilterState": "상태",
@@ -5064,26 +5022,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "{{value0}} 제거",
-            "cd8c6c654c": "애완동물 설정…",
-            "ed176ad68f": ".codex-pet 번들 가져오기…",
-            "59b5955621": "직접 업로드하세요…",
-            "0608ad02a2": "애완동물 선택",
-            "b75484a01a": "애완동물 크기",
-            "c6aa805b1b": "px",
-            "2f7bbaa457": "크기",
-            "34c25dfe9c": "애완동물",
-            "aec479308a": "애완동물 메뉴",
-            "cef0ab4636": "애완동물 번들을 가져오지 못했습니다.",
-            "2021d4f6db": "애완동물 번들 가져오기에는 전체 앱을 다시 시작해야 합니다(단순히 다시 로드하는 것이 아님).",
-            "f395c9a685": "파일을 가져오지 못했습니다.",
-            "e6234bcc17": "사용자 지정 애완동물 업로드에는 앱 전체를 다시 시작해야 합니다(단순히 다시 로드하는 것이 아님).",
-            "6d0a8cd179": "애완동물 표시",
-            "1fbc51cc77": "애완동물 숨기기",
-            "petFallbackLabel": "애완동물",
-            "petHiddenLabel": "{{pet}} 숨김"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "외부 포트가 감지되지 않았습니다.",
             "7dac3ecc9d": "외부 포트",
@@ -5755,24 +5693,6 @@
           "rangeLast90Days": "최근 90일",
           "rangeAllTime": "전체 기간"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "X에 공유",
-          "b295c1c75d": "이미지 복사",
-          "bd82c76a70": "복사됨",
-          "bce08eccb9": "사용량 공유",
-          "cecefa7c32": "공유"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "세션 ·",
-          "66c83284cf": "일일 토큰",
-          "b760c0b622": "상위 모델",
-          "2d9eb39264": "총 토큰",
-          "beb6f24f37": "예상 비용",
-          "da62578d9d": "사용량",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "이벤트",
-          "6adac63cfe": "턴"
-        },
         "StatsPane": {
           "42d3e0bdf7": "사용 분석 공급자: {{value0}}",
           "c79f073d4c": "사용량 분석",
@@ -5807,21 +5727,6 @@
           "providersEnabledWithData": "{{enabled}}개 활성화 - {{withData}}개에 데이터 있음",
           "sessionCount_one": "세션 {{formatted}}개",
           "sessionCount_other": "세션 {{formatted}}개"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "출력",
-              "5d66fdd7c2": "입력",
-              "7080aeaebb": "추론",
-              "4ee864629a": "캐시된 입력",
-              "33d38e2177": "출력",
-              "c2d7b23d57": "입력",
-              "9d166247ee": "캐시 쓰기",
-              "cc28cb965e": "캐시 읽기"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -8272,9 +8177,6 @@
           "515baa0f5c": "화면 녹화"
         },
         "ExperimentalPane": {
-          "ca2219fe5e": "오른쪽 하단에 고정된 작은 애니메이션 애완동물을 표시합니다. 캐릭터(Claudino, OpenCode, Gremlin)를 선택하거나 상태 표시줄 애완동물 메뉴에서 자신만의 PNG, APNG, GIF, WebP, JPG 또는 SVG를 업로드하세요. 이 설정을 비활성화하지 않고 동일한 메뉴에서 언제든지 숨길 수 있습니다.",
-          "dd6f0a1d45": "애완동물",
-          "0e89a574ae": "오른쪽 하단에 떠 있는 애니메이션 애완동물.",
           "agentHibernation": {
             "copy": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다. 에이전트 절전은 Loom에서 시작한 에이전트의 시작 옵션을 보존합니다. 수동으로 시작한 에이전트는 현재 Loom 기본값으로 재개될 수 있습니다. 안전 모델을 조정하는 동안 제공되는 실험적 기능입니다.",
             "description": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다.",
@@ -8580,7 +8482,6 @@
         "NotificationsPane": {
           "2772d2f257": "알림을 발생시킨 워크트리가 이미 화면에 보이면 알림을 건너뜁니다.",
           "2a42dd8d6f": "알림음 볼륨",
-          "4aa5085cd7": "사용자 지정:",
           "c258cb96dc": "알림 소리 선택",
           "2a2033c388": "데스크톱 알림이 전달될 때 Loom가 재생하는 경고를 선택합니다.",
           "b6fc369244": "백그라운드 터미널에서 벨 문자가 출력됩니다.",
@@ -8596,18 +8497,15 @@
           "d3d54e0915": "테스트 알림이 전송되었습니다.",
           "115437bc35": "macOS 배너가 나타나지 않으면 Loom에 대한 알림 허용을 활성화합니다.",
           "7f45542625": "테스트 알림이 요청되었습니다.",
-          "98d70fb261": "사용자 지정 알림 소리를 재생할 수 없습니다.",
           "c83b05a055": "이 시스템에서는 알림이 지원되지 않습니다.",
           "e1b1724793": "코딩 에이전트가 권한을 요청하거나 질문이 있을 때.",
           "6bc7bd7b6e": "터미널 벨",
           "0acae1066d": "에이전트 작업 완료",
           "3b77513cd0": "숨긴 워크스페이스 알림",
-          "0b8141ed49": "사용자 지정 파일 변경",
           "badd7ed4cf": "보고 있는 워크트리의 알림 숨기기",
           "9c41a0d367": "알림 활성화",
           "f5b0498e1f": "테스트 알림 보내기",
           "b3c7207c8f": "알림음",
-          "38e3bbeb25": "사용자 지정 파일 선택",
           "05f5c5ab50": "에이전트 입력 필요"
         },
         "OpenInMenuSetting": {
@@ -8661,38 +8559,6 @@
           "fullCoverage_other": "감지된 {{value0}}개 에이전트 모두에 스킬이 설치되어 있습니다.",
           "noCoverage": "위의 스킬을 설치한 후 다시 확인해 보세요.",
           "partialCoverage": "감지된 {{value1}}개 에이전트 중 {{value0}}개에 스킬이 설치되어 있습니다."
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "진단 파일 만들기",
-          "a5acaffdb6": "버리기",
-          "aca2c8a367": "지원팀에 보내기",
-          "798b6f0be5": "검토 파일 열기",
-          "2ae9a6b63e": "완료",
-          "7f14a1733c": "보낸 파일 삭제",
-          "2801d4ce22": "참조 ID 복사",
-          "d8be621237": "먼저 검토 파일을 여세요.",
-          "61676df223": "진단 정보를 보냈습니다. 이 참조 ID를 지원팀에 공유하세요: {{value0}}.",
-          "fd7b3891af": "검토 파일({{value0}})을 열었습니다. 이 파일을 지원팀에 보내거나 버릴 수 있습니다.",
-          "62340d4439": "검토 파일({{value0}})이 준비되었습니다. 열어서 보낼 내용을 확인한 다음 지원팀에 보낼지 선택하세요.",
-          "19ec5e29b3": "최근 앱 활동과 오류를 민감 정보가 가려진 파일로 모아, 보내기 전에 검토할 수 있게 합니다. 보내기를 선택하기 전까지는 아무것도 업로드되지 않습니다."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "앱 진단 정보를 지원팀에 보내기",
-          "c18cbe45df": "보낸 진단 정보가 삭제되었습니다",
-          "7a4944595b": "참조 ID를 복사할 수 없습니다",
-          "13eb2c65a1": "참조 ID가 복사되었습니다",
-          "860bca9ec9": "검토 파일을 버렸습니다",
-          "49fc6c80e8": "진단 정보를 보냈습니다",
-          "db3228e01a": "검토 파일을 열었습니다",
-          "a2b3505c77": "검토 파일을 만들었습니다"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "환경 변수 때문에 비활성화되어 있습니다. 다시 활성화하려면 변수 설정을 해제하고 다시 시작하세요.",
-          "79a0f3c16c": "텔레메트리가",
-          "e3970bbbf5": "CI 환경 변수가 설정되었기 때문에 텔레메트리가 비활성화되었습니다. 설정을 해제하고 다시 시작하세요.",
-          "fe904ac984": "익명의 사용 데이터 공유",
-          "77410e0566": "개인 정보 보호 정책",
-          "8bfdd23a88": "다음에 무엇을 빌드할지 알아내도록 도와주세요. Loom는 사용하는 기능과 문제가 발생한 부분에 대한 개수를 익명으로 보냅니다."
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "{{value0}} 제거",
@@ -8957,7 +8823,6 @@
           "8b017f2506": "실험적",
           "499c1cd7f9": "문제 해결을 위한 낮은 수준의 호환성 설정입니다.",
           "1c87f8d024": "고급",
-          "c1b43dc4e2": "익명의 사용 데이터 및 텔레메트리 제어.",
           "9b83cc62c2": "터미널에서 실행되는 개발자 도구의 macOS 개인정보 보호 접근 권한입니다.",
           "65660d4548": "macOS 권한",
           "8acf3f22e0": "Loom 통계와 Claude, Codex, OpenCode, Muse 토큰 분석 및 Grok 구독 사용량.",
@@ -9006,7 +8871,6 @@
           "3eac6fb97f": "개발자 도구",
           "3f3e11cb5d": "컴퓨터 사용",
           "084f34826d": "통계 및 사용량",
-          "742ca66ea6": "개인정보 및 텔레메트리",
           "c2bb9fc528": "플로팅 워크스페이스",
           "f1fddf7764": "입력 및 편집",
           "d60b7f0e58": "빠른 명령"
@@ -9989,15 +9853,6 @@
         "experimental": {
           "search": {
             "0d24759f14": "실험적인",
-            "9af7a518db": "캐릭터",
-            "791fefc0b0": "모서리",
-            "65df471ab2": "애니메이션",
-            "9f5609bfb8": "오버레이",
-            "2a33975d72": "마스코트",
-            "b54cea709b": "사이드킥",
-            "051203d37c": "애완동물",
-            "6b5a56ac35": "오른쪽 하단에 떠 있는 애니메이션 애완동물.",
-            "87d99e634b": "애완동물",
             "agentHibernation": {
               "agent": "에이전트",
               "agents": "에이전트",
@@ -10361,14 +10216,7 @@
             "eeb6f77322": "비시스템 알림 소리의 재생 볼륨입니다.",
             "ef86a782cc": "봉 소리",
             "3014ad1b8f": "딩",
-            "079c29aeb5": "flac",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "wav",
-            "5362074f19": "mp3",
             "6e08f78315": "오디오",
-            "c718793e95": "Loom가 데스크톱 알림을 위해 재생하는 내장, 시스템 또는 로컬 오디오 파일을 선택합니다.",
             "4ada6bfde9": "필터링",
             "fa60d8e4ab": "억제",
             "a4c3b29a3c": "집중된",
@@ -10429,34 +10277,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "데이터",
-            "e8bc614a18": "비활성화",
-            "d8191ae5ca": "환경 변수",
-            "94e04427f6": "환경",
-            "664f1a8984": "지속적인 통합",
-            "5854a5c752": "ci",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "추적하지 마세요",
-            "f7a2d9f137": "텔레메트리 전송을 비활성화하는 환경 변수입니다.",
-            "e058a3c98d": "텔레메트리 환경 변수",
-            "1686c07fee": "지원",
-            "c0494ff48a": "진단",
-            "8b08f32366": "앱 진단 및 지원 공유 제어.",
-            "6d258d2ed6": "진단",
-            "ead1deded2": "공유",
-            "27a27b2f63": "거부",
-            "4d4bb76bf4": "수신 동의",
-            "b021b9cb81": "익명의",
-            "79c319948b": "사용량",
-            "77d3180def": "텔레메트리",
-            "b707cc3981": "익명의 기능 사용 이벤트를 보내 Loom 개선에 도움을 주세요.",
-            "2b5a5c312f": "PostHog",
-            "4104f6f0f3": "분석",
-            "10124159f1": "개인정보",
-            "aa3b794c17": "익명의 제품 사용 데이터, 진단 및 텔레메트리 제어.",
-            "a966af0840": "개인정보 및 텔레메트리",
-            "6776226be7": "익명의 사용 데이터 공유"
+            "ead1deded2": "공유"
           }
         },
         "quick": {
@@ -11257,13 +11078,6 @@
           "applyRuntimeChange": "런타임 변경 적용",
           "distroMissingUnnamed": "이 프로젝트의 WSL 배포판이 설치되어 있지 않습니다. 설치된 배포판을 선택하거나 이 프로젝트를 Windows로 전환하세요.",
           "followsGlobalDefault": "이 프로젝트는 설정 > 프로젝트 런타임의 기본값을 따릅니다."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1이 설정되어 있어 진단 파일 만들기와 보내기가 비활성화되었습니다.",
-          "63d03261d1": "LOOM_TELEMETRY_DISABLED=1이 설정되어 있어 진단 파일 만들기와 보내기가 비활성화되었습니다.",
-          "d37e92a06b": "LOOM_DIAGNOSTICS_DISABLED=1이 설정되어 있어 앱 진단이 꺼져 있습니다.",
-          "5ebb31e1fb": "CI에서 실행 중입니다. 진단이 꺼져 있습니다.",
-          "e27c8d45bf": "환경 변수로 인해 진단이 비활성화되었습니다."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "다른 단축키를 누르거나 Esc를 눌러 취소하세요.",
@@ -12260,10 +12074,6 @@
         "AppearanceThemeControl": {
           "useTerminalTheme": "테마 색상 사용",
           "dynamic": "동적",
-          "browseThemes": "테마 찾아보기",
-          "moreThemes": "더 많은 테마",
-          "moreThemesLoading": "테마 불러오는 중…",
-          "installingTheme": "{{value0}} 설치 중…",
           "searchThemes": "테마 검색…",
           "noThemes": "검색과 일치하는 테마가 없습니다.",
           "7ad388ec82": "터미널에 맞춤"
@@ -14374,15 +14184,6 @@
           "options": "옵션"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "그렘린",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "클라우디노"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "인기 에이전트",
@@ -14428,8 +14229,6 @@
           "e52aacf380": "알림 설정 로드 중…",
           "3cd5374e22": "알림 설정이 아직 로드 중입니다.",
           "b6a994e36e": "알림음을 재생할 수 없습니다.",
-          "c0692baa52": "사용자 지정 파일 선택",
-          "ac80d97e02": "사용자 지정 파일 변경",
           "56b836215c": "알림 권한을 확인하는 중…",
           "fd84d3e9b8": "알림이 활성화되었습니다",
           "4f7bce5644": "에이전트가 완료되거나 터미널에 주의가 필요할 때 macOS가 알려 줍니다.",
@@ -15054,65 +14853,6 @@
             "reopenHint": "도움말 > Loom 둘러보기에서 언제든지 다시 열 수 있습니다.",
             "done": "완료",
             "continue": "계속"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code 세션이 시작되었습니다."
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "<link>설정 → 단축키</link>에서 언제든 단축키를 변경할 수 있습니다."
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "나중에",
-            "installing": "설치 중…",
-            "turningOn": "활성화 중…",
-            "working": "작업 중..."
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "완료",
-            "3c6c478462": "X가 끝나면 리뷰 작업을 보냅니다.”",
-            "298301b7a0": "워크트리",
-            "864e2db28f": "“에이전트가 들어오면",
-            "4795ac2d4a": "다음과 같이 질문해 보세요.",
-            "53905bd076": "개발 미리보기: 스킬 설정 터미널 열기.",
-            "1da82af45b": "Loom CLI에 주의가 필요합니다",
-            "ce13a742d0": "PATH에 'loom'를 등록했습니다.",
-            "d1a86c7eb5": "설정을 열어 CLI 설정을 완료하세요.",
-            "cliInstallFailed": "Loom CLI를 설치하지 못했습니다.",
-            "splitPrPrompt": "“이 PR을 두 개의 <term>워크트리</term>로 나누고 각각 PR을 만들어 줘.”"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "워크트리 \"{{value0}}\" 만들기"
-          },
-          "CliSkillSetupPanel": {
-            "title": "스킬 설정",
-            "description": "에이전트용 Loom CLI 및 오케스트레이션 스킬을 설치합니다."
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "스킬 명령 복사에 실패했습니다.",
-            "1953e90447": "Enter를 눌러 에이전트용 Loom CLI 오케스트레이션 스킬을 설치하세요.",
-            "84e9576dac": "스킬 설정",
-            "43b60ec5c3": "Loom CLI 및 오케스트레이션 스킬 설치 터미널",
-            "5c3aee22c0": "명령 복사",
-            "5eca672aac": "스킬 설치 명령 복사",
-            "b8ad063571": "스킬 설치 명령을 복사했습니다."
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "f98e9d1bad": "모든 에이전트 세션 검색",
-                "990cc29865": "대화 내용으로 이전 대화를 찾아 에이전트가 멈춘 지점부터 이어가세요.",
-                "91e2719807": "세션 검색 켜기",
-                "3eacedec93": "Loom CLI로 에이전트가 Loom를 제어하게 하세요",
-                "8d54d0ff53": "에이전트가 하위 워크트리를 조율하고 워크트리 간에 소통할 수 있게 하세요.",
-                "0080bc86eb": "CLI 및 스킬 설치",
-                "9b58bc5d7a": "<shortcut> 키로 워크트리 이동",
-                "655fc3cb5a": "워크트리 검색, 탭 전환, 설정 조정, 새 워크트리 생성까지 모두 키보드만으로 하세요.",
-                "eb5e9e90ec": "확인"
-              }
-            }
           }
         }
       },
@@ -16153,32 +15893,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "크래시 보고서가 전송되었습니다.",
-            "8b8473c544": "크래시 보고서가 복사되었습니다.",
-            "765591798d": "크래시 보고서 확인 중...",
-            "ead6fc0510": "자동 크래시 보고서가 캡처되지 않았습니다. 그래도 세부 정보를 보내고, 가능한 경우 최근 진단 로그를 포함할 수 있습니다."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "크래시 보고서 요청이 이유를 반환하기 전에 실패했습니다.",
-              "ticketUploaded": "진단 티켓 {{value0}}이(가) 업로드되었지만 연결되지 않았습니다.",
-              "uncheckDiagnostics": "\"최근 진단 로그 첨부\"를 해제하고 다시 시도하거나, 세부 정보를 복사하세요.",
-              "checkConnection": "연결을 확인하고 다시 시도하거나, 세부 정보를 복사하세요.",
-              "notSent": "크래시 보고서가 전송되지 않았습니다",
-              "copyDetails": "세부 정보 복사",
-              "sentWithoutDiagnostics": "진단 로그 없이 크래시 보고서를 전송했습니다",
-              "diagnosticsReason": "진단 로그가 첨부되지 않았습니다: {{value0}}"
-            }
+            "8b8473c544": "크래시 보고서가 복사되었습니다."
           },
           "copy": {
             "copyFailed": "충돌 보고서 세부 정보를 복사하지 못했습니다."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "충돌 보고",
+            "reportTitle": "충돌 세부 정보",
             "uiErrorTitle": "Loom에서 복구 가능한 UI 오류가 발생했습니다",
             "closedTitle": "Loom가 예기치 않게 종료되었습니다",
-            "reportDescription": "개인정보를 보호하는 충돌 보고서를 보냅니다. 가능한 경우 민감한 정보를 제거한 최근 진단 로그가 포함됩니다.",
-            "uiErrorDescription": "개인정보를 보호하는 진단 보고서를 보내 실패한 UI 영역을 파악하는 데 도움을 주세요.",
             "reportNotesPlaceholder": "선택 사항: 무슨 일이 있었나요?",
             "uiErrorNotesPlaceholder": "선택 사항: 이 UI 오류가 발생하기 전에 무엇을 하고 있었나요?",
             "renderError": "React 렌더링 오류",
@@ -16282,7 +16005,6 @@
                     "extensions": {
                       "intro": {
                         "title": "Chrome 확장 프로그램을 그대로 가져오세요",
-                        "everydayTitle": "매일 쓰는 브라우저 도구를 Loom에서",
                         "body": "Chrome 웹 스토어에서 설치하고 주소 표시줄 옆에 고정하세요.",
                         "action": "웹 스토어 열기",
                         "secondaryAction": "확인"
@@ -17577,22 +17299,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} 두 번 누르기"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "별표를 눌러주셔서 감사합니다!",
-            "githubOpened": "GitHub 열림",
-            "opening": "여는 중…",
-            "starring": "별표 누르는 중…",
-            "openGithub": "GitHub 열기",
-            "starOnGithub": "GitHub에서 별표 누르기",
-            "onboardingCompleted": "온보딩 완료!",
-            "body": "Loom가 마음에 드신다면 GitHub 별표가 다른 개발자가 Loom를 발견하는 데 도움이 됩니다.",
-            "dismiss": "닫기",
-            "later": "나중에"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "복사"
@@ -18274,17 +17980,6 @@
             }
           }
         }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "보내기",
-            "cancel": "취소",
-            "title": "이 파일을 지원팀에 보낼까요?",
-            "message": "검토한 마스킹 처리된 앱 진단 파일을 업로드합니다.",
-            "detail": "진단 ID: {{id}}\n진단 기록: {{records}}\n크기: {{sizeKb}}KB"
-          }
-        }
       }
     },
     "startup": {
@@ -18338,18 +18033,14 @@
         },
         "looks": {
           "activeNow": "현재",
-          "browsePlugins": "플러그인 둘러보기",
-          "browseThemePlugins": "테마 플러그인 둘러보기",
           "colorMode": "색상 모드",
           "darkLook": "다크 룩",
           "darkLooks": "다크 룩",
           "lightLook": "라이트 룩",
           "lightLooks": "라이트 룩",
-          "moreThemes": "더 많은 테마",
           "next": "더 많은 룩",
           "loomDark": "Loom 다크",
           "loomLight": "Loom 라이트",
-          "pluginsHint": "더 많은 테마를 플러그인으로 사용할 수 있습니다.",
           "previous": "이전 룩",
           "showsWhenDark": "시스템이 다크 모드일 때 표시",
           "showsWhenLight": "시스템이 라이트 모드일 때 표시",
@@ -18400,21 +18091,12 @@
           "shortLabel": "채팅",
           "shortDescription": "형식이 적용된 메시지와 변경 사항",
           "label": "채팅 UI",
-          "description": "에이전트가 렌더링된 메시지와 Diff로 채팅에서 응답합니다.",
           "recommended": "권장",
-          "terminalFallback": "채팅을 지원하지 않는 에이전트는 터미널로 대체됩니다.",
           "noneDetected": "감지된 에이전트 중 채팅 UI에서 작동하는 에이전트가 없습니다."
         },
         "terminal": {
           "shortDescription": "각 에이전트의 CLI",
-          "label": "터미널",
-          "description": "각 에이전트의 CLI를 제공되는 그대로 사용합니다. 모든 CLI 에이전트와 함께 작동합니다."
-        },
-        "switchNote": "영구적인 선택이 아닙니다. <em>설정 → 채팅 UI</em>에서 언제든지 바꿀 수 있습니다.",
-        "preview": {
-          "userMessage": "fetchUser에 재시도 추가",
-          "agentMessage": "실패한 요청은 이제 최대 3번 다시 시도합니다.",
-          "composerPlaceholder": "후속 질문하기…"
+          "label": "터미널"
         }
       },
       "launchDemo": {
@@ -19602,7 +19284,6 @@
         "title": "터미널 제목 구성",
         "statusline": "상태 줄 구성",
         "theme": "구문 강조 테마 선택",
-        "pets": "터미널 애완동물 선택 또는 숨기기",
         "mcp": "구성된 MCP 도구 나열",
         "plugins": "플러그인 찾아보기",
         "logout": "Codex에서 로그아웃",
@@ -21608,7 +21289,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "문제를 해결할 수 있도록 개인정보를 보호하는 보고서를 보내 주세요.",
           "closedNotesQuestion": "무엇을 하고 있었나요? (선택 사항)"
         }
       }
@@ -22498,79 +22178,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "ageHours": "2시간",
-      "ageMinutes": "12분",
-      "ageYesterday": "1일",
-      "agentsInstruction": "에이전트도 검색할 수 있습니다. 에이전트에게 “로그인 시간 초과를 수정한 세션을 찾아줘”라고 요청해 보세요.",
-      "continueInBackground": "백그라운드에서 계속하기",
-      "demoHit1Age": "3일",
-      "demoHit1Snippet": "[[로그인 시간 초과]]를 30초로 늘리고 토큰 새로고침에 재시도를 추가했습니다.",
-      "demoHit1Title": "불안정한 인증 리디렉션 수정",
-      "demoHit2Age": "1주",
-      "demoHit2Snippet": "절전 모드 해제 후 [[로그인]] 페이지가 [[시간 초과]] 후에 멈추는 이유는 무엇인가요?",
-      "demoHit2Title": "절전 후 세션 새로고침",
-      "demoHit3Age": "2주",
-      "demoHit3Snippet": "[[로그인 시간 초과]] 경로를 처음부터 끝까지 다루는 테스트를 추가했습니다.",
-      "demoHit3Title": "인증 e2e 강화",
-      "demoHit4Age": "5일",
-      "demoHit4Snippet": "[[롤백]]이 새 인덱스를 먼저 삭제한 뒤 이전 컬럼을 복원합니다.",
-      "demoHit4Title": "주문 테이블 마이그레이션",
-      "demoHit5Age": "3주",
-      "demoHit5Snippet": "다시 시도하기 전에 [[마이그레이션]] [[롤백]] 계획을 작성해 줄 수 있나요?",
-      "demoHit5Title": "스테이징 배포 실패",
-      "demoHit6Age": "1개월",
-      "demoHit6Snippet": "여기의 모든 [[마이그레이션]]은 enum 이름 변경을 제외하고 되돌릴 수 있습니다.",
-      "demoHit6Title": "스키마 검토 메모",
-      "demoQuery": "로그인 시간 초과",
-      "demoQuery2": "마이그레이션 롤백",
-      "demoRoleAssistant": "어시스턴트",
-      "demoRoleUser": "사용자",
-      "enableFailed": "세션 검색을 켜지 못했습니다. 다시 시도하세요.",
-      "indexingDescription": "Loom가 이전 에이전트 대화를 읽어 검색할 수 있도록 준비하고 있습니다. 몇 분 정도 걸릴 수 있습니다.",
-      "indexingTitle": "에이전트 세션을 색인화하는 중",
-      "progressStarting": "세션을 찾는 중…",
-      "readyDescription": "이제 이 컴퓨터의 모든 에이전트 세션을 대화 내용으로 찾을 수 있습니다.",
-      "readyTitle": "세션 검색이 준비되었습니다",
-      "readyToast": "세션 검색이 준비되었습니다",
-      "readyToastOpen": "열기",
-      "recent1Text": "검색 항목을 워크플로 아래로 옮기고 테스트를 업데이트했습니다.",
-      "recent1Title": "설정 사이드바 정리",
-      "recent2Text": "의존성을 업데이트하고 빌드가 여전히 통과하는지 확인하세요.",
-      "recent2Title": "잠금 파일 업데이트",
-      "recent3Text": "초안 메모입니다. 영역별로 정리했습니다.",
-      "recent3Title": "릴리스 노트 초안",
-      "startSearching": "검색 시작하기",
-      "changeInSettings": "<link>설정 → 에이전트 세션 검색</link>에서 언제든 변경하거나 끌 수 있습니다.",
-      "title": "모든 에이전트 세션 검색",
-      "description": "대화 내용으로 이전 대화를 찾아 에이전트가 멈춘 지점부터 이어가세요.",
-      "cta": "세션 검색 켜기"
-    },
-    "eyebrowNew": "새 기능",
-    "eyebrowTip": "팁",
-    "loomCli": {
-      "title": "Loom CLI로 에이전트가 Loom를 제어하게 하세요",
-      "description": "에이전트가 하위 워크트리를 조율하고 워크트리 간에 소통할 수 있게 하세요.",
-      "cta": "CLI 및 스킬 설치"
-    },
-    "cmdJPalette": {
-      "title": "<shortcut> 키로 워크트리 이동",
-      "description": "워크트리 검색, 탭 전환, 설정 조정, 새 워크트리 생성까지 모두 키보드만으로 하세요."
-    },
-    "gotIt": "확인",
     "chatUiHere": {
-      "title": "채팅 UI가 나왔습니다",
-      "offIntro": "이제 에이전트를 채팅으로 열 수 있습니다. 서식 있는 메시지, 시각 자료, 이미지를 지원합니다.",
-      "offTerminal": "터미널이 더 편하신가요? 터미널은 앞으로도 완전히 지원됩니다. 채팅을 선택하기 전까지 에이전트는 계속 터미널에서 열립니다.",
-      "onIntro": "채팅 UI가 실험적 기능에서 벗어나 이제 Loom의 정식 기능이 되었습니다. 에이전트는 계속 채팅으로 열리며 서식 있는 메시지, 시각 자료, 이미지를 지원합니다.",
-      "onTerminal": "터미널도 계속 완전히 지원됩니다. 언제든지 에이전트를 다시 터미널로 바꿀 수 있습니다.",
-      "changeInSettings": "언제든 <link>설정 → 채팅 UI</link>에서 변경할 수 있습니다.",
-      "stayInTerminal": "터미널 계속 사용",
-      "switchToTerminal": "터미널로 전환",
-      "cta": "채팅 UI 사용",
-      "saveFailed": "채팅 UI를 켤 수 없습니다. 설정 → 채팅 UI에서 켜세요.",
-      "terminalSaveFailed": "터미널로 전환할 수 없습니다. 설정 → 채팅 UI에서 채팅 UI를 끄세요.",
-      "switched": "이제 새 에이전트의 기본값이 채팅 UI입니다. 언제든 설정 → 채팅 UI에서 되돌릴 수 있습니다.",
       "demoTabTitle": "로그인 설명",
       "demoPrompt": "로그인이 어떻게 동작하는지 정리해 줘",
       "demoReply": "로그인은 {{file}}에서 시작합니다. 브라우저가 /login으로 보내면 서버가 비밀번호를 확인하고 세션을 만든 뒤 앱으로 리디렉션합니다. 흐름은 다음과 같습니다:",
@@ -22578,101 +22186,7 @@
       "demoSession": "세션",
       "demoApp": "앱",
       "demoPassword": "비밀번호",
-      "demoCookie": "쿠키",
-      "switchedNoteTitle": "새 에이전트는 채팅 UI에서 열립니다",
-      "switchedNoteBody": "터미널을 선호하시나요? 설정에서 <term>채팅 UI</term>를 검색하면 언제든 되돌릴 수 있습니다.",
-      "openSettings": "설정 열기",
-      "dismiss": "닫기"
-    },
-    "botsTeammate": {
-      "title": "나의 AI 팀원",
-      "itemsTitle": "봇의 작업을 한 목록에서",
-      "groupTitle": "봇이 함께 일합니다",
-      "pageAnnounce": "{{count}}페이지 중 {{number}}페이지: {{title}}",
-      "product": "Loom Bots",
-      "groupName": "출시 팀",
-      "releaseBot": "릴리스 봇",
-      "reviewBot": "리뷰 봇",
-      "groupAsk": "새 설정 페이지를 배포하세요.",
-      "groupBuilding": "구현 중입니다.",
-      "groupReview": "작은 화면에서 저장 버튼이 푸터와 겹칩니다.",
-      "docsBot": "문서 봇",
-      "groupDocs": "설정 문서를 업데이트했습니다.",
-      "groupAnswer": "겹침 문제를 수정했습니다. 확인해 주세요:",
-      "groupPr": "#1302 새 설정 페이지",
-      "groupComposer": "{{group}}에 메시지 보내기, @로 봇 멘션",
-      "items": "항목",
-      "inProgress": "진행 중",
-      "needsYou": "확인 필요",
-      "itemMeta": "항목 {{number}} · {{bot}} · 지금",
-      "activity": "활동",
-      "activityAdded": "<b>{{bot}}</b>이(가) 이 항목을 추가함",
-      "activityWorker": "워커 시작됨: <b>{{name}}</b>",
-      "activityMoved": "<b>{{who}}</b>이(가) 이 항목을 <b>{{status}}</b>(으)로 옮김",
-      "answering": "답변 중:",
-      "addComment": "댓글 추가…",
-      "now": "지금",
-      "itemCsv": "CSV 내보내기 수정",
-      "itemDocs": "문서 업데이트",
-      "idle": "유휴",
-      "inProgressCount": "진행 중 {{count}}개",
-      "needsYouCount": "확인 필요 {{count}}개",
-      "itemsAsk": "CSV 내보내기와 Safari 로그인 버그를 수정하고 문서를 업데이트하세요.",
-      "itemsReply": "시작하겠습니다. 각 작업을 항목으로 관리합니다.",
-      "askAnything": "무엇이든 물어보세요",
-      "closed": "닫힘",
-      "description": "스레드에서 요청하세요. 봇이 작업을 수행하고 리뷰를 받은 뒤 PR을 가져옵니다.",
-      "alwaysOnLead": "항상 켜져 있습니다.",
-      "alwaysOn": "자리를 비운 동안에도 작업을 맡아 처리합니다.",
-      "teamLead": "팀의 일원입니다.",
-      "askIn": "누구나 봇에게 요청할 수 있는 곳:",
-      "askInPlaces": "Slack, GitHub 또는 Linear",
-      "learnsLead": "일하면서 배웁니다.",
-      "learns": "가르쳐 준 내용을 기억합니다.",
-      "agents": "사용 중인 에이전트와 함께 작동",
-      "itemsDescription": "여러 작업을 한 번에 요청하세요. 완료될 때까지 각 작업을 항목으로 관리합니다.",
-      "itemsListLead": "작업을 한 목록에 모읍니다.",
-      "itemsList": "맡긴 모든 작업을 확인할 수 있습니다.",
-      "itemsMovesLead": "스스로 작업을 진행합니다.",
-      "itemsMoves": "'진행 중'에서 '닫힘'까지 처리합니다.",
-      "itemsAsksLead": "항목에서 질문합니다.",
-      "itemsAsks": "그곳에서 답하면 작업을 이어갑니다.",
-      "groupDescription": "봇 여러 개를 하나의 그룹 채팅에 모으고 목표를 정해 주세요. 작업을 나누어 처리한 뒤 하나의 답변을 가져옵니다.",
-      "groupChatLead": "봇을 한 채팅에 모으세요.",
-      "groupChat": "하나만 멘션하거나 모두 멘션하세요.",
-      "groupHandLead": "봇끼리 작업을 넘겨줍니다.",
-      "groupHand": "각자 맡은 부분을 처리합니다.",
-      "groupOneLead": "하나의 답변을 받습니다.",
-      "groupOne": "PR도 함께 제공됩니다.",
-      "previousPage": "이전 페이지",
-      "pageNumber": "{{number}}페이지",
-      "nextPage": "다음 페이지",
-      "slackAppTag": "앱",
-      "taskDesktop": "데스크톱 설정 레이아웃",
-      "taskMobile": "모바일 설정 화면",
-      "taskScreenshots": "스크린샷 테스트",
-      "taskTypes": "타입 오류",
-      "slackThread": "스레드",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
-      "slackAsk": "모바일에서 설정 페이지가 깨집니다. 맡아 주시겠어요?",
-      "slackTyping": "{{name}}이(가) 입력 중",
-      "slackReply": "진행하겠습니다. 에이전트 4개를 병렬로 실행합니다.",
-      "agentDone": "완료",
-      "agentRunning": "실행 중",
-      "agentsFinished": "에이전트 4개 완료",
-      "slackReview": "변경 사항을 리뷰했습니다. 작은 화면에서 발생하는 간격 문제 두 가지를 수정했습니다.",
-      "slackMemory": "다음에는 작은 화면용 브레이크포인트에서 설정을 확인하도록 기억해 두었습니다.",
-      "savedToMemory": "메모리에 저장됨",
-      "slackReady": "리뷰를 받을 준비가 되었습니다.",
-      "slackPrTitle": "#1284 설정 페이지에 반응형 레이아웃 적용",
-      "slackPrBody": "데스크톱 및 모바일 레이아웃과 업데이트된 스크린샷 테스트.",
-      "slackPrFiles": "파일 6개",
-      "checksPassed": "체크 통과",
-      "question": "모든 사용자를 한 번 로그아웃시킬까요, 아니면 현재 세션을 유지할까요?",
-      "answer": "현재 세션을 유지하세요.",
-      "itemSafari": "Safari 로그인 버그 수정",
-      "cta": "봇 만들기"
+      "demoCookie": "쿠키"
     }
   },
   "quickOpen": {
@@ -24095,11 +23609,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "언어",
-      "requestPrompt": "Loom에서 어떤 언어를 지원하면 좋을까요?",
-      "requestError": "요청을 기록하지 못했습니다. 다시 시도하세요.",
       "retry": "다시 시도",
-      "requestAction": "언어 지원 요청",
       "title": "표시 언어",
       "settingsError": "설정을 불러오지 못했습니다.",
       "loadingSettings": "설정 불러오는 중…",
@@ -24707,15 +24217,11 @@
       "dashboardTitle": "Loom 에이전트 대시보드",
       "cookieFiles": "쿠키 파일",
       "allFiles": "모든 파일",
-      "importPetBundle": ".codex-pet 번들 선택",
-      "pickPet": "애완동물 선택",
-      "petImage": "애완동물 이미지",
       "importWarpTheme": "Warp 테마 가져오기",
       "warpThemeYaml": "Warp 테마 YAML",
       "importWarpFolder": "Warp 테마 폴더 가져오기",
       "images": "이미지",
       "repoIconImages": "저장소 아이콘 이미지",
-      "audio": "오디오",
       "importGhosttyConfig": "Ghostty 설정 가져오기",
       "importKittyConfig": "Kitty 설정 가져오기",
       "pickAppIcon": "앱 아이콘 선택",
@@ -25578,40 +25084,6 @@
     "repairing": "Loom가 권한을 복구하고 있습니다.",
     "repairFailed": "Loom가 권한을 복구하지 못했습니다. 일반적으로 해당 폴더에 관리자 권한이 필요하다는 뜻입니다.",
     "runCommands": "관리자 권한으로 연 명령 프롬프트에서 다음 명령을 실행한 후 Loom를 다시 실행하세요:"
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "지원하지 않는 파일입니다. PNG, APNG, JPG, GIF, WebP 또는 SVG를 선택하세요.",
-      "fileUnreadable": "선택한 파일을 읽지 못했습니다.",
-      "notAFile": "선택한 경로가 파일이 아닙니다",
-      "fileTooLarge": "파일이 너무 큽니다({{size}} MB). 최대 크기는 {{max}} MB입니다.",
-      "saveFailed": "애완동물을 저장하지 못했습니다.",
-      "pathUnreadable": "선택한 경로를 읽지 못했습니다.",
-      "manifestMissing": "번들에 pet.json이 없습니다.",
-      "manifestInvalid": "pet.json이 유효하지 않습니다.",
-      "manifestSymlink": "pet.json은 심볼릭 링크일 수 없습니다.",
-      "manifestParseFailed": "유효하지 않은 pet.json: {{detail}}",
-      "bundleSaveFailed": "애완동물 번들을 저장하지 못했습니다.",
-      "sheetPathNotRelative": "spritesheetPath는 번들 기준 상대 경로여야 합니다.",
-      "sheetPathIsRoot": "spritesheetPath는 번들 루트가 아닌 파일을 가리켜야 합니다.",
-      "sheetPathEscapes": "spritesheetPath가 번들 외부를 가리킵니다.",
-      "sheetSymlink": "스프라이트 시트는 심볼릭 링크일 수 없습니다.",
-      "sheetUnsupportedType": "스프라이트 시트는 PNG, APNG, JPG, GIF 또는 WebP 파일이어야 합니다.",
-      "sheetNotFound": "스프라이트 시트 파일을 찾을 수 없습니다.",
-      "sheetNotAFile": "스프라이트 시트 경로가 파일이 아닙니다.",
-      "sheetTooLarge": "스프라이트 시트가 너무 큽니다({{size}} MB).",
-      "sheetSizeLimitExceeded": "스프라이트 시트가 크기 제한을 초과했습니다.",
-      "sheetUndecodable": "스프라이트 시트 이미지를 디코딩하지 못했습니다.",
-      "sheetFrameMismatch": "스프라이트 시트({{sheetWidth}}×{{sheetHeight}})의 크기가 프레임({{frameWidth}}×{{frameHeight}}) 크기의 정수배가 아닙니다.",
-      "animationRowOutOfRange": "\"{{name}}\" 애니메이션은 {{row}}행을 참조하지만 시트에는 {{rows}}행만 있습니다.",
-      "animationTooManyFrames": "애니메이션 \"{{name}}\"에 {{frames}}개의 프레임이 있지만 시트에는 {{columns}}개의 열만 있습니다.",
-      "animationDurationMismatch": "애니메이션 \"{{name}}\"에 프레임 지속 시간이 {{durations}}개 지정되어 있지만 프레임은 {{frames}}개입니다.",
-      "defaultAnimationMissing": "defaultAnimation으로 지정된 \"{{name}}\" 애니메이션이 animations에 없습니다."
-    },
-    "defaultLabels": {
-      "image": "사용자 지정 애완동물",
-      "bundle": "애완동물 번들"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "{{start}}-{{end}}행",
@@ -27514,7 +26986,6 @@
         "update": "Slack에서 업데이트",
         "installedBy": "{{installer}}이(가) 설치함",
         "removeFromTitle": "{{place}}에서 {{name}}을(를) 제거할까요?",
-        "signIn": "로그인",
         "updatePermissions": "Slack 권한 업데이트…"
       },
       "token": {
@@ -28172,11 +27643,6 @@
       "renameThreadNeedsHostUpdate": "스레드 이름을 바꾸려면 {{host}}의 Loom를 업데이트하세요."
     },
     "import": {
-      "nudgeOne": "{{app}}에서 봇을 찾았습니다.",
-      "nudgeMany": "{{app}}에서 봇 {{count}}개를 찾았습니다.",
-      "nudgeActionOne": "가져오기",
-      "nudgeActionMany": "하나 가져오기",
-      "nudgeDismiss": "다시 표시하지 않기",
       "updateDraft": "{{app}}의 {{name}}에서 새로 생긴 것을 모두 가져와 주세요.",
       "title": "다른 앱에서 가져오기",
       "description": "새 봇이 이전 봇을 읽고 스스로 설정합니다.",
@@ -28503,35 +27969,7 @@
       "thisComputer": "이 컴퓨터",
       "pageUnrouted": "{{host}}에 연결할 수 없어 해당 브라우저에서 이 페이지를 열 수 없습니다. {{host}}을(를) 다시 연결한 다음 다시 시도하세요.",
       "createBotToConnect": "연결하려면 {{host}}에서 봇을 만드세요.",
-      "botWorkspaceUnavailable": "현재 여기서 이 에이전트의 워크스페이스를 사용할 수 없어 해당 워크스페이스에서 페이지를 열 수 없습니다.",
-      "signIn": {
-        "waitingFirst": "{{host}}용 Loom 브라우저에서 {{host}}이(가) 사용할 Loom 계정으로 로그인하세요. 페이지에 {{code}}이(가) 표시되는지 확인하세요.",
-        "waiting": "{{host}}용 Loom 브라우저에서 승인하세요. 페이지에 {{code}}이(가) 표시되는지 확인하세요.",
-        "copied": "링크를 복사했습니다.",
-        "copyLink": "링크 복사",
-        "cancel": "취소",
-        "again": "{{host}}에서 다시 로그인",
-        "start": "{{host}}에서 로그인",
-        "trust": "{{host}}에 페어링된 기기의 사용자는 누구나 해당 계정의 커넥터를 사용할 수 있습니다.",
-        "updateFirst": "{{host}}의 Loom를 업데이트한 다음 여기서 로그인하세요.",
-        "unconfigured": "{{host}}의 Loom는 Loom Cloud 로그인 기능 없이 빌드되었습니다. 로그인하려면 해당 컴퓨터에 Loom 릴리스 빌드를 설치하세요.",
-        "unread": "{{host}}의 Loom 로그인 정보를 읽지 못했습니다.",
-        "readAgain": "다시 시도하세요"
-      },
-      "notice": {
-        "notReachingHost": "Slack, Linear, GitHub에서 {{host}}의 봇에 연결할 수 없습니다.",
-        "notReaching": "Slack, Linear, GitHub에서 {{name}}에 연결할 수 없습니다.",
-        "updateNeeded": "여기서 {{name}}의 커넥터를 설정하려면 {{host}}의 Loom를 업데이트하세요.",
-        "unreachable": "{{host}}에서 Loom Cloud에 연결할 수 없습니다.",
-        "cantSave": "{{host}}에서 Loom 로그인 정보를 저장할 수 없습니다: {{reason}}",
-        "cantSaveNext": "{{host}}에서 키체인을 잠금 해제하거나 설정하고 그곳에서 Loom를 다시 시작한 다음 여기서 로그인하세요.",
-        "lapsed": "{{host}}의 {{email}} Loom 로그인이 변경되었습니다.",
-        "lapsedNoEmail": "{{host}}의 Loom 로그인이 변경되었습니다.",
-        "signedOut": "{{host}}이(가) Loom에서 로그아웃되었습니다.",
-        "linksBelong": "{{name}}의 커넥터는 {{email}} 계정에 속합니다.",
-        "signedOutFirst": "{{host}}이(가) Loom에서 로그아웃되어 {{name}}은(는) 아직 Slack, Linear, GitHub를 사용할 수 없습니다.",
-        "linksBelongElsewhere": "{{name}}의 커넥터는 다른 Loom 계정에 속합니다."
-      }
+      "botWorkspaceUnavailable": "현재 여기서 이 에이전트의 워크스페이스를 사용할 수 없어 해당 워크스페이스에서 페이지를 열 수 없습니다."
     },
     "cloudSignIn": {
       "automationScheduledOnly": "일정에 따라서만 실행됨: Loom에서 로그아웃된 동안 이벤트는 일시 중지됨",
@@ -28544,15 +27982,7 @@
       "linear": "Linear는 Loom Cloud를 통해 연결됩니다. 계속하려면 Loom에 로그인하세요.",
       "cancel": "취소",
       "paused": "로그아웃되어 일시 중지됨",
-      "needsSignIn": "로그인 필요",
-      "toldBot": "이제 Loom Cloud에 로그인했습니다.",
-      "signedIn": "Loom에 로그인됨",
-      "continue": "계속",
-      "webhooksChat": "웹훅을 사용하려면 Loom Cloud에 로그인해야 합니다. 로그인하면 만들겠습니다.",
-      "eventsChat": "{{source}} 이벤트를 사용하려면 Loom Cloud에 로그인해야 합니다. 로그인하면 이 규칙을 저장하겠습니다.",
-      "webhooksHostChat": "웹훅을 사용하려면 {{host}}이(가) Loom Cloud에 로그인되어 있어야 합니다. 로그인되면 만들겠습니다.",
-      "eventsHostChat": "{{source}} 이벤트를 사용하려면 {{host}}이(가) Loom Cloud에 로그인되어 있어야 합니다. 로그인되면 이 규칙을 저장하겠습니다.",
-      "webhooksNotReaching": "Loom Cloud가 {{name}}에 연결되지 않아 아직 웹훅을 만들 수 없습니다."
+      "needsSignIn": "로그인 필요"
     },
     "tabs": {
       "homeDetail": "홈: 봇의 기본 채팅입니다. 메모리, 자동화, 다른 사람의 요청이 여기로 들어옵니다.",
@@ -29082,23 +28512,12 @@
   },
   "crashReport": {
     "freeze": {
-      "attachmentsOmitted": "저장된 멈춤 보고서와 진단 로그를 첨부하지 않았습니다: {{value0}}",
-      "description": "저장된 멈춤 보고서를 보내 무슨 일이 있었는지 파악하는 데 도움을 주세요.",
-      "notSent": "멈춤 보고서를 보내지 못했습니다",
       "notes": "선택 사항: Loom가 멈추기 전에 무엇을 하고 있었나요?",
-      "sent": "멈춤 보고서를 보냈습니다.",
-      "sentWithoutAttachments": "저장된 멈춤 보고서와 진단 로그 없이 상세 정보를 보냈습니다",
       "summary": "Loom가 응답하지 않음",
-      "title": "멈춤 신고",
-      "includeRedacted": "저장된 멈춤 보고서와 최근 로그 포함(민감 정보 제거)",
-      "uncheckAttachments": "\"저장된 멈춤 보고서와 최근 로그 포함(민감 정보 제거)\" 체크를 해제한 뒤 다시 시도하거나 세부 정보를 복사하세요."
+      "title": "멈춤 세부 정보"
     },
-    "includeRecentLogsRedacted": "최근 로그 포함(민감 정보 제거)",
     "details": "세부 정보",
-    "copyDetails": "세부 정보 복사",
-    "dontSend": "보내지 않음",
-    "sending": "전송 중…",
-    "sendReport": "보고서 보내기"
+    "copyDetails": "세부 정보 복사"
   },
   "tabBar": {
     "createRow": {
@@ -29144,25 +28563,18 @@
     "current": "현재",
     "incomplete": "미완성",
     "description": "기본 제공 언어와 커뮤니티 번역입니다. 번역되지 않은 문구는 영어로 표시됩니다.",
-    "continue": "계속",
     "done": "완료",
-    "requestRecorded": "언어 요청을 기록했습니다.",
     "nowUsing": "이제 {{language}}을(를) 사용합니다",
     "switchBack": "이전 언어로 되돌리기",
     "changeFailed": "언어를 변경할 수 없습니다. 다시 시도하세요.",
     "installedUnavailable": "설치되었지만 이 번역을 아직 불러올 수 없습니다.",
     "installedSwitchFailed": "설치되었지만 언어를 전환할 수 없습니다. 설정 → 언어에서 다시 시도하세요.",
-    "suggestionClose": "닫기",
     "moreLanguages": "더 많은 언어…",
     "retry": "다시 시도",
-    "request": "언어 요청",
     "byPublisher": "{{publisher}} 제공",
     "deviceTag": "내 기기",
     "get": "받기",
     "didNotLoad": "불러오지 못함",
-    "requestQuery": "“{{query}}” 요청",
-    "requestPlaceholder": "예: Polski, Tiếng Việt",
-    "requestDescription": "추가할 언어를 알려 주세요. 누구나 커뮤니티 번역을 게시할 수도 있습니다.",
     "turnOnPlugins": "플러그인에서 켜기",
     "languageDidNotLoad": "{{language}}을(를) 불러오지 못했습니다.",
     "yourLanguage": "내 언어",
@@ -29176,12 +28588,7 @@
     "preparing": "준비하는 중…",
     "offerConfirming": "확인을 기다리는 중…",
     "offerRetry": "다시 시도",
-    "suggestionTitle": "<lang>{{language}}</lang>(으)로 쓰는 Loom",
-    "systemResolved": "{{system}} ({{language}})",
-    "suggestionInstall": "설치",
-    "suggestionUse": "사용",
-    "browseOnline": "찾아보기",
-    "browseOnlineLabel": "loom.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)"
+    "systemResolved": "{{system}} ({{language}})"
   },
   "agentCliUpdate": {
     "updating": "업데이트 중…",

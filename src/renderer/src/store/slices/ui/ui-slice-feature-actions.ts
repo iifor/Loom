@@ -6,35 +6,9 @@ import {
 import { getContextualTourProgressionForFeatureInteraction } from './ui-slice-contextual-tour-progression'
 import { getContextualTourStepIndex } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
-import { getFeatureTipSeenId } from '../../../../../shared/feature-education/feature-tips'
 
 export function createUiFeatureActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
-    featureTipsSeenIds: [],
-    markFeatureTipsSeen: (ids) =>
-      set((s) => {
-        if (ids.length === 0) {
-          return s
-        }
-        const current = new Set(s.featureTipsSeenIds)
-        let changed = false
-        for (const id of ids) {
-          for (const seenId of [id, getFeatureTipSeenId(id, s.settings?.telemetry)]) {
-            if (!current.has(seenId)) {
-              current.add(seenId)
-              changed = true
-            }
-          }
-        }
-        if (!changed) {
-          return s
-        }
-        const next = [...current]
-        window.api.ui.set({ featureTipsSeenIds: next }).catch(console.error)
-        return { featureTipsSeenIds: next }
-      }),
-    chatUiLaunchTipVariant: null,
-    setChatUiLaunchTipVariant: (variant) => set({ chatUiLaunchTipVariant: variant }),
     featureInteractions: {},
     workspaceBoardUsedBeforeLaunch: null,
     recordFeatureInteraction: (id) => {

@@ -6,11 +6,6 @@ import { AgentHookServer, _internals } from '../../agent-hook-server'
 import { recentTs, PANE } from '../server.test-fixtures'
 import { holdSavedStatusLock, readSavedStatus } from './last-status.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({
-  getCohortAtEmit: () => ({ nth_repo_added: 2 })
-}))
-
 describe('saved agent status from an older build', () => {
   let userDataPath: string
   const lastStatusPath = (): string => join(userDataPath, 'agent-hooks', 'last-status.json')

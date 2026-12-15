@@ -3,7 +3,6 @@ import { StaleBundleRecheck } from './stale-bundle-recheck'
 import { DaemonClient } from '../../transport/client/daemon-client'
 import { DaemonPtyInputClosedIncarnations } from './daemon-pty-input-closed-incarnations'
 import { DaemonPtyInventoryObservation } from './daemon-pty-inventory-observation'
-import { createDaemonAuditEligibilityTracker } from '../../observability/daemon-audit-eligibility-event'
 import type {
   DaemonAuditContext,
   DaemonAuditObservation
@@ -89,7 +88,6 @@ export abstract class DaemonPtyRuntimeState {
   protected lastAuthenticatedIdentity: DaemonEndpointIdentity | null = null
   protected exactDaemonIncarnation: ExactDaemonIncarnation | null = null
   protected lastAuditObservation: DaemonAuditObservation | null = null
-  protected readonly trackAuditEligibility = createDaemonAuditEligibilityTracker()
   protected auditObservationListeners: ((observation: DaemonAuditObservation) => void)[] = []
   protected identityChangeListeners: ((event: DaemonIdentityChangeEvent) => void)[] = []
   protected historyManager: HistoryManager | null

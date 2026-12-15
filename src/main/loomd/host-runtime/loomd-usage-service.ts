@@ -43,9 +43,7 @@ export function installLoomdUsageService(
         userDataPath,
         readCatalog: () => readUsageWorktreeCatalog(worktrees),
         claudeProfileDirs: async () => claudeProfileTranscriptDirs(),
-        openCodeAccountDataDirs: async () => managedOpenCodeAccountDataDirs(),
-        // Product telemetry is reported by desktops, not by the hosts they pair with.
-        telemetry: { isEnabled: async () => false, capture: async () => false }
+        openCodeAccountDataDirs: async () => managedOpenCodeAccountDataDirs()
       })
     )
     service = starting

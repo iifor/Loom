@@ -15,12 +15,10 @@ import { isBunAotExecutable } from '../../../../../shared/runtime/bun-compiled-e
 import { nodeModeEnv } from '../../../../../shared/runtime/install-sibling-require'
 import { buildLoomInternalChildArgs } from '../../../../../shared/runtime/loomd-internal-child'
 import type { WatcherToHostMessage } from '../parcel-watcher-process-protocol'
-import { trackRustNativeDaemonLaunch } from '../../../../telemetry/rust-native-daemon-telemetry'
+
 import {
   awaitRustSidecarProbe,
   disableRustSidecarAfterFailure,
-  isRustSidecarDisabledAfterFailure,
-  isRustSidecarEnabled,
   resetRustSidecarStateForTest,
   resolveRustSidecarPath,
   rustSidecarCandidates,
@@ -94,7 +92,6 @@ export function launchWatcherChild(
           },
           ...(process.platform === 'win32' ? { windowsHide: true } : {})
         })
-        trackRustNativeDaemonLaunch({ daemon: 'file_watcher', outcome: 'launched', reason: 'ok' })
       } catch (spawnError) {
         console.error(
           '[parcel-watcher-process] failed to spawn loom-sidecar, falling back to Node:',
@@ -102,19 +99,7 @@ export function launchWatcherChild(
         )
         disableRustSidecarAfterFailure()
         sidecarPath = null
-        trackRustNativeDaemonLaunch({
-          daemon: 'file_watcher',
-          outcome: 'fallback_node',
-          reason: 'spawn_error'
-        })
       }
-    } else {
-      const reason = !isRustSidecarEnabled()
-        ? 'disabled_env'
-        : isRustSidecarDisabledAfterFailure()
-          ? 'disabled_after_failure'
-          : 'binary_missing'
-      trackRustNativeDaemonLaunch({ daemon: 'file_watcher', outcome: 'fallback_node', reason })
     }
     if (!child) {
       child = forkNodeWatcherChild(entryPath, canaryDir)

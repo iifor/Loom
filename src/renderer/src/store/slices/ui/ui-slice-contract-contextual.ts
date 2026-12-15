@@ -1,11 +1,6 @@
 import type { PersistedTrustedLoomHooks } from '../../../../../shared/workspace-setup/loom-yaml-hook-types'
 import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type {
-  FeatureTipId,
-  FeatureTipSeenId
-} from '../../../../../shared/feature-education/feature-tips'
-import type { ChatUiLaunchTipVariant } from '../../../../../shared/feature-education/chat-ui-launch-tip-audience'
 import type { ContextualTourId } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import type { LoomHookTrustKind } from '../../../../../shared/workspace-setup/hooks/loom-hook-trust-entries'
 import type { SettingsNavigationTarget } from '../../../components/settings/navigation/settings-navigation-types'
@@ -54,7 +49,6 @@ export type UISliceContextual = {
     | 'setup-guide'
     | 'feature-wall'
     | 'bot-templates'
-    | 'feature-tips'
     | 'new-workspace-composer'
     | 'confirm-loom-yaml-hooks'
     | 'diagram-viewer'
@@ -65,11 +59,6 @@ export type UISliceContextual = {
   modalData: Record<string, unknown>
   openModal: (modal: UISliceContextual['activeModal'], data?: Record<string, unknown>) => void
   closeModal: () => void
-  featureTipsSeenIds: FeatureTipSeenId[]
-  markFeatureTipsSeen: (ids: FeatureTipId[]) => void
-  /** Main's once-decided Chat UI launch tip variant; null until read. */
-  chatUiLaunchTipVariant: ChatUiLaunchTipVariant | null
-  setChatUiLaunchTipVariant: (variant: ChatUiLaunchTipVariant) => void
   featureInteractions: FeatureInteractionState
   /** Whether the profile had opened the workspace board before this launch; null until persisted UI loads. */
   workspaceBoardUsedBeforeLaunch: boolean | null

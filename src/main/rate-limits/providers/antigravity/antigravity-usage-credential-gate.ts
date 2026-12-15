@@ -16,9 +16,6 @@ export const ANTIGRAVITY_CANCELLED_REASON = 'Antigravity usage refresh was cance
 const LOCKED_KEYRING_REASON =
   'Antigravity usage is not available while the system keyring is locked. Unlock it, then refresh usage.'
 
-const MISSING_KEYRING_TOOL_REASON =
-  'Antigravity usage is not available on Linux without `secret-tool`. Install `libsecret-tools` (or your distribution’s equivalent), then refresh usage.'
-
 // At least 8s so wsl-runner gives the login-env probe its full 4s budget (matching `agy -p /usage`).
 const WSL_CREDENTIAL_CHECK_TIMEOUT_MS = 8_000
 
@@ -114,7 +111,7 @@ export async function checkHostAntigravityUsageCredentials(options: {
       agyCredentialPresence(homePath, {
         env,
         trustKeyringFallbackMarker: false,
-        requireConfirmedCredentials: true,
+        readOnly: true,
         signal
       }))
   let presence: AgyCredentialPresence
@@ -138,13 +135,6 @@ export async function checkHostAntigravityUsageCredentials(options: {
     return antigravityUsageUnavailable(
       ANTIGRAVITY_SIGNED_OUT_REASON,
       'missing-credentials',
-      options.now()
-    )
-  }
-  if (presence === 'keyring-tool-missing') {
-    return antigravityUsageUnavailable(
-      MISSING_KEYRING_TOOL_REASON,
-      'keychain-unavailable',
       options.now()
     )
   }

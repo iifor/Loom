@@ -90,7 +90,6 @@ export function evaluateManagedAuthGate(
     }
   }
   const { policy } = loadState
-  // A telemetry-only policy governs no auth surface: no gate, no managed sign-in copy.
   if (!policy.requireSignIn) {
     return undefined
   }

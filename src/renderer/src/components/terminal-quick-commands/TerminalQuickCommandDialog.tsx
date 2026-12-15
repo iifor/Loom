@@ -38,6 +38,7 @@ import { useTranslate } from '@/i18n/use-translate'
 type TerminalQuickCommandDialogMode = 'add' | 'edit'
 
 type TerminalQuickCommandDialogProps = {
+  local?: boolean
   open: boolean
   mode: TerminalQuickCommandDialogMode
   command: TerminalQuickCommand
@@ -57,6 +58,7 @@ type TerminalQuickCommandDialogProps = {
 const EMPTY_REPOS: (RepoMarkRepo & Pick<Repo, 'path'>)[] = []
 
 export function TerminalQuickCommandDialog({
+  local = true,
   open,
   mode,
   command,
@@ -270,6 +272,7 @@ export function TerminalQuickCommandDialog({
             </div>
 
             <TerminalQuickCommandContentSection
+              local={local}
               disabled={saving}
               draft={draft}
               isAgentAction={isAgentAction}

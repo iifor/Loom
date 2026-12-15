@@ -70,19 +70,14 @@ export function releaseJavascriptConfiguration(root, env = process.env) {
   }
   if (identity === 'dev') {
     assert(!env.LOOM_BUILD_IDENTITY, 'Development bundle must not set an official build identity')
-    assert(!env.LOOM_POSTHOG_WRITE_KEY, 'Development bundle must not set a release telemetry key')
   } else {
     assert.equal(env.LOOM_BUILD_IDENTITY, identity, 'Release build identity differs from version')
-    assert(env.LOOM_POSTHOG_WRITE_KEY, 'Missing release telemetry key')
   }
-  assert(env.LOOM_DIAGNOSTICS_TOKEN_URL, 'Missing release diagnostics URL')
   return {
     sourceSha,
     version,
     packageManager,
-    identity,
-    diagnosticsTokenUrl: env.LOOM_DIAGNOSTICS_TOKEN_URL,
-    telemetryKeySha256: identity === 'dev' ? null : sha256(env.LOOM_POSTHOG_WRITE_KEY)
+    identity
   }
 }
 

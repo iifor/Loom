@@ -62,6 +62,17 @@ export async function completeWorktreeCreation(args: {
   ) {
     queueWorkspaceActivationTerminalFocus(args.worktreeId, args.activation)
   }
+  if (request.autoCreatedFrom || request.replacesWorktreeId) {
+    const { autoCreatedFrom, replacesWorktreeId } = request
+    void import('./auto-created-workspaces').then((module) => {
+      if (autoCreatedFrom) {
+        module.recordAutoCreatedWorkspace(args.worktreeId, autoCreatedFrom)
+      }
+      if (replacesWorktreeId && replacesWorktreeId !== args.worktreeId) {
+        void module.undoAutoCreatedWorkspace(replacesWorktreeId)
+      }
+    })
+  }
 
   // Why: note persistence is cosmetic and should not delay the visible workspace handoff.
   if (request.note) {

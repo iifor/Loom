@@ -194,10 +194,7 @@ export function normalizeProfileProjectState(parsed: Partial<PersistedState>): P
     automationRuns: arrayOrEmpty(parsed.automationRuns),
     onboarding: isRecord(parsed.onboarding)
       ? { ...defaults.onboarding, ...parsed.onboarding }
-      : defaults.onboarding,
-    featureInteractionTelemetryBuckets: isRecord(parsed.featureInteractionTelemetryBuckets)
-      ? parsed.featureInteractionTelemetryBuckets
-      : defaults.featureInteractionTelemetryBuckets
+      : defaults.onboarding
   })
 }
 

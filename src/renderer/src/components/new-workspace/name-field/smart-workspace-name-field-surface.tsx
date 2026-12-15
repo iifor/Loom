@@ -13,6 +13,9 @@ import { renderSmartWorkspaceSourceResults } from './smart-workspace-source-resu
 import { getJiraSourceStatusMessage } from '../source-search/jira-source-status-message'
 import type { SmartWorkspaceNameFieldController } from './use-smart-workspace-name-field-controller'
 
+// Why: smart mode already searches these; separate tabs only added choices, not reach.
+const SMART_COVERED_MODES = new Set(['github', 'branches', 'text'])
+
 export function renderSmartWorkspaceNameField(
   controller: SmartWorkspaceNameFieldController,
   t: Translate = translate
@@ -39,12 +42,13 @@ export function renderSmartWorkspaceNameField(
     handleEmojiSelect,
     setEmojiCursor
   } = controller
+  const tabModes = controller.availableModes.filter((item) => !SMART_COVERED_MODES.has(item.id))
 
   return (
     <div className="min-w-0 space-y-1.5">
-      {controller.textOnly ? null : (
+      {controller.textOnly || tabModes.length < 2 ? null : (
         <SmartWorkspaceSourceTabs
-          model={controller}
+          model={{ mode, availableModes: tabModes }}
           onModeChange={controller.handleModeChange}
           inputRef={controller.localInputRef}
           tabsListRef={controller.tabsListRef}

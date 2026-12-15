@@ -9,9 +9,6 @@ import { agentHookRuntimeDeps } from '../../../runtime/agent-hook-runtime-deps'
 import type { AgentProcessPresence } from '../../../../../shared/agent-status/process/agent-process-presence'
 import { buildBody, PANE, postHookEvent } from '../server.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const probe = vi.hoisted(() =>
   vi.fn(async (): Promise<'live' | 'unverifiable' | 'exited'> => 'live')
 )

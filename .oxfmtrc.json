@@ -5,7 +5,6 @@
   "printWidth": 100,
   "trailingComma": "none",
   "ignorePatterns": [
-    "cloud/**",
     "resources/licenses/**",
     "resources/plugins/launch/*/**",
     ".anti-slop-plugin/**",

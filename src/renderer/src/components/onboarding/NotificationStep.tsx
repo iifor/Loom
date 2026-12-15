@@ -1,14 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
-import { BellRing, Upload } from 'lucide-react'
+import { BellRing } from 'lucide-react'
 import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { usesCustomNotificationSound } from '../../../../shared/notifications/notification-settings-types'
+import { usesBuiltInNotificationSound } from '../../../../shared/notifications/notification-settings-types'
 import { Button } from '@/components/ui/button'
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectSeparator,
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
@@ -26,8 +25,6 @@ type NotificationStepProps = {
   updateSettings: (updates: Partial<GlobalSettings>) => Promise<void> | void
 }
 
-const CHOOSE_CUSTOM_SOUND_VALUE = 'choose-custom-file'
-
 export function NotificationStep({
   settings,
   updateSettings
@@ -39,7 +36,6 @@ export function NotificationStep({
   const [macPermissionState, setMacPermissionState] = useMacNotificationPermissionState(
     notificationSettings?.enabled !== false
   )
-  const [isPickingSound, setIsPickingSound] = useState(false)
   const [selectPortalRoot, setSelectPortalRoot] = useState<HTMLElement | null>(null)
   const syncedNotificationSettingsRef = useRef(notificationSettings)
   const mountedRef = useMountedRef()
@@ -78,7 +74,7 @@ export function NotificationStep({
   const previewSound = async (
     customSoundId: GlobalSettings['notifications']['customSoundId']
   ): Promise<void> => {
-    if (!usesCustomNotificationSound(customSoundId)) {
+    if (!usesBuiltInNotificationSound(customSoundId)) {
       return
     }
     const result = await window.api.notifications.playSound({
@@ -97,29 +93,9 @@ export function NotificationStep({
     }
   }
 
-  const handleChooseCustomSound = async (): Promise<void> => {
-    setIsPickingSound(true)
-    try {
-      const soundPath = await window.api.shell.pickAudio()
-      if (soundPath) {
-        await updateNotificationSettings({ customSoundId: 'custom', customSoundPath: soundPath })
-        await previewSound('custom')
-      }
-    } finally {
-      if (mountedRef.current) {
-        setIsPickingSound(false)
-      }
-    }
-  }
-
+  const soundOptions = getNotificationSoundOptions()
   const handleSoundSelect = async (value: string): Promise<void> => {
-    if (value === CHOOSE_CUSTOM_SOUND_VALUE) {
-      await handleChooseCustomSound()
-      return
-    }
-    const option = getNotificationSoundOptions(
-      notificationSettingsRef.current?.customSoundPath
-    ).find((candidate) => candidate.id === value)
+    const option = soundOptions.find((candidate) => candidate.id === value)
     if (!option) {
       return
     }
@@ -165,9 +141,7 @@ export function NotificationStep({
     )
   }
 
-  const customPath = notificationSettings.customSoundPath
   const selectedSoundId = notificationSettings.customSoundId
-  const soundOptions = getNotificationSoundOptions(customPath)
 
   return (
     <div ref={setSelectPortalHost} className="space-y-6">
@@ -187,11 +161,7 @@ export function NotificationStep({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={selectedSoundId}
-            disabled={isPickingSound}
-            onValueChange={(value) => void handleSoundSelect(value)}
-          >
+          <Select value={selectedSoundId} onValueChange={(value) => void handleSoundSelect(value)}>
             <SelectTrigger className="w-56 max-w-full" size="sm">
               <SelectValue
                 placeholder={t(
@@ -214,21 +184,6 @@ export function NotificationStep({
                   </SelectItem>
                 )
               })}
-              <SelectSeparator />
-              <SelectItem value={CHOOSE_CUSTOM_SOUND_VALUE}>
-                <Upload className="size-4" />
-                <span>
-                  {customPath
-                    ? t(
-                        'auto.components.onboarding.NotificationStep.ac80d97e02',
-                        'Change custom file'
-                      )
-                    : t(
-                        'auto.components.onboarding.NotificationStep.c0692baa52',
-                        'Choose custom file'
-                      )}
-                </span>
-              </SelectItem>
             </SelectContent>
           </Select>
           <Button

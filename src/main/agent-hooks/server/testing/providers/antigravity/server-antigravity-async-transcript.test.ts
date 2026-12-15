@@ -9,9 +9,6 @@ import type { AgentHookRelayEnvelope } from '../../../../../../shared/agent-hook
 import { RelayAgentHookServer } from '../../../../../../wsl-guest/agent-hooks/server/agent-hook-server'
 import { buildBody, PANE, postHookEvent, recentTs } from '../../server.test-fixtures'
 
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const probe = vi.hoisted(() => {
   const syncCalls: string[] = []
   const asyncOpens: string[] = []

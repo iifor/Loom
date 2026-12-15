@@ -46,12 +46,16 @@ function getAuthPresenceProbe(authPath: string): SharedAuthFilesystemOperation<C
   return probe
 }
 
+export function getCodexHomePath(codexHomePath?: string | null): string {
+  return codexHomePath ?? process.env.CODEX_HOME ?? join(homedir(), '.codex')
+}
+
 // Avoid spawning background Codex for never-signed-in users; its auth.json gates usage probes.
 export async function probeCodexAuthPresence(
   codexHomePath?: string | null,
   options: CodexAuthPresenceOptions = {}
 ): Promise<CodexAuthPresence> {
-  const home = codexHomePath ?? process.env.CODEX_HOME ?? join(homedir(), '.codex')
+  const home = getCodexHomePath(codexHomePath)
   const authPath = join(home, 'auth.json')
   const timeoutSignal = AbortSignal.timeout(options.timeoutMs ?? AUTH_PRESENCE_TIMEOUT_MS)
   const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal

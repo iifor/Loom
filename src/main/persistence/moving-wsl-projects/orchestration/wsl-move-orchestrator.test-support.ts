@@ -102,7 +102,6 @@ export function fakePorts(overrides: Partial<WslMoveOrchestratorPorts> = {}): Fa
         timer.cancelled = true
       }
     },
-    track: vi.fn(),
     publish: vi.fn(),
     userActs,
     runAsUserAct: <T>(distro: string, act: () => Promise<T>): Promise<T> => {

@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { usesCustomNotificationSound } from '../../../../shared/notifications/notification-settings-types'
+import { usesBuiltInNotificationSound } from '../../../../shared/notifications/notification-settings-types'
 import { translate } from '@/i18n/i18n'
 
 type SystemNotificationSettingsCopy = {
@@ -68,7 +68,7 @@ export async function sendNotificationSettingsTestNotification(
     requireDisplayConfirmation: true
   })
   if (result.delivered) {
-    const soundResult = usesCustomNotificationSound(notificationSettings.customSoundId)
+    const soundResult = usesBuiltInNotificationSound(notificationSettings.customSoundId)
       ? await window.api.notifications.playSound({
           force: true,
           volume: volumeDraft
@@ -77,8 +77,8 @@ export async function sendNotificationSettingsTestNotification(
     if (soundResult && !soundResult.played) {
       toast.error(
         translate(
-          'auto.components.settings.NotificationsPane.98d70fb261',
-          'Custom notification sound could not be played'
+          'auto.components.settings.NotificationsPane.0fadad17ce',
+          'Notification sound could not be played'
         )
       )
       return 'delivered'

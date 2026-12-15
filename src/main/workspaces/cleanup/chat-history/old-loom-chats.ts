@@ -13,7 +13,7 @@ import type {
   ChatHistorySweepParts
 } from './deleted-workspace-chat-history'
 import { profileStateWriterFailureOutcome } from '../../../persistence/profile-state/writer/profile-state-writer-errors'
-import { reportChatHistoryCleanupRun } from '../../../telemetry/deleted-chats-telemetry'
+
 import { listHostNativeChats, nativeWorkspaceChats } from './deleted-workspace-native-chats'
 import { readListedFolders, readWorkspaceParents } from './deleted-workspace-folders'
 import { groupChatsByGoneFolder } from './gone-workspace-folder-groups'
@@ -150,7 +150,7 @@ export class OldLoomChats {
 export type OldLoomChatSelection = ReadonlyMap<string, { bytes: number; lastUsedAt: number }>
 
 export async function deleteOldLoomChats(
-  store: RuntimeStore,
+  _store: RuntimeStore,
   signal: AbortSignal,
   selected: OldLoomChatSelection,
   replyBy: number,
@@ -204,14 +204,7 @@ export async function deleteOldLoomChats(
   } catch (error) {
     console.warn('[workspace-cleanup] Deleting old Loom chats stopped', error)
   }
-  reportChatHistoryCleanupRun({
-    trigger: 'settings',
-    outcome: !swept ? 'failed' : (swept.telemetry?.outcome ?? 'completed'),
-    loomChatsOn: store.getSettings().deleteLoomChatsWithWorkspace === true,
-    transcriptsOn: store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
-    telemetry: swept?.telemetry,
-    elapsedMs: performance.now() - started
-  })
+
   if (uncertain || pending.size > 0) {
     return { status: uncertain || signal.aborted ? 'reply-unknown' : 'still-deleting' }
   }

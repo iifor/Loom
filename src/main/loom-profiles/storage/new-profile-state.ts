@@ -17,7 +17,6 @@ import {
 
 export function initializeNewLoomProfileState(
   profileId: string,
-  telemetry: GlobalSettings['telemetry'],
   userDataPath = getProfileUserDataPath(),
   creator?: Pick<GlobalSettings, 'workspaceBoardAvailable'>
 ): void {
@@ -33,22 +32,7 @@ export function initializeNewLoomProfileState(
     }
     const defaults = getDefaultPersistedState(homedir())
     const cohorts = new LoadedCohortMigrationOperations({ loadNeedsSave: false })
-    // Inherited consent belongs to an install that already existed, so its milestone cohort is not fresh.
-    const initial = cohorts.migrateCohortSeeds(
-      telemetry
-        ? cohorts.migrateTelemetry(
-            {
-              ...defaults,
-              settings: {
-                ...defaults.settings,
-                telemetry: { ...telemetry, protectedMilestones: { installCohort: 'existing' } }
-              }
-            },
-            true
-          )
-        : cohorts.migrateTelemetry(defaults, false),
-      false
-    )
+    const initial = cohorts.migrateCohortSeeds(defaults, false)
     const initialState = createInitialHomeWorkspaceState(
       cohorts.seedDeleteLoomChatsWithWorkspace(
         cohorts.seedWorktreeCardStyle(inheritWorkspaceBoard(initial, creator), undefined),

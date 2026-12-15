@@ -18,7 +18,6 @@ import {
 import { isCodexPaneStale } from './codex-pane-stale'
 import { installTerminalSelectionFitGuard } from '../../viewport/terminal-selection-fit-guard'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import { recordAdmittedTerminalUserInput } from '@/diagnostics/telemetry/telemetry'
 import { noteTerminalWebglAtlasTyping } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-atlas-rebuild-interaction'
 
 export function installPtyInputForward(session: ConnectPanePtySession): void {
@@ -103,9 +102,6 @@ export function installPtyInputForward(session: ConnectPanePtySession): void {
         .sendInputAccepted(data, inputKind)
         .then((accepted): boolean | Promise<boolean> | null => {
           if (accepted) {
-            if (wasUserInput) {
-              recordAdmittedTerminalUserInput()
-            }
             // Why: rejected writes use transport recovery and must not arm a parser probe.
             session.markAcceptedTerminalInputSent()
             session.observeAcceptedShellCommandInput(data)
@@ -133,9 +129,6 @@ export function installPtyInputForward(session: ConnectPanePtySession): void {
       session.predictiveEcho?.onBoundaryInput()
       session.claimViewportForUserActivity(data)
       if (session.transport.sendInput(data, inputKind)) {
-        if (wasUserInput) {
-          recordAdmittedTerminalUserInput()
-        }
         session.markAcceptedTerminalInputSent()
         session.observeAcceptedShellCommandInput(data)
         session.observeAcceptedTerminalInput(data, intent)
@@ -150,9 +143,6 @@ export function installPtyInputForward(session: ConnectPanePtySession): void {
       ? session.predictiveEcho.runForwardedInput(() => session.transport.sendInput(data, inputKind))
       : session.transport.sendInput(data, inputKind)
     if (sent) {
-      if (wasUserInput) {
-        recordAdmittedTerminalUserInput()
-      }
       session.predictiveEcho?.onUserInput(data, wasUserInput)
       session.markAcceptedTerminalInputSent()
       session.observeAcceptedShellCommandInput(data)

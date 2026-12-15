@@ -4,7 +4,7 @@ import type {
   FreshWorkspaceAgentLaunch
 } from '@/lib/workspace/creation/worktree-startup-payload'
 import { toast } from 'sonner'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { tuiAgentToAgentKind } from '../../../../../../shared/agent-status/identity/agent-kind'
 import {
   buildAgentDraftLaunchPlan,
@@ -147,7 +147,7 @@ export function buildDirectWorkItemStartupOpts(
 }
 
 /** Timeout notice for the post-launch paste; the workspace itself is ready. */
-export function notifyDirectWorkItemAgentStartTimeout(agent: TuiAgent, submit: boolean): void {
+export function notifyDirectWorkItemAgentStartTimeout(_agent: TuiAgent, submit: boolean): void {
   toast.message(
     translate(
       'auto.lib.launch.work.item.direct.agent.ceeeb509b5',
@@ -156,5 +156,4 @@ export function notifyDirectWorkItemAgentStartTimeout(agent: TuiAgent, submit: b
     )
   )
   // Process-startup timeout has no v1 telemetry slot; unknown counts signal when to add one.
-  track('agent_error', { error_class: 'unknown', agent_kind: tuiAgentToAgentKind(agent) })
 }

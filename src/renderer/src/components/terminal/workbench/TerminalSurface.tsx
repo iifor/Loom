@@ -5,6 +5,7 @@ import { useAnyBrowserGuestNeedsPaint } from '../../browser-pane/host-guest/rete
 import { TerminalTitlebarTabs } from './TerminalTitlebarTabs'
 import { TerminalSplitWorkspaceSurfaces } from './TerminalSplitWorkspaceSurfaces'
 import { TerminalWorkspaceDialogs } from './TerminalWorkspaceDialogs'
+import { AutoCreatedWorkspaceBanner } from '../../worktree-creation/AutoCreatedWorkspaceBanner'
 import { WslHostStoppedWorkspaceNotice } from '../../wsl-host-stopped/WslHostStoppedWorkspaceNotice'
 import type { TerminalController } from './use-terminal-controller'
 
@@ -45,6 +46,7 @@ export function TerminalSurface({
     >
       <EditorAutosaveController />
       <TerminalTitlebarTabs controller={controller} />
+      <AutoCreatedWorkspaceBanner worktreeId={renderedActiveWorktreeId} />
       <TerminalSplitWorkspaceSurfaces controller={controller} />
       {(legacyEverActive || legacyActiveNow) && legacyLayoutFree ? (
         <Suspense fallback={null}>

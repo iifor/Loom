@@ -9,9 +9,6 @@ import { AgentHookServer } from '../../agent-hook-server'
 import { refusesPaneResume } from '../../pane-agent-identity'
 import { buildBody, PANE } from '../server.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 // A WSL or SSH pane's hooks reach the host through its relay, which normalizes them first.
 describe('a relayed Claude pane’s end hook', () => {
   let server: AgentHookServer

@@ -1,6 +1,6 @@
 // COMPAT(wsl-bridge): removed when WSL runs as an loomd host.
-import { useCallback, useMemo, useRef, type KeyboardEvent } from 'react'
-import { track } from '@/diagnostics/telemetry/telemetry'
+import { useCallback } from 'react'
+
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
 import {
@@ -12,10 +12,7 @@ import {
   getOnboardingFeatureSetupAgentRuntime,
   type OnboardingFeatureSetupRuntimeContext
 } from './onboarding-feature-setup-runtime'
-import {
-  onboardingFeatureSetupTelemetrySelection,
-  type OnboardingFeatureSetupSelection
-} from './onboarding-feature-setup'
+import type { OnboardingFeatureSetupSelection } from './onboarding-feature-setup'
 import { useTranslate } from '@/i18n/use-translate'
 
 type FeatureSetupInlineTerminalProps = {
@@ -26,12 +23,9 @@ type FeatureSetupInlineTerminalProps = {
 
 export function FeatureSetupInlineTerminal({
   command,
-  runtimeContext,
-  selection
+  runtimeContext
 }: FeatureSetupInlineTerminalProps): React.JSX.Element {
   const t = useTranslate()
-  const terminalOpenedTrackedRef = useRef(false)
-  const terminalInteractedTrackedRef = useRef(false)
   const activeSkillRuntime = useActiveProjectSkillRuntime()
   const setupRuntime = runtimeContext ?? activeSkillRuntime
   const agentRuntime = getOnboardingFeatureSetupAgentRuntime(setupRuntime)
@@ -40,39 +34,6 @@ export function FeatureSetupInlineTerminal({
     (terminalCommand: string, effectiveShell: string | undefined) =>
       buildSkillSetupTerminalCommand(terminalCommand, effectiveShell, agentRuntime),
     [agentRuntime]
-  )
-
-  const selectionTelemetry = useMemo(
-    () => onboardingFeatureSetupTelemetrySelection(selection),
-    [selection]
-  )
-
-  const trackTerminalOpened = useCallback(() => {
-    if (terminalOpenedTrackedRef.current) {
-      return
-    }
-    terminalOpenedTrackedRef.current = true
-    track('onboarding_feature_setup_terminal_opened', selectionTelemetry)
-  }, [selectionTelemetry])
-
-  const trackTerminalInteraction = useCallback(
-    (method: 'keyboard' | 'pointer', event?: KeyboardEvent<HTMLElement>) => {
-      if (terminalInteractedTrackedRef.current) {
-        return
-      }
-      const isMac = navigator.userAgent.includes('Mac')
-      const isContinueShortcut = event?.key === 'Enter' && (isMac ? event.metaKey : event.ctrlKey)
-      if (isContinueShortcut) {
-        return
-      }
-      // Why: auto-insert focuses programmatically; count only direct terminal activity.
-      terminalInteractedTrackedRef.current = true
-      track('onboarding_feature_setup_terminal_interacted', {
-        ...selectionTelemetry,
-        method
-      })
-    },
-    [selectionTelemetry]
   )
 
   return (
@@ -93,8 +54,6 @@ export function FeatureSetupInlineTerminal({
       terminalHeightPx={180}
       terminalTopMarginPx={16}
       autoScrollIntoView={false}
-      onOpened={trackTerminalOpened}
-      onInteracted={trackTerminalInteraction}
       onTerminalExit={notifyInstalledAgentSkillsChanged}
     />
   )

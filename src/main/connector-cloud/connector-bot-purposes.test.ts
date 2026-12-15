@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { CONNECTOR_LIMITS } from '../../../cloud/packages/connector-contract/src/connector-limits'
+import { CONNECTOR_LIMITS } from '../../shared/connector-contract/connector-limits'
 import { BotSchema, type Bot } from '../../shared/bot-types'
 import { starterSoul } from '../../shared/bot-soul'
 import { ConnectorBotPurposes, helloBotPurpose } from './connector-bot-purposes'

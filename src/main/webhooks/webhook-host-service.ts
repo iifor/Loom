@@ -1,6 +1,6 @@
 // This host's webhooks: its hooks' lifecycle, its calls' runs, and the reads the card, row and
 // `loom webhooks` make. Everything runs here, on the bot's execution host, never on a viewer.
-import type { WebhookFilters } from '../../../cloud/packages/connector-contract/src/webhook-matcher'
+import type { WebhookFilters } from '../../shared/connector-contract/webhook-matcher'
 import {
   automationWebhookTrigger,
   type AutomationEventTrigger,

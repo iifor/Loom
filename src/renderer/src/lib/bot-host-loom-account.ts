@@ -1,50 +1,23 @@
-// Each bot host's own Loom sign-in as that host reports it (`loomAccount.*`), and the one
-// "Sign <server> in to Loom" per host: the host starts an approve-in-browser sign-in, this window
-// opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type {
-  LoomAccountApprovalPrompt,
-  LoomAccountServerStatus,
-  LoomAccountSignInStatus
-} from '../../../shared/loom-account-server-sign-in'
+import type { LoomAccountServerStatus } from '../../../shared/loom-account-server-sign-in'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { useAppStore } from '@/store'
-import { botHostTarget, type BotRef } from './bot-hosts'
+import { botHostTarget } from './bot-hosts'
 import { recomputeOn } from './recompute-on'
-import {
-  MAX_SIGN_IN_FOLLOW_MS,
-  resolveWaitingSignInPrompt,
-  waitBotHostSignInStep
-} from './bot-host-loom-account-browser'
-import { refreshBotHost } from './bot-host-refresh'
 import { onBotsChanged } from './bots-changed-window-event'
 import { botHostGeneration, onBotHostCameBack } from './bot-host-link-read'
-
-/** The host's sign-in from this window: none, its page waiting on approval, or why it stopped. */
-export type BotHostSignInView =
-  | { phase: 'idle' }
-  | { phase: 'starting' }
-  | { phase: 'waiting'; prompt: LoomAccountApprovalPrompt }
-  | { phase: 'failed'; error: string }
 
 type HostEntry = {
   status: LoomAccountServerStatus | null
   // A read has finished, so a null status means unknown rather than not read yet.
   settled: boolean
   reading: Promise<boolean> | null
-  signIn: BotHostSignInView
-  // The flow this window started; a newer start or a cancel replaces it.
-  flowId: string | null
-  // Bumped on start/cancel so a start reply arriving after cancel is cancelled instead of followed.
-  startAttempt: number
 }
-
-const IDLE: BotHostSignInView = { phase: 'idle' }
 
 const hosts = new Map<ExecutionHostId, HostEntry>()
 const listeners = new Set<() => void>()
@@ -57,10 +30,7 @@ function entryOf(hostId: ExecutionHostId): HostEntry {
     entry = {
       status: null,
       settled: false,
-      reading: null,
-      signIn: IDLE,
-      flowId: null,
-      startAttempt: 0
+      reading: null
     }
     hosts.set(hostId, entry)
   }
@@ -223,121 +193,4 @@ export function useBotHostLoomAccounts(
 ): (LoomAccountServerStatus | null)[] {
   const seen = useSyncExternalStore(subscribe, () => version)
   return recomputeOn([seen], () => hostIds.map((hostId) => hosts.get(hostId)?.status ?? null))
-}
-
-export function useBotHostSignIn(hostId: ExecutionHostId): BotHostSignInView {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.signIn ?? IDLE)
-}
-
-function setSignIn(hostId: ExecutionHostId, view: BotHostSignInView): void {
-  entryOf(hostId).signIn = view
-  notify()
-}
-
-/**
- * "Sign <server> in to Loom" / "Sign <server> in again": any account; Loom Cloud's page warns
- * before it moves the host to another one. `bot` lends its workspace for the host's page.
- * A host that is still signed in locally is re-authenticated with switch. A plain start is
- * refused while one is signed in.
- */
-export async function startBotHostSignIn(hostId: ExecutionHostId, bot?: BotRef): Promise<void> {
-  const entry = entryOf(hostId)
-  const attempt = ++entry.startAttempt
-  const switchAccount = entry.status?.state === 'signed-in'
-  setSignIn(hostId, { phase: 'starting' })
-  let flow: LoomAccountSignInStatus
-  try {
-    flow = await callRuntimeRpc<LoomAccountSignInStatus>(
-      botHostTarget(hostId),
-      'loomAccount.signIn.start',
-      { approveInBrowser: true, switchAccount }
-    )
-  } catch (error) {
-    if (entry.startAttempt === attempt) {
-      setSignIn(hostId, { phase: 'failed', error: messageOf(error) })
-    }
-    return
-  }
-  if (entry.startAttempt !== attempt) {
-    if (entry.signIn.phase !== 'starting' && flow.flowId !== entry.flowId) {
-      void callRuntimeRpc(botHostTarget(hostId), 'loomAccount.signIn.cancel', {
-        flowId: flow.flowId
-      }).catch(() => undefined)
-    }
-    return
-  }
-  entry.flowId = flow.flowId
-  await follow(hostId, flow, bot)
-}
-
-/** Follows the host's flow until it settles, opening its page once it has one. */
-async function follow(
-  hostId: ExecutionHostId,
-  from: LoomAccountSignInStatus,
-  bot: BotRef | undefined
-): Promise<void> {
-  const entry = entryOf(hostId)
-  const deadlineMs = Date.now() + MAX_SIGN_IN_FOLLOW_MS
-  let flow = from
-  let opened = false
-  let lastPrompt: LoomAccountApprovalPrompt | null = null
-  const isCurrent = (): boolean => entry.flowId === flow.flowId
-  while (isCurrent()) {
-    if (flow.phase === 'signedIn') {
-      entry.flowId = null
-      setSignIn(hostId, IDLE)
-      await Promise.all([refreshBotHostLoomAccount(hostId), refreshBotHost(hostId)])
-      return
-    }
-    if (flow.phase === 'failed' || flow.phase === 'cancelled') {
-      entry.flowId = null
-      setSignIn(
-        hostId,
-        flow.phase === 'failed' ? { phase: 'failed', error: flow.error ?? '' } : IDLE
-      )
-      void refreshBotHostLoomAccount(hostId)
-      return
-    }
-    const action = resolveWaitingSignInPrompt(hostId, flow, bot, opened, lastPrompt)
-    if (action.kind === 'fail') {
-      cancelBotHostSignIn(hostId)
-      if (action.error) {
-        setSignIn(hostId, { phase: 'failed', error: action.error })
-      }
-      return
-    }
-    if (action.kind === 'show') {
-      opened = true
-      lastPrompt = action.prompt
-      setSignIn(hostId, { phase: 'waiting', prompt: action.prompt })
-    }
-    const step = await waitBotHostSignInStep(hostId, flow, isCurrent, deadlineMs)
-    if (step.ok === 'stopped') {
-      return
-    }
-    if (step.ok === 'expired' || !step.ok) {
-      entry.flowId = null
-      setSignIn(hostId, step.ok === 'expired' ? IDLE : { phase: 'failed', error: step.error })
-      return
-    }
-    flow = step.flow
-  }
-}
-
-/** Stops waiting here and ends the host's flow; the browser page is left as is. */
-export function cancelBotHostSignIn(hostId: ExecutionHostId): void {
-  const entry = entryOf(hostId)
-  entry.startAttempt += 1
-  const { flowId } = entry
-  entry.flowId = null
-  setSignIn(hostId, IDLE)
-  if (flowId) {
-    void callRuntimeRpc(botHostTarget(hostId), 'loomAccount.signIn.cancel', { flowId }).catch(
-      () => undefined
-    )
-  }
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

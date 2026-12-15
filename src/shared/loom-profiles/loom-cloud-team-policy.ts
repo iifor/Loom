@@ -123,8 +123,7 @@ export const loomCloudTeamPolicySchema = lazyZodSchema(() =>
     forceUpdates: z.boolean().optional(),
     forceUpdateDelayDays: z.number().int().min(0).max(30).optional(),
     forceUsesMemberDelay: z.boolean().optional(),
-    restartDeadlineHours: z.number().int().min(1).max(168).optional(),
-    disableTelemetry: z.boolean().optional()
+    restartDeadlineHours: z.number().int().min(1).max(168).optional()
   })
 )
 

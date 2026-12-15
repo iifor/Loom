@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
 import { FeatureWallSetupChecklist } from '../feature-wall/setup/FeatureWallSetupChecklist'
 import { useSetupGuideProgress } from './use-setup-guide-progress'
-import { useSetupGuideOpenCloseTelemetry } from './use-setup-guide-telemetry'
 import { useTranslate } from '@/i18n/use-translate'
 
 const SETUP_GUIDE_CLOSE_LINGER_MS = 300
@@ -68,20 +67,7 @@ function SetupGuideModalContent({
   const requestedStepId = isFeatureWallSetupStepId(modalData.setupStepId)
     ? modalData.setupStepId
     : null
-  const telemetrySource =
-    typeof modalData.setupGuideSource === 'string'
-      ? modalData.setupGuideSource
-      : typeof modalData.telemetrySource === 'string'
-        ? modalData.telemetrySource
-        : 'unknown'
   const activeStep = setupSteps.find((step) => step.id === activeStepId) ?? setupSteps[0] ?? null
-
-  useSetupGuideOpenCloseTelemetry({
-    isOpen: open,
-    source: telemetrySource,
-    progress,
-    activeStepId: activeStep?.id ?? null
-  })
 
   useEffect(() => {
     if (!open) {

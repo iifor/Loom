@@ -13,12 +13,10 @@ import type {
   LoomCloudSessionPersistence
 } from '../../../shared/loom-profiles/loom-profiles'
 import { getLoomProfileDirectory } from '../profile-storage-paths'
-import { allowsPlaintextLoomCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import {
   decodeStoredLoomCloudSession,
   sealedSessionFormat,
-  type PersistedEncryptedSession,
-  type PersistedPlaintextSession
+  type PersistedEncryptedSession
 } from './profile-cloud-session-codec'
 import { observeActiveTeamSession } from '../cloud-auth/active-team-capabilities'
 import type { LoomCloudWakeToken } from './profile-cloud-session-exchange'
@@ -101,18 +99,6 @@ function writeLoomCloudSession(
     writeSecureJsonFile(getLoomCloudSessionPath(profileId, userDataPath), encrypted)
     rememberMemorySession(cacheKey, { session, persistence: 'encrypted' })
     return 'encrypted'
-  }
-
-  if (allowsPlaintextLoomCloudSession()) {
-    const plaintext: PersistedPlaintextSession = {
-      version: 1,
-      format: 'dev-plaintext-v1',
-      savedAt: Date.now(),
-      session
-    }
-    writeSecureJsonFile(getLoomCloudSessionPath(profileId, userDataPath), plaintext)
-    rememberMemorySession(cacheKey, { session, persistence: 'dev-plaintext' })
-    return 'dev-plaintext'
   }
 
   // Production refresh tokens must not fall back to plaintext; retain them in memory until restart.

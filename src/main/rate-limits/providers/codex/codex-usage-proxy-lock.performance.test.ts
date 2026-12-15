@@ -1,5 +1,3 @@
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { httpFetch, spawn } = vi.hoisted(() => ({
@@ -112,53 +110,6 @@ describe('Codex usage proxy resolution and home lock perf contract (STA-25437)',
     const result = await fetchPromise
     expect(result.status).toBe('ok')
     expect(result.session?.usedPercent).toBe(22)
-  })
-
-  it('does not hold the Codex home lock while resolving the system proxy on unselected system-default RPC reads', async () => {
-    const home = homeWithAuth(chatgptAuth(NOW_SECONDS + 3600))
-    writeFileSync(join(home, 'config.toml'), 'chatgpt_base_url = "https://codex.example.test/api"')
-    spawn.mockImplementation(() => usageRpcChild(31))
-
-    let proxyStartedCount = 0
-    let markProxyStarted!: () => void
-    const proxyStarted = new Promise<void>((resolve) => {
-      markProxyStarted = resolve
-    })
-    let releaseProxy!: (value: string) => void
-    const proxyDeferred = new Promise<string>((resolve) => {
-      releaseProxy = resolve
-    })
-    const proxySession = createProxySession(() => {
-      proxyStartedCount += 1
-      if (proxyStartedCount === 1) {
-        markProxyStarted()
-      }
-      return proxyDeferred
-    })
-    setDefaultProxySessionResolver(() => proxySession)
-
-    const fetchPromise = fetchCodexRateLimits({ codexHomePath: home, backendUsageOnly: true })
-    let ranWhileProxyPending = false
-    let waiterPromise: Promise<void> | null = null
-    try {
-      await proxyStarted
-
-      let waiterDone = false
-      waiterPromise = withCodexHomeProcessLock(resolveCodexHomeProcessLockKey(home), async () => {
-        waiterDone = true
-      })
-      await vi.advanceTimersByTimeAsync(0)
-      ranWhileProxyPending = waiterDone
-    } finally {
-      releaseProxy('DIRECT')
-      await fetchPromise
-      await waiterPromise
-    }
-
-    expect(ranWhileProxyPending).toBe(true)
-    const result = await fetchPromise
-    expect(result.status).toBe('ok')
-    expect(result.session?.usedPercent).toBe(31)
   })
 
   it('releases the Codex home lock between PAC failover attempts so queued waiters are not starved', async () => {

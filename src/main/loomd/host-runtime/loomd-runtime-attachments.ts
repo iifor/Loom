@@ -1,12 +1,12 @@
 import type { LoomRuntimeService } from '../../runtime/loom-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { LoomdRelay } from '../loomd-relay'
 import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { LOOM_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
-import { installLoomdRelay } from '../loomd-loom-account'
+import { loomdServedProfileId } from '../loomd-served-profile'
+import { GoogleConnect, installGoogleConnect } from '../../google/google-connect'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
 import { admitLoomdProviderRelaySpawn } from '../host-lifecycle/managed-stop/loomd-stop-terminal-admission'
 
@@ -30,7 +30,7 @@ export async function attachLoomdRuntimeServices(args: {
   store: Store
   registerCleanup: (cleanup: BackendServiceCleanup) => void
   attachAccounts: () => void
-}): Promise<LoomdRelay> {
+}): Promise<void> {
   const { runtime, store, registerCleanup } = args
   // Agent detection answers RPC before release reclaim, and must count Loom's copies then too.
   const { provideManagedAgentDetection } =
@@ -54,11 +54,15 @@ export async function attachLoomdRuntimeServices(args: {
   const { installHostPRCache } =
     await import('../../github/pull-requests/refresh/host-pr-cache-backfill')
   installHostPRCache(store, runtime)
-  const relay = await installLoomdRelay(runtime, registerCleanup)
+  const profileId = loomdServedProfileId()
+  if (profileId) {
+    runtime.serveLoomProfile(profileId)
+  }
+  installGoogleConnect(new GoogleConnect())
+  registerCleanup(() => installGoogleConnect(null))
   // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')
   registerCleanup(installGoogleSetupHostWatch(runtime))
-  return relay
 }
 
 /** Starts session search and live agent-state rules. */

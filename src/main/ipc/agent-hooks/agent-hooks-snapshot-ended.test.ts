@@ -23,8 +23,6 @@ vi.mock('electron', () => ({
     removeAllListeners: () => {}
   }
 }))
-vi.mock('../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 
 describe('agentStatus:getSnapshot after cold restart', () => {
   let userDataPath: string

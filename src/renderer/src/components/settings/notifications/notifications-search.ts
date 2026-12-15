@@ -161,8 +161,8 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
       'Notification sound'
     ),
     description: translate(
-      'auto.components.settings.notifications.search.c718793e95',
-      'Choose the built-in, system, or local audio file Loom plays for desktop notifications.'
+      'auto.components.settings.NotificationsPane.2a2033c388',
+      'Choose the alert Loom plays when a desktop notification is delivered.'
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -177,12 +177,6 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
         'auto.components.settings.notifications.search.6e08f78315',
         'audio'
       ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.5362074f19', 'mp3'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.57e34a31cd', 'wav'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.d16ae23645', 'ogg'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.6ecb8418cb', 'm4a'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.722face52f', 'aac'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.079c29aeb5', 'flac'),
       ...translateSearchKeyword('auto.components.settings.notifications.search.3014ad1b8f', 'ding'),
       ...translateSearchKeyword('auto.components.settings.notifications.search.ef86a782cc', 'bong')
     ]

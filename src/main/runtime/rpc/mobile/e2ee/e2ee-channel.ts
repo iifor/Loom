@@ -22,7 +22,6 @@ import {
 import {
   mobileE2EEReplyMethod,
   resolveMobileE2EEReplyMethod,
-  trackMobileE2EEOutboundBudgetClose,
   type MobileE2EEOutboundBudgetClose
 } from './mobile-e2ee-outbound-admission'
 import { parseRemoteRuntimeJsonText } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-frames'
@@ -314,8 +313,7 @@ export class E2EEChannel {
   }
 
   // Both budget closes kill the remote session: size identifies an oversized producer, queue a backed-up link.
-  private closeForOutboundBudget(close: MobileE2EEOutboundBudgetClose): void {
-    trackMobileE2EEOutboundBudgetClose(close)
+  private closeForOutboundBudget(_close: MobileE2EEOutboundBudgetClose): void {
     this.onError(1013, 'Outbound reply buffer overflow')
   }
 

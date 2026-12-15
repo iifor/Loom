@@ -27,13 +27,15 @@ export function sanitizeRendererSettingsUpdate(
   delete sanitizedArgs.worktreeCardStyleInSettings
   delete sanitizedArgs.workspaceBoardAvailable
   delete sanitizedArgs.loomChatHistoryNoticeEligible
-  // Telemetry identity, consent, and cohorts are main-owned.
-  delete sanitizedArgs.telemetry
+  Reflect.deleteProperty(sanitizedArgs, 'telemetry')
   if (
     'browserPasswordsFillRequiresReauth' in sanitizedArgs &&
     typeof sanitizedArgs.browserPasswordsFillRequiresReauth !== 'boolean'
   ) {
     delete sanitizedArgs.browserPasswordsFillRequiresReauth
+  }
+  if ('githubCliEnabled' in sanitizedArgs && typeof sanitizedArgs.githubCliEnabled !== 'boolean') {
+    delete sanitizedArgs.githubCliEnabled
   }
   for (const key of Object.values(NEW_TAB_MENU_LAYOUT_SETTING)) {
     if (key in sanitizedArgs) {

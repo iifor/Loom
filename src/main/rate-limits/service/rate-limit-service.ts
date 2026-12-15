@@ -15,7 +15,6 @@ import {
   type ClaudeAuthPreparationResolver,
   type OpenCodeGoRateLimitConfig,
   type MiniMaxRateLimitConfig,
-  type ClaudeOAuthUsageEnabledResolver,
   type MuseUsageEnabledResolver,
   type ProviderUsagePolicyResolver,
   type ZcodePlanRateLimitConfig,
@@ -111,37 +110,6 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     return this.getState()
   }
 
-  setClaudeOAuthUsageEnabledResolver(resolver: ClaudeOAuthUsageEnabledResolver): void {
-    this.claudeOAuthUsageEnabledResolver = resolver
-  }
-
-  // Retain only readings actually received from the terminal feed.
-  discardClaudeOAuthUsage(): void {
-    this.claudeUsageAbortController.abort()
-    this.claudeUsageAbortController = new AbortController()
-    this.claudeFetchGeneration += 1
-    this.inactiveClaudeAccountsGeneration += 1
-    this.inactiveClaudeCache.clear()
-    this.inactiveClaudeFetching.clear()
-    for (const key of this.switchAccountChecks.keys()) {
-      if (key.startsWith('claude:')) {
-        this.switchAccountChecks.delete(key)
-      }
-    }
-    this.lastInactiveClaudeFetchAt = 0
-    this.lastClaudeCheckCompletedAt = null
-    this.activeFailureStreakByProvider.claude = 0
-    this.providerUsageGate.clearSuspendedReading('claude')
-    if (!this.isProviderUsageEnabled('claude')) {
-      this.updateState({ ...this.state, claude: providerDisabledUsageSnapshot('claude') })
-      return
-    }
-    this.updateState({ ...this.state, claude: this.claudeUsageWithoutOAuth() })
-    if (!this.lastClaudeAuthSnapshot) {
-      void this.fetchClaudeOnly({ force: true })
-    }
-  }
-
   setMuseUsageEnabledResolver(resolver: MuseUsageEnabledResolver): void {
     this.providerUsageGate.setMuseUsageEnabledResolver(resolver)
   }
@@ -180,12 +148,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
 
   setInactiveClaudeAccountsResolver(resolver: () => InactiveClaudeAccount[]): void {
     this.inactiveClaudeAccountsResolver = resolver
-    this.inactiveClaudeAccountsGeneration += 1
   }
 
   setInactiveCodexAccountsResolver(resolver: () => InactiveCodexAccountInfo[]): void {
     this.inactiveCodexAccountsResolver = resolver
-    this.inactiveCodexAccountsGeneration += 1
     this.pruneInactiveCodexState()
   }
   attach(mainWindow: BrowserWindow): void {
@@ -265,7 +231,7 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
         this.scheduleDeferredStartupRefresh()
       }
       // Passive terminal usage needs account attribution even without a usage viewer.
-      if (this.isProviderUsageEnabled('claude') && !this.isClaudeOAuthUsageEnabled()) {
+      if (this.isProviderUsageEnabled('claude')) {
         void this.fetchClaudeOnly({ force: true })
       }
     }
@@ -279,7 +245,6 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.clearQueuedFetches()
     this.inactiveClaudeFetching.clear()
     this.inactiveCodexFetching.clear()
-    this.switchAccountChecks.clear()
     this.resolveAndClearFetchIdleWaiters()
     this.stopTimer()
     this.clearDeferredStartupRefresh()

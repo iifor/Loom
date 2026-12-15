@@ -35,14 +35,11 @@ import {
 import type { DaemonProvider } from './daemon-provider-routing'
 import { installDaemonProvider } from './daemon-provider-state'
 import { DegradedDaemonPtyProvider } from '../routing/degraded-daemon-pty-provider'
-import { trackDaemonAdopted } from '../../observability/daemon-adoption-telemetry-event'
-import { readDaemonPidRecord } from '../../endpoint/identity/daemon-endpoint-incarnation'
-import { trackDaemonRetired } from '../../observability/daemon-lifecycle-event'
-import { getMacDaemonTccAttributionHealth } from '../../permissions/daemon-tcc-attribution'
+
 import { DaemonPtyAdapter } from '../adapter/daemon-pty-adapter'
 import type { DaemonRespawnReason } from '../adapter/daemon-pty-adapter-options'
 import { DaemonPtyRouter } from '../routing/daemon-pty-router'
-import { isDaemonRestartInFlight } from './daemon-restart-state'
+
 import { DaemonSpawner, getDaemonPidPath } from '../../launch/daemon-spawner'
 import { clearSeveredDaemon, installSeveredDaemonController } from './daemon-host-image-state'
 import {
@@ -114,9 +111,6 @@ export async function initDaemonPtyProvider(
       if (reason === 'daemon_died') {
         console.warn(daemonDiedRespawnMessage())
         // Synthetic exits during manual restart must not enter the crash bucket.
-        if (!isDaemonRestartInFlight()) {
-          trackDaemonRetired('died_respawn')
-        }
       } else {
         // Must reach the launcher below without an await in between; see the consume site.
         attributeNextDaemonReplacement(reason)
@@ -192,32 +186,4 @@ export async function initDaemonPtyProvider(
   logDaemonMilestone('daemon-init-done', {
     legacyAdapters: legacyAdapters.length
   })
-  if (process.platform === 'darwin' && newSpawner.getHandle()?.adopted) {
-    void reportDaemonAdoption(runtimeDir, info.socketPath, info.tokenPath, newAdapter)
-  }
-}
-
-// Adoption measurements must neither delay nor fail startup.
-async function reportDaemonAdoption(
-  runtimeDir: string,
-  socketPath: string,
-  tokenPath: string,
-  adapter: DaemonPtyAdapter
-): Promise<void> {
-  try {
-    const [tccAttribution, liveSessionCount] = await Promise.all([
-      getMacDaemonTccAttributionHealth(runtimeDir, socketPath, tokenPath),
-      adapter.listSessions().then(
-        (sessions) => sessions.length,
-        () => null
-      )
-    ])
-    await trackDaemonAdopted(
-      readDaemonPidRecord(getDaemonPidPath(runtimeDir)),
-      tccAttribution,
-      liveSessionCount
-    )
-  } catch {
-    // Measurement failure must not affect the installed provider.
-  }
 }

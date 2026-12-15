@@ -7,7 +7,7 @@ import {
   mayHoldItemLinks,
   rewriteItemLinks,
   type ItemLinkTreeNode
-} from '../../../cloud/packages/connector-contract/src/item-links'
+} from '../../shared/connector-contract/item-links'
 
 type MarkdownParser = { parse: (text: string) => unknown }
 let commonMarkPromise: Promise<MarkdownParser> | null = null

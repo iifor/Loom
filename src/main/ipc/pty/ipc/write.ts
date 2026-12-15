@@ -3,7 +3,6 @@ import { getPtyIpc } from '../pty-host-bindings'
 import type { LoomRuntimeService } from '../../../runtime/loom-runtime'
 import { createPtyWriteInput } from './write-input'
 import { installPtyTerminalAttentionIpcHandler } from './terminal-attention'
-import { observeTerminalUserInput } from '../../../telemetry/protected-milestones'
 import { isActiveManagedAuthBlocked } from '../../../loom-profiles/cloud-auth/active-team-capabilities'
 
 export function installPtyWriteIpcHandlers(deps: {
@@ -23,13 +22,6 @@ export function installPtyWriteIpcHandlers(deps: {
   const hostViewportClaimTails = new Map<string, Promise<boolean>>()
   // Input from every client lands here; agent sleep reads it back with who else is viewing.
   installPtyTerminalAttentionIpcHandler(deps)
-
-  ipcMain.removeAllListeners('pty:noteUserInput')
-  ipcMain.on('pty:noteUserInput', (event) => {
-    if (isPtyWriteEventFromMainWindow(event)) {
-      observeTerminalUserInput()
-    }
-  })
 
   ipcMain.on('pty:write', (event, args: unknown) => {
     if (

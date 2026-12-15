@@ -11,7 +11,6 @@ import {
   openTopologyStore
 } from './testing/terminal-topology-profile-fixture'
 
-vi.mock('../../telemetry/client', () => ({ track: vi.fn() }))
 vi.mock('../../ssh/config/ssh-config-parser', () => ({
   loadUserSshConfig: () => ({ hosts: [] }),
   sshConfigHostsToTargets: () => []

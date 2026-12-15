@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { link, lstat, open, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
-import { track } from '../../../telemetry/client'
+
 import { isHardLinkUnsupportedError } from '../../../codex/history/rollouts/codex-rollout-copy'
 import type { CODEX_LEGACY_HISTORY_IMPORT_OUTCOMES } from '../../../../shared/telemetry/schemas/telemetry-codex-legacy-history-event-schemas'
 
@@ -70,12 +70,7 @@ export async function importLegacyHistoriesIfSharedAbsent(
   if (accountHistoryPaths.length === 0) {
     return
   }
-  let outcome: LegacyHistoryImportOutcome = 'failed'
-  try {
-    outcome = await publishLegacyHistoriesIfAbsent(accountHistoryPaths, runtimeHistoryPath)
-  } finally {
-    trackLegacyHistoryImport(outcome)
-  }
+  await publishLegacyHistoriesIfAbsent(accountHistoryPaths, runtimeHistoryPath)
 }
 
 async function publishLegacyHistoriesIfAbsent(
@@ -156,17 +151,5 @@ async function linkIntoFreeName(
       return 'skipped_no_hard_links'
     }
     throw error
-  }
-}
-
-function trackLegacyHistoryImport(outcome: LegacyHistoryImportOutcome): void {
-  try {
-    track('codex_legacy_history_import', {
-      outcome,
-      platform:
-        process.platform === 'win32' || process.platform === 'linux' ? process.platform : 'darwin'
-    })
-  } catch {
-    // Telemetry never costs the migration.
   }
 }

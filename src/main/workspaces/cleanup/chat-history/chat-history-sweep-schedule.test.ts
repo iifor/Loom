@@ -10,7 +10,7 @@ vi.mock('./deleted-workspace-chat-history', () => ({
   deleteChatHistoryOfDeletedWorkspaces: vi.fn()
 }))
 vi.mock('./deleted-workspace-native-chats', () => ({ listHostNativeChats: vi.fn() }))
-vi.mock('../../../telemetry/deleted-chats-telemetry', () => ({
+vi.mock('./chat-history-cleanup-totals', () => ({
   reportChatHistoryCleanupRun: () => {}
 }))
 

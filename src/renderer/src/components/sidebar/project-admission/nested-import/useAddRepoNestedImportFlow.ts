@@ -1,19 +1,14 @@
 import { useCallback, useRef } from 'react'
 import { toast } from 'sonner'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { useAppStore } from '@/store/index'
 import { getSelectedNestedRepoPathsInScanOrder } from '@/lib/workspace/creation/nested-repo-selected-paths'
 import {
-  buildNestedRepoImportActionTelemetry,
-  buildNestedRepoImportResultTelemetry,
   shouldEmitNestedRepoImportSubmitTelemetry,
   type NestedRepoTelemetryRuntimeKind
 } from '../../../../../../shared/telemetry/nested-repo-telemetry'
 import type { AddRepoExistingWorkspaceSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
-import type {
-  NestedRepoScanResult,
-  ProjectGroupImportResult
-} from '../../../../../../shared/project/groups/project-group-types'
+import type { NestedRepoScanResult } from '../../../../../../shared/project/groups/project-group-types'
 import type { WorktreeFetchOptions } from '@/store/slices/worktrees/listing/worktree-fetch-options'
 import type { RepoSlice } from '@/store/repos/repo-state'
 import { worktreeRefreshOptions } from '../host-selection/add-repo-runtime-owner'
@@ -66,35 +61,11 @@ export function useAddRepoNestedImportFlow({
   handleImportNestedRepos: (mode: 'project' | 'group' | 'separate') => Promise<void>
   handleOpenNestedRootFolder: () => Promise<void>
   resetNestedImportFlow: () => void
-  trackNestedBackAction: () => void
 } {
   const nestedImportGenRef = useRef(0)
   const resetNestedImportFlow = useCallback((): void => {
     nestedImportGenRef.current++
   }, [])
-  const trackNestedBackAction = useCallback((): void => {
-    if (!nestedScan || !nestedAttemptId) {
-      return
-    }
-    track(
-      'add_repo_nested_import_action',
-      buildNestedRepoImportActionTelemetry({
-        attemptId: nestedAttemptId,
-        surface: 'sidebar',
-        runtimeKind: nestedRuntimeKind ?? getNestedRepoRuntimeKind(nestedConnectionId),
-        action: 'back',
-        foundCount: nestedScan.repos.length,
-        selectedCount: nestedSelectedPaths.size
-      })
-    )
-  }, [
-    getNestedRepoRuntimeKind,
-    nestedAttemptId,
-    nestedConnectionId,
-    nestedRuntimeKind,
-    nestedScan,
-    nestedSelectedPaths.size
-  ])
 
   const handleImportNestedRepos = useCallback(
     async (mode: 'project' | 'group' | 'separate'): Promise<void> => {
@@ -109,47 +80,15 @@ export function useAddRepoNestedImportFlow({
       ) {
         return
       }
-      const foundCount = nestedScan.repos.length
-      const selectedCount = nestedSelectedPaths.size
+
       const selectedProjectPaths = getSelectedNestedRepoPathsInScanOrder(
         nestedScan,
         nestedSelectedPaths
       )
-      const runtimeKind = nestedRuntimeKind ?? getNestedRepoRuntimeKind(nestedConnectionId)
+
       const gen = ++nestedImportGenRef.current
       setIsAdding(true)
-      const action =
-        mode === 'project'
-          ? 'import_project'
-          : mode === 'group'
-            ? 'import_group'
-            : 'import_separate'
-      track(
-        'add_repo_nested_import_action',
-        buildNestedRepoImportActionTelemetry({
-          attemptId,
-          surface: 'sidebar',
-          runtimeKind,
-          action,
-          foundCount,
-          selectedCount
-        })
-      )
-      let resultTracked = false
-      const trackImportResult = (result: ProjectGroupImportResult | null): void => {
-        track(
-          'add_repo_nested_import_result',
-          buildNestedRepoImportResultTelemetry({
-            attemptId,
-            surface: 'sidebar',
-            runtimeKind,
-            mode,
-            foundCount,
-            selectedCount,
-            result
-          })
-        )
-      }
+
       await runWithFinally(
         async () => {
           try {
@@ -162,8 +101,6 @@ export function useAddRepoNestedImportFlow({
               runtimeEnvironmentId: nestedRuntimeEnvironmentId,
               mode
             })
-            trackImportResult(result)
-            resultTracked = true
             if (!result) {
               return
             }
@@ -229,9 +166,6 @@ export function useAddRepoNestedImportFlow({
           }
         },
         () => {
-          if (!resultTracked) {
-            trackImportResult(null)
-          }
           if (gen === nestedImportGenRef.current) {
             setIsAdding(false)
           }
@@ -248,10 +182,8 @@ export function useAddRepoNestedImportFlow({
       nestedGroupName,
       nestedImportScanId,
       nestedRuntimeEnvironmentId,
-      nestedRuntimeKind,
       nestedScan,
       nestedSelectedPaths,
-      getNestedRepoRuntimeKind,
       onGitRepoReady,
       setIsAdding,
       takeNestedProjectReporter
@@ -299,7 +231,6 @@ export function useAddRepoNestedImportFlow({
   return {
     handleImportNestedRepos,
     handleOpenNestedRootFolder,
-    resetNestedImportFlow,
-    trackNestedBackAction
+    resetNestedImportFlow
   }
 }

@@ -1,15 +1,6 @@
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 
-const DIAGNOSTICS_CHANNELS = [
-  'diagnostics:getStatus',
-  'diagnostics:collectBundle',
-  'diagnostics:uploadBundle',
-  'diagnostics:openBundlePreview',
-  'diagnostics:discardBundlePreview',
-  'diagnostics:deleteBundle'
-] as const
-
 const DEVELOPER_PERMISSION_CHANNELS = [
   'developerPermissions:getStatus',
   'developerPermissions:request',
@@ -56,11 +47,6 @@ const CURSOR_ACCOUNT_CHANNELS = ['cursorAccounts:getStatus'] as const
 const COPILOT_ACCOUNT_CHANNELS = ['copilotAccounts:getStatus'] as const
 
 export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimitService): void {
-  registerLazyIpcHandleGroup(DIAGNOSTICS_CHANNELS, async (ipc) => {
-    const { registerDiagnosticsHandlers } = await import('../diagnostics')
-    registerDiagnosticsHandlers(ipc)
-  })
-
   registerLazyIpcHandleGroup(['diagnostics:readFrameWindowState'], async (ipc) => {
     const { registerFrameWindowStateHandler } = await import('../frame-window-state')
     registerFrameWindowStateHandler(ipc)

@@ -2,8 +2,6 @@ import { deriveCliWriterTopology } from './cli-writer-observation'
 import { leadReplyOf, withAcceptedReply } from './server-accepted-reply'
 import { createHash } from 'node:crypto'
 
-import { getCohortAtEmit } from '../../telemetry/cohort-classifier'
-import { track } from '../../telemetry/client'
 import { isCommandCodeNewTurnWhileWorking } from '../../../shared/agent-status/output/command-code-turn-boundary'
 import { isNewTurnEvent } from '../../../shared/agent-hook-listener/provider-event-routing'
 import { reduceHostTurnEnd } from '../../../shared/agent-hook-listener/state/agent-hook-turn-end-timing'
@@ -278,17 +276,6 @@ export abstract class AgentHookServerStatusApplication extends AgentHookServerSt
       promptHash,
       promptInteractionKey
     })
-    try {
-      // Hooks prove prompt submission but cannot identify the launching UI.
-      track('agent_prompt_sent', {
-        agent_kind: agentKind,
-        launch_source: 'unknown',
-        request_kind: 'followup',
-        ...getCohortAtEmit()
-      })
-    } catch (err) {
-      console.error('[agent-hooks] prompt-sent telemetry failed', err)
-    }
   }
 
   /** Sequence every ingress with runtime provenance, including hook/OSC precedence. */

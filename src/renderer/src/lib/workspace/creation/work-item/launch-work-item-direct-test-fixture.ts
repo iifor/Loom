@@ -148,7 +148,6 @@ vi.mock('../../../../../../shared/new-workspace/workspace-source', async (import
   isGitLabIssueUrl: vi.fn(() => false)
 }))
 
-vi.mock('@/diagnostics/telemetry/telemetry', () => ({ track: vi.fn() }))
 const mockLaunchAgentKind = vi.hoisted(() => (agent: string) => agent)
 vi.mock('../../../../../../shared/agent-status/identity/agent-kind', async (importOriginal) => ({
   ...(await importOriginal<typeof LaunchAgentKindModule>()),

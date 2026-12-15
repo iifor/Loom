@@ -27,7 +27,7 @@ export function formatWorkspaceCreateError(error: unknown): WorkspaceCreateError
       ),
       help: translate(
         'components.toastFallbacks.baseBranchLookupFailedHelp',
-        'Try again, or select a base branch in Create From.'
+        'Try again, or select a base branch in Based On.'
       )
     }
   }
@@ -40,7 +40,7 @@ export function formatWorkspaceCreateError(error: unknown): WorkspaceCreateError
       ),
       help: translate(
         'components.toastFallbacks.missingBaseBranchHelp',
-        'Create an initial commit (for example on main), or select an existing branch in Create From, then try again.'
+        'Create an initial commit (for example on main), or select an existing branch in Based On, then try again.'
       )
     }
   }

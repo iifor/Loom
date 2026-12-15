@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import {
-  SLACK_CARD_LIMITS as CLOUD_LIMITS,
-  validateSlackCard as validateCloudCard
-} from '../../../cloud/packages/connector-contract/src/slack-card'
-import { CONNECTOR_CLOUD_REPLY_CARD_FEATURE } from '../../shared/connector-cloud-features'
 import { ConnectorActionArgs } from '../../shared/connector-action-contract'
-import { SLACK_CARD_LIMITS, validateSlackCard } from '../../shared/connector-slack-card'
+import { validateSlackCard } from '../../shared/connector-slack-card'
 import { slackActionArgs } from './connector-slack-text'
 
-describe('slack reply card contract parity', () => {
-  it('matches limits and feature constant between cloud contract and machine mirror', () => {
-    expect(SLACK_CARD_LIMITS).toEqual(CLOUD_LIMITS)
-    expect(CONNECTOR_CLOUD_REPLY_CARD_FEATURE).toBe('reply.card')
-  })
-
-  it('parses card args through the machine ConnectorActionArgs mirror and matches cloud validation', () => {
+describe('slack reply card contract', () => {
+  it('validates card structure and normalizes action arguments', () => {
     const validCard = {
       title: '  Release status  ',
       blocks: [
@@ -35,8 +25,8 @@ describe('slack reply card contract parity', () => {
       ]
     }
 
-    expect(validateSlackCard(validCard)).toEqual(validateCloudCard(validCard))
-    expect(validateSlackCard(invalidCard)).toEqual(validateCloudCard(invalidCard))
+    expect(validateSlackCard(validCard)).toMatchObject({ ok: true })
+    expect(validateSlackCard(invalidCard)).toMatchObject({ ok: false })
 
     const parsed = ConnectorActionArgs.safeParse({ card: validCard, postId: 'p-1' })
     expect(parsed.success).toBe(true)

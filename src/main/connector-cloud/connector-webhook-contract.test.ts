@@ -29,7 +29,7 @@ const corpus = Corpus.parse(
   JSON.parse(
     readFileSync(
       new URL(
-        '../../../cloud/packages/connector-contract/src/test-fixtures/webhook-trigger-deliveries.json',
+        '../../shared/connector-contract/test-fixtures/webhook-trigger-deliveries.json',
         import.meta.url
       ),
       'utf8'
@@ -182,7 +182,7 @@ const contractCorpus = z
     JSON.parse(
       readFileSync(
         new URL(
-          '../../../cloud/packages/connector-contract/src/test-fixtures/webhook-contract.json',
+          '../../shared/connector-contract/test-fixtures/webhook-contract.json',
           import.meta.url
         ),
         'utf8'

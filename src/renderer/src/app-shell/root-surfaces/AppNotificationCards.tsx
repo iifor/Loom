@@ -3,7 +3,6 @@ import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
-import { StarNagCard } from '../../components/star-nag/StarNagCard'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
 import { OverlayBoundary } from './app-root-surface-boundaries'
 
@@ -13,11 +12,6 @@ const AgentCliUpdateCard = lazy(() =>
   }))
 )
 
-const ChatUiHereCornerCard = lazy(() =>
-  import('../../components/feature-tips/ChatUiHereCornerCard').then((module) => ({
-    default: module.ChatUiHereCornerCard
-  }))
-)
 const UnexpectedSignoutCard = lazy(() =>
   import('../../components/unexpected-signout/UnexpectedSignoutCard').then((module) => ({
     default: module.UnexpectedSignoutCard
@@ -28,24 +22,9 @@ const UnexpectedSignoutCard = lazy(() =>
 const AGENT_CLI_UPDATE_CARD_ENABLED = false
 
 /** The bottom-right notification stack and every card that shares it. */
-export function AppNotificationCards({
-  activeView,
-  chatUiHereCornerCardOpen,
-  onChatUiHereCornerCardClose
-}: {
-  activeView: TopLevelView
-  chatUiHereCornerCardOpen: boolean
-  onChatUiHereCornerCardClose: () => void
-}): JSX.Element {
+export function AppNotificationCards({ activeView }: { activeView: TopLevelView }): JSX.Element {
   return (
     <NotificationCardStack>
-      {chatUiHereCornerCardOpen ? (
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.chat-ui-here-corner-card" resetKey={activeView}>
-            <ChatUiHereCornerCard onClose={onChatUiHereCornerCardClose} />
-          </OverlayBoundary>
-        </Suspense>
-      ) : null}
       {AGENT_CLI_UPDATE_CARD_ENABLED ? (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.agent-cli-update-card" resetKey={activeView}>
@@ -60,9 +39,6 @@ export function AppNotificationCards({
       </Suspense>
       <OverlayBoundary boundaryId="overlay.workspace-cleanup-run" resetKey={activeView}>
         <WorkspaceCleanupRunCard />
-      </OverlayBoundary>
-      <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
-        <StarNagCard />
       </OverlayBoundary>
       <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
         <CodexSharedSettingsNoticeCard />

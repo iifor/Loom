@@ -1,6 +1,6 @@
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import type { WorkspaceCleanupCodexReconciliationSummary } from '../../../../shared/workspace-cleanup/workspace-cleanup-run'
-import type { ChatHistoryCleanupAgentTotals } from '../../../telemetry/deleted-chats-telemetry'
+import type { ChatHistoryCleanupAgentTotals } from './chat-history-cleanup-totals'
 import { mergeCodexReconciliationSummaries } from '../../../codex/history/cleanup/codex-rollout-state-reconciliation'
 import {
   createFolderSiblingNames,

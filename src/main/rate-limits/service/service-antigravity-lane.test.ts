@@ -4,7 +4,6 @@ import { DEFAULT_STATUS_BAR_ITEMS } from '../../../shared/status-bar/status-bar-
 import type { StatusBarItem } from '../../../shared/ui-chrome/ui-chrome-types'
 import { resolveProviderUsagePolicy } from '../../providers/accounts/provider-usage-policy'
 import { fetchAntigravityRateLimits } from '../providers/antigravity/antigravity-usage-fetcher'
-import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-usage-fetch'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchKimiRateLimits } from '../providers/kimi/kimi-fetcher'
 import { RateLimitService } from './rate-limit-service'
@@ -23,9 +22,6 @@ const { unavailable } = vi.hoisted(() => ({
 
 vi.mock('../providers/antigravity/antigravity-usage-fetcher', () => ({
   fetchAntigravityRateLimits: vi.fn()
-}))
-vi.mock('../providers/claude/claude-active-usage-fetch', () => ({
-  fetchActiveClaudeRateLimits: vi.fn()
 }))
 vi.mock('../providers/codex/codex-fetcher', () => ({
   fetchCodexRateLimits: vi.fn()
@@ -71,7 +67,6 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(start)
   vi.mocked(fetchAntigravityRateLimits).mockReset()
-  vi.mocked(fetchActiveClaudeRateLimits).mockReset().mockImplementation(unavailable('claude'))
   vi.mocked(fetchCodexRateLimits).mockReset().mockImplementation(unavailable('codex'))
   vi.mocked(fetchKimiRateLimits).mockReset().mockImplementation(unavailable('kimi'))
 })
@@ -106,56 +101,6 @@ function antigravityOk(usedPercent: number, authProvenance: string): ProviderRat
     usageMetadata: { source: 'cli', attemptedSources: ['cli'], authProvenance }
   }
 }
-
-function claudeOk(usedPercent: number): ProviderRateLimits {
-  return {
-    provider: 'claude',
-    session: { usedPercent, windowMinutes: 300, resetsAt: null, resetDescription: null },
-    weekly: null,
-    updatedAt: Date.now(),
-    error: null,
-    status: 'ok'
-  }
-}
-
-it('does not block Claude account OAuth refresh or manual refresh behind a slow Antigravity probe', async () => {
-  const service = new RateLimitService()
-  const slowAgy = Promise.withResolvers<ProviderRateLimits>()
-  const agyStarted = Promise.withResolvers<void>()
-  let claudePercent = 20
-  vi.mocked(fetchActiveClaudeRateLimits).mockImplementation(async () => claudeOk(claudePercent))
-  vi.mocked(fetchAntigravityRateLimits).mockImplementation(async () => {
-    agyStarted.resolve()
-    return slowAgy.promise
-  })
-
-  try {
-    // Background cycle completes without waiting for slow agy --version / /usage.
-    const background = service.refreshIfStale()
-    await agyStarted.promise
-    await expect(background).resolves.toMatchObject({
-      claude: expect.objectContaining({ session: expect.objectContaining({ usedPercent: 20 }) })
-    })
-
-    // Account OAuth refresh runs immediately while the slow Antigravity probe is still pending.
-    claudePercent = 55
-    const switched = await service.refreshForClaudeAccountChange()
-    expect(switched.claude?.session?.usedPercent).toBe(55)
-
-    // Manual refresh also completes immediately while Antigravity is still pending.
-    claudePercent = 70
-    const manual = await service.refresh()
-    expect(manual.claude?.session?.usedPercent).toBe(70)
-
-    slowAgy.resolve(antigravityOk(42, 'host'))
-    await vi.waitFor(async () => {
-      expect((await service.getState()).antigravity?.weekly?.usedPercent).toBe(42)
-    })
-  } finally {
-    slowAgy.resolve(antigravityOk(42, 'host'))
-    service.stop()
-  }
-})
 
 it('evicts stale Windows host quota rows on target change and never merges them across provenances', async () => {
   const service = new RateLimitService()
@@ -379,8 +324,12 @@ it('triggers Antigravity on its own lane when re-enabled or joined by a paired v
     await vi.advanceTimersByTimeAsync(0)
     expect((await service.getState()).antigravity?.weekly?.usedPercent).toBe(74)
 
-    const claudeGate = Promise.withResolvers<ProviderRateLimits>()
-    vi.mocked(fetchActiveClaudeRateLimits).mockImplementationOnce(() => claudeGate.promise)
+    const claudeGate = Promise.withResolvers<{
+      configDir: string
+      envPatch: Record<string, string>
+      provenance: string
+    }>()
+    service.setClaudeAuthPreparationResolver(() => claudeGate.promise)
     const sharedBusy = service.refreshForClaudeAccountChange()
     await vi.advanceTimersByTimeAsync(0)
     expect(fetchAntigravityRateLimits).toHaveBeenCalledTimes(1)
@@ -390,7 +339,7 @@ it('triggers Antigravity on its own lane when re-enabled or joined by a paired v
         expect((await service.getState()).antigravity?.weekly?.usedPercent).toBe(83)
       })
       expect(fetchAntigravityRateLimits).toHaveBeenCalledTimes(2)
-      claudeGate.resolve(await unavailable('claude')())
+      claudeGate.resolve({ configDir: '/claude', envPatch: {}, provenance: 'system' })
       await sharedBusy
     } finally {
       releaseFifthViewer()

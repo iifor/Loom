@@ -11,7 +11,7 @@ import type { AutomationRun } from '../../shared/automations/history/automation-
 import type { ConnectorDelivery } from '../../shared/connectors/connector-cloud-contract'
 import { hookIdOfRule } from '../../shared/connector-webhook-contract'
 import type { WebhookEnvelope } from '../../shared/connector-webhook-routes'
-import type { WebhookCallView } from '../../../cloud/packages/connector-contract/src/webhook-matcher'
+import type { WebhookCallView } from '../../shared/connector-contract/webhook-matcher'
 import type { EventStartGate } from '../automations/automation-trigger-runs'
 import { webhookCallQuote, webhookCallView, writeWebhookCallFile } from './webhook-call-file'
 import type { ConnectorFailure } from '../connector-cloud/connector-cloud-request'

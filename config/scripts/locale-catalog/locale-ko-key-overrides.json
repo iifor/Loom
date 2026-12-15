@@ -1727,9 +1727,6 @@
   "auto.components.settings.MobileEmulatorSettingsPane.ae1612c58c": {
     "ko": "가용성"
   },
-  "auto.components.settings.NotificationsPane.4aa5085cd7": {
-    "ko": "사용자 지정:"
-  },
   "auto.components.settings.NotificationsPane.b6fc369244": {
     "ko": "백그라운드 터미널에서 벨 문자가 출력됩니다."
   },
@@ -2516,9 +2513,6 @@
   "auto.components.settings.notifications.search.3014ad1b8f": {
     "ko": "딩"
   },
-  "auto.components.settings.notifications.search.57e34a31cd": {
-    "ko": "wav"
-  },
   "auto.components.settings.notifications.search.5f7472d3fb": {
     "ko": "완료"
   },
@@ -2530,9 +2524,6 @@
   },
   "auto.components.settings.notifications.search.adbc3a0fcf": {
     "ko": "네이티브"
-  },
-  "auto.components.settings.notifications.search.d16ae23645": {
-    "ko": "ogg"
   },
   "auto.components.settings.notifications.search.d58b64dddf": {
     "ko": "볼륨"
@@ -3310,30 +3301,6 @@
   },
   "auto.components.source.control.SourceControlActionVariableChips.4bf6d88039": {
     "ko": "(비어 있음)"
-  },
-  "auto.components.star.nag.StarNagToastHost.body": {
-    "ko": "Loom가 마음에 드신다면 GitHub 별표가 다른 개발자가 Loom를 발견하는 데 도움이 됩니다."
-  },
-  "auto.components.star.nag.StarNagToastHost.githubOpened": {
-    "ko": "GitHub 열림"
-  },
-  "auto.components.star.nag.StarNagToastHost.onboardingCompleted": {
-    "ko": "온보딩 완료!"
-  },
-  "auto.components.star.nag.StarNagToastHost.openGithub": {
-    "ko": "GitHub 열기"
-  },
-  "auto.components.star.nag.StarNagToastHost.opening": {
-    "ko": "여는 중…"
-  },
-  "auto.components.star.nag.StarNagToastHost.starOnGithub": {
-    "ko": "GitHub에서 별표 누르기"
-  },
-  "auto.components.star.nag.StarNagToastHost.starredThanks": {
-    "ko": "별표를 눌러주셔서 감사합니다!"
-  },
-  "auto.components.star.nag.StarNagToastHost.starring": {
-    "ko": "별표 누르는 중…"
   },
   "auto.components.stats.ClaudeUsagePane.cfe2282ffa": {
     "ko": "알 수 없음"

@@ -1,4 +1,5 @@
-import { useMemo, type JSX } from 'react'
+import { useCliAgentPicker } from '@/components/agent/use-cli-agent-picker'
+import type { JSX } from 'react'
 import { Terminal } from 'lucide-react'
 import { CUSTOM_PROMPT_PLACEHOLDER } from '../../../../../shared/source-control/ai/generation/commit-message-prompt'
 import {
@@ -14,7 +15,7 @@ import type {
   AgentPickerEntry
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { aiCommitPrPickerDraft, commitMessagePickerModel } from './ai-commit-pr-picker'
+import { aiCommitPrPickerDraft } from './ai-commit-pr-picker'
 import { useTranslate } from '@/i18n/use-translate'
 
 type AiCommitPrSettingsFieldsProps = {
@@ -41,7 +42,7 @@ export function AiCommitPrSettingsFields({
   writeConfig
 }: AiCommitPrSettingsFieldsProps): JSX.Element {
   const t = useTranslate()
-  const model = useMemo(() => commitMessagePickerModel(pickerEntries), [pickerEntries])
+  const { model, entries } = useCliAgentPicker(pickerEntries, true)
   return (
     <div className="flex flex-col gap-2.5">
       <div className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-3">
@@ -50,7 +51,7 @@ export function AiCommitPrSettingsFields({
         </Label>
         <AgentLaunchPicker
           model={model}
-          entries={pickerEntries}
+          entries={entries}
           agent={activeCapability?.id ?? null}
           draftForEntry={aiCommitPrPickerDraft}
           portalContainer={selectPortalRoot}

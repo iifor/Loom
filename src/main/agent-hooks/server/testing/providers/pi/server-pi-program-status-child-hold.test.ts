@@ -8,9 +8,6 @@ import {
 import type { ParsedAgentStatusPayload } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { HOOK_SILENCE_BEFORE_PROGRAM_STATUS_FALLBACK_MS } from '../../../program-status/hook-precedence'
 
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const START = Date.parse('2026-01-01T00:00:00Z')
 const MINUTE = 60_000
 const child = { id: 'run-1', state: 'working', startedAt: START }

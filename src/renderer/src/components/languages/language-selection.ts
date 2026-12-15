@@ -32,7 +32,6 @@ export async function selectUiLanguage(
     const current = settings.uiLanguage
     await useAppStore.getState().updateSettingsOrThrow({
       uiLanguage: next,
-      languagePackSuggestionShown: true,
       ...(isPluginUiLanguage(next) && !isPluginUiLanguage(current)
         ? { uiLanguageBeforePlugin: current }
         : {})

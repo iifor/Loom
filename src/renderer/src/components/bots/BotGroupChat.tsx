@@ -354,6 +354,10 @@ export function BotGroupChat({
                             detached={message.detached}
                             tabId={tabId}
                             isVisible={isVisible}
+                            moderator={
+                              data.group.replyMode.kind === 'discussion' &&
+                              data.group.replyMode.moderatorBotId === turn.botId
+                            }
                             files={fileContexts.get(turn.botId) ?? null}
                             roomLinks={roomLinks}
                             roomRows={rows}

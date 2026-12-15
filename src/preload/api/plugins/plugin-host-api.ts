@@ -215,15 +215,11 @@ export type PluginsApi = {
   /** Pins a Git install input to an exact commit without downloading it. */
   resolveGitSource: (args: { url: string; ref: string }) => Promise<PluginGitSourceResolution>
   install: (source: PluginHostInstallSource) => Promise<PluginHostInstallResult>
-  listMarketplaces: (args?: {
-    waitForRefresh?: true
-  }) => Promise<PluginMarketplaceHostSourceState[]>
+  listMarketplaces: () => Promise<PluginMarketplaceHostSourceState[]>
   addMarketplace: (source: PluginMarketplaceGitSource) => Promise<PluginMarketplaceHostSourceState>
   removeMarketplace: (args: { sourceId: string }) => Promise<PluginMarketplaceHostSourceState[]>
   refreshMarketplaces: (args?: { sourceId?: string }) => Promise<PluginMarketplaceHostSourceState[]>
-  listMarketplacePlugins: (args?: {
-    waitForRefresh?: true
-  }) => Promise<PluginMarketplaceHostListing[]>
+  listMarketplacePlugins: () => Promise<PluginMarketplaceHostListing[]>
   /** A catalog plugin that opens this file type, from cached catalogs only; never installs. */
   /** `editor` for a file Loom already opens as text: only custom editors are suggested. */
   suggestForFileType: (

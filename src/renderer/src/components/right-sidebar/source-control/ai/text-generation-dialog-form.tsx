@@ -1,3 +1,4 @@
+import { useCliAgentPicker } from '@/components/agent/use-cli-agent-picker'
 import { useAppStore } from '@/store/index'
 import React, { useCallback, useMemo, useState } from 'react'
 import { RefreshCw, Save, Sparkles, Terminal, TriangleAlert } from 'lucide-react'
@@ -12,9 +13,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
-import { commitMessagePickerModel } from '@/components/feature-wall/commit-pr-settings/ai-commit-pr-picker'
 import type { AgentPickerEntry } from '../../../../../../shared/agent-launch/picker/agent-launch-picker'
 import { planSourceControlTextGeneration } from '@/lib/source-control/ai/source-control-generation-plan'
 import {
@@ -28,7 +28,6 @@ import type { SourceControlTextActionId } from '../../../../../../shared/source-
 import type { SourceControlAiWriteTarget } from '../../../../../../shared/source-control/ai/settings/source-control-ai-recipe-save'
 import type { SourceControlRenderSettings } from '../listing/use-worktree-context'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import { toast } from 'sonner'
 import { SourceControlActionVariableChips } from '../../../source-control/SourceControlActionVariableChips'
 import { sourceControlTextGenerationDefaultsMatchTarget } from './text-generation-defaults'
@@ -50,6 +49,7 @@ type SourceControlTextGenerationDialogFormProps = {
   actionId: SourceControlTextActionId
   generateLabel: string
   settings: SourceControlRenderSettings | null
+  local: boolean
   repo: Pick<Repo, 'id' | 'sourceControlAi'> | null
   baseParams: ResolvedSourceControlAiGenerationParams | null
   basePromptPreview?: string
@@ -78,15 +78,12 @@ export function getDefaultSourceControlTextGenerationSaveTargetKey(
   return defaultTarget ? sourceControlTextGenerationSaveTargetKey(defaultTarget.target) : 'global'
 }
 
-function agentLabel(agentId: TuiAgent): string {
-  return getAgentCatalog().find((agent) => agent.id === agentId)?.label ?? agentId
-}
-
 export function SourceControlTextGenerationDialogForm({
   actionId,
   generateLabel,
   settings,
   repo,
+  local,
   baseParams,
   basePromptPreview,
   linkedIssue,
@@ -96,11 +93,11 @@ export function SourceControlTextGenerationDialogForm({
   onSaveDefaults
 }: SourceControlTextGenerationDialogFormProps): React.JSX.Element {
   const t = useTranslate()
-  const entries = useMemo<AgentPickerEntry[]>(
+  const catalog = useMemo<AgentPickerEntry[]>(
     () =>
       listCommitMessageAgentCapabilities(actionId).map((capability) => ({
         agent: capability.id,
-        label: agentLabel(capability.id),
+        label: getAgentLabel(capability.id),
         rows: [{ agent: capability.id, kind: 'cli' }],
         surfaces: ['terminal'],
         defaultSurface: 'terminal',
@@ -111,7 +108,7 @@ export function SourceControlTextGenerationDialogForm({
       })),
     [actionId]
   )
-  const pickerModel = useMemo(() => commitMessagePickerModel(entries), [entries])
+  const { model: pickerModel, entries } = useCliAgentPicker(catalog, local)
   const showCustomAgent = Boolean(
     baseParams && (isCustomAgentId(baseParams.agentId) || baseParams.customAgentCommand?.trim())
   )

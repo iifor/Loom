@@ -5,10 +5,7 @@
 import { lstatSync } from 'node:fs'
 import { lstat, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  webhookPicks,
-  type WebhookCallView
-} from '../../../cloud/packages/connector-contract/src/webhook-matcher'
+import { webhookPicks, type WebhookCallView } from '../../shared/connector-contract/webhook-matcher'
 import {
   MAX_AUTOMATION_EVENT_TEXT_LENGTH,
   type AutomationWebhookTrigger

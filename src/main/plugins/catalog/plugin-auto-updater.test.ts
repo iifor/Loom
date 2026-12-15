@@ -92,7 +92,6 @@ async function runPass(userDataPath: string, listed: string): Promise<ReturnType
     installer,
     firstSeen: { firstSeen: async () => 0 },
     isEnabled: () => true,
-    refreshCatalogs: async () => undefined,
     refreshKillList: async () => undefined,
     approve: async () => undefined,
     onChanged: () => undefined

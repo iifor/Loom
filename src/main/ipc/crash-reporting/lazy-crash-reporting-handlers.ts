@@ -9,8 +9,7 @@ const CRASH_REPORTING_IPC_CHANNELS = [
   'crashReports:getLatestReport',
   'crashReports:dismiss',
   'crashReports:copyLatestDiagnostics',
-  'crashReports:recordRendererError',
-  'crashReports:submit'
+  'crashReports:recordRendererError'
 ] as const
 
 export function registerLazyCrashReportingHandlers(store: CrashReportStore): void {

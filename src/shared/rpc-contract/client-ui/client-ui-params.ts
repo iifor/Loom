@@ -3,7 +3,6 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ClientUiStatusBarFields } from './client-ui-status-bar-params'
 import { BotItemActivityMarksParam, BotSidebarViewParam } from './client-ui-bot-params'
-import { isFeatureTipSeenId } from '../../feature-education/feature-tips'
 import {
   WORKTREE_CARD_PROPERTIES,
   normalizeWorktreeCardProperties
@@ -34,10 +33,6 @@ import {
 export const NullableString = lazyZodSchema(() => z.string().nullable())
 
 export const StringArray = lazyZodSchema(() => z.array(z.string()))
-
-export const FeatureTipIds = lazyZodSchema(() =>
-  z.array(z.custom(isFeatureTipSeenId, { message: 'Unknown feature tip id' }))
-)
 
 export const UnknownRecord = lazyZodSchema(() => z.record(z.string(), z.unknown()))
 
@@ -271,17 +266,8 @@ export const UiUpdateFields = lazyZodSchema(() =>
       speechModelUpdateNoticeSeen: z.boolean().optional(),
       claudeDiffPanelNoticeSeen: z.boolean().optional(),
       claudeAccountSignInNoticeSeen: z.boolean().optional(),
-      petVisible: z.boolean().optional(),
-      petId: z.string().optional(),
-      customPets: UnknownRecordArray.optional(),
-      petSize: z.number().finite().optional(),
-      sidekickVisible: z.boolean().optional(),
-      sidekickId: z.string().optional(),
-      customSidekicks: UnknownRecordArray.optional(),
-      sidekickSize: z.number().finite().optional(),
       taskResumeState: TaskResumeState.optional(),
       workspaceCleanup: WorkspaceCleanup.optional(),
-      featureTipsSeenIds: FeatureTipIds.optional(),
       featureInteractions: FeatureInteractions.optional(),
       contextualToursSeenIds: StringArray.optional(),
       contextualToursAutoEligible: z.boolean().optional()

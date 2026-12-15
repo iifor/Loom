@@ -1,4 +1,3 @@
-// Mirror of cloud/packages/connector-contract/src/linear-messages.ts for the desktop's reads.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { optionalConnectorAvatarUrl } from './connector-message-asker'

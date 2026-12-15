@@ -1,22 +1,11 @@
 import type { WorktreeCreateTiming } from '../../../shared/worktree/create-types'
 import type { WorkspaceCreateEntryPoint } from '../../../shared/worktree/creation/create-timing-vocabulary'
-import { workspaceSourceSchema } from '../../../shared/telemetry/schemas/telemetry-property-schemas'
-import type { EventProps } from '../../../shared/telemetry/telemetry-event-classification'
-import type { WorkspaceSource } from '../../../shared/workspace/creation/workspace-source'
-import { isTelemetryEnabled, track } from '../../telemetry/client'
-import { getCohortAtEmit } from '../../telemetry/cohort-classifier'
-import { classifyWorkspaceCreateError } from '../../ipc/worktrees/creation/workspace-create-error-classifier'
-import { probeCreateEventRepoFacts } from '../../git/worktrees/creation/create-event-repo-probe'
+
 import {
   createWorktreeCreateTimingRecorder,
   type WorktreeCreateTimingRecorder
 } from './worktree-create-timing'
 import { beginWorktreeCreate } from './worktree-create-concurrency'
-import {
-  workspaceCreateFailureFields,
-  workspaceCreateTimingFields,
-  type WorkspaceCreateEventContext
-} from './workspace-create-event-fields'
 
 export type WorkspaceCreateTelemetry = {
   readonly timing: WorktreeCreateTimingRecorder
@@ -36,64 +25,16 @@ export type WorkspaceCreateTelemetryArgs = {
 export function beginWorkspaceCreateTelemetry(
   args: WorkspaceCreateTelemetryArgs
 ): WorkspaceCreateTelemetry {
-  const sourceParse = workspaceSourceSchema.safeParse(args.source)
-  const source: WorkspaceSource = sourceParse.success ? sourceParse.data : 'unknown'
   const inFlight = args.isFolder ? null : beginWorktreeCreate()
   const timing = createWorktreeCreateTimingRecorder(undefined, inFlight ?? undefined)
   let settled = false
-  const settleOnce = (send: () => void): void => {
-    if (settled) {
-      return
-    }
-    settled = true
-    try {
-      send()
-    } catch (error) {
-      // Bookkeeping must never change the outcome of the create it describes.
-      console.warn('[worktree-create] create event could not be sent', error)
-    } finally {
+  const settleOnce = (): void => {
+    if (!settled) {
+      settled = true
       inFlight?.end()
     }
   }
-
-  return {
-    timing,
-    succeeded(createTiming) {
-      settleOnce(() => {
-        const props: EventProps<'workspace_created'> = {
-          source,
-          from_existing_branch: !args.isFolder && args.fromExistingBranch,
-          ...getCohortAtEmit()
-        }
-        if (!inFlight) {
-          track('workspace_created', props)
-          return
-        }
-        void trackWorkspaceCreated(props, args.repoPath, createTiming ?? timing.finish(), {
-          entryPoint: args.entryPoint,
-          concurrency: inFlight.end()
-        }).catch((error: unknown) => {
-          console.warn('[worktree-create] create event could not be sent', error)
-        })
-      })
-    },
-    failed(error) {
-      settleOnce(() => {
-        track('workspace_create_failed', {
-          source,
-          error_class: classifyWorkspaceCreateError(error),
-          ...getCohortAtEmit(),
-          ...(inFlight
-            ? workspaceCreateFailureFields(timing, {
-                entryPoint: args.entryPoint,
-                concurrency: inFlight.end(),
-                error
-              })
-            : {})
-        })
-      })
-    }
-  }
+  return { timing, succeeded: settleOnce, failed: settleOnce }
 }
 
 export type RuntimeWorkspaceCreateEvents = {
@@ -126,22 +67,4 @@ export async function trackRuntimeWorkspaceCreate<T>(
     session.current?.failed(error)
     throw error
   }
-}
-
-/** Probe asynchronously so repository inspection does not delay creation. */
-async function trackWorkspaceCreated(
-  props: EventProps<'workspace_created'>,
-  repoPath: string,
-  timing: WorktreeCreateTiming,
-  context: WorkspaceCreateEventContext
-): Promise<void> {
-  // Avoid SSH round trips; disabled telemetry must not inspect repositories.
-  const repoFacts =
-    isTelemetryEnabled() && (timing.executionHost === 'local' || timing.executionHost === 'wsl')
-      ? await probeCreateEventRepoFacts(repoPath)
-      : undefined
-  track('workspace_created', {
-    ...props,
-    ...workspaceCreateTimingFields(timing, { ...context, ...(repoFacts ? { repoFacts } : {}) })
-  })
 }

@@ -56,7 +56,7 @@ const INTERFACE_SECONDARY_SECTIONS = new Set([
   'stats'
 ])
 
-const REMOTE_SECURITY_SECTIONS = new Set(['developer-permissions', 'privacy'])
+const REMOTE_SECURITY_SECTIONS = new Set(['developer-permissions'])
 
 const LazyCapabilityGroup = lazyWithPreload(() =>
   import('./settings-capability-section-renderers').then((m) => ({
@@ -139,12 +139,7 @@ const LazyInterfaceSecondaryGroup = lazyWithPreload(() =>
 const LazyRemoteSecurityGroup = lazyWithPreload(() =>
   import('./settings-remote-security-section-renderers').then((m) => ({
     default: function RemoteSecuritySettingsGroup({ context, t }: SectionGroupProps) {
-      return (
-        <>
-          {m.renderDeveloperPermissionsSettingsSection(context, t)}
-          {m.renderPrivacySettingsSection(context, t)}
-        </>
-      )
+      return <>{m.renderDeveloperPermissionsSettingsSection(context, t)}</>
     }
   }))
 )

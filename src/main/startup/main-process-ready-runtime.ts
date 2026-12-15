@@ -180,10 +180,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   if (!store) {
     throw new Error('Store must be initialized before ready services')
   }
-  const codexRolloutReady = initializeSharedCodexServerRollout(
-    app.getVersion(),
-    store.getSettings().telemetry?.installId ?? null
-  )
+  const codexRolloutReady = initializeSharedCodexServerRollout(app.getVersion(), null)
   // Renderers fork from zygotes that exist already, so this must land before the first window.
   if (process.platform === 'linux') {
     const { refuseRealtimeSchedulingUnderZeroRtTime } =

@@ -1,6 +1,6 @@
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
-import { agentKindForAgentType } from '../../../lib/agent-status/aggregation/worktree-agent-status'
+
 import {
   deriveRunningAgentSendTargets,
   resolveRunningAgentSendTarget,
@@ -288,16 +288,7 @@ export function createUiAgentActions(
         return false
       }
 
-      // Completed-send delivery/telemetry/toast outlive the picker; only closing it is scoped to this instance.
-      const [{ toast }, { track }] = await Promise.all([
-        import('sonner'),
-        import('@/diagnostics/telemetry/telemetry')
-      ])
-      track('agent_prompt_sent', {
-        agent_kind: agentKindForAgentType(agentType),
-        launch_source: mode.launchSource,
-        request_kind: 'followup'
-      })
+      const { toast } = await import('sonner')
       toast.success(
         translate('auto.store.slices.ui.66e3bd7ce6', 'Sent to {{value0}}', { value0: label })
       )

@@ -1,4 +1,5 @@
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { fitBotGroupReplyMode } from '../../shared/bots/bot-group-discussion'
 import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
 import {
@@ -203,14 +204,13 @@ export function deleteBotGroup(groups: BotGroupRuntime, groupId: string): Promis
  *  they stood, and their sessions close. A default that left falls back to mentions only. */
 async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
   const previous = groups.store.get(next.id)
-  const { replyMode } = next
   const group: BotGroup = {
     ...withFormerSessions(previous, next),
     revision: previous.revision + 1,
-    replyMode:
-      replyMode.kind === 'bot' && !next.members.some((member) => member.botId === replyMode.botId)
-        ? { kind: 'mentions' }
-        : replyMode
+    replyMode: fitBotGroupReplyMode(
+      next.replyMode,
+      next.members.map((member) => member.botId)
+    )
   }
   const kept = new Set(
     botGroupRoomMembers(group)

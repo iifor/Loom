@@ -4,8 +4,6 @@ export function createTestUsageStoreHost(options: {
   userDataPath: string
   catalog?: UsageWorktreeCatalog
   profileDirs?: string[]
-  telemetryEnabled?: boolean
-  capture?: UsageStoreHost['telemetry']['capture']
   signal?: AbortSignal
 }): UsageStoreHost {
   return {
@@ -13,10 +11,6 @@ export function createTestUsageStoreHost(options: {
     signal: options.signal ?? new AbortController().signal,
     readCatalog: async () => options.catalog ?? { repoIds: [], worktreesByRepo: [] },
     claudeProfileDirs: async () => options.profileDirs ?? [],
-    openCodeAccountDataDirs: async () => [],
-    telemetry: {
-      isEnabled: async () => options.telemetryEnabled ?? false,
-      capture: options.capture ?? (async () => true)
-    }
+    openCodeAccountDataDirs: async () => []
   }
 }

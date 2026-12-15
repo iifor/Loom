@@ -25,6 +25,7 @@ type AgentSeed = {
   message?: string
   failed?: boolean
   unread?: boolean
+  model?: string
   prompt?: string
 }
 
@@ -114,6 +115,7 @@ export function seedWorkspaces(seeds: readonly WorkspaceSeed[], now: number): vo
       const paneKey = `${tabId}:00000000-0000-4000-8000-00000000000${index}`
       agentStatusByPaneKey[paneKey] = {
         state: agent.state,
+        model: agent.model,
         prompt: agent.prompt ?? '',
         updatedAt: now,
         stateStartedAt: now - agent.minutesAgo * MINUTE,

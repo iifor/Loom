@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { getCodexHomePath } from '../providers/codex/codex-backend-auth'
+import { getCodexHomePath } from '../providers/codex/codex-auth-presence'
 import { observeClaudeCredentialChange } from '../../claude-accounts/runtime-auth/claude-login-renewal-due'
 
 export type CredentialWatchedProvider = 'claude' | 'codex' | 'kimi'
@@ -165,40 +165,6 @@ export class CredentialChangeWatcher {
       return Promise.resolve()
     }
     return this.capture(provider, hostCredentialWatchPaths(provider, homeOrConfigDir), signal)
-  }
-
-  async watchFullCycleHost(
-    claude: {
-      gated: boolean
-      runtime: 'host' | 'wsl'
-      configDir: string | null | undefined
-      signal: AbortSignal
-    },
-    codex: {
-      gated: boolean
-      runtime: 'host' | 'wsl'
-      homePath: string | null
-      signal: AbortSignal
-    },
-    signal: AbortSignal
-  ): Promise<boolean> {
-    await Promise.all([
-      !claude.gated &&
-        this.watchHost(
-          'claude',
-          claude.runtime,
-          claude.configDir,
-          AbortSignal.any([signal, claude.signal])
-        ),
-      !codex.gated &&
-        this.watchHost(
-          'codex',
-          codex.runtime,
-          codex.homePath,
-          AbortSignal.any([signal, codex.signal])
-        )
-    ])
-    return signal.aborted
   }
 
   async capture(

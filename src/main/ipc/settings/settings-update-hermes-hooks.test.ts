@@ -13,7 +13,6 @@ vi.mock('../../claude/agent-view/agent-view-service', () => ({
 vi.mock('../../agent-hooks/installation/managed-agent-hook-controls', () => ({
   applyAgentStatusHooksEnabled: applyHooks
 }))
-vi.mock('../../telemetry/client', () => ({ track: vi.fn() }))
 vi.mock('../../i18n/main-i18n', () => ({ setMainUiLanguage: vi.fn(async () => {}) }))
 vi.mock('../../menu/register-app-menu', () => ({ rebuildAppMenu: vi.fn() }))
 vi.mock('../../tray/system-tray', () => ({ rebuildSystemTrayMenu: vi.fn() }))

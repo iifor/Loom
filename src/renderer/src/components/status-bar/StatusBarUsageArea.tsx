@@ -124,16 +124,20 @@ export function StatusBarUsageArea({
                     </span>
                   ) : null}
                   {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
-                  {shownProviders.map((p) => (
-                    <ClippedRowProviderSegment
-                      key={p.provider}
-                      p={p}
-                      compact={usageCompact}
-                      display={usagePercentageDisplay}
-                      mode={usageMode}
-                      barMode={statusBarUsageMode}
-                      hostLabel={remoteOwner?.label}
-                    />
+                  {shownProviders.map((p, index) => (
+                    <React.Fragment key={p.provider}>
+                      {index > 0 ? (
+                        <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />
+                      ) : null}
+                      <ClippedRowProviderSegment
+                        p={p}
+                        compact={usageCompact}
+                        display={usagePercentageDisplay}
+                        mode={usageMode}
+                        barMode={statusBarUsageMode}
+                        hostLabel={remoteOwner?.label}
+                      />
+                    </React.Fragment>
                   ))}
                   {hiddenProviders.length > 0 ? (
                     <UsageOverflowChip

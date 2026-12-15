@@ -1,27 +1,6 @@
-// Keep diagnostics isolated from product telemetry, including duplicated CI detection.
-// DNT/LOOM_TELEMETRY_DISABLED disable uploads but retain local logs;
-// LOOM_DIAGNOSTICS_DISABLED and CI disable both.
+import { createLocalFileSink, type LocalFileSink } from './local-file-sink'
+import { getTraceFilePath } from './logs-directory'
 
-import {
-  createLocalFileSink,
-  DEFAULT_MAX_FILES,
-  getRotatedFamilySize,
-  type LocalFileSink
-} from './local-file-sink'
-import { getDaemonLogFilePath, getTraceFilePath } from './logs-directory'
-import { DAEMON_LOG_MAX_FILES } from '../daemon/observability/daemon-file-log'
-import {
-  collectBundle as _collectBundle,
-  type CollectBundleOptions,
-  type CollectedBundle
-} from './bundle'
-import {
-  deleteBundle as _deleteBundle,
-  uploadBundle as _uploadBundle,
-  type DeleteBundleOptions,
-  type UploadBundleOptions,
-  type UploadBundleResult
-} from './diagnostic-bundle-upload'
 import { setActiveSink, startSpan } from './tracer'
 import { setSecurePathHardeningReporter } from '../../shared/secure-storage/secure-path-hardening-report'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
@@ -39,12 +18,7 @@ const CI_ENV_VARS = [
 
 export type ObservabilityConsent = {
   readonly localFileEnabled: boolean
-  readonly bundleEnabled: boolean
-  readonly disabledReason?:
-    | 'do_not_track'
-    | 'loom_telemetry_disabled'
-    | 'loom_diagnostics_disabled'
-    | 'ci'
+  readonly disabledReason?: 'loom_diagnostics_disabled' | 'ci'
 }
 
 function envOn(name: string): boolean {
@@ -61,38 +35,22 @@ function inCI(): boolean {
 }
 
 export function resolveObservabilityConsent(): ObservabilityConsent {
-  const dnt = envOn('DO_NOT_TRACK')
-  const loomDisabled = envOn('LOOM_TELEMETRY_DISABLED')
   const diagnosticsDisabled = envOn('LOOM_DIAGNOSTICS_DISABLED')
   const ci = inCI()
 
   if (ci) {
     return {
       localFileEnabled: false,
-      bundleEnabled: false,
       disabledReason: 'ci'
     }
   }
   if (diagnosticsDisabled) {
     return {
       localFileEnabled: false,
-      bundleEnabled: false,
       disabledReason: 'loom_diagnostics_disabled'
     }
   }
-  if (dnt || loomDisabled) {
-    // DNT gates network traffic; local files remain on this machine.
-    return {
-      localFileEnabled: true,
-      bundleEnabled: false,
-      disabledReason: dnt ? 'do_not_track' : 'loom_telemetry_disabled'
-    }
-  }
-
-  return {
-    localFileEnabled: true,
-    bundleEnabled: true
-  }
+  return { localFileEnabled: true }
 }
 
 export { getTraceFilePath } from './logs-directory'
@@ -100,7 +58,6 @@ export { getTraceFilePath } from './logs-directory'
 const SHUTDOWN_FLUSH_TIMEOUT_MS = 500
 
 let sink: LocalFileSink | null = null
-let consent: ObservabilityConsent | null = null
 
 function installLocalSink(filePath: string): void {
   try {
@@ -116,7 +73,6 @@ function installLocalSink(filePath: string): void {
 /** Override for another process’s trace; desktop traces remain the bundle default. */
 export function initObservability(options?: { traceFilePath?: string }): ObservabilityConsent {
   const c = resolveObservabilityConsent()
-  consent = c
   if (!c.localFileEnabled) {
     return c
   }
@@ -157,73 +113,4 @@ export async function shutdownObservability(): Promise<void> {
     sink?.close()
     sink = null
   }
-  consent = null
-}
-
-export type DiagnosticsStatus = {
-  readonly localFileEnabled: boolean
-  readonly bundleEnabled: boolean
-  readonly traceFilePath: string
-  readonly traceFamilySize: number
-  readonly disabledReason?: ObservabilityConsent['disabledReason']
-}
-
-export function getDiagnosticsStatus(): DiagnosticsStatus {
-  const c = consent ?? resolveObservabilityConsent()
-  const traceFilePath = getTraceFilePath()
-  const traceFamilySize = c.localFileEnabled ? getRotatedFamilySize(traceFilePath) : 0
-  return {
-    localFileEnabled: c.localFileEnabled,
-    bundleEnabled: c.bundleEnabled,
-    traceFilePath,
-    traceFamilySize,
-    ...(c.disabledReason ? { disabledReason: c.disabledReason } : {})
-  }
-}
-
-/** Never include install_id: bundles use independent submission IDs. */
-export async function collectDiagnosticBundle(
-  meta: Pick<
-    CollectBundleOptions,
-    'appVersion' | 'platform' | 'arch' | 'osRelease' | 'loomChannel' | 'lookbackMinutes'
-  > & { nativeHangCaptureId?: string }
-): Promise<CollectedBundle> {
-  // Flush before collection so the bundle includes the user’s latest action.
-  await sink?.flushAsync()
-  const { nativeHangCaptureId, ...bundleMeta } = meta
-  let nativeHangRecord: Record<string, unknown> | undefined
-  if (process.platform === 'darwin' && resolveObservabilityConsent().localFileEnabled) {
-    const [captures, paths] = await Promise.all([
-      import('../hang-watchdog/native-hang-capture-store'),
-      import('../persistence/loading-store/user-data-path')
-    ])
-    const capture = await captures.readNativeHangCapture(
-      captures.nativeHangCaptureDirectory(paths.getCanonicalUserDataPath()),
-      nativeHangCaptureId
-    )
-    nativeHangRecord = capture
-      ? { type: 'native-hang-capture', status: 'complete', ...capture.artifact }
-      : nativeHangCaptureId
-        ? { type: 'native-hang-capture', status: 'unavailable', captureId: nativeHangCaptureId }
-        : undefined
-  }
-  return _collectBundle({
-    traceFilePath: getTraceFilePath(),
-    maxFiles: DEFAULT_MAX_FILES,
-    // The daemon writes a separate file; collection does not glob the directory.
-    daemonLogFilePath: getDaemonLogFilePath(),
-    daemonLogMaxFiles: DAEMON_LOG_MAX_FILES,
-    ...bundleMeta,
-    nativeHangRecord
-  })
-}
-
-export async function uploadDiagnosticBundle(
-  opts: UploadBundleOptions
-): Promise<UploadBundleResult> {
-  return _uploadBundle(opts)
-}
-
-export async function deleteDiagnosticBundle(opts: DeleteBundleOptions): Promise<void> {
-  return _deleteBundle(opts)
 }

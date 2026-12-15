@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isGhLoginRequired } from '../../api/gh-error-classification'
 import type { ParsedTaskQuery } from '../../../../shared/work-items/task-query'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
 import type { LocalGitExecOptions } from '../../repositories/github-repository-identity'
@@ -106,7 +107,7 @@ export async function listIssueWorkItemPage(args: {
       }
       return items
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
+      if ((error instanceof Error && error.name === 'AbortError') || isGhLoginRequired(error)) {
         throw error
       }
       // REST retains exact search semantics when GraphQL is unavailable for this credential.

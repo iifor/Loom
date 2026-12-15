@@ -1,3 +1,4 @@
+import { useCliAgentPicker } from '@/components/agent/use-cli-agent-picker'
 import type {
   TextModelChange,
   TextActionPickerProps
@@ -257,8 +258,12 @@ const TextActionPicker = memo(
     }, [source, repoAi, operation, scope, hostKey, choice, defaultAgent, legacy])
     const agentArgs = props.draft.agentArgs ?? ''
     const ownerKey = JSON.stringify([operation, hostKey, agentArgs])
-    const entries = catalogEntries.map((entry) =>
+    const catalog = catalogEntries.map((entry) =>
       textActionPickerEntryView(entry, ownerKey, agentArgs, discovery.listing === entry.agent, t)
+    )
+    const { model: pickerModel, entries } = useCliAgentPicker(
+      catalog,
+      hostKey === LOCAL_COMMIT_MESSAGE_HOST_KEY
     )
     const draftForEntry = (entry: AgentPickerEntry): AgentPickerDraft => {
       const saved = readSourceControlAiModelChoiceForHost(choice, hostKey, entry.agent)
@@ -323,18 +328,7 @@ const TextActionPicker = memo(
               'auto.components.settings.SourceControlAiActionRecipeDefaults.ee0e5c2a48',
               'Use default agent'
             ),
-          model: {
-            state: 'settled',
-            rows: entries.flatMap((entry) => entry.rows),
-            detection: {
-              detectedIds: entries.map((entry) => entry.agent),
-              isLoading: false,
-              isRefreshing: false,
-              detectionFailed: false,
-              needsServerUpdate: false,
-              refresh: async () => entries.map((entry) => entry.agent)
-            }
-          },
+          model: pickerModel,
           onCatalogOpen: discovery.discover,
           onPick: (agent, draft, entry) => {
             const inherited = draft && props.agent === null && agent === activeAgent

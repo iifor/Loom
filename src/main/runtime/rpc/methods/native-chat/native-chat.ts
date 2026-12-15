@@ -1,5 +1,5 @@
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import { recordMobileViewOpened } from '../../../../telemetry/mobile-client-telemetry'
+
 import type {
   NativeChatTranscriptFrame,
   NativeChatTranscriptPage
@@ -120,11 +120,7 @@ export const NATIVE_CHAT_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: NativeChatSession,
-    handler: async (
-      params,
-      { runtime, connectionId, clientKind, pairedDeviceId, signal },
-      emitAny
-    ) => {
+    handler: async (params, { runtime, connectionId, clientKind, signal }, emitAny) => {
       const emit = (frame: NativeChatTranscriptFrame): void => emitAny(frame)
       if (signal?.aborted) {
         return
@@ -267,17 +263,6 @@ export const NATIVE_CHAT_METHODS = [
         })
       }
       unsubscribe = subscription.unsubscribe
-      if (!subscription.watching) {
-        return
-      }
-      recordMobileViewOpened(
-        { clientKind, pairedDeviceId },
-        {
-          surface: 'chat',
-          viewKey: `nativeChat:${params.agent}:${params.sessionId}`,
-          agent: () => params.agent
-        }
-      )
     }
   }),
   defineMethod({

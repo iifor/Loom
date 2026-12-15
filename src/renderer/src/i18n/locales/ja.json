@@ -832,23 +832,6 @@
         "missingHost": "プロキシ URL にはホストが必要です。"
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "確認用ファイルの作成は無効になっています",
-        "sendingDisabled": "診断情報の送信は無効になっています",
-        "sendingNotConfigured": "このビルドでは診断情報の送信が設定されていません",
-        "expiredBeforeSending": "確認用ファイルの有効期限が切れています。送信する前に新しく作成してください",
-        "expiredBeforeOpening": "確認用ファイルの有効期限が切れています。開く前に新しく作成してください",
-        "previewNotOpened": "送信する前に確認用ファイルを開いてください",
-        "previewOpenFailed": "確認用ファイルを開けませんでした",
-        "deleteNotConfigured": "このビルドでは診断情報のアップロード先エンドポイントが設定されていません",
-        "createFailed": "確認用ファイルを作成できませんでした",
-        "openFailed": "確認用ファイルを開けませんでした",
-        "sendFailed": "診断情報を送信できませんでした",
-        "discardFailed": "確認用ファイルを破棄できませんでした",
-        "deleteFailed": "送信済みの診断情報を削除できませんでした"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "リポジトリアイコンには PNG ファイルを使用してください。",
@@ -1503,7 +1486,7 @@
     "settings": "設定",
     "exploreLoom": "Loom を探索",
     "gettingStarted": "Loom を使い始める",
-    "reportCrash": "クラッシュを報告…",
+    "reportCrash": "クラッシュの詳細",
     "file": "ファイル",
     "exit": "終了",
     "quitApp": "{{appName}} を終了",
@@ -2677,8 +2660,6 @@
         "225071c560": "実験的機能",
         "e338c507c1": "トラブルシューティングのための低レベルの互換性設定。",
         "580a04cd81": "詳細設定",
-        "8400cfe1c1": "匿名の使用状況データとテレメトリ制御。",
-        "3618579df6": "プライバシーとテレメトリ",
         "65ec7d1968": "ターミナルで起動される開発者ツールの macOS プライバシーアクセス。",
         "d91ae31fbd": "macOS のアクセス許可",
         "b351014180": "Loom の統計に加え、Claude、Codex、OpenCode、Muse のトークン分析と Grok サブスクリプション使用状況。",
@@ -2790,15 +2771,6 @@
         "d3e8a1f4b2": "アカウントを切り替えました",
         "9375620cc3": "このセッションを再起動して {{value0}} を使用してください。それまでは前のアカウントのままです。",
         "6133594b12": "以前のアカウントを保持"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "通知を閉じる",
-        "94cc673726": "了解",
-        "fc5cc29955": "オプトアウト",
-        "d1deebb050": "プライバシーポリシー",
-        "958d2cc31b": "使用している機能を匿名でカウントすることは、何を構築するかを優先するのに役立ちます。ファイルの内容、プロンプト、ターミナル出力など、あなたを特定するものは何もありません。 [設定] -> [プライバシーとテレメトリ]でいつでも変更できます。",
-        "9784b4d7bc": "次に何を構築するかを決定するのにご協力ください",
-        "fcbee32f08": "テレメトリ通知"
       },
       "GitHubItemDialog": {
         "refreshTask": "タスクを更新",
@@ -3093,7 +3065,6 @@
         "f9eaa9e12d": "プロジェクトを追加",
         "6ca6ff404e": "LOOM",
         "520304a067": "Loom のロゴ",
-        "c1cf168479": "非表示",
         "00cee697c1": "ターミナルで「gh auth login」を実行して、GitHub アカウントに接続します。",
         "9f96d018b7": "GitHub CLI が認証されていません",
         "73e1ad4282": "Loom は、GitHub CLI (gh) を使用して、PR、Issue、チェックを表示します。",
@@ -3102,9 +3073,6 @@
         "e5b7296d9d": "Git がインストールされていません",
         "cd21242762": "プロジェクトを追加して開始します。",
         "9c00bd4adf": "開始するには、サイドバーからワークスペースを選択します。",
-        "0d0ace8861": "GitHub でスターを付ける",
-        "ec43b38ba7": "GitHub でスター済み",
-        "157bb5ecbb": "GitHub を開く",
         "preflightDismiss": "閉じる",
         "moveUpWorkspace": "前のワークスペースを選択",
         "moveDownWorkspace": "次のワークスペースを選択",
@@ -3474,16 +3442,6 @@
       },
       "SelectedTextCopyMenu": {
         "9b40d7b018": "コピー"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Loom はオープンソースです。今日役に立ったなら、GitHub のスターが他の開発者の発見につながります。",
-        "b5e685e4d9": "閉じる",
-        "5f6df21046": "Loom を楽しんでいますか？",
-        "2d67b6c849": "GitHub でスターを付ける",
-        "af3c9bbb37": "スターを付けています…",
-        "d32015fec7": "開いています…",
-        "157bb5ecbb": "GitHub を開く",
-        "8c967b4d15": "後で"
       },
       "TaskPage": {
         "issueFilterState": "状態",
@@ -5033,26 +4991,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "{{value0}} を削除",
-            "cd8c6c654c": "ペット設定…",
-            "ed176ad68f": ".codex-pet バンドルをインポートします…",
-            "59b5955621": "自分のものをアップロードしてください…",
-            "0608ad02a2": "ペットを選択",
-            "b75484a01a": "ペットのサイズ",
-            "c6aa805b1b": "ピクセル",
-            "2f7bbaa457": "サイズ",
-            "34c25dfe9c": "ペット",
-            "aec479308a": "ペットメニュー",
-            "cef0ab4636": "ペットバンドルのインポートに失敗しました",
-            "2021d4f6db": "ペットバンドルのインポートには、(リロードだけでなく) アプリを完全に再起動する必要があります。",
-            "f395c9a685": "ファイルのインポートに失敗しました",
-            "e6234bcc17": "カスタムペットのアップロードには、(リロードだけでなく) アプリを完全に再起動する必要があります。",
-            "6d0a8cd179": "ペットを見せる",
-            "1fbc51cc77": "ペットを隠す",
-            "petFallbackLabel": "ペット",
-            "petHiddenLabel": "{{pet}} は非表示"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "外部ポートが検出されませんでした",
             "7dac3ecc9d": "外部ポート",
@@ -5699,24 +5637,6 @@
           "rangeLast90Days": "過去 90 日間",
           "rangeAllTime": "全期間"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "Xで共有する",
-          "b295c1c75d": "画像をコピーする",
-          "bd82c76a70": "コピーしました",
-          "bce08eccb9": "共有の使用状況",
-          "cecefa7c32": "共有"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "セッション ·",
-          "66c83284cf": "デイリートークン",
-          "b760c0b622": "最上位モデル",
-          "2d9eb39264": "総トークン数",
-          "beb6f24f37": "推定コスト",
-          "da62578d9d": "使用量",
-          "0eb31e79ee": "Loom IDE",
-          "960324e9b8": "イベント",
-          "6adac63cfe": "ターン"
-        },
         "StatsPane": {
           "42d3e0bdf7": "使用状況分析プロバイダー: {{value0}}",
           "c79f073d4c": "使用状況分析",
@@ -5750,21 +5670,6 @@
           "noLocalUsageYet": "ローカルの Claude、Codex、OpenCode、Muse の使用状況はまだ見つかりません。次の Agent セッションがトークンログを書き込むと、概要に反映されます。",
           "providersEnabledWithData": "{{enabled}} 件が有効 - {{withData}} 件にデータあり",
           "sessionCount_other": "{{formatted}} セッション"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/iifor/Loom",
-              "d864fc5f98": "出力",
-              "5d66fdd7c2": "入力",
-              "7080aeaebb": "推論",
-              "4ee864629a": "キャッシュされた入力",
-              "33d38e2177": "出力",
-              "c2d7b23d57": "入力",
-              "9d166247ee": "キャッシュ書き込み",
-              "cc28cb965e": "キャッシュ読み取り"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -8156,9 +8061,6 @@
           "515baa0f5c": "画面録画"
         },
         "ExperimentalPane": {
-          "ca2219fe5e": "右下隅に固定された小さなアニメーションのペットを表示します。キャラクター (Claudino、OpenCode、Gremlin) を選択するか、ステータスバーのペットメニューから独自の PNG、APNG、GIF、WebP、JPG、または SVG をアップロードします。この設定を無効にしなくても、同じメニューからいつでも非表示にできます。",
-          "dd6f0a1d45": "ペット",
-          "0e89a574ae": "右下隅に浮かぶアニメーションのペット。",
           "agentHibernation": {
             "copy": "設定したアイドル時間が経過したバックグラウンド Agent ターミナルを停止し、対応しているセッションは再度開いたときに再開します。Agent のスリープは、Loom から起動した Agent の起動オプションを保持します。手動で起動した Agent は、現在の Loom のデフォルトで再開される場合があります。安全モデルを調整中の実験的機能です。",
             "description": "設定したアイドル時間が経過したバックグラウンド Agent ターミナルを停止し、対応しているセッションは再度開いたときに再開します。",
@@ -8503,7 +8405,6 @@
         "NotificationsPane": {
           "2772d2f257": "トリガー元のワークツリーがすでに表示されている場合は、通知をスキップします。",
           "2a42dd8d6f": "通知音の音量",
-          "4aa5085cd7": "カスタム：",
           "c258cb96dc": "通知音を選択する",
           "2a2033c388": "デスクトップ通知が配信されたときに Loom が再生するアラートを選択します。",
           "b6fc369244": "バックグラウンドターミナルはベルの文字を発します。",
@@ -8519,18 +8420,15 @@
           "d3d54e0915": "テスト通知が送信されました",
           "115437bc35": "macOS バナーが表示されない場合は、Loom の通知を許可するを有効にします。",
           "7f45542625": "テスト通知が要求されました",
-          "98d70fb261": "カスタム通知音を再生できませんでした",
           "c83b05a055": "このシステムでは通知はサポートされていません",
           "e1b1724793": "コーディング Agent が許可を求めたとき、または質問があるとき。",
           "6bc7bd7b6e": "ターミナルベル",
           "0acae1066d": "Agent のタスクが完了しました",
           "3b77513cd0": "非表示のワークスペースを通知",
-          "0b8141ed49": "カスタムファイルの変更",
           "badd7ed4cf": "集中中は抑制",
           "9c41a0d367": "通知を有効にする",
           "f5b0498e1f": "テスト通知を送信する",
           "b3c7207c8f": "通知音",
-          "38e3bbeb25": "カスタムファイルの選択",
           "05f5c5ab50": "Agent が入力を求めている"
         },
         "OpenInMenuSetting": {
@@ -8584,38 +8482,6 @@
           "fullCoverage_other": "検出されたすべての {{value0}} Agent がスキルを持っています。",
           "noCoverage": "上記スキルをインストールして再確認してください。",
           "partialCoverage": "{{value1}} 件中 {{value0}} 件の Agent がスキルを持っていることが検出されました。"
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "診断ファイルを作成",
-          "a5acaffdb6": "破棄",
-          "aca2c8a367": "サポートに送信",
-          "798b6f0be5": "確認用ファイルを開く",
-          "2ae9a6b63e": "完了",
-          "7f14a1733c": "送信済みファイルを削除",
-          "2801d4ce22": "参照 ID をコピー",
-          "d8be621237": "先に確認用ファイルを開いてください。",
-          "61676df223": "診断情報を送信しました。サポートにこの参照 ID を共有してください: {{value0}}。",
-          "fd7b3891af": "確認用ファイル（{{value0}}）を開きました。このファイルをサポートに送信するか、破棄できます。",
-          "62340d4439": "確認用ファイル（{{value0}}）の準備ができました。開いて送信内容を確認してから、サポートに送信するか選択してください。",
-          "19ec5e29b3": "最近のアプリ操作とエラーを、送信前に確認できる編集済みファイルにまとめます。送信を選ぶまで何もアップロードされません。"
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "アプリ診断情報をサポートに送信",
-          "c18cbe45df": "送信済みの診断情報を削除しました",
-          "7a4944595b": "参照 ID をコピーできませんでした",
-          "13eb2c65a1": "参照 ID をコピーしました",
-          "860bca9ec9": "確認用ファイルを破棄しました",
-          "49fc6c80e8": "診断情報を送信しました",
-          "db3228e01a": "確認用ファイルを開きました",
-          "a2b3505c77": "確認用ファイルを作成しました"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "環境変数。設定を解除し、再起動して再度有効にします。",
-          "79a0f3c16c": "テレメトリは、",
-          "e3970bbbf5": "CI 環境変数が設定されているため、テレメトリは無効になっています。設定を解除して再起動してください。",
-          "fe904ac984": "匿名の使用状況データを共有する",
-          "77410e0566": "プライバシーポリシー",
-          "8bfdd23a88": "次に何を構築するかを考えるのに協力してください。 Loom は、使用した機能と問題が発生した場所の匿名のカウントを送信します。"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "{{value0}} を削除",
@@ -8880,7 +8746,6 @@
           "8b017f2506": "実験的機能",
           "499c1cd7f9": "トラブルシューティングのための低レベルの互換性設定。",
           "1c87f8d024": "詳細設定",
-          "c1b43dc4e2": "匿名の使用状況データとテレメトリ制御。",
           "9b83cc62c2": "ターミナルで起動される開発者ツールの macOS プライバシーアクセス。",
           "65660d4548": "macOS のアクセス許可",
           "8acf3f22e0": "Loom の統計に加え、Claude、Codex、OpenCode、Muse のトークン分析と Grok サブスクリプション使用状況。",
@@ -8929,7 +8794,6 @@
           "3eac6fb97f": "開発者ツール",
           "3f3e11cb5d": "コンピュータ操作",
           "084f34826d": "統計と使用状況",
-          "742ca66ea6": "プライバシーとテレメトリ",
           "c2bb9fc528": "フローティングワークスペース",
           "f1fddf7764": "入力と編集",
           "d60b7f0e58": "クイックコマンド"
@@ -9912,15 +9776,6 @@
         "experimental": {
           "search": {
             "0d24759f14": "実験的機能",
-            "9af7a518db": "キャラクター",
-            "791fefc0b0": "コーナー",
-            "65df471ab2": "アニメーション化された",
-            "9f5609bfb8": "かぶせる",
-            "2a33975d72": "マスコット",
-            "b54cea709b": "Sidekick",
-            "051203d37c": "ペット",
-            "6b5a56ac35": "右下隅に浮かぶアニメーションのペット。",
-            "87d99e634b": "ペット",
             "agentHibernation": {
               "agent": "Agent",
               "agents": "Agent",
@@ -10284,14 +10139,7 @@
             "eeb6f77322": "システム以外の通知音の再生音量。",
             "ef86a782cc": "ボン",
             "3014ad1b8f": "ディン",
-            "079c29aeb5": "フラック",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "ウェーブ",
-            "5362074f19": "mp3",
             "6e08f78315": "オーディオ",
-            "c718793e95": "Loom がデスクトップ通知用に再生する組み込み、システム、またはローカルオーディオファイルを選択します。",
             "4ada6bfde9": "フィルタリング",
             "fa60d8e4ab": "抑制する",
             "a4c3b29a3c": "集中した",
@@ -10352,34 +10200,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "データ",
-            "e8bc614a18": "無効化",
-            "d8191ae5ca": "環境変数",
-            "94e04427f6": "環境",
-            "664f1a8984": "継続的インテグレーション",
-            "5854a5c752": "ci",
-            "69637f4dc4": "loom_telemetry_disabled",
-            "058550f6bc": "追跡しない",
-            "83a6cd79b3": "追跡しない",
-            "f7a2d9f137": "テレメトリ送信を無効にする環境変数。",
-            "e058a3c98d": "テレメトリ環境変数",
-            "1686c07fee": "サポート",
-            "c0494ff48a": "診断",
-            "8b08f32366": "アプリ診断とサポート共有のコントロール。",
-            "6d258d2ed6": "診断",
-            "ead1deded2": "共有",
-            "27a27b2f63": "身を引く",
-            "4d4bb76bf4": "オプトインする",
-            "b021b9cb81": "匿名",
-            "79c319948b": "使用量",
-            "77d3180def": "テレメトリー",
-            "b707cc3981": "匿名の機能使用イベントを送信して、Loom の改善にご協力ください。",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "分析",
-            "10124159f1": "プライバシー",
-            "aa3b794c17": "匿名の製品使用状況データ、診断、テレメトリ制御。",
-            "a966af0840": "プライバシーとテレメトリ",
-            "6776226be7": "匿名の使用状況データを共有する"
+            "ead1deded2": "共有"
           }
         },
         "quick": {
@@ -11141,13 +10962,6 @@
           "applyRuntimeChange": "ランタイムの変更を適用",
           "distroMissingUnnamed": "このプロジェクトの WSL ディストリビューションはインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトをWindowsに切り替えてください。",
           "followsGlobalDefault": "このプロジェクトは [設定] > [プロジェクトランタイム] の既定値に従います。"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 が設定されています — 診断ファイルの作成と送信は無効です。",
-          "63d03261d1": "LOOM_TELEMETRY_DISABLED=1 が設定されています — 診断ファイルの作成と送信は無効です。",
-          "d37e92a06b": "LOOM_DIAGNOSTICS_DISABLED=1 が設定されています — アプリ診断はオフです。",
-          "5ebb31e1fb": "CI で実行中です — 診断はオフです。",
-          "e27c8d45bf": "環境変数により診断は無効になっています。"
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "別のショートカットを押すか、Esc でキャンセルします。",
@@ -12144,10 +11958,6 @@
         "AppearanceThemeControl": {
           "useTerminalTheme": "テーマの色を使用",
           "dynamic": "動的",
-          "browseThemes": "テーマを見る",
-          "moreThemes": "その他のテーマ",
-          "moreThemesLoading": "テーマを読み込み中…",
-          "installingTheme": "{{value0}} をインストール中…",
           "searchThemes": "テーマを検索…",
           "noThemes": "検索に一致するテーマはありません。",
           "7ad388ec82": "ターミナルに合わせる"
@@ -14222,15 +14032,6 @@
           "options": "オプション"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "グレムリン",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "クラウディーノ"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "人気の Agent",
@@ -14275,8 +14076,6 @@
           "e52aacf380": "通知設定を読み込んでいます…",
           "3cd5374e22": "通知設定をまだ読み込み中です",
           "b6a994e36e": "通知音が再生できませんでした",
-          "c0692baa52": "カスタムファイルの選択",
-          "ac80d97e02": "カスタムファイルの変更",
           "56b836215c": "通知の権限を確認しています…",
           "fd84d3e9b8": "通知は有効です",
           "4f7bce5644": "Agent の完了やターミナルの要対応時に macOS が通知します。",
@@ -14901,65 +14700,6 @@
             "reopenHint": "ヘルプ > Loom を探索 からいつでも再度開けます。",
             "done": "完了",
             "continue": "続行"
-          }
-        },
-        "tips": {
-          "CliFeatureTipVisual": {
-            "badb4fc342": ">",
-            "22e62f3bab": "Claude Code セッションが開始されました"
-          },
-          "CmdJPaletteTipDialog": {
-            "rebindInSettings": "ショートカットは <link>設定 → ショートカット</link>でいつでも変更できます。"
-          },
-          "FeatureTipActions": {
-            "eb04abece8": "たぶん後で",
-            "installing": "インストール中…",
-            "turningOn": "有効化中…",
-            "working": "処理中…"
-          },
-          "FeatureTipsModal": {
-            "c169298e4d": "完了",
-            "3c6c478462": "X が終了しました。レビュータスクを送信します。」",
-            "298301b7a0": "ワークツリー",
-            "864e2db28f": "「Agent が入ったとき、",
-            "4795ac2d4a": "尋ねてみてください:",
-            "53905bd076": "開発プレビュー: スキル設定ターミナルを開きます。",
-            "1da82af45b": "Loom CLI には注意が必要です",
-            "ce13a742d0": "loomをPATHに登録しました。",
-            "d1a86c7eb5": "[設定] を開いて CLI セットアップを完了します。",
-            "cliInstallFailed": "Loom CLI をインストールできませんでした。",
-            "splitPrPrompt": "「この PR を 2 つの <term>ワークツリー</term>に分割し、それぞれに PR を作成して。」"
-          },
-          "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "ワークツリー「{{value0}}」を作成する"
-          },
-          "CliSkillSetupPanel": {
-            "title": "スキルセットアップ",
-            "description": "Agent 用に Loom CLI とオーケストレーションのスキルをインストールします。"
-          },
-          "CliSkillSetupTerminal": {
-            "6ff813fc1d": "スキルコマンドのコピーに失敗しました。",
-            "1953e90447": "Enter を押して、Agent に Loom CLI オーケストレーションスキルをインストールします。",
-            "84e9576dac": "スキルセットアップ",
-            "43b60ec5c3": "Loom CLI およびオーケストレーションスキルのインストールターミナル",
-            "5c3aee22c0": "コマンドをコピー",
-            "5eca672aac": "スキルインストールコマンドのコピー",
-            "b8ad063571": "スキルインストールコマンドをコピーしました。"
-          },
-          "feature": {
-            "tip": {
-              "copy": {
-                "f98e9d1bad": "すべての Agent セッションを検索",
-                "990cc29865": "過去の会話を内容から見つけて、Agent が中断したところから再開できます。",
-                "91e2719807": "セッション検索を有効化",
-                "3eacedec93": "Loom CLI で Agent に Loom を操作させる",
-                "8d54d0ff53": "Agent が子ワークツリーを連携させ、ワークツリー間で通信できるようにします。",
-                "0080bc86eb": "CLI とスキルをインストール",
-                "9b58bc5d7a": "<shortcut> でワークツリーに移動",
-                "655fc3cb5a": "ワークツリーの検索、タブの切り替え、設定の調整、新しいワークツリーの作成を、すべてキーボードだけで行えます。",
-                "eb5e9e90ec": "了解"
-              }
-            }
           }
         }
       },
@@ -15987,32 +15727,15 @@
         "report": {
           "CrashReportDialog": {
             "835037edc9": "Loom",
-            "8e24fe4f75": "クラッシュレポートが送信されました。",
-            "8b8473c544": "クラッシュレポートがコピーされました。",
-            "765591798d": "クラッシュレポートを確認しています…",
-            "ead6fc0510": "自動のクラッシュレポートは取得されませんでした。詳細を送信し、利用できる場合は最近の診断ログを添付できます。"
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "クラッシュレポートの要求が、理由を返す前に失敗しました。",
-              "ticketUploaded": "診断チケット {{value0}} はアップロードされましたが、関連付けられていません。",
-              "uncheckDiagnostics": "[最近の診断ログを添付] のチェックを外してもう一度試すか、詳細をコピーしてください。",
-              "checkConnection": "接続を確認してもう一度試すか、詳細をコピーしてください。",
-              "notSent": "クラッシュレポートは送信されませんでした",
-              "copyDetails": "詳細をコピー",
-              "sentWithoutDiagnostics": "診断ログなしでクラッシュレポートを送信しました",
-              "diagnosticsReason": "診断ログは添付されませんでした: {{value0}}"
-            }
+            "8b8473c544": "クラッシュレポートがコピーされました。"
           },
           "copy": {
             "copyFailed": "クラッシュレポートの詳細をコピーできませんでした。"
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "クラッシュを報告",
+            "reportTitle": "クラッシュの詳細",
             "uiErrorTitle": "Loom で回復可能な UI エラーが発生しました",
             "closedTitle": "Loom が予期せず終了しました",
-            "reportDescription": "プライバシーに配慮したクラッシュレポートを送信します。利用可能な場合は、機密情報を除去した最近の診断ログが含まれます。",
-            "uiErrorDescription": "プライバシーに配慮した診断レポートを送信して、失敗した UI の把握にご協力ください。",
             "reportNotesPlaceholder": "任意: 何が起きましたか？",
             "uiErrorNotesPlaceholder": "任意: この UI エラーの前に何をしていましたか？",
             "renderErrorIn": "{{surface}} で React レンダリングエラー",
@@ -16116,7 +15839,6 @@
                     "extensions": {
                       "intro": {
                         "title": "Chrome 拡張機能をそのまま使おう",
-                        "everydayTitle": "いつものブラウザツールを Loom で",
                         "body": "Chrome ウェブストアからインストールし、アドレスバーの横に固定できます。",
                         "action": "ウェブストアを開く",
                         "secondaryAction": "了解"
@@ -17383,22 +17105,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} を 2 回押す"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "スターを付けました。ありがとうございます！",
-            "githubOpened": "GitHub を開きました",
-            "opening": "開いています…",
-            "starring": "スターを付けています…",
-            "openGithub": "GitHub を開く",
-            "starOnGithub": "GitHub でスターを付ける",
-            "onboardingCompleted": "初期設定が完了しました！",
-            "body": "ここまでの Loom を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。",
-            "dismiss": "閉じる",
-            "later": "後で"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "コピー"
@@ -18066,17 +17772,6 @@
             }
           }
         }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "送信",
-            "cancel": "キャンセル",
-            "title": "このファイルをサポートに送信しますか？",
-            "message": "確認済みの、機密情報を伏せたアプリ診断ファイルをアップロードします。",
-            "detail": "診断 ID: {{id}}\n診断レコード: {{records}}\nサイズ: {{sizeKb}} KB"
-          }
-        }
       }
     },
     "startup": {
@@ -18130,18 +17825,14 @@
         },
         "looks": {
           "activeNow": "現在",
-          "browsePlugins": "プラグインを見る",
-          "browseThemePlugins": "テーマプラグインを見る",
           "colorMode": "カラーモード",
           "darkLook": "ダークルック",
           "darkLooks": "ダークルック",
           "lightLook": "ライトルック",
           "lightLooks": "ライトルック",
-          "moreThemes": "その他のテーマ",
           "next": "その他のルック",
           "loomDark": "Loom ダーク",
           "loomLight": "Loom ライト",
-          "pluginsHint": "その他のテーマはプラグインとして入手できます。",
           "previous": "前のルック",
           "showsWhenDark": "システムがダークのときに表示",
           "showsWhenLight": "システムがライトのときに表示",
@@ -18192,21 +17883,12 @@
           "shortLabel": "チャット",
           "shortDescription": "整形されたメッセージと差分",
           "label": "チャット UI",
-          "description": "Agent がチャットで返信し、メッセージや差分がレンダリングされて表示されます。",
           "recommended": "おすすめ",
-          "terminalFallback": "チャット非対応の Agent はターミナルで開きます。",
           "noneDetected": "検出された Agent はいずれもチャット UI に対応していません。"
         },
         "terminal": {
           "shortDescription": "各 Agent 専用の CLI",
-          "label": "ターミナル",
-          "description": "各 Agent 独自の CLI を、提供されているそのままの形で使用します。すべての CLI Agent で使えます。"
-        },
-        "switchNote": "この選択は固定ではありません。<em>設定 → チャット UI</em> でいつでも切り替えられます。",
-        "preview": {
-          "userMessage": "fetchUser に再試行を追加して",
-          "agentMessage": "失敗したリクエストは最大 3 回まで再試行されるようになりました。",
-          "composerPlaceholder": "追加で質問…"
+          "label": "ターミナル"
         }
       },
       "launchDemo": {
@@ -19343,7 +19025,6 @@
         "title": "ターミナルのタイトルを設定",
         "statusline": "ステータスラインを設定",
         "theme": "シンタックスハイライトのテーマを選択",
-        "pets": "ターミナルのペットを選択または非表示",
         "mcp": "設定済みの MCP ツールを一覧表示",
         "plugins": "プラグインを参照",
         "logout": "Codex からログアウト",
@@ -21317,7 +20998,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "修正に役立つ、プライバシーに配慮したレポートを送信してください。",
           "closedNotesQuestion": "何をしていましたか?（任意）"
         }
       }
@@ -22181,79 +21861,7 @@
     }
   },
   "featureTips": {
-    "sessionSearch": {
-      "ageHours": "2時間前",
-      "ageMinutes": "12分前",
-      "ageYesterday": "1日前",
-      "agentsInstruction": "Agent も検索できます。「ログインタイムアウトを修正したセッションを探して」と頼んでみてください。",
-      "continueInBackground": "バックグラウンドで続行",
-      "demoHit1Age": "3日前",
-      "demoHit1Snippet": "[[ログインタイムアウト]]を 30 秒に引き上げ、トークン更新時の再試行を追加しました。",
-      "demoHit1Title": "不安定な認証リダイレクトの修正",
-      "demoHit2Age": "1週間前",
-      "demoHit2Snippet": "スリープ復帰後に[[ログイン]]ページが[[タイムアウト]]で止まるのはなぜですか？",
-      "demoHit2Title": "スリープ後のセッション更新",
-      "demoHit3Age": "2週間前",
-      "demoHit3Snippet": "[[ログインタイムアウト]]の経路をエンドツーエンドでカバーするテストを追加しました。",
-      "demoHit3Title": "認証 E2E の強化",
-      "demoHit4Age": "5日前",
-      "demoHit4Snippet": "[[ロールバック]]では新規インデックスを先に削除し、古いカラムを復元します。",
-      "demoHit4Title": "注文テーブルの移行",
-      "demoHit5Age": "3週間前",
-      "demoHit5Snippet": "再試行の前に[[移行]][[ロールバック]]計画を書いてもらえますか？",
-      "demoHit5Title": "ステージングのデプロイに失敗",
-      "demoHit6Age": "1か月前",
-      "demoHit6Snippet": "ここの[[移行]]は enum の名前変更を除きすべて可逆です。",
-      "demoHit6Title": "スキーマレビューメモ",
-      "demoQuery": "ログインタイムアウト",
-      "demoQuery2": "移行 ロールバック",
-      "demoRoleAssistant": "アシスタント",
-      "demoRoleUser": "ユーザー",
-      "enableFailed": "セッション検索をオンにできませんでした。再試行してください。",
-      "indexingDescription": "過去の Agent の会話を読み取り、検索できるようにしています。数分かかることがあります。",
-      "indexingTitle": "Agent セッションをインデックス作成中",
-      "progressStarting": "セッションを探しています…",
-      "readyDescription": "このコンピュータ上のすべての Agent セッションを、会話内容から検索できるようになりました。",
-      "readyTitle": "セッション検索の準備ができました",
-      "readyToast": "セッション検索の準備ができました",
-      "readyToastOpen": "オープン",
-      "recent1Text": "検索エントリをワークフロー配下に移動し、テストを更新しました。",
-      "recent1Title": "設定サイドバーの整理",
-      "recent2Text": "依存関係を更新し、ビルドが通ることを確認します。",
-      "recent2Title": "ロックファイルの更新",
-      "recent3Text": "メモの初版です。分野別にまとめています。",
-      "recent3Title": "リリースノートの下書き",
-      "startSearching": "検索を開始",
-      "changeInSettings": "<link>設定 → Agent セッションの検索</link>でいつでも変更または無効化できます。",
-      "title": "すべての Agent セッションを検索",
-      "description": "過去の会話を内容から見つけて、Agent が中断したところから再開できます。",
-      "cta": "セッション検索を有効化"
-    },
-    "eyebrowNew": "新機能",
-    "eyebrowTip": "ヒント",
-    "loomCli": {
-      "title": "Loom CLI で Agent に Loom を操作させる",
-      "description": "Agent が子ワークツリーを連携させ、ワークツリー間で通信できるようにします。",
-      "cta": "CLI とスキルをインストール"
-    },
-    "cmdJPalette": {
-      "title": "<shortcut> でワークツリーに移動",
-      "description": "ワークツリーの検索、タブの切り替え、設定の調整、新しいワークツリーの作成を、すべてキーボードだけで行えます。"
-    },
-    "gotIt": "了解",
     "chatUiHere": {
-      "title": "チャット UI が登場",
-      "offIntro": "Agent をチャットとして開けるようになりました。リッチなメッセージ、ビジュアル、画像を表示できます。",
-      "offTerminal": "ターミナルのほうが好みですか？ターミナルは引き続き完全にサポートされます。チャットを選ぶまで、Agent はこれまでどおりターミナルで開きます。",
-      "onIntro": "チャット UI は実験的機能を卒業し、Loom の標準機能になりました。Agent はこれまでどおりチャットとして開き、リッチなメッセージ、ビジュアル、画像を表示できます。",
-      "onTerminal": "ターミナルも引き続き完全にサポートされます。どの Agent もいつでもターミナルに戻せます。",
-      "changeInSettings": "<link>設定 → チャット UI</link> でいつでも変更できます。",
-      "stayInTerminal": "ターミナルのまま使う",
-      "switchToTerminal": "ターミナルに切り替え",
-      "cta": "チャット UI を使う",
-      "saveFailed": "チャット UI をオンにできませんでした。設定 → チャット UI でオンにしてください。",
-      "terminalSaveFailed": "ターミナルに切り替えられませんでした。設定 → チャット UI でチャット UI をオフにしてください。",
-      "switched": "新しい Agent のデフォルトがチャット UI になりました。設定 → チャット UI でいつでも元に戻せます。",
       "demoTabTitle": "ログインの説明",
       "demoPrompt": "ログインの仕組みを図にして",
       "demoReply": "ログインは {{file}} から始まります。ブラウザが /login に送信し、サーバーがパスワードを確認してセッションを作成し、アプリにリダイレクトします。流れは次のとおりです:",
@@ -22261,101 +21869,7 @@
       "demoSession": "セッション",
       "demoApp": "アプリ",
       "demoPassword": "パスワード",
-      "demoCookie": "Cookie",
-      "switchedNoteTitle": "新しい Agent はチャット UI で開きます",
-      "switchedNoteBody": "ターミナルを使いますか？ 設定で<term>チャット UI</term> を検索すると、いつでも元に戻せます。",
-      "openSettings": "設定を開く",
-      "dismiss": "閉じる"
-    },
-    "botsTeammate": {
-      "title": "あなたの AI チームメイト",
-      "itemsTitle": "ボットの作業を 1 つのリストに",
-      "groupTitle": "ボット同士で協力",
-      "pageAnnounce": "ページ {{number}} / {{count}}：{{title}}",
-      "product": "Loom Bots",
-      "groupName": "リリースチーム",
-      "releaseBot": "リリースボット",
-      "reviewBot": "レビューボット",
-      "groupAsk": "新規設定ページをリリースしてください。",
-      "groupBuilding": "実装中です。",
-      "groupReview": "小さい画面では保存ボタンがフッターに重なっています。",
-      "docsBot": "ドキュメントボット",
-      "groupDocs": "設定のドキュメントを更新しました。",
-      "groupAnswer": "重なりを修正しました。確認をお願いします:",
-      "groupPr": "#1302 新規設定ページ",
-      "groupComposer": "{{group}} にメッセージ。@ でボットをメンション",
-      "items": "アイテム",
-      "inProgress": "進行中",
-      "needsYou": "対応が必要",
-      "itemMeta": "項目 {{number}} · {{bot}} · 今",
-      "activity": "アクティビティ",
-      "activityAdded": "<b>{{bot}}</b> がこの項目を追加しました",
-      "activityWorker": "ワーカーが開始: <b>{{name}}</b>",
-      "activityMoved": "<b>{{who}}</b> がこれを <b>{{status}}</b> に移動しました",
-      "answering": "回答中:",
-      "addComment": "コメントを追加…",
-      "now": "今",
-      "itemCsv": "CSV エクスポートを修正",
-      "itemDocs": "ドキュメントを更新",
-      "idle": "アイドル",
-      "inProgressCount": "{{count}} 件が進行中",
-      "needsYouCount": "{{count}} 件が対応待ち",
-      "itemsAsk": "CSV エクスポートと Safari のログインの不具合を修正し、ドキュメントを更新してください。",
-      "itemsReply": "対応します。それぞれ項目として管理します。",
-      "askAnything": "何でも聞いてください",
-      "closed": "クローズ",
-      "description": "スレッドで依頼してください。ボットが作業を進め、レビューを受けて、PR を届けます。",
-      "alwaysOnLead": "常に稼働しています。",
-      "alwaysOn": "あなたが不在の間も作業を引き受けます。",
-      "teamLead": "チームの一員です。",
-      "askIn": "誰でも次のサービスから依頼できます:",
-      "askInPlaces": "Slack、GitHub、Linear",
-      "learnsLead": "作業を通じて学びます。",
-      "learns": "教えたことを覚えています。",
-      "agents": "お使いの Agent と連携します",
-      "itemsDescription": "複数のことをまとめて依頼できます。完了するまで、それぞれを項目として管理します。",
-      "itemsListLead": "ボットの作業を 1 つのリストにまとめます。",
-      "itemsList": "依頼したすべてのタスクが並びます。",
-      "itemsMovesLead": "自分で作業を進めます。",
-      "itemsMoves": "「進行中」から「クローズ」へ移動します。",
-      "itemsAsksLead": "項目上であなたに質問します。",
-      "itemsAsks": "そこで返信すると、作業を続けます。",
-      "groupDescription": "複数のボットを 1 つのグループチャットに集め、共通の目標を伝えてください。作業を分担し、1 つの回答を届けます。",
-      "groupChatLead": "ボットを 1 つのチャットに集めましょう。",
-      "groupChat": "個別にも全員にもメンションできます。",
-      "groupHandLead": "ボット同士で作業を引き継ぎます。",
-      "groupHand": "それぞれが担当の作業を引き受けます。",
-      "groupOneLead": "回答は 1 つにまとまります。",
-      "groupOne": "PR とともに届きます。",
-      "previousPage": "前のページへ",
-      "pageNumber": "ページ {{number}}",
-      "nextPage": "次のページ",
-      "slackAppTag": "アプリ",
-      "taskDesktop": "デスクトップの設定レイアウト",
-      "taskMobile": "モバイルの設定画面",
-      "taskScreenshots": "スクリーンショットテスト",
-      "taskTypes": "型エラー",
-      "slackThread": "スレッド",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
-      "slackAsk": "モバイルで設定ページの表示が崩れます。対応してもらえますか？",
-      "slackTyping": "{{name}} が入力中",
-      "slackReply": "対応します。4 つの Agent を並列で実行しています。",
-      "agentDone": "完了",
-      "agentRunning": "実行中",
-      "agentsFinished": "4 つの Agent が完了しました",
-      "slackReview": "差分をレビューしました。小さい画面での余白の問題を 2 か所修正しました。",
-      "slackMemory": "次回は狭い画面幅のブレークポイントで設定画面を確認するよう、メモしました。",
-      "savedToMemory": "メモリーに保存しました",
-      "slackReady": "レビューの準備ができました。",
-      "slackPrTitle": "#1284 設定ページをレスポンシブにする",
-      "slackPrBody": "デスクトップとモバイルのレイアウトに対応し、スクリーンショットテストを更新しました。",
-      "slackPrFiles": "6 ファイル",
-      "checksPassed": "チェックに合格しました",
-      "question": "全員を一度サインアウトさせますか？それとも現在のセッションを維持しますか？",
-      "answer": "現在のセッションを維持してください。",
-      "itemSafari": "Safari のログインバグを修正",
-      "cta": "ボットを作成"
+      "demoCookie": "Cookie"
     }
   },
   "quickOpen": {
@@ -23758,11 +23272,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "言語",
-      "requestPrompt": "Loomに対応してほしい言語は何ですか？",
-      "requestError": "リクエストを記録できませんでした。再試行してください。",
       "retry": "再試行",
-      "requestAction": "言語をリクエスト",
       "title": "表示言語",
       "settingsError": "設定を読み込めませんでした。",
       "loadingSettings": "設定を読み込み中…",
@@ -24367,15 +23877,11 @@
       "dashboardTitle": "Loom Agent ダッシュボード",
       "cookieFiles": "Cookie ファイル",
       "allFiles": "すべてのファイル",
-      "importPetBundle": ".codex-pet バンドルを選択",
-      "pickPet": "ペットを選択",
-      "petImage": "ペットの画像",
       "importWarpTheme": "Warp テーマをインポート",
       "warpThemeYaml": "Warp テーマ YAML",
       "importWarpFolder": "Warp テーマフォルダーをインポート",
       "images": "画像",
       "repoIconImages": "リポジトリアイコン画像",
-      "audio": "音声",
       "importGhosttyConfig": "Ghostty 設定のインポート",
       "importKittyConfig": "Kitty 設定のインポート",
       "pickAppIcon": "アプリアイコンを選択",
@@ -25238,40 +24744,6 @@
     "repairing": "Loom が権限を修復しています。",
     "repairFailed": "Loom は権限を修復できませんでした。通常、フォルダーへの操作に管理者権限が必要な場合に発生します。",
     "runCommands": "管理者権限のコマンドプロンプトで次のコマンドを実行し、Loom を再起動してください:"
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "未対応のファイルです。PNG、APNG、JPG、GIF、WebP、SVG のいずれかを選択してください。",
-      "fileUnreadable": "選択したファイルを読み取れませんでした。",
-      "notAFile": "選択したパスはファイルではありません",
-      "fileTooLarge": "ファイルが大きすぎます（{{size}} MB）。上限は {{max}} MB です。",
-      "saveFailed": "ペットを保存できませんでした。",
-      "pathUnreadable": "選択したパスを読み取れませんでした。",
-      "manifestMissing": "バンドルに pet.json がありません。",
-      "manifestInvalid": "pet.json が無効です。",
-      "manifestSymlink": "pet.json はシンボリックリンクにできません。",
-      "manifestParseFailed": "無効な pet.json: {{detail}}",
-      "bundleSaveFailed": "ペットバンドルを保存できませんでした。",
-      "sheetPathNotRelative": "spritesheetPath はバンドルからの相対パスである必要があります。",
-      "sheetPathIsRoot": "spritesheetPath はバンドルのルートではなく、ファイルを指す必要があります。",
-      "sheetPathEscapes": "spritesheetPath がバンドルの外を指しています。",
-      "sheetSymlink": "スプライトシートはシンボリックリンクにできません。",
-      "sheetUnsupportedType": "スプライトシートは PNG、APNG、JPG、GIF、WebP のいずれかである必要があります。",
-      "sheetNotFound": "スプライトシートのファイルが見つかりません。",
-      "sheetNotAFile": "スプライトシートのパスはファイルではありません。",
-      "sheetTooLarge": "スプライトシートが大きすぎます（{{size}} MB）。",
-      "sheetSizeLimitExceeded": "スプライトシートがサイズ上限を超えました。",
-      "sheetUndecodable": "スプライトシート画像をデコードできませんでした。",
-      "sheetFrameMismatch": "スプライトシートのサイズ {{sheetWidth}}×{{sheetHeight}} はフレームサイズ {{frameWidth}}×{{frameHeight}} の整数倍ではありません。",
-      "animationRowOutOfRange": "アニメーション「{{name}}」は {{row}} 行目を参照していますが、シートには {{rows}} 行しかありません。",
-      "animationTooManyFrames": "アニメーション「{{name}}」には {{frames}} フレームありますが、シートには {{columns}} 列しかありません。",
-      "animationDurationMismatch": "アニメーション「{{name}}」で指定されたフレーム時間は {{durations}} 個ですが、フレーム数は {{frames}} です。",
-      "defaultAnimationMissing": "defaultAnimation「{{name}}」が animations にありません。"
-    },
-    "defaultLabels": {
-      "image": "カスタムペット",
-      "bundle": "ペットバンドル"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "{{start}}-{{end}} 行目",
@@ -27223,7 +26695,6 @@
         "update": "Slack で更新",
         "installedBy": "{{installer}} がインストール",
         "removeFromTitle": "{{place}} から {{name}} を削除しますか？",
-        "signIn": "サインイン",
         "updatePermissions": "Slack の権限を更新…"
       },
       "token": {
@@ -27881,11 +27352,6 @@
       "renameThreadNeedsHostUpdate": "スレッド名を変更するには、{{host}} の Loom を更新してください。"
     },
     "import": {
-      "nudgeOne": "{{app}} にボットが見つかりました。",
-      "nudgeMany": "{{app}} に {{count}} 件のボットが見つかりました。",
-      "nudgeActionOne": "取り込む",
-      "nudgeActionMany": "1 つ取り込む",
-      "nudgeDismiss": "今後表示しない",
       "updateDraft": "{{app}} の {{name}} から、新たに追加されたものをすべて取り込んでください。",
       "title": "別のアプリからインポート",
       "description": "新規ボットが移行元のボットのデータを読み込み、自分で設定します。",
@@ -28212,35 +27678,7 @@
       "thisComputer": "このコンピュータ",
       "pageUnrouted": "{{host}} に接続できないため、そのブラウザでこのページを開けません。{{host}} に再接続してから、もう一度お試しください。",
       "createBotToConnect": "接続するには {{host}} でボットを作成してください。",
-      "botWorkspaceUnavailable": "この Agent のワークスペースは現在ここで利用できないため、そこでページを開けません。",
-      "signIn": {
-        "waitingFirst": "{{host}} で使用する Loom アカウントで、{{host}} 用の Loom ブラウザからサインインしてください。ページに {{code}} が表示されていることを確認してください。",
-        "waiting": "{{host}} の Loom のブラウザで承認してください。ページに {{code}} が表示されていることを確認してください。",
-        "copied": "リンクをコピーしました。",
-        "copyLink": "リンクをコピー",
-        "cancel": "キャンセル",
-        "again": "{{host}} の Loom に再サインイン",
-        "start": "{{host}} でサインイン",
-        "trust": "{{host}} とペアリングした人は誰でも、そのアカウントのコネクターを使えます。",
-        "updateFirst": "{{host}} の Loom を更新してから、ここからサインインさせてください。",
-        "unconfigured": "{{host}} の Loom は Loom Cloud へのサインイン機能なしでビルドされています。サインインするには、そこに Loom のリリースビルドをインストールしてください。",
-        "unread": "{{host}} の Loom のサインイン情報を読み取れませんでした。",
-        "readAgain": "再試行"
-      },
-      "notice": {
-        "notReachingHost": "Slack、Linear、GitHub からのメッセージやイベントが {{host}} のボットに届いていません。",
-        "notReaching": "Slack、Linear、GitHub からのメッセージやイベントが {{name}} に届いていません。",
-        "updateNeeded": "ここから {{name}} のコネクターを設定するには、{{host}} の Loom を更新してください。",
-        "unreachable": "{{host}} は Loom Cloud に接続できません。",
-        "cantSave": "{{host}} は Loom のサインインを保存できません：{{reason}}",
-        "cantSaveNext": "{{host}} でキーチェーンのロックを解除するか設定し、そこで Loom を再起動してから、ここでサインインさせてください。",
-        "lapsed": "{{host}} で、{{email}} による Loom へのサインイン状態が変わりました。",
-        "lapsedNoEmail": "{{host}} の Loom のサインインが変わりました。",
-        "signedOut": "{{host}} は Loom からサインアウトしています。",
-        "linksBelong": "{{name}} のコネクターは {{email}} のものです。",
-        "signedOutFirst": "{{host}} は Loom からサインアウトしているため、{{name}} はまだ Slack、Linear、GitHub を使えません。",
-        "linksBelongElsewhere": "{{name}} のコネクターは別の Loom アカウントのものです。"
-      }
+      "botWorkspaceUnavailable": "この Agent のワークスペースは現在ここで利用できないため、そこでページを開けません。"
     },
     "cloudSignIn": {
       "automationScheduledOnly": "スケジュールでのみ実行されます。Loom からサインアウトしている間、イベントは一時停止されます",
@@ -28253,15 +27691,7 @@
       "linear": "Linear は Loom Cloud 経由で接続されます。続行するには Loom にサインインしてください。",
       "cancel": "キャンセル",
       "paused": "サインアウト中は一時停止",
-      "needsSignIn": "サインインが必要",
-      "toldBot": "Loom Cloud にサインインしました。",
-      "signedIn": "Loom にサインイン済み",
-      "continue": "続行",
-      "webhooksChat": "Webhook には Loom Cloud へのサインインが必要です。サインインしたら作成します。",
-      "eventsChat": "{{source}} のイベントには Loom Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
-      "webhooksHostChat": "Webhook には {{host}} の Loom Cloud へのサインインが必要です。サインインしたら作成します。",
-      "eventsHostChat": "{{source}} のイベントには {{host}} の Loom Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
-      "webhooksNotReaching": "Loom Cloud から {{name}} に接続できないため、まだ Webhook を作成できません。"
+      "needsSignIn": "サインインが必要"
     },
     "tabs": {
       "homeDetail": "ホーム：ボットのメインチャット。メモリー、オートメーション、他の人からのリクエストはここに届きます。",
@@ -28736,23 +28166,12 @@
   },
   "crashReport": {
     "freeze": {
-      "includeRedacted": "保存済みのフリーズレポートと最近のログを含める（秘匿化済み）",
-      "uncheckAttachments": "Uncheck \"Include the saved freeze report and recent logs (redacted)\" and try again, or copy the details.",
-      "attachmentsOmitted": "保存済みのフリーズレポートと診断ログは添付されませんでした: {{value0}}",
-      "description": "何が起きたのかを把握するため、保存済みのフリーズレポートを送信してください。",
-      "notSent": "フリーズレポートを送信できませんでした",
       "notes": "任意: Loom がフリーズする前に何をしていましたか？",
-      "sent": "フリーズレポートを送信しました。",
-      "sentWithoutAttachments": "保存済みのフリーズレポートと診断ログなしで詳細を送信しました",
       "summary": "Loom が応答しなくなりました",
-      "title": "フリーズを報告"
+      "title": "フリーズの詳細"
     },
-    "includeRecentLogsRedacted": "最近のログを含める（秘匿化済み）",
     "details": "詳細",
-    "copyDetails": "詳細をコピー",
-    "dontSend": "送信しない",
-    "sending": "送信中…",
-    "sendReport": "レポートを送信"
+    "copyDetails": "詳細をコピー"
   },
   "tabBar": {
     "createRow": {
@@ -28798,25 +28217,18 @@
     "current": "現在",
     "incomplete": "未完成",
     "description": "組み込みの言語とコミュニティ翻訳です。翻訳されていないテキストは英語のまま表示されます。",
-    "continue": "続行",
     "done": "完了",
-    "requestRecorded": "言語のリクエストを記録しました。",
     "nowUsing": "{{language}} を使用中",
     "switchBack": "元の言語に戻す",
     "changeFailed": "言語を変更できませんでした。もう一度お試しください。",
     "installedUnavailable": "インストールしましたが、この翻訳はまだ読み込めません。",
     "installedSwitchFailed": "インストールしましたが、言語を切り替えられませんでした。「設定 → 言語」からもう一度お試しください。",
-    "suggestionClose": "閉じる",
     "moreLanguages": "その他の言語…",
     "retry": "再試行",
-    "request": "言語をリクエスト",
     "byPublisher": "{{publisher}} 提供",
     "deviceTag": "このデバイス",
     "get": "入手",
     "didNotLoad": "読み込めませんでした",
-    "requestQuery": "「{{query}}」をリクエスト",
-    "requestPlaceholder": "例: Polski、Tiếng Việt",
-    "requestDescription": "追加してほしい言語をお知らせください。コミュニティ翻訳は誰でも公開できます。",
     "turnOnPlugins": "プラグインでオンにする",
     "languageDidNotLoad": "{{language}} を読み込めませんでした。",
     "yourLanguage": "使用中の言語",
@@ -28829,12 +28241,7 @@
     "preparing": "準備中…",
     "offerConfirming": "確認を待っています…",
     "offerRetry": "再試行",
-    "suggestionTitle": "<lang>{{language}}</lang> の Loom",
-    "systemResolved": "{{system}}（{{language}}）",
-    "suggestionInstall": "インストール",
-    "suggestionUse": "使用",
-    "browseOnline": "参照",
-    "browseOnlineLabel": "orca.dev でコミュニティ翻訳を参照（ブラウザで開きます）"
+    "systemResolved": "{{system}}（{{language}}）"
   },
   "agentCliUpdate": {
     "updating": "更新中…",

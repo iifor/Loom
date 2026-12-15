@@ -1,9 +1,6 @@
 // The stand-in's Linear names: the cloud's own matching (linear-issue-names.ts), over the world's
 // lists in place of Linear's lookups; bot-automation-eval-linear.test.ts holds them to its recordings.
-import {
-  foldLinearName,
-  linearNamed
-} from '../../../cloud/packages/connector-contract/src/linear-issue-names'
+import { foldLinearName, linearNamed } from '../../shared/connector-contract/linear-issue-names'
 
 export type Refused = { ok: false; refusal: string; message: string }
 

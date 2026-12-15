@@ -166,6 +166,29 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
       'To cancel a Task, stop or abandon its worker, then set --status failed --result cancelled; a later worker-start --retry-of reopens it.'
     ]
   },
+  {
+    path: ['orchestration', 'task-send-back'],
+    summary: 'Send a finished Task back because a later check failed',
+    usage:
+      'loom orchestration task-send-back --task <check_task_id> --to <work_task_id> (--reason <text> | --reason-file <path|->) [--max-rounds <n>] [--run <run_id>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'task',
+      'to',
+      'reason',
+      'reason-file',
+      'max-rounds',
+      'run',
+      'from',
+      'retry-request'
+    ],
+    identityFlagRoles: { from: 'caller' },
+    notes: [
+      'Coordinators only. --task is the Task whose check failed (such as a test); --to is the completed Task whose work must be redone (such as the implementation).',
+      'Within --max-rounds (default 2) the --to Task reopens with the reason appended to its spec and --task waits on it again: start a worker for --to.',
+      'Past the limit nothing reopens: Loom opens a decision gate on --to; ask the user and resolve the gate with their answer.'
+    ]
+  },
   ...ORCHESTRATION_WORKER_COMMAND_SPECS,
   {
     path: ['orchestration', 'dispatch'],

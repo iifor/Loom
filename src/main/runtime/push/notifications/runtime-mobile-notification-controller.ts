@@ -304,10 +304,7 @@ export class RuntimeMobileNotificationController {
   dispatchOwnerNotice(
     notice: OwnerNotice,
     settings:
-      | Pick<
-          NotificationSettings,
-          'enabled' | 'customSoundId' | 'customSoundPath' | 'customSoundVolume'
-        >
+      | Pick<NotificationSettings, 'enabled' | 'customSoundId' | 'customSoundVolume'>
       | undefined
   ): void {
     const now = Date.now()

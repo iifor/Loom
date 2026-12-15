@@ -7,7 +7,7 @@ import { useSetupGuideProgressSnapshot } from '@/components/setup-guide/setup-gu
 import { nextAppRailFocusIndex } from './app-rail-roving-focus'
 import { WORKSPACE_LIST_REGION_ID, selectAppRailAutoHide } from './app-rail-layout'
 import { AppRailFrame } from './AppRailFrame'
-import { trackAppRailAutoHideToggled } from './app-rail-telemetry'
+
 import { activateListRailItem, navigateFromRail } from './app-rail-navigation'
 import {
   decodeRailListState,
@@ -271,7 +271,6 @@ export function AppRail({
     shown: autoHide,
     separatorBefore: true,
     onToggle: () => {
-      trackAppRailAutoHideToggled(!autoHide, 'customize_menu')
       void useAppStore.getState().updateSettings({ appRailAutoHide: !autoHide })
     }
   })

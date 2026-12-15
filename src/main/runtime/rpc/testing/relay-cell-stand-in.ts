@@ -1,7 +1,7 @@
 // A stand-in Relay cell for tests: one client socket spliced to one host socket with the cell's own
-// flow control (cloud/apps/relay/src/connections/splice-forwarder.ts) and its real limits.
+// flow control and its real limits.
 import { WebSocket, WebSocketServer, type RawData } from 'ws'
-import { RELAY_ADMISSION_BUDGETS as LIMITS } from '../../../../../cloud/packages/relay-contract/src/admission-budgets'
+import { RELAY_ADMISSION_BUDGETS as LIMITS } from '../../../../shared/relay-contract/admission-budgets'
 
 type Queued = { data: RawData; binary: boolean; bytes: number }
 

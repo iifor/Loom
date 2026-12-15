@@ -4,11 +4,6 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import { setMainUiLanguage } from '../../i18n/main-i18n'
 import { rebuildAppMenu } from '../../menu/register-app-menu'
 import { rebuildSystemTrayMenu } from '../../tray/system-tray'
-import { track } from '../../telemetry/client'
-import {
-  SETTINGS_CHANGED_WHITELIST,
-  type SettingsChangedKey
-} from '../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { AgentAwakeService } from '../../power/agent-awake-service'
 import { isAgentStatusHooksEnabledForAgent } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { applyElectronProxySettings } from '../../network/proxy-settings'
@@ -19,8 +14,6 @@ import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/cr
 import { haveSameDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import { normalizeComputerAwakeMode } from '../../../shared/app-lifecycle/computer-awake-mode'
 import { hermesLaunchNeedsPlugin } from '../../hermes/hermes-arguments-profile'
-
-const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
 
 // Electron menus do not react to settings; rebuild appearance checkboxes after writes.
 const APPEARANCE_MENU_KEYS: readonly (keyof GlobalSettings)[] = [
@@ -39,14 +32,6 @@ export async function applySettingsUpdateSideEffects(args: {
 }): Promise<void> {
   const { store, agentAwakeService, sanitizedArgs, before, result } = args
 
-  if (
-    'experimentalAgentDashboardPopout' in sanitizedArgs &&
-    before.experimentalAgentDashboardPopout !== result.experimentalAgentDashboardPopout
-  ) {
-    track('agent_dashboard_enabled', {
-      enabled: result.experimentalAgentDashboardPopout === true
-    })
-  }
   const proxySettingsChanged =
     ('httpProxyUrl' in sanitizedArgs && before.httpProxyUrl !== result.httpProxyUrl) ||
     ('httpProxyBypassRules' in sanitizedArgs &&
@@ -80,16 +65,12 @@ export async function applySettingsUpdateSideEffects(args: {
   const hermesOnly = !hookSettingChanged && hermesLaunchNeedsPlugin(before, result)
   if (hookSettingChanged || hermesOnly) {
     try {
-      const [{ applyAgentStatusHooksEnabled }, { recordManagedHookInstallFailure }] =
-        await Promise.all([
-          import('../../agent-hooks/installation/managed-agent-hook-controls'),
-          import('../../agent-hooks/installation/install-telemetry')
-        ])
+      const { applyAgentStatusHooksEnabled } =
+        await import('../../agent-hooks/installation/managed-agent-hook-controls')
       await applyAgentStatusHooksEnabled(result.agentStatusHooksEnabled, result, {
         agents: hermesOnly ? ['hermes'] : undefined,
         userInitiated: true,
         shouldHydrateShellPath: app.isPackaged,
-        onInstallError: recordManagedHookInstallFailure,
         shouldContinue: (agent) => isAgentStatusHooksEnabledForAgent(store.getSettings(), agent)
       })
     } catch (error) {
@@ -110,25 +91,5 @@ export async function applySettingsUpdateSideEffects(args: {
   }
   if (APPEARANCE_MENU_KEYS.some((key) => key in sanitizedArgs)) {
     rebuildAppMenu()
-  }
-
-  // Emit only allowlisted keys without raw values; new value kinds require matching schema support.
-  for (const key of Object.keys(sanitizedArgs)) {
-    if (!SETTINGS_CHANGED_WHITELIST_SET.has(key)) {
-      continue
-    }
-    const beforeValue = (before as Record<string, unknown>)[key]
-    const afterValue = (result as Record<string, unknown>)[key]
-    if (beforeValue === afterValue) {
-      continue
-    }
-    if (typeof afterValue !== 'boolean') {
-      // Unsupported value kinds must not be guessed.
-      continue
-    }
-    track('settings_changed', {
-      setting_key: key as SettingsChangedKey,
-      value_kind: 'bool'
-    })
   }
 }

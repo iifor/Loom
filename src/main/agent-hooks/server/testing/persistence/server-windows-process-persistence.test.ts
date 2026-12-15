@@ -7,8 +7,6 @@ import { readAgentProcessPresence } from '../../../../../shared/agent-status/pro
 import { buildBody, PANE, postHookEvent } from '../server.test-fixtures'
 import { readSavedStatus } from './last-status.test-fixtures'
 
-vi.mock('../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
 vi.mock('../../../../windows/windows-process-table', () => ({
   // This host can check Windows identities, whatever addon the test machine has.
   isWindowsProcessStartTimeAvailable: () => true,

@@ -96,7 +96,6 @@ export type DeepSeekResolvedConfig = {
 }
 
 export type GeminiCliOAuthEnabledResolver = () => boolean
-export type ClaudeOAuthUsageEnabledResolver = () => boolean
 export type MuseUsageEnabledResolver = () => boolean
 export type GatedUsageProvider = ProviderRateLimits['provider']
 export type ProviderUsagePolicy = 'enabled' | 'configured-only' | 'disabled'
@@ -140,9 +139,6 @@ export const STALE_THRESHOLD_MS = 30 * 60 * 1000
 export const LONG_STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000
 // Deduplicate identical per-turn live posts to avoid renderer push floods.
 export const LIVE_CLAUDE_INGEST_DEDUPE_MS = 30 * 1000
-export const INACTIVE_FETCH_DEBOUNCE_MS = 60 * 1000
-// Pace real Codex probes in live credential homes instead of bursting when the switcher opens.
-export const INACTIVE_CODEX_PROBE_STAGGER_MS = 2_000
 export const DEFERRED_STARTUP_ACTIVE_REFRESH_MS = 1000
 
 // Derive inactive-account arrays from provider caches on demand.
@@ -167,17 +163,6 @@ export function normalizePollingInterval(ms: number): number {
     return DEFAULT_POLL_MS
   }
   return Math.min(MAX_POLL_MS, Math.max(MIN_POLL_MS, ms))
-}
-
-export function isSystemDefaultClaudeAuth(
-  authPreparation: ClaudeRuntimeAuthPreparation | undefined
-): boolean {
-  // Missing auth is System Default; its refresh must not launch Claude auth flows.
-  if (!authPreparation) {
-    return true
-  }
-  const provenance = authPreparation?.provenance
-  return provenance === 'system' || Boolean(provenance?.endsWith(':system'))
 }
 
 export function toErrorMessage(error: unknown): string {

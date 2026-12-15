@@ -1,5 +1,3 @@
-import type { AgentTokenDay } from '../reporting/token-usage/agent-token-usage'
-import type { AgentTokenProvider } from '../../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
 import type { UsageScanWorktreeRef } from './usage-provider-contract'
 import type {
   UsageCacheSplitRequest,
@@ -41,10 +39,6 @@ export type UsageProviderStoreLifecycleConfig<
   providerId?: 'claude'
   sourceKey: SourceKey
   dataPresenceKey: DataPresenceKey
-  tokenUsage?: {
-    provider: AgentTokenProvider
-    selectDays: (state: State) => AgentTokenDay[]
-  }
   scan: (
     worktrees: UsageScanWorktreeRef[],
     sourceCache: UsageSourceCacheRef

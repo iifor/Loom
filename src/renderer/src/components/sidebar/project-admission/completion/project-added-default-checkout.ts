@@ -1,6 +1,6 @@
 import { useAppStore } from '@/store/index'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import type { AddRepoDefaultCheckoutHandoffSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { EventProps } from '../../../../../../shared/telemetry/telemetry-event-classification'
 import type { DetectedWorktreeListResult, Worktree } from '../../../../../../shared/worktree/types'
@@ -133,7 +133,6 @@ function resolveInitialCwdForDefaultCheckout(
 
 export async function openProjectDefaultCheckout({
   repoId,
-  source,
   selectedPath,
   executionHostId
 }: {
@@ -148,19 +147,13 @@ export async function openProjectDefaultCheckout({
       executionHostId
     )
   )
-  let reason: DefaultCheckoutHandoffReason = 'loaded_default_checkout'
+
   if (!defaultCheckout) {
     const detectedDefaultCheckout = await findDetectedDefaultCheckout(repoId, executionHostId)
     defaultCheckout = detectedDefaultCheckout.worktree
-    reason = detectedDefaultCheckout.reason
   }
 
   if (defaultCheckout) {
-    track('add_repo_default_checkout_handoff', {
-      source,
-      result: 'opened_default_checkout',
-      reason
-    })
     const initialCwd = resolveInitialCwdForDefaultCheckout(defaultCheckout, selectedPath)
     // Why user-open: adding the project is the user's open, so its first tab follows their Chat UI/Terminal choice.
     activateAndRevealWorktree(defaultCheckout.id, {
@@ -171,11 +164,6 @@ export async function openProjectDefaultCheckout({
     return
   }
 
-  track('add_repo_default_checkout_handoff', {
-    source,
-    result: 'revealed_project',
-    reason
-  })
   finalizeImportedRepoAfterSkip(useAppStore.getState(), repoId)
 }
 

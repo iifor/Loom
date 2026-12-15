@@ -23,4 +23,5 @@ cp "$ICONSET/icon_512x512@2x.png" resources/build/icon.png
 cp "$ICONSET/icon_256x256.png" resources/icon.png
 cp resources/icon.png resources/icon-dev.png
 cp resources/icon.png resources/icon-dev-mac.png
+node "$SCRIPT_DIR/generate-menu-bar.mjs"
 node config/scripts/desktop-distribution/windows/trim-windows-icon-source.mjs

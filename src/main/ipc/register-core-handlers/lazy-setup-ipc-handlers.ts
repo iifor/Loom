@@ -23,11 +23,7 @@ export const PREFLIGHT_IPC_CHANNELS = [
   'preflight:detectRemoteWindowsTerminalCapabilities'
 ] as const
 
-export const ONBOARDING_IPC_CHANNELS = [
-  'onboarding:get',
-  'onboarding:update',
-  'onboarding:getChatUiLaunchTipVariant'
-] as const
+export const ONBOARDING_IPC_CHANNELS = ['onboarding:get', 'onboarding:update'] as const
 
 export const CODEX_CONFIG_SYNC_IPC_CHANNELS = ['codexConfigSync:status'] as const
 
@@ -48,8 +44,7 @@ export const SHELL_IPC_CHANNELS = [
   'shell:pickAttachment',
   'shell:pickAttachments',
   'shell:pickImage',
-  'shell:pickRepoIconImage',
-  'shell:pickAudio'
+  'shell:pickRepoIconImage'
 ] as const
 
 export const DASHBOARD_POPOUT_IPC_CHANNELS = [

@@ -6,11 +6,21 @@ import {
   type BotGroupMessage,
   type BotGroupTurn
 } from '../../shared/bots/bot-group'
+import {
+  botGroupDiscussionModerator,
+  botGroupDiscussionRounds,
+  botGroupDiscussionSpeechLimit,
+  botGroupModeratedLine,
+  endsBotGroupDiscussion,
+  nextBotGroupDiscussionSpeaker,
+  nextBotGroupModeratedStep
+} from '../../shared/bots/bot-group-discussion'
 import { botGroupReplyMentions } from '../../shared/bots/bot-group-mentions'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { deliverTurn } from './bot-group-delivery'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
+import { holdsDiscussionFloor } from './bot-group-discussion-turns'
 import type { BotGroupRuntime } from './bot-group-runtime'
 
 type MarkdownParser = { parse(value: string): Nodes }
@@ -106,13 +116,85 @@ export async function handOffGroupMentions(
       mailed.add(requester.id)
     }
     const bots = groups.runtime.bots.list()
-    const named = active(turn.botId, turn.sessionId)
+    const maySpeak = (id: string) => active(id) && bots.some((bot) => bot.id === id && !bot.paused)
+    const speakerActive = active(turn.botId, turn.sessionId)
+    const named = speakerActive
       ? botGroupReplyMentions(await blankMarkdownCode(reply.full), room, bots, turn.botId).filter(
-          ({ id }) =>
-            active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
+          ({ id }) => maySpeak(id) && !mailed.has(id)
         )
       : []
-    const targets = named.map(({ id }) => id)
+    // A discussion keeps one speaker at a time: the member the reply names, else the next in order.
+    const discussion = room.replyMode.kind === 'discussion'
+    const holdsFloor =
+      discussion && speakerActive && holdsDiscussionFloor(groups, message, turn.operationId)
+    const order = room.members.map((member) => member.botId)
+    const current = groups.store.message(message.id)
+    // A moderated discussion runs its own steps; without a moderator who may speak, members take turns.
+    const moderatorId = holdsFloor
+      ? botGroupDiscussionModerator(room.replyMode, order, maySpeak)
+      : undefined
+    const step =
+      moderatorId && current
+        ? nextBotGroupModeratedStep({
+            order,
+            moderatorId,
+            last: botGroupModeratedLine(current, turn.botId, moderatorId),
+            named: named[0]?.id,
+            ended: turn.botId === moderatorId && endsBotGroupDiscussion(reply.full),
+            rounds: botGroupDiscussionRounds(room.replyMode),
+            maySpeak
+          })
+        : undefined
+    const next = step
+      ? step.kind === 'speak'
+        ? step.botId
+        : undefined
+      : holdsFloor
+        ? (named[0]?.id ?? nextBotGroupDiscussionSpeaker(order, turn.botId, maySpeak))
+        : undefined
+    const targets = discussion ? (next ? [next] : []) : named.map(({ id }) => id)
+    const place = { groupId, ...(threadId ? { threadId } : {}), rootRequestId, rootSequence }
+    const speaker = { kind: 'bot' as const, id: turn.botId, name: turn.botName }
+    // Which speech of the request just ended; the next one may be past the owner's limit.
+    const spoken = current?.discussionTurn ?? 1
+    const pause = step
+      ? step.kind === 'pause'
+        ? step
+        : undefined
+      : next && spoken >= botGroupDiscussionSpeechLimit(room.replyMode, room.members.length)
+        ? {
+            rounds: Math.max(1, Math.round(spoken / Math.max(1, room.members.length))),
+            ended: false
+          }
+        : undefined
+    const moderated =
+      step?.kind === 'speak'
+        ? {
+            discussionSpoken: step.spoken,
+            discussionRoundSpoken: step.roundSpoken,
+            ...(step.moderation ? { discussionModeration: step.moderation } : {})
+          }
+        : {}
+    if (pause) {
+      groups.store.transaction(() => {
+        markHandedOff(groups, message.id, turn.operationId, [])
+        groups.store.append({
+          ...place,
+          id: `discussion-paused:${turn.operationId}`,
+          author: speaker,
+          text: pause.ended
+            ? `${turn.botName} ended the discussion`
+            : `The discussion paused after round ${pause.rounds}`,
+          createdAt: Date.now(),
+          pausedAfter: pause.rounds,
+          ...(pause.ended ? { discussionEnded: true as const } : {}),
+          discussionTurn: spoken + 1,
+          turns: []
+        })
+      })
+      groups.changed(groupId)
+      return []
+    }
     if (targets.length === 0) {
       // Saved empty too: a replay after a named member resumes or joins still wakes no one.
       markHandedOff(groups, message.id, turn.operationId, [])
@@ -122,14 +204,14 @@ export async function handOffGroupMentions(
     // Each woken member sees the part of the reply that named it, however long the reply or late
     // its history was taken.
     for (const woken of turns) {
-      const start = named.find(({ id }) => id === woken.botId)?.start ?? 0
+      // Unnamed, the next speaker reads the reply's saved tail.
+      const start =
+        named.find(({ id }) => id === woken.botId)?.start ?? reply.full.length - reply.saved.length
       const context = contexts.get(woken.operationId)
       if (context !== undefined) {
         contexts.set(woken.operationId, withNamingReply(context, turn, reply, start))
       }
     }
-    const place = { groupId, ...(threadId ? { threadId } : {}), rootRequestId, rootSequence }
-    const speaker = { kind: 'bot' as const, id: turn.botId, name: turn.botName }
     const stored: BotGroupMessage[] = []
     // The marker and each woken line with its owed delivery commit together.
     groups.store.transaction(() => {
@@ -142,10 +224,13 @@ export async function handOffGroupMentions(
               id: `handoff:${turn.operationId}:${woken.botId}`,
               author: speaker,
               // Room history for the other members; the room line renders from `requester`.
-              text: `${turn.botName} asked ${woken.botName}`,
+              text: discussion
+                ? `${turn.botName} passed the turn to ${woken.botName}`
+                : `${turn.botName} asked ${woken.botName}`,
               createdAt: Date.now(),
               requester: { id: turn.botId, name: turn.botName },
               mentioned: true,
+              ...(discussion ? { discussionTurn: spoken + 1, ...moderated } : {}),
               turns: [woken]
             },
             contexts

@@ -4,11 +4,10 @@ import type { CatalogImageLoader } from '../../plugins/catalog/plugin-catalog-im
 import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'
 import { getPluginDesktopFrameServices } from '../../plugins/panels/desktop-actions/plugin-frame-desktop-services'
 import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
-import { app, BrowserWindow, net, protocol } from 'electron'
+import { app, protocol } from 'electron'
 import { performance } from 'node:perf_hooks'
 import { PluginService } from '../../plugins/plugin-service'
 import { PluginKillListService } from '../../plugins/catalog/plugin-kill-list-service'
-import { PluginInstallStatsService } from '../../plugins/catalog/plugin-install-stats-service'
 import { getCatalogManagingTeams } from '../../plugins/catalog/plugin-marketplace-team-policy'
 import { createLazyPluginMarketplaceServicesLoader } from './lazy-plugin-marketplace-services'
 import { LazyPluginAutoUpdater } from './lazy-plugin-auto-updater'
@@ -49,8 +48,7 @@ import {
 } from '../../plugins/installation/plugin-team-install-policy'
 
 const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
-// Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
-const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
+const TEAM_PLUGIN_POLICY_STARTUP_DELAY_MS = 15_000
 
 export async function initializeMainProcessPlugins(core: DesktopCore, store: Store): Promise<void> {
   const { keybindings, runtime } = core
@@ -63,20 +61,6 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   await core.pluginKillListService.initialize()
   const getPluginBlock = (key: string) =>
     core.pluginKillListService?.find(key) ?? findTeamPluginBlock(key)
-  core.pluginInstallStatsService = new PluginInstallStatsService({
-    pluginsDataDir,
-    // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
-    isFetchAllowed: () =>
-      store.getSettings().pluginSystemEnabled === true &&
-      (app.isPackaged || process.env.LOOM_PLUGIN_INSTALL_STATS === '1')
-  })
-  core.pluginInstallStatsService.onChanged(() => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      if (!window.isDestroyed()) {
-        window.webContents.send('plugins:installCountsChanged')
-      }
-    }
-  })
   const pluginImageCache = new PluginImageCache(join(pluginsDataDir, 'image-cache'))
   const ensureMarketplaceServices = createLazyPluginMarketplaceServicesLoader({
     core,
@@ -88,33 +72,6 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     getPluginBlock
   })
   core.ensurePluginMarketplaceServices = ensureMarketplaceServices
-  const requestOfficialMarketplaceSeed = (): void => {
-    if (
-      store.getSettings().pluginSystemEnabled !== true ||
-      core.ensurePluginMarketplaceServices !== ensureMarketplaceServices
-    ) {
-      return
-    }
-    void ensureMarketplaceServices()
-      .then(({ marketplace }) => {
-        if (core.ensurePluginMarketplaceServices !== ensureMarketplaceServices) {
-          return
-        }
-        void marketplace
-          .seedOfficialSource()
-          .catch((error) =>
-            console.warn('[plugins] failed to configure the official marketplace:', error)
-          )
-        void marketplace
-          .seedCommunitySource()
-          .catch((error) =>
-            console.warn('[plugins] failed to add the community marketplace:', error)
-          )
-      })
-      .catch((error) =>
-        console.warn('[plugins] failed to load plugin marketplace services:', error)
-      )
-  }
   const bundledPluginRoot = bundledPluginRootForApp(app)
   core.pluginService = new PluginService({
     userDataPath: app.getPath('userData'),
@@ -147,7 +104,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   core.stopTeamPluginPolicy = watchTeamPluginPolicy(
     pluginService,
     ensureMarketplaceServices,
-    PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS,
+    TEAM_PLUGIN_POLICY_STARTUP_DELAY_MS,
     store
   )
   const pluginAutoUpdater = new LazyPluginAutoUpdater({
@@ -202,27 +159,9 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     pluginService,
     bundledPluginRoot
   )
-  core.pluginKillListService.onChanged(() => {
-    void core.pluginService
-      ?.reconcileActivationState()
-      .catch((error) =>
-        console.warn('[plugins] failed to apply plugin safety-list refresh:', error)
-      )
-  })
   store.onSettingsChanged((updates) => {
     if (updates.pluginSystemEnabled === true) {
       requestBundledPluginBootstrap()
-      requestOfficialMarketplaceSeed()
-    }
-    if (app.isPackaged && updates.pluginSystemEnabled === true) {
-      void core.pluginKillListService
-        ?.refresh()
-        .catch((error) =>
-          console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
-        )
-    }
-    if (app.isPackaged && updates.pluginSystemEnabled !== undefined) {
-      core.pluginKillListService?.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
     }
     if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
       syncPluginAutoUpdate(true)
@@ -246,25 +185,12 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
         durationMs: Number((performance.now() - pluginSystemStartupStartedAt).toFixed(2)),
         installedPlugins: core.pluginService?.getDiscovered().length ?? 0
       })
-      // Why delayed: catalog fetches and git checkouts must not compete with startup.
+      // Why delayed: plugin updates must not compete with startup.
       setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
-    void core.pluginKillListService
-      .refresh()
-      .catch((error) =>
-        console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
-      )
-    core.pluginKillListService.syncPeriodicRefresh(true)
-  }
   bindDesktopPluginNotices(pluginService, store)
   requestBundledPluginBootstrap()
-  setTimeout(() => {
-    if (net.isOnline()) {
-      requestOfficialMarketplaceSeed()
-    }
-  }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()
   // Filter hook/worktree events server-side by each plugin subscription.
   const forwardAgentStatus = createPluginAgentStatusForwarder(pluginDelegate, pluginService)
   agentHookServer.subscribeEnrichedStatus((enriched) => {

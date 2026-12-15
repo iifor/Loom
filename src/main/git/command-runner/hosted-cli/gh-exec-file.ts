@@ -32,6 +32,10 @@ import {
   type GhCaptureLifetimeHooks
 } from './gh-capture-lifetime'
 import {
+  createGhCliDisabledError,
+  getGitHubCliEnabled
+} from '../../../../shared/source-control/github-cli-settings'
+import {
   defaultGhExecTimeoutMs,
   isTransientGhError,
   sleep,
@@ -115,6 +119,9 @@ export async function ghExecFileWithScopeAsync(
   options: GhExecOptions = {},
   lifetimeHooks?: GhCaptureLifetimeHooks
 ): Promise<{ stdout: string; stderr: string; rateLimitScope: string }> {
+  if (!getGitHubCliEnabled()) {
+    throw createGhCliDisabledError()
+  }
   // Why: retry safety must reflect the original call even when fallbacks replace the resolved command.
   const idempotent = options.idempotent ?? argsLookIdempotent(args)
   // Legacy bound calls may omit host; pin it before selecting token variables or qualifying argv.

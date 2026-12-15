@@ -31,11 +31,9 @@ import { useLanguagePackCatalog } from './use-language-pack-catalog'
 import { useLanguagePackSelection } from './use-language-pack-selection'
 
 export function LanguageBrowser({
-  onboarding = false,
   initialQuery = '',
   onClose
 }: {
-  onboarding?: boolean
   initialQuery?: string
   onClose: () => void
 }): React.JSX.Element {
@@ -49,19 +47,14 @@ export function LanguageBrowser({
   const catalogSupported = !isWebClientLocation()
   const catalog = useLanguagePackCatalog()
   // Why no toast: the picker stays open above the toast layer, and its check and footer confirm it.
-  const selection = useLanguagePackSelection(onboarding, { announce: false })
+  const selection = useLanguagePackSelection({ announce: false })
   const [query, setQuery] = useState(initialQuery)
   // Why: hook errors aren't tied to a language, so remember which row asked to attach them there.
   const [lastAttempt, setLastAttempt] = useState<{
     id: string
     kind: 'choose' | 'install'
   } | null>(null)
-  // Why a string: `null` is the list, a string (possibly empty) is the request form's prefill.
-  const [requestDraft, setRequestDraft] = useState<string | null>(null)
   const { selecting, error, choose, restore } = useUiLanguageSelection({
-    onboarding,
-    // Why: outside onboarding a pick closes the picker, so the toast (with Switch back) is visible.
-    announce: !onboarding,
     onClose,
     disabled: selection.busy !== null
   })
@@ -230,7 +223,6 @@ export function LanguageBrowser({
 
   return (
     <LanguagePickerView
-      onboarding={onboarding}
       query={query}
       onQueryChange={setQuery}
       pinned={pinned}
@@ -265,12 +257,8 @@ export function LanguageBrowser({
         setLastAttempt(null)
         void restore()
       }}
-      requesting={requestDraft !== null}
-      requestDraft={requestDraft ?? undefined}
-      onRequest={isWebClientLocation() ? undefined : (draft = '') => setRequestDraft(draft)}
-      onRequestBack={() => setRequestDraft(null)}
       onManagePlugins={
-        onboarding || !catalogSupported
+        !catalogSupported
           ? undefined
           : () => {
               onClose()

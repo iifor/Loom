@@ -24,6 +24,7 @@ import { requireGroupBots } from './bot-group-membership'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
+import { discussionBrief, discussionOpeningAudience } from './bot-group-discussion-turns'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
 import { botGroupTurnBody } from './bot-group-turn-body'
 import { deliverRemoteAsks } from './bot-group-remote'
@@ -68,10 +69,14 @@ export async function sendBotGroupMessage(
       group.members.map((member) => member.botId)
     )
     const requestedImages = input.images ?? []
-    const audience = botGroupAudience(
-      stripSentImagePromptMarkers(input.text, requestedImages.length),
+    const prose = stripSentImagePromptMarkers(input.text, requestedImages.length)
+    const audience = discussionOpeningAudience(
+      groups,
       group,
-      bots
+      input.threadId,
+      bots,
+      prose,
+      botGroupAudience(prose, group, bots)
     )
     if (requestedImages.length > 0 || hasAttachmentStoreReference(input.text)) {
       await groups.runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
@@ -236,11 +241,13 @@ export async function deliverTurn(
     const original =
       (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
       message
+    const room = groups.store.get(message.groupId)
     const body = botGroupTurnBody({
       message,
       original,
       botName: turn.botName,
-      roomName: groups.store.get(message.groupId).name,
+      roomName: room.name,
+      discussion: discussionBrief(groups, message, turn),
       context,
       run
     })

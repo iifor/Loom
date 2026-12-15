@@ -186,13 +186,6 @@ export const WINDOWS_PACKAGE_PREFIXES = [
   'src/main/windows/'
 ]
 
-// Cloud-only code must run check-test-file-runners: cloud is neither linted nor format-checked, and any source can register tests.
-const CLOUD_TEST_RUNNER_INPUT = /^cloud\/(?:.+\.[cm]?[jt]sx?|(?:.+\/)?package\.json)$/
-
-export function isCloudTestRunnerInput(file) {
-  return CLOUD_TEST_RUNNER_INPUT.test(file)
-}
-
 // The package tests (windows) job's "Test Windows-specific boundaries" step runs exactly these files.
 export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/git/command-runner/process-capture/process-spec-worker-launch.test.ts',

@@ -18,12 +18,6 @@ vi.mock('electron', () => ({
   Notification: class {}
 }))
 vi.mock('../main-process-state', () => ({ mainProcessState: { isQuitting: false, core: {} } }))
-vi.mock('../cloud-startup/main-process-connector-startup', () => ({
-  fenceMainProcessCloudOnQuit: vi.fn()
-}))
-vi.mock('../../loom-profiles/cloud-session/profile-cloud-session-owner', () => ({
-  flushUnsavedCloudSessions: vi.fn()
-}))
 vi.mock('../../browser/guest-lifecycle/manager/browser-manager', () => ({ browserManager: {} }))
 vi.mock('../../ipc/browser/desktop-browser-bridge-reconcile', () => ({
   disposeDesktopBrowserBridgeControl: vi.fn()

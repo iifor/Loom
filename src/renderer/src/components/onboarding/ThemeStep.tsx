@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink, Puzzle, Settings2 } from 'lucide-react'
+import { Settings2 } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { toast } from 'sonner'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { GhosttyDiscoveryRow } from './GhosttyDiscoveryRow'
 import { i18n, translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { ThemeSlotControl, useThemeLooks } from './ThemeLookGallery'
-import { ThemeLookCarousel, openThemePluginDirectory } from './ThemeLookCarousel'
+import { ThemeLookCarousel } from './ThemeLookCarousel'
 import { ThemeModeControl } from './ThemeModeControl'
 import { themeLookSettingsUpdate } from './onboarding-theme-look-settings'
 import { terminalConfigImportSettingsUpdate } from '../../../../shared/terminal/appearance/terminal-config-import-preview'
@@ -55,19 +55,6 @@ type _DiscoveryStatusEmittedSync =
 const _discoveryStatusEmittedSyncCheck: _DiscoveryStatusEmittedSync = true
 void _discoveryStatusEmittedSyncCheck
 
-function fieldGroupCountBucket(count: number): '0' | '1-3' | '4-7' | '8+' {
-  if (count <= 0) {
-    return '0'
-  }
-  if (count <= 3) {
-    return '1-3'
-  }
-  if (count <= 7) {
-    return '4-7'
-  }
-  return '8+'
-}
-
 export function ThemeStep({
   theme,
   onThemeChange,
@@ -98,28 +85,17 @@ export function ThemeStep({
         // Empty diffs can mean matching settings or unsupported keys; hide without claiming which.
         if (!preview.found || Object.keys(preview.diff).length === 0) {
           setDiscovery({ status: 'absent' })
-          track('onboarding_ghostty_discovered', {
-            state: 'absent',
-            field_group_count_bucket: '0'
-          })
+
           return
         }
         const fields = humanFields(preview.diff)
         setDiscovery({ status: 'found', preview, fields })
-        track('onboarding_ghostty_discovered', {
-          state: 'found',
-          field_group_count_bucket: fieldGroupCountBucket(fields.length)
-        })
       })
       .catch(() => {
         if (cancelled) {
           return
         }
         setDiscovery({ status: 'absent' })
-        track('onboarding_ghostty_discovered', {
-          state: 'absent',
-          field_group_count_bucket: '0'
-        })
       })
     return () => {
       cancelled = true
@@ -131,7 +107,7 @@ export function ThemeStep({
       return
     }
     // Track after the busy guard so ignored double-clicks cannot inflate import attempts.
-    track('onboarding_ghostty_import_clicked', {})
+
     setImporting(true)
     try {
       const resolved = preview.found ? preview : await window.api.settings.previewGhosttyImport()
@@ -144,7 +120,7 @@ export function ThemeStep({
             )
           )
         }
-        track('onboarding_ghostty_import_failed', { reason: 'empty_diff' })
+
         return
       }
       const imported = terminalConfigImportSettingsUpdate(
@@ -165,10 +141,6 @@ export function ThemeStep({
       if (mountedRef.current) {
         setDiscovery({ status: 'imported', fields: importedFields })
       }
-      track('onboarding_ghostty_discovered', {
-        state: 'imported',
-        field_group_count_bucket: fieldGroupCountBucket(importedFields.length)
-      })
     } catch (err) {
       if (mountedRef.current) {
         toast.error(
@@ -178,7 +150,6 @@ export function ThemeStep({
           }
         )
       }
-      track('onboarding_ghostty_import_failed', { reason: 'unknown' })
     } finally {
       if (mountedRef.current) {
         setImporting(false)
@@ -245,23 +216,6 @@ export function ThemeStep({
       />
 
       <div className="space-y-1.5 px-1 text-[12px] text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <Puzzle className="size-3.5" />
-          <span>
-            {t(
-              'components.onboarding.theme.looks.pluginsHint',
-              'More themes are available as plugins.'
-            )}
-          </span>
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"
-            onClick={openThemePluginDirectory}
-          >
-            {t('components.onboarding.theme.looks.browseThemePlugins', 'Browse theme plugins')}
-            <ExternalLink className="size-3" />
-          </button>
-        </div>
         <div className="flex items-center gap-2">
           <Settings2 className="size-3.5" />
           <span>

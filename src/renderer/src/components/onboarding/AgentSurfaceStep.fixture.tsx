@@ -9,7 +9,9 @@ const chatAgents: TuiAgent[] = ['claude', 'codex', 'pi', 'grok', 'opencode', 'an
 
 export const chooseChat = defineFixture({
   width: 1000,
-  render: () => <AgentSurfaceStep agentSurface="chat" onSelect={() => {}} />
+  render: () => (
+    <AgentSurfaceStep noChatAgentDetected={false} agentSurface="chat" onSelect={() => {}} />
+  )
 })
 
 export const chooseWithoutChatAgents = defineFixture({

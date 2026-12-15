@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
-import { emitNativeChatMessageSent } from '@/components/native-chat/telemetry/native-chat-telemetry'
-import {
-  nativeChatComposerTargetIsRemote,
-  type NativeChatResolvedTarget
-} from '../../../composer/submit/native-chat-composer-target'
+
+import type { NativeChatResolvedTarget } from '../../../composer/submit/native-chat-composer-target'
 import {
   sendNativeChatMessage,
   typeNativeChatCommand
@@ -122,10 +119,7 @@ export function useNativeChatSessionOptionCommand(args: {
         // Start detection after acceptance so remote send latency cannot consume the response window.
         observer?.startDetection()
         onSlashCommand?.(command.trim())
-        emitNativeChatMessageSent({
-          agent,
-          runtime: nativeChatComposerTargetIsRemote(target.ptyId) ? 'remote' : 'local'
-        })
+
         const outcome = observer ? await observer.result : undefined
         return { outcome }
       } finally {

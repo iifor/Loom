@@ -9,7 +9,6 @@ export const StatusBar = lazy(() =>
 )
 export const SetupGuideModal = lazy(() => import('../../components/setup-guide/SetupGuideModal'))
 export const FeatureWallModal = lazy(() => import('../../components/feature-wall/FeatureWallModal'))
-export const FeatureTipsModal = lazy(() => import('../../components/feature-tips/FeatureTipsModal'))
 export const AddRepoDialog = lazy(
   () => import('../../components/sidebar/project-admission/dialog/AddRepoDialog')
 )
@@ -51,9 +50,9 @@ export const ContextualTourOverlay = lazy(() =>
     default: module.ContextualTourOverlay
   }))
 )
-export const SetupGuideTelemetryObserver = lazy(() =>
-  import('../../components/setup-guide/SetupGuideTelemetryObserver').then((module) => ({
-    default: module.SetupGuideTelemetryObserver
+export const SetupGuideProgressObserver = lazy(() =>
+  import('../../components/setup-guide/SetupGuideProgressObserver').then((module) => ({
+    default: module.SetupGuideProgressObserver
   }))
 )
 export const FloatingTerminalPanel = lazy(() =>
@@ -61,7 +60,5 @@ export const FloatingTerminalPanel = lazy(() =>
     default: module.FloatingTerminalPanel
   }))
 )
-// Load the pet asset/overlay only when enabled.
-export const PetOverlay = lazy(() => import('../../components/pet/PetOverlay'))
 // Avoid fetching onboarding assets for users past first launch.
 export const OnboardingFlow = lazy(() => import('../../components/onboarding/OnboardingFlow'))

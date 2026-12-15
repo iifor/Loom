@@ -2,7 +2,7 @@
 import {
   matchesWebhookCall,
   type WebhookFilters
-} from '../../../cloud/packages/connector-contract/src/webhook-matcher'
+} from '../../shared/connector-contract/webhook-matcher'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import type { WebhookCallText, WebhookCheckResult } from '../../shared/rpc-contract/webhooks-params'
 import { webhookCallView } from './webhook-call-file'

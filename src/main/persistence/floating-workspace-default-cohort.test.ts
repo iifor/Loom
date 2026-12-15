@@ -102,7 +102,7 @@ describe('floating workspace default cohort', () => {
     await store.flushAsync()
     await closeTestStores()
     expect(await loadedCohort()).toEqual([false, false])
-    initializeNewLoomProfileState('created', undefined, testState.dir)
+    initializeNewLoomProfileState('created', testState.dir)
     const created = readPersistedState(getLoomProfileDataFile('created', testState.dir), 'created')
     expect(created.settings.floatingWorkspaceInSettings).toBe(false)
     expect(created.settings.floatingTerminalEnabled).toBe(false)
@@ -227,17 +227,13 @@ describe('floating workspace default cohort', () => {
   })
 
   it('seeds new worktree cards and suppresses card notices when creating a new profile', () => {
-    initializeNewLoomProfileState('created', undefined, testState.dir)
+    initializeNewLoomProfileState('created', testState.dir)
     const created = readPersistedState(getLoomProfileDataFile('created', testState.dir), 'created')
     expect(created.settings.experimentalNewWorktreeCardStyle).toBe(true)
     expect(created.ui.worktreeCardsIntroNoticeSeen).toBe(true)
     expect(created.ui.worktreeCardsUpdateNoticeSeen).toBe(true)
 
-    initializeNewLoomProfileState(
-      'created-with-telemetry',
-      TELEMETRY_ONLY.settings.telemetry,
-      testState.dir
-    )
+    initializeNewLoomProfileState('created-with-telemetry', testState.dir)
     const withTelemetry = readPersistedState(
       getLoomProfileDataFile('created-with-telemetry', testState.dir),
       'created-with-telemetry'

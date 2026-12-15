@@ -22,7 +22,6 @@ import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/d
 import type { AutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
 import type { WorkspaceStatusDefinition } from '../../../../../shared/worktree/types'
 import type { WorkspacePortScanResult } from '../../../../../shared/workspace/ports/workspace-ports'
-import type { CustomPet } from '../../../../../shared/pets/pet-types'
 import type { ReleaseChannel } from '../../../../../shared/updater/release-channel'
 import type { ChangelogData, UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
@@ -179,19 +178,6 @@ export type UISliceSurfaces = {
   ) => void
   setWorkspacePortScanForKey: (key: string, result: WorkspacePortScanResult | null) => void
   setWorkspacePortScanRefreshing: (refreshing: boolean) => void
-  /** Persisted pet visibility, independent of the experimentalPet render gate. */
-  petVisible: boolean
-  setPetVisible: (v: boolean) => void
-  /** Which pet is active — a bundled id or a custom UUID. Persisted via PersistedUIState. */
-  petId: string
-  setPetId: (id: string) => void
-  /** User-uploaded pet images. Metadata only — bytes live in main's userData. */
-  customPets: CustomPet[]
-  addCustomPet: (model: CustomPet) => void
-  removeCustomPet: (id: string) => void
-  /** Square CSS-pixel size so imported sprites can be resized. */
-  petSize: number
-  setPetSize: (size: number) => void
   pendingRevealWorktree: UISliceCore['pendingRevealWorktree']
   pendingRevealSidebarRow: UISliceCore['pendingRevealSidebarRow']
   revealWorktreeInSidebar: UISliceCore['revealWorktreeInSidebar']

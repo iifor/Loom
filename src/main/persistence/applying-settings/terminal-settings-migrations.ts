@@ -116,7 +116,7 @@ type RetiredGlobalSettings = {
   antigravityManagedAgyEnabled?: unknown
   // Antigravity usage is enabled by default via the standard status-bar toggle again.
   antigravityUsageEnabled?: unknown
-  // Account order and auto-switching left Experimental; automaticAccountSwitching stays user-opted-in.
+  // Retired account rotation settings.
   experimentalAccountSwitching?: unknown
   // Skip on the first-bot card now turns Enable bots off; the old flag hid bots with that switch still on.
   botsOnboardingCardHidden?: unknown
@@ -196,31 +196,8 @@ export function stripRetiredGlobalSettings(
   void _retiredBotsOnboardingCardHidden
   void _retiredTerminalAttentionExperiment
   void _retiredRustTerminalHostExperiment
-  // Keep auto-switching off for profiles where the retired experiment had been turned back off,
-  // and migrate legacy { acceptedAt } / null records to booleans.
-  if (
-    settings &&
-    'experimentalAccountSwitching' in settings &&
-    retiredAccountSwitchingExperiment !== true
-  ) {
-    delete rest.automaticAccountSwitching
-  } else if ('automaticAccountSwitching' in rest) {
-    const raw: unknown = rest.automaticAccountSwitching
-    if (typeof raw === 'boolean') {
-      rest.automaticAccountSwitching = raw
-    } else if (
-      raw &&
-      typeof raw === 'object' &&
-      'acceptedAt' in raw &&
-      typeof raw.acceptedAt === 'number' &&
-      Number.isSafeInteger(raw.acceptedAt) &&
-      raw.acceptedAt > 0
-    ) {
-      rest.automaticAccountSwitching = true
-    } else {
-      delete rest.automaticAccountSwitching
-    }
-  }
+  void retiredAccountSwitchingExperiment
+  delete rest.automaticAccountSwitching
   const agentCmdOverrides = withoutRetiredAgyCommand(rest.agentCmdOverrides)
   return agentCmdOverrides === rest.agentCmdOverrides ? rest : { ...rest, agentCmdOverrides }
 }

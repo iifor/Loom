@@ -25,10 +25,6 @@ import { withNativeChatReplyContext } from '../reply/native-chat-reply-quote'
 import { classifyNativeChatSend } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
 import { updateNativeChatComposerDraft } from '../../drafts/native-chat-composer-draft-store'
 
-vi.mock('@/components/native-chat/telemetry/native-chat-telemetry', () => ({
-  emitNativeChatMessageSent: vi.fn()
-}))
-
 const scope = 'agent-session:reply'
 const target = {
   id: 'reply-1',

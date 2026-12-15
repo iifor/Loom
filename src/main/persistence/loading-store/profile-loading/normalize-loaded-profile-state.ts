@@ -1,6 +1,6 @@
 import { decodeSavedLocalPtyReference } from '../../restoring-sessions/saved-local-terminal-ids'
 import { normalizePersistedMobileClientTabSelections } from '../../../runtime/client/navigation/client-session-tab-selection-persistence'
-import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
+
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
 import { normalizeLoomdMigrationEvictedReceipts } from '../../../../shared/loomd-migration/loomd-migration-evicted-receipts'
@@ -138,9 +138,6 @@ export function normalizeLoadedProfileState(
   const state: PersistedState = {
     ...defaults,
     ...restParsed,
-    featureInteractionTelemetryBuckets: normalizeFeatureInteractionTelemetryBuckets(
-      parsed.featureInteractionTelemetryBuckets
-    ),
     projectGroups: normalizedProjectGroups,
     repos: migrateExistingReposAgentWorkspaceTrust(
       migratedExternalVisibility.repos,

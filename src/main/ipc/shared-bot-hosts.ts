@@ -6,10 +6,6 @@ import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import type { SharedBotHosts } from '../bots/shared-with-me/shared-bot-hosts'
 import { SwitchedSharedBotHosts } from '../bots/shared-with-me/switched-shared-bot-hosts'
 import { sharedBotsCloud } from '../bots/shared-with-me/shared-bots-cloud'
-import {
-  reportingSharedBotsCloud,
-  SharedBotHostFailures
-} from '../bots/shared-with-me/shared-bot-host-failures'
 import { setSharedHostsOwner } from './runtime-environments/requests/runtime-environment-shared-hosts'
 import { retireStateOfEndedSharedHosts } from './runtime-environments/runtime-environments'
 import { setSharedHosts } from '../../shared/remote-runtime/pairing/shared-host-keys'
@@ -35,7 +31,6 @@ export function registerSharedBotHostsHandlers(args: {
   isFenced: () => boolean
   homes: Pick<SharedBotHomeCleanupDeps, 'folderWorkspaceIds' | 'deleteFolderWorkspace'>
 }): SharedBotHosts {
-  const failures = new SharedBotHostFailures()
   const send = (state: SharedBotHostsState): void => {
     for (const window of BrowserWindow.getAllWindows()) {
       if (!window.webContents.isDestroyed()) {
@@ -48,9 +43,8 @@ export function registerSharedBotHostsHandlers(args: {
       userDataPath: args.userDataPath,
       cloud: () => {
         const cloud = args.cloud()
-        return cloud ? reportingSharedBotsCloud(sharedBotsCloud(cloud), failures) : null
+        return cloud ? sharedBotsCloud(cloud) : null
       },
-      failures,
       invites: args.cloud()?.invites ?? null,
       account: () => args.cloud()?.signedInAccount() ?? null,
       publish: send

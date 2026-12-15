@@ -3,10 +3,6 @@ import {
   normalizeCodexAccountSelectionTarget,
   type NormalizedCodexAccountSelectionTarget
 } from '../../../shared/agent-accounts/codex/codex-selection-lane'
-import {
-  normalizeClaudeAccountSelectionTarget,
-  type NormalizedClaudeAccountSelectionTarget
-} from '../../claude-accounts/selection/runtime-selection'
 import type {
   AntigravityTargetUsageRead,
   ClaudeRateLimitResetResult,
@@ -23,7 +19,6 @@ import {
   raceDeadline,
   resolveNormalizedAntigravityTargetKey
 } from './antigravity-target-usage-read'
-import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
 import { RateLimitServiceAccountRefresh } from './service-account-refresh'
 
 // Why: a hung WSL probe must not pin the renderer's owner usage read forever.
@@ -35,61 +30,11 @@ const PROVIDERS: readonly TargetUsageReadProvider[] = ['claude', 'codex', 'copil
 type ProviderRead = { reading: ProviderRateLimits | null; readingAccountId?: string | null }
 
 export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAccountRefresh {
-  private selectedHostClaudeAccountIdResolver: (() => string | null) | null = null
-
-  setSelectedHostClaudeAccountIdResolver(resolver: () => string | null): void {
-    this.selectedHostClaudeAccountIdResolver = resolver
-  }
-
+  // Older clients may submit a cached grant. Only Claude Code can act on it now.
   async useClaudeResetGrant(
-    options: UseClaudeResetGrantRequest
+    _options: UseClaudeResetGrantRequest
   ): Promise<ClaudeRateLimitResetResult> {
-    if (this.publicationStopped || this.claudeResetInFlight) {
-      return { outcome: this.publicationStopped ? 'staleOffer' : 'failed' }
-    }
-    const readSelected = this.selectedHostClaudeAccountIdResolver
-    if (!readSelected) {
-      return { outcome: 'staleOffer' }
-    }
-    const generation = this.claudeFetchGeneration
-    const controller = this.beginFetchCycle()
-    this.claudeResetInFlight = true
-    try {
-      const { executeClaudeResetGrant } =
-        await import('../providers/claude/claude-reset-grant-client')
-      const isStopped = (): boolean => this.publicationStopped || controller.signal.aborted
-      const isChargedAccountActive = (): boolean =>
-        !isStopped() &&
-        this.claudeFetchTarget.runtime === 'host' &&
-        options.accountId === readSelected()
-      const host = { runtime: 'host' as const, wslDistro: null }
-      return await executeClaudeResetGrant({
-        grantId: options.grantId,
-        requestId: options.requestId,
-        signal: controller.signal,
-        isStale: () => !isChargedAccountActive() || this.claudeFetchGeneration !== generation,
-        isStopped,
-        isChargedAccountActive,
-        resolveAuthPreparation: () => this.claudeAuthPreparationResolver?.(host),
-        getCurrentReading: () => this.usageReading('claude'),
-        getNetworkProxySettings: () => this.networkProxySettingsResolver?.(),
-        refreshClaude: () =>
-          isStopped()
-            ? Promise.resolve()
-            : this.fetchClaudeOnly({ force: true, allowDisabled: true }),
-        invalidateChargedAccountCache: () => {
-          this.inactiveClaudeAccountsGeneration += 1
-          const key = options.accountId ?? hostSystemDefaultUsageId('claude', { runtime: 'host' })
-          if (key) {
-            this.inactiveClaudeCache.delete(key)
-          }
-        },
-        getState: () => this.getState()
-      })
-    } finally {
-      this.finishFetchCycle(controller)
-      this.claudeResetInFlight = false
-    }
+    return { outcome: 'staleOffer' }
   }
 
   /** A WSL distro's selected-account readings; never switches this desktop's fetch target or publishes state (#42644). */
@@ -168,54 +113,15 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
       // Why null: Copilot has no Loom-managed accounts, so its reading is the target's System default.
       return { reading: isBlocked() ? null : reading, readingAccountId: null }
     }
-    return provider === 'claude'
-      ? this.readClaudeUsageForTarget(
-          normalizeClaudeAccountSelectionTarget(target),
-          signal,
-          isBlocked
-        )
-      : this.readCodexUsageForTarget(
-          normalizeCodexAccountSelectionTarget(target),
-          signal,
-          isBlocked
-        )
-  }
-
-  private async readClaudeUsageForTarget(
-    target: NormalizedClaudeAccountSelectionTarget,
-    signal: AbortSignal,
-    isBlocked: () => boolean
-  ): Promise<ProviderRead> {
-    // Why null: live statusline data belongs to the desktop's own fetch target, not this read's.
-    if (!this.isClaudeOAuthUsageEnabled()) {
+    // A desktop status-line event cannot establish usage for a different runtime.
+    if (provider === 'claude') {
       return { reading: null }
     }
-    const providerSignal = this.providerUsageAbortSignal('claude')
-    const combinedSignal = AbortSignal.any([signal, providerSignal])
-    const loaded = await Promise.all([
-      raceDeadline(this.claudeAuthPreparationResolver?.(target), combinedSignal),
-      import('../providers/claude/claude-active-usage-fetch')
-    ]).catch((error: unknown) => {
-      if (providerSignal.aborted) {
-        return null
-      }
-      throw error
-    })
-    if (!loaded || isBlocked() || !this.isClaudeOAuthUsageEnabled()) {
-      return { reading: null }
-    }
-    const [preparation, { fetchActiveClaudeRateLimits }] = loaded
-    const reading = await fetchActiveClaudeRateLimits({
-      authPreparation: preparation,
-      allowPtyFallback: this.shouldAllowClaudePtyFallback(preparation),
-      allowUsagePanelSupplement: this.shouldAllowClaudeUsagePanelSupplement(),
-      networkProxySettings: this.networkProxySettingsResolver?.(),
-      signal: combinedSignal
-    })
-    if (isBlocked() || !this.isClaudeOAuthUsageEnabled()) {
-      return { reading: null }
-    }
-    return { reading, readingAccountId: preparation?.readingAccount?.accountId }
+    return this.readCodexUsageForTarget(
+      normalizeCodexAccountSelectionTarget(target),
+      signal,
+      isBlocked
+    )
   }
 
   private async readCodexUsageForTarget(

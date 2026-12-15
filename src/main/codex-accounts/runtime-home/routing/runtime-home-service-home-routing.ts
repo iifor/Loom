@@ -220,16 +220,9 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
           readingAccount: { accountId: selfContainedAccount.id, runtime: 'host', wslDistro: null }
         }
       }
-      if (resolved.kind === 'indeterminate') {
-        return { kind: 'skip' }
-      }
-      this.clearSelfContainedManagedSelection(selfContainedAccount)
+      return { kind: 'skip' }
     }
     if (this.isHostSystemDefaultRealHomeSelected()) {
-      this.copyMirrorLoginIntoEmptySystemHome()
-      if (hasRecordedLegacySharedCodexPane()) {
-        this.syncLegacySharedSystemDefaultAuthForRetainedPanes()
-      }
       // Pin the native home so nested Loom cannot inherit a managed-home OAuth conflict (#5370).
       return {
         kind: 'ready',
@@ -237,16 +230,8 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
         readingAccount: { accountId: null, runtime: 'host', wslDistro: null }
       }
     }
-    this.syncMirrorForReadOnlyAppServer()
-    const codexHomePath = this.getRuntimeHomePath()
-    // With no host account selected, the sync just gave the mirror System default's login.
-    return normalizeCodexRuntimeSelection(this.store.getSettings()).host === null
-      ? {
-          kind: 'ready',
-          codexHomePath,
-          readingAccount: { accountId: null, runtime: 'host', wslDistro: null }
-        }
-      : { kind: 'ready', codexHomePath }
+    // A legacy mirror can contain another login. Only launch preparation may synchronize it.
+    return { kind: 'skip' }
   }
 
   /** Sync shared-mirror credentials for catalog probes; per-account homes already own their auth. */
@@ -267,11 +252,5 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
     if (!(await codexHookService.isConfigPreparationCurrent(mirrorHome))) {
       syncSystemConfigIntoManagedCodexHome()
     }
-  }
-
-  private syncMirrorForReadOnlyAppServer(launchEnv?: NodeJS.ProcessEnv): void {
-    this.syncForCurrentSelection(undefined, launchEnv)
-    syncSystemCodexResourcesIntoManagedHome()
-    syncSystemConfigIntoManagedCodexHome()
   }
 }

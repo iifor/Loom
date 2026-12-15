@@ -11,8 +11,7 @@ import { recordCodexMigrationPtySpawn } from '../../codex/history/backfill/deskt
 import { app } from 'electron'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { isLocalExecutionHost } from '../../../shared/execution-host/execution-host'
-import { classifyError } from '../../telemetry/classify-error'
-import { track } from '../../telemetry/client'
+
 import { getPtyIdForPaneKey } from '../../ipc/pty/pane/key-state'
 import {
   getCurrentDaemonLastAuthenticatedIdentity,
@@ -185,9 +184,7 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       const settings = state.store?.getSettings()
       logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })
       // #11217: IDS resets of loopback POSTs otherwise silently stale all agent status; log/track transport interference.
-      agentHookServer.setTransportInterferenceListener((report) => {
-        track('agent_hook_transport_blocked', { count: report.count })
-      })
+      agentHookServer.setTransportInterferenceListener((_report) => {})
       await agentHookServer.start({
         statusHooksEnabled: isAgentStatusHooksEnabled(settings),
         env: app.isPackaged ? 'production' : 'development',
@@ -203,7 +200,6 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       console.error(
         `[daemon] STARTUP FAILED — falling back to local PTYs; terminals will not persist across quit. Reason: ${reason}`
       )
-      track('daemon_start_failed', classifyError(error))
     },
     onAgentHookServerError: (error) => {
       // Hook status enriches the sidebar; loopback receiver failure must not block startup.

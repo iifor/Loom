@@ -77,9 +77,6 @@ vi.mock('../../drafts/native-chat-draft-attachment-staging', async (load) => ({
       })
   })
 }))
-vi.mock('@/components/native-chat/telemetry/native-chat-telemetry', () => ({
-  emitNativeChatMessageSent: vi.fn()
-}))
 
 const SESSION = 'reply'
 // The structured chat's own message box, where the sender hands a returned message back.

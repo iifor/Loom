@@ -25,7 +25,6 @@ import {
 import { SlackOpenAppButton } from './SlackOpenAppButton'
 import { SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { SlackTeamName } from './SlackWorkspacesSettings'
-import { BotHostSignInButton } from '../BotHostSignInButton'
 import { useBotSlackSetup } from './use-bot-slack-setup'
 import { useSlackHandOffOffer } from './use-slack-hand-off-offer'
 import { useBotHostOutage } from '../use-bot-host-outage'
@@ -388,10 +387,7 @@ function BotSlackSetupFlow({
               <Button variant="ghost" onClick={onClose}>
                 {t('bots.slack.setup.close', 'Close')}
               </Button>
-              {/* Retrying cannot sign anyone in; send them where they can. */}
-              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? (
-                <BotHostSignInButton bot={bot} onClose={onClose} />
-              ) : (
+              {step.code === BOT_SLACK_DESKTOP_ERRORS.signedOut ? null : (
                 <Button onClick={() => void retry()}>
                   {t('bots.slack.setup.retry', 'Try again')}
                 </Button>

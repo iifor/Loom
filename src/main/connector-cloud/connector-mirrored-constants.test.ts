@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CONNECTOR_CONNECT_SOURCES as CLOUD_CONNECT_SOURCES } from '../../../cloud/packages/connector-contract/src/connect-messages'
+import { CONNECTOR_CONNECT_SOURCES as CLOUD_CONNECT_SOURCES } from '../../shared/connector-contract/connect-messages'
 import { CONNECTOR_CONNECT_SOURCES } from '../../shared/connectors/connector-cloud-contract'
 import { ConnectorLinksResponseSchema } from '../../shared/connectors/connector-links-contract'
 

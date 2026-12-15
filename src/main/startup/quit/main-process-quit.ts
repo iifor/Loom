@@ -19,7 +19,6 @@ import { installWindowAllClosedHandler } from './window-all-closed-quit-handler'
 import { mainProcessState as state } from '../main-process-state'
 import { isDevParentShutdownRequested } from '../configure-process'
 import { fenceDesktopCore } from '../../core-desktop/desktop-core-quit-fence'
-import { fenceMainProcessCloudOnQuit } from '../cloud-startup/main-process-connector-startup'
 import { stopQuitService } from './quit-service-stop'
 
 // First will-quit pass awaits teardown; the re-fired pass must exit without starting writes again.
@@ -98,7 +97,6 @@ function installWillQuitHandler(): void {
     if (!quitTeardownStartGate.tryStart(event)) {
       return
     }
-    fenceMainProcessCloudOnQuit()
     stopQuitService('hook status updates', () => state.core.uninstallHookStatusRepublish?.())
     state.core.uninstallHookStatusRepublish = null
     stopQuitService('keep-awake status updates', () => state.unsubscribeAgentAwakeStatusChanges?.())
@@ -188,11 +186,8 @@ function installWillQuitHandler(): void {
           },
           workerStoreDeadlineMs: quitWorkerStoreDeadlineMs(updateQuitInProgress),
           shutdownDiagnostics: async () => {
-            const [{ shutdownTelemetry }, { shutdownObservability }] = await Promise.all([
-              import('../../telemetry/client'),
-              import('../../observability/index')
-            ])
-            await Promise.allSettled([shutdownTelemetry(), shutdownObservability()])
+            const { shutdownObservability } = await import('../../observability/index')
+            await shutdownObservability()
           },
           diagnosticsDeadlineMs: quitDiagnosticsDeadlineMs(updateQuitInProgress)
         })

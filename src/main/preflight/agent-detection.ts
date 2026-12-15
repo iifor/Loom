@@ -38,6 +38,7 @@ import {
 } from '../ipc/preflight/preflight-remote-windows-terminal-capabilities'
 import { invalidateWslGuestEnvironment } from '../wsl/execution/wsl-guest-environment'
 import { prunePreflightWslCache } from '../wsl/discovery/preflight-wsl-cache'
+import { getGitHubCliEnabled } from '../../shared/source-control/github-cli-settings'
 import { assertWslDistroRunningForExec } from '../wsl/discovery/wsl-background-exec-gate'
 import {
   detectInstalledAgents,
@@ -273,7 +274,7 @@ async function readPreflightStatus(
         cachedLocal = {
           result,
           expiresAt:
-            result.gh.authenticated && result.glab?.authenticated
+            (!getGitHubCliEnabled() || result.gh.authenticated) && result.glab?.authenticated
               ? Infinity
               : Date.now() + LOCAL_UNREADY_PREFLIGHT_TTL_MS
         }
@@ -300,7 +301,8 @@ async function executePreflightCheck(
   }
   // A CLI installer may have added its directory to the PATH since the last probe.
   const retryUnavailableCli =
-    previousLocalStatus?.gh.installed === false || previousLocalStatus?.glab?.installed === false
+    (getGitHubCliEnabled() && previousLocalStatus?.gh.installed === false) ||
+    previousLocalStatus?.glab?.installed === false
   await refreshAgentCommandSearchPath(force || (retryUnavailableCli && 'if-idle'), context)
 
   if (force) {
@@ -315,12 +317,14 @@ async function executePreflightCheck(
   // Preserve unrelated integration results on an automatic retry.
   const [git, gh, glab, bitbucket, azureDevOps, gitea] = await Promise.all([
     previousLocalStatus?.git ?? detectCommandRuntime('git', context),
-    readProviderCliStatus(
-      'gh',
-      (probe) => isGhAuthenticated(probe, previousGhAuthenticated),
-      context,
-      previousLocalStatus?.gh
-    ),
+    getGitHubCliEnabled()
+      ? readProviderCliStatus(
+          'gh',
+          (probe) => isGhAuthenticated(probe, previousGhAuthenticated),
+          context,
+          previousLocalStatus?.gh
+        )
+      : Promise.resolve({ status: { installed: false, authenticated: false } }),
     readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
     previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
     previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),

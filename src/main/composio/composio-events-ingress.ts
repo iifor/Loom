@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { matchesWebhookCall } from '../../../cloud/packages/connector-contract/src/webhook-matcher'
+import { matchesWebhookCall } from '../../shared/connector-contract/webhook-matcher'
 import { automationWebhookTrigger } from '../../shared/automation-event-triggers'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { WebhookWhere } from '../../shared/connector-webhook-contract'

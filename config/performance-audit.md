@@ -20,7 +20,7 @@ aliases/destructuring; it does not infer consumer lifetime or follow imported
 helpers, so behavior-level render-isolation assertions remain the safeguard against
 fanout through other paths.
 
-Tests, generated files, `mobile/` and `cloud/` are outside this source audit.
+Tests, generated files, `mobile/` are outside this source audit.
 
 The ast-grep rule `config/ast-grep/rules/no-repeated-collator.yml` (`pnpm lint:ast-grep`,
 an error everywhere) detects optioned `localeCompare` and `Intl.Collator` construction

@@ -2,7 +2,11 @@ import type { ClassifiedError } from '../../../../shared/errors/classified-error
 import { classifyGitHubUnavailable } from '../../../../shared/github/api/api-availability'
 import { parseTaskQuery, type ParsedTaskQuery } from '../../../../shared/work-items/task-query'
 import { sortWorkItemsByNumber } from '../../../../shared/work-items/work-item-order'
-import { classifyListIssuesError, classifyListPrsError } from '../../api/gh-error-classification'
+import {
+  classifyListIssuesError,
+  classifyListPrsError,
+  isGhLoginRequired
+} from '../../api/gh-error-classification'
 import {
   ghRepoExecOptions,
   githubRepoContext,
@@ -19,6 +23,15 @@ import {
 } from './work-item-list-request'
 import { listIssueWorkItemPage } from './work-item-issue-page'
 import { listPullRequestWorkItemPage } from './work-item-pr-page'
+
+function loginRequiredError(): ClassifiedError {
+  return {
+    type: 'permission_denied',
+    code: 'github.loginRequired',
+    message: 'GitHub CLI is not signed in. Run gh auth login on the repository host.'
+  }
+}
+
 export async function listRecentWorkItems(
   repoPath: string,
   issueOwnerRepo: OwnerRepo | null,
@@ -64,14 +77,14 @@ export async function listRecentWorkItems(
   if (issuesSettled.status === 'fulfilled') {
     issues = issuesSettled.value
   } else {
-    const stderr =
-      issuesSettled.reason instanceof Error
-        ? issuesSettled.reason.message
-        : String(issuesSettled.reason)
-    issuesError = classifyListIssuesError(stderr)
+    const error = issuesSettled.reason
+    issuesError = isGhLoginRequired(error)
+      ? loginRequiredError()
+      : classifyListIssuesError(error instanceof Error ? error.message : String(error))
   }
 
   let prs: MainWorkItem[] = []
+  let prsError: ClassifiedError | undefined
   if (prsSettled.status === 'fulfilled') {
     prs = prsSettled.value
     prs = await hydrateWorkItemRepositoryMergeMetadata(
@@ -80,6 +93,8 @@ export async function listRecentWorkItems(
       { ...ghOptions, ...githubHostExecOptions(prOwnerRepo) },
       githubPRStackExecutionScope(connectionId, localGitOptions)
     )
+  } else if (isGhLoginRequired(prsSettled.reason)) {
+    prsError = loginRequiredError()
   } else {
     // Log the issue error before propagating the PR failure to the cross-repo aggregator.
     if (issuesError) {
@@ -94,7 +109,8 @@ export async function listRecentWorkItems(
 
   return {
     items: sortWorkItemsByNumber([...issues, ...prs]).slice(0, limit),
-    issuesError
+    issuesError,
+    prsError
   }
 }
 
@@ -146,6 +162,10 @@ export async function listQueriedWorkItems(
       successfulRequestCount += 1
       return { items }
     } catch (err) {
+      if (isGhLoginRequired(err)) {
+        nonAvailabilityFailureCount += 1
+        return { items: [], issuesError: loginRequiredError() }
+      }
       const stderr = err instanceof Error ? err.message : String(err)
       if (classifyGitHubUnavailable(stderr)) {
         availabilityError = err
@@ -184,6 +204,11 @@ export async function listQueriedWorkItems(
       }
       return hydrated
     } catch (err) {
+      if (isGhLoginRequired(err)) {
+        nonAvailabilityFailureCount += 1
+        prsError = loginRequiredError()
+        return []
+      }
       console.warn('listQueriedWorkItems PRs partial failure:', err)
       const stderr = err instanceof Error ? err.message : String(err)
       prsError = classifyListPrsError(stderr)

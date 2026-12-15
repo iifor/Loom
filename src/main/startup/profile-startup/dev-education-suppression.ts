@@ -5,7 +5,6 @@ import {
 import { CONTEXTUAL_TOUR_IDS } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 import { FEATURE_INTERACTION_IDS } from '../../../shared/feature-education/interactions/feature-interaction-catalog'
 import type { FeatureInteractionState } from '../../../shared/feature-education/interactions/feature-interactions'
-import { FEATURE_TIP_SEEN_IDS } from '../../../shared/feature-education/feature-tips'
 import type { PersistedUIState } from '../../../shared/loom-profiles/persisted-ui-state-types'
 import type { Store } from '../../persistence/loading-store/store'
 
@@ -38,14 +37,11 @@ export function suppressDevEducationForStore(store: DevEducationStore, now = Dat
   }
 
   const ui = store.getUI()
-  const nextFeatureTipsSeenIds = mergeUnique(ui.featureTipsSeenIds, FEATURE_TIP_SEEN_IDS)
   const nextContextualToursSeenIds = mergeUnique(ui.contextualToursSeenIds, CONTEXTUAL_TOUR_IDS)
   const nextFeatureInteractions = fillFeatureInteractions(ui.featureInteractions, now)
 
   const updates: Partial<PersistedUIState> = {}
-  if (!sameArray(ui.featureTipsSeenIds, nextFeatureTipsSeenIds)) {
-    updates.featureTipsSeenIds = nextFeatureTipsSeenIds
-  }
+
   if (!sameArray(ui.contextualToursSeenIds, nextContextualToursSeenIds)) {
     updates.contextualToursSeenIds = nextContextualToursSeenIds
   }

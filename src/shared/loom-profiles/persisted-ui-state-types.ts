@@ -6,14 +6,12 @@ import type { BrowserDevToolsDockLayout } from '../browser/devtools/browser-devt
 import type { JiraSavedFilterState } from '../jira/jira-saved-filters'
 import type { ReleaseChannel } from '../updater/release-channel'
 import type { WorkspaceCleanupUIState } from '../workspace-cleanup/workspace-cleanup'
-import type { FeatureTipSeenId } from '../feature-education/feature-tips'
 import type { ContextualTourId } from '../feature-education/contextual-tours/contextual-tours'
 import type { FeatureInteractionState } from '../feature-education/interactions/feature-interactions'
 import type { UsagePercentageDisplay } from '../agent-usage/display/usage-percentage-display'
 import type { StatusBarUsageMode } from '../status-bar/status-bar-usage-mode'
 import type { StatusBarUsageFormat } from '../status-bar/status-bar-usage-format'
 import type { PersistedTrustedLoomHooks } from '../workspace-setup/loom-yaml-hook-types'
-import type { CustomPet } from '../pets/pet-types'
 import type {
   AgentActivityDisplayMode,
   ManualRepoOrderEntry,
@@ -296,42 +294,16 @@ export type PersistedUIState = {
   _jiraIssueWorktreeCardPropertyDefaulted?: boolean
   /** One-shot backfill flag for 'host', which became a toggleable property after earlier profiles were already stamped. */
   _hostWorktreeCardPropertyDefaulted?: boolean
-  /** Agent total when the star countdown began or was deferred; preserved across app updates. */
-  starNagBaselineAgents?: number | null
-  /** Legacy baseline version retained for older builds; no longer resets the countdown. */
-  starNagAppVersion?: string | null
-  /** Next agents-since-baseline threshold that fires the star-nag; starts at 35, doubles per dismissal without starring. */
-  starNagNextThreshold?: number
-  /** Once the user has starred Loom (any entry point), permanently suppress the nag. */
-  starNagCompleted?: boolean
-  /** Timestamp until which nonterminal dismissals suppress threshold prompts (force-show bypasses for dev/testing). */
-  starNagDeferredUntil?: number | null
-  /** Version that consumed the one-time value-moment ask; any saved version suppresses future attempts. Main-owned. */
-  starNagAgentValueMomentAppVersion?: string | null
   trustedLoomHooks?: PersistedTrustedLoomHooks
   setupScriptPromptDismissedRepoIds?: string[]
   /** Collapses the sidebar's "Moved to WSL host" list to its header. Desktop-only. */
   wslMovedSectionCollapsed?: boolean
   /** Moved-project entries the user hid from that list (`wslMovedProjectKey`); dropped once the project is no longer moved. */
   hiddenWslMovedProjectKeys?: string[]
-  /** Pet overlay visibility, separate from the experimentalPet settings flag so "Hide pet" is a reversible dismiss; absent = true. */
-  petVisible?: boolean
-  /** Active pet id (bundled id or custom UUID); unknown ids fall back to the default on read so a removed custom pet doesn't blank the overlay. */
-  petId?: string
-  /** Metadata index for user-uploaded pet images; bytes live under legacy userData/sidekicks/custom/. */
-  customPets?: CustomPet[]
-  /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
-  petSize?: number
-  /** Legacy keys from before the sidekick -> pet rename; read only during migration, new writes use pet* above. */
-  sidekickVisible?: boolean
-  sidekickId?: string
-  customSidekicks?: CustomPet[]
-  sidekickSize?: number
   /** Page-position state for Tasks: only transient tabs/searches (source/repo/team/project selections use their own settings paths). */
   taskResumeState?: TaskResumeState
   workspaceCleanup?: WorkspaceCleanupUIState
   /** Feature tips already surfaced; startup opens the tips modal only when a current tip id is missing here. */
-  featureTipsSeenIds?: FeatureTipSeenId[]
   /** Feature ids the user has actually used; education surfaces skip teaching already-discovered features. */
   featureInteractions?: FeatureInteractionState
   /** Contextual tours already surfaced; unknown ids ignored on hydration for downgrade/upgrade forward-compat. */

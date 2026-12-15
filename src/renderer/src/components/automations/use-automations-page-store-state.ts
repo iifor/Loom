@@ -1,3 +1,4 @@
+import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { useCallback } from 'react'
 import {
   filterEnabledTuiAgents,
@@ -72,12 +73,17 @@ export function useAutomationsPageStoreState() {
     [folderWorkspaces, projectGroups, repos, worktreesByRepo]
   )
   const enabledAgents = filterEnabledTuiAgents(AGENTS, settings?.disabledTuiAgents)
-  const defaultAgent =
+  const { detectedIds } = useDetectedAgents(null)
+  const preferredAgent =
     settings?.defaultTuiAgent &&
     settings.defaultTuiAgent !== 'blank' &&
     isTuiAgentEnabled(settings.defaultTuiAgent, settings.disabledTuiAgents)
       ? settings.defaultTuiAgent
       : (enabledAgents[0] ?? AGENTS[0])
+
+  const defaultAgent = detectedIds?.includes(preferredAgent)
+    ? preferredAgent
+    : (enabledAgents.find((agent) => detectedIds?.includes(agent)) ?? preferredAgent)
 
   return {
     repos,

@@ -33,7 +33,7 @@ export function makeClaudeUsageResult(
 }
 
 // Not idle: the meter draws idle as pending, and nothing here will settle it.
-export function claudeOAuthUsageDisabledResult(): ProviderRateLimits {
+export function claudeUsageAwaitingSession(): ProviderRateLimits {
   return makeClaudeUsageResult('unavailable', 'Usage appears when a Claude session runs.', {
     failureKind: 'usage-unavailable',
     attemptedSources: []

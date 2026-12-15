@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Loader2, Store, Zap } from 'lucide-react'
+import { Zap } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { PluginThemeRegistration } from '../../../../../../shared/plugins/artifacts/plugin-theme-artifact'
 import {
@@ -10,22 +10,18 @@ import {
 import { Button } from '../../../ui/button'
 import {
   SettingsSearchableSelect,
-  type SettingsSearchableSelectAction,
   type SettingsSearchableSelectGroup
 } from '../../form-controls/SettingsSearchableSelect'
 import { SettingsSegmentedControl } from '../../form-controls/SettingsFormControls'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { usePluginTerminalThemes, usePluginThemes } from '@/store/plugins/appearance/plugin-themes'
-import { PluginThemeSwatch, ThemeColorSwatch } from '../../../plugins/page/PluginThemeSwatch'
+import { PluginThemeSwatch } from '../../../plugins/page/PluginThemeSwatch'
 import {
   isPluginTerminalThemeSelected,
   terminalThemeUpdate
 } from '../../../plugins/state/plugin-theme-apply'
 import { findCodeEditorTheme } from '@/lib/editor/appearance/code-editor-theme'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { requestPluginBrowse } from '@/store/plugins/navigation/plugin-preview-request'
-import { useCatalogAppThemes, type CatalogAppTheme } from './use-catalog-app-themes'
 import {
   disambiguatedContentPluginNames,
   disambiguatedPluginContentLabels
@@ -35,10 +31,6 @@ type BuiltInTheme = GlobalSettings['theme']
 
 const BUILT_IN = 'built-in'
 const FOLLOW_APP = 'follow-app'
-
-function browseThemesLabel(t: Translate = translate): string {
-  return t('auto.components.settings.AppearanceThemeControl.browseThemes', 'Browse themes')
-}
 
 function builtInLabel(t: Translate = translate): string {
   return t(
@@ -58,26 +50,11 @@ function noThemesLabel(t: Translate = translate): string {
   )
 }
 
-/** Desktop only: the web client has no plugin catalog to open. */
-function browseThemesActions(t?: Translate): SettingsSearchableSelectAction[] {
-  return isWebClientLocation()
-    ? []
-    : [
-        {
-          key: 'browse-themes',
-          label: browseThemesLabel(t),
-          icon: <Store className="size-3.5" />,
-          onSelect: () => requestPluginBrowse('themes')
-        }
-      ]
-}
-
-/** `labels` holds every theme the picker lists, so two sharing a name show their publishers. */
 function pluginThemeGroups(
   themes: readonly PluginThemeRegistration[],
-  labels: ReadonlyMap<string, string> = themeOptionLabels(themes),
   t?: Translate
 ): SettingsSearchableSelectGroup[] {
+  const labels = disambiguatedPluginContentLabels(themes, undefined, t)
   const pluginNames = disambiguatedContentPluginNames(themes, t)
   return [...Map.groupBy(themes, (theme) => theme.pluginKey).values()].map((group) => ({
     key: group[0].pluginKey,
@@ -89,25 +66,6 @@ function pluginThemeGroups(
       icon: <PluginThemeSwatch theme={theme} />
     }))
   }))
-}
-
-function themeOptionLabels(
-  themes: readonly PluginThemeRegistration[],
-  catalogThemes: readonly CatalogAppTheme[] = [],
-  t?: Translate
-): ReadonlyMap<string, string> {
-  return disambiguatedPluginContentLabels(
-    [
-      ...themes,
-      ...catalogThemes.map((theme) => ({
-        id: theme.value,
-        pluginKey: theme.listing.pluginKey,
-        label: theme.label
-      }))
-    ],
-    undefined,
-    t
-  )
 }
 
 /** System, Dark or Light; the Light theme and Dark theme slots pick the colors for each. */
@@ -125,13 +83,6 @@ export function AppearanceThemeControl({
   const t = useTranslate()
   return (
     <div className="flex items-center gap-2">
-      {/* Why desktop only: the web client has no plugin catalog to open. */}
-      {isWebClientLocation() ? null : (
-        <Button variant="outline" size="sm" onClick={() => requestPluginBrowse('themes')}>
-          <Store />
-          {browseThemesLabel(t)}
-        </Button>
-      )}
       <SettingsSegmentedControl
         ariaLabel={label}
         value={settings.theme}
@@ -172,9 +123,7 @@ export function AppearanceThemeSlotSelect({
   updateSettings: (updates: Partial<GlobalSettings>) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const allThemes = usePluginThemes()
-  const themes = allThemes.filter((theme) => theme.base === base)
-  const catalog = useCatalogAppThemes(base, allThemes, settings.pluginSystemEnabled === true)
+  const themes = usePluginThemes().filter((theme) => theme.base === base)
   const pluginTerminalThemes = usePluginTerminalThemes()
   const selectedId = base === 'dark' ? settings.pluginAppThemeDark : settings.pluginAppThemeLight
   const active = themes.find((theme) => theme.id === selectedId)
@@ -188,7 +137,6 @@ export function AppearanceThemeSlotSelect({
     : undefined
   const terminalInUse =
     terminal !== undefined && isPluginTerminalThemeSelected(settings, terminal, base === 'dark')
-  const labels = themeOptionLabels(themes, catalog.themes, t)
   return (
     <div className="flex flex-col items-end gap-1">
       <SettingsSearchableSelect
@@ -196,15 +144,7 @@ export function AppearanceThemeSlotSelect({
         value={value}
         searchPlaceholder={searchThemesLabel(t)}
         emptyText={noThemesLabel(t)}
-        onOpenChange={(open) => {
-          if (open) {
-            catalog.open()
-          }
-        }}
         onValueChange={(next) => {
-          if (catalog.pick(next)) {
-            return
-          }
           updateSettings(
             pluginAppThemeSlotUpdate(
               base,
@@ -234,47 +174,9 @@ export function AppearanceThemeSlotSelect({
               }
             ]
           },
-          ...pluginThemeGroups(themes, labels, t),
-          {
-            key: 'catalog',
-            heading: t('auto.components.settings.AppearanceThemeControl.moreThemes', 'More themes'),
-            options: catalog.themes.map((theme) => ({
-              value: theme.value,
-              label: labels.get(theme.value) ?? theme.label,
-              keywords: [theme.pluginName],
-              disabled: catalog.installing !== null,
-              icon: <ThemeColorSwatch background={theme.background} accent={theme.accent} />
-            }))
-          }
+          ...pluginThemeGroups(themes, t)
         ]}
-        status={
-          catalog.loading ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
-              {t(
-                'auto.components.settings.AppearanceThemeControl.moreThemesLoading',
-                'Loading themes…'
-              )}
-            </div>
-          ) : null
-        }
-        actions={browseThemesActions(t)}
       />
-      {catalog.installing ? (
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
-          {t(
-            'auto.components.settings.AppearanceThemeControl.installingTheme',
-            'Installing {{value0}}…',
-            { value0: labels.get(catalog.installing.value) ?? catalog.installing.label }
-          )}
-        </span>
-      ) : null}
-      {catalog.error ? (
-        <span role="alert" className="text-xs text-destructive">
-          {catalog.error}
-        </span>
-      ) : null}
       {terminal && !terminalInUse ? (
         <Button
           variant="link"
@@ -353,7 +255,7 @@ export function CodeEditorThemeSelect({
             }
           ]
         },
-        ...pluginThemeGroups(themes, undefined, t)
+        ...pluginThemeGroups(themes, t)
       ]}
     />
   )

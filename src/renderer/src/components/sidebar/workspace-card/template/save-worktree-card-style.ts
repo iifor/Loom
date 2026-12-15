@@ -5,18 +5,15 @@ import {
   worktreeCardStyleSettingsPatch,
   type WorktreeCardStyle
 } from '@/store/appearance/worktree-card-style'
-import {
-  trackWorktreeCardStyleChanged,
-  type WorktreeCardStyleChangeSource
-} from './worktree-card-style-telemetry'
+import type { EventProps } from '../../../../../../shared/telemetry/telemetry-event-classification'
+type WorktreeCardStyleChangeSource = EventProps<'worktree_card_style_changed'>['source']
 
 /** Saves a Card style pick; once it lands, closes any intro preview and records real changes. */
 export function saveWorktreeCardStyle(
   style: WorktreeCardStyle,
-  source: WorktreeCardStyleChangeSource,
+  _source: WorktreeCardStyleChangeSource,
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 ): void {
-  const previous = selectSavedWorktreeCardStyle(useAppStore.getState().settings)
   void Promise.resolve(updateSettings(worktreeCardStyleSettingsPatch(style))).then(() => {
     const state = useAppStore.getState()
     // Why: a failed or overtaken save must not close the preview or log a change that didn't stick.
@@ -24,8 +21,5 @@ export function saveWorktreeCardStyle(
       return
     }
     state.setWorktreeCardsIntroChoice(null)
-    if (style !== previous) {
-      trackWorktreeCardStyleChanged(style, source)
-    }
   })
 }

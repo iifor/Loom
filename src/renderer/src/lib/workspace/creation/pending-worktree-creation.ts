@@ -28,6 +28,7 @@ import type { AgentLaunchRoute } from '@/lib/agent-session/launch/routing/agent-
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { EnvironmentDoctorCheck } from '../../../../../shared/workspace-setup/environment-doctor/environment-doctor-types'
+import type { ComposerModalData } from '@/components/new-workspace/composer/composer-modal-data'
 import type { NativeChatComposerDraftImage } from '@/components/native-chat/drafts/native-chat-composer-draft-storage'
 import type { AgentJournalSkillRef } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 
@@ -144,6 +145,10 @@ export type WorktreeCreationRequest = {
   onWorktreeCreated?: (creationId: string) => void
   /** "None" in the composer: when setup runs, open only its tab instead of an extra shell. */
   setupOnly?: boolean
+  /** Created without the user confirming the composer: the data to reopen it with, for Change settings and Undo. */
+  autoCreatedFrom?: ComposerModalData
+  /** Completing this create deletes that auto-created workspace, which it replaces. */
+  replacesWorktreeId?: string
 }
 
 export type PendingVmEnvironmentCheck = {

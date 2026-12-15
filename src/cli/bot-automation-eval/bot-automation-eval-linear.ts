@@ -8,7 +8,7 @@ import {
   foldLinearName,
   linearNamed,
   onlyOneLinearNamed
-} from '../../../cloud/packages/connector-contract/src/linear-issue-names'
+} from '../../shared/connector-contract/linear-issue-names'
 import { lookUp, refuse } from './bot-automation-eval-linear-names'
 
 type Team = (typeof WORLD.teams)[number]

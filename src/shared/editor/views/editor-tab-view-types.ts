@@ -107,4 +107,9 @@ export type EditorTabView =
     }
   | { mode: 'conflict-review'; conflictReview?: ConflictReviewState }
   | { mode: 'git-graph' }
+  | {
+      mode: 'orchestration-run'
+      orchestrationRunId?: string
+      orchestrationCoordinatorSessionId?: string
+    }
   | { mode: 'check-details'; checkRunDetails?: OpenCheckRunDetailsState }

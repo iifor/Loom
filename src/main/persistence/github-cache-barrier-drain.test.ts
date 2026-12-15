@@ -21,8 +21,6 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../telemetry/client', () => ({ track: vi.fn() }))
-
 describe('GitHub cache barriers with an off-main save in flight', () => {
   beforeEach(() => {
     testState.dir = mkdtempSync(join(tmpdir(), 'loom-test-'))

@@ -24,7 +24,6 @@ export type LoomManagedPolicy = {
   allowedOrgIds?: string[]
   ssoDomainHint?: string
   offlineGraceHours: number
-  disableTelemetry?: boolean
   updates?: ManagedUpdatePolicy
   source: LoomManagedPolicySource
 }
@@ -247,22 +246,6 @@ export function parseRawManagedPolicy(
     offlineGraceHours = parsed
   }
 
-  const telemetryEntry = readCaseInsensitiveKey(entries, 'disableTelemetry')
-  let disableTelemetry: boolean | undefined
-  if (telemetryEntry.found && telemetryEntry.value !== undefined && telemetryEntry.value !== null) {
-    const parsed = parseBooleanValue(telemetryEntry.value)
-    if (parsed === null) {
-      return {
-        status: 'invalid',
-        source,
-        error: 'Invalid disableTelemetry value in managed policy.'
-      }
-    }
-    if (parsed) {
-      disableTelemetry = true
-    }
-  }
-
   const parsedUpdates = parseManagedUpdatePolicy(entries, source)
   if (!parsedUpdates.ok) {
     return parsedUpdates.state
@@ -276,7 +259,7 @@ export function parseRawManagedPolicy(
       error: 'allowedOrgIds cannot be set when requireSignIn is false.'
     }
   }
-  if (!effectiveRequireSignIn && !disableTelemetry && !parsedUpdates.updates) {
+  if (!effectiveRequireSignIn && !parsedUpdates.updates) {
     return { status: 'none' }
   }
 
@@ -287,7 +270,6 @@ export function parseRawManagedPolicy(
       ...(allowedOrgIds ? { allowedOrgIds } : {}),
       ...(ssoDomainHint ? { ssoDomainHint } : {}),
       offlineGraceHours,
-      ...(disableTelemetry ? { disableTelemetry: true } : {}),
       ...(parsedUpdates.updates ? { updates: parsedUpdates.updates } : {}),
       source
     }

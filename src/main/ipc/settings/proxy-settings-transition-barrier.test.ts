@@ -215,7 +215,6 @@ describe('settings:set proxy transition barrier', () => {
         listProfiles: () => [{ id: 'profile-1', partition: 'persist:browser-profile-1' }]
       }
     }))
-    vi.doMock('../../telemetry/client', () => ({ track: vi.fn() }))
     vi.doMock('../../i18n/main-i18n', () => ({ setMainUiLanguage: vi.fn(async () => {}) }))
     vi.doMock('../../menu/register-app-menu', () => ({ rebuildAppMenu: vi.fn() }))
     vi.doMock('../../tray/system-tray', () => ({ rebuildSystemTrayMenu: vi.fn() }))

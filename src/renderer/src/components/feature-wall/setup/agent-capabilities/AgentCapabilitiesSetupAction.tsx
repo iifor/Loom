@@ -27,7 +27,6 @@ import { BundledSkillReplaceHint } from '../../../skills/setup/BundledSkillRepla
 import {
   DEFAULT_ONBOARDING_FEATURE_SETUP_SELECTION,
   hasSelectedOnboardingFeatureSetup,
-  onboardingFeatureSetupRunTelemetry,
   onboardingFeatureSetupSkillNames,
   runOnboardingFeatureSetup,
   type OnboardingFeatureSetupId,
@@ -44,7 +43,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { capabilitiesSetupBusyLabel, capabilityToggleLabel } from './agent-capability-setup-copy'
 import { AGENT_CAPABILITY_SETUP_ROWS } from './agent-capability-setup-rows'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { useSettledInstallButtonAction } from './use-settled-install-button-action'
 
 type AgentCapabilitiesSetupActionProps = {
@@ -171,11 +170,7 @@ function AgentCapabilitiesSetupForRuntime(
         result.skillNames,
         installAction.kind === 'replace' ? installAction.paths : undefined
       )
-      const telemetry =
-        installState && onboardingFeatureSetupRunTelemetry(featureSetup, result, installState)
-      if (telemetry) {
-        track('onboarding_feature_setup_run', telemetry)
-      }
+
       if (installState?.kind === 'done' && installState.summary.ok) {
         toast.success(
           translate(

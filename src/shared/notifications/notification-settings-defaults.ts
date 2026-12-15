@@ -8,7 +8,6 @@ export function getDefaultNotificationSettings(): NotificationSettings {
     terminalBell: false,
     suppressWhenFocused: true,
     customSoundId: 'system',
-    customSoundPath: null,
     customSoundVolume: 100,
     mutedNotificationSourceIds: [],
     notifyHiddenWorkspaces: false,

@@ -4,7 +4,6 @@ export const ZH_PHRASE_FIXES_ROUND5 = [
   { pattern: /Loom第一/g, replacement: 'Loom 优先', whenEnIncludes: 'Loom first' },
   { pattern: /Loom移动/g, replacement: 'Loom Mobile', whenEnIncludes: 'Loom Mobile' },
   { pattern: /Loom标志/g, replacement: 'Loom 标志', whenEnIncludes: 'Loom logo' },
-  { pattern: /喜欢Loom/g, replacement: '喜欢 Loom', whenEnIncludes: 'Enjoying Loom' },
   { pattern: /认识Loom/g, replacement: '了解 Loom', whenEnIncludes: 'Get to know Loom' },
   { pattern: /支持Loom/g, replacement: '支持 Loom', whenEnIncludes: 'Support Loom' },
   { pattern: /展开Loom/g, replacement: '展开 Loom', whenEnIncludes: 'Expand Loom' },

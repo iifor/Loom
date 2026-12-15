@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import { track } from '@/diagnostics/telemetry/telemetry'
+
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store/index'
 import {
@@ -21,10 +21,7 @@ import {
 } from '@/hooks/skills/installation/use-bundled-skill-install'
 import { BundledSkillInstallStatus } from '../../../skills/setup/BundledSkillInstallStatus'
 import { BundledSkillReplaceHint } from '../../../skills/setup/BundledSkillReplaceHint'
-import {
-  onboardingFeatureSetupRunTelemetry,
-  runOnboardingFeatureSetup
-} from '../../../onboarding/onboarding-feature-setup'
+import { runOnboardingFeatureSetup } from '../../../onboarding/onboarding-feature-setup'
 import type { OnboardingFeatureSetupSelection } from '../../../onboarding/onboarding-feature-setup'
 import {
   promptForSetupGuideProject,
@@ -147,12 +144,7 @@ function BrowserSkillInstallForRuntime({
         result.skillNames,
         installAction.kind === 'replace' ? installAction.paths : undefined
       )
-      const telemetry =
-        installState &&
-        onboardingFeatureSetupRunTelemetry(BROWSER_ONLY_FEATURE_SETUP, result, installState)
-      if (telemetry) {
-        track('onboarding_feature_setup_run', telemetry)
-      }
+
       if (installState?.kind !== 'done' || !installState.summary.ok) {
         return
       }

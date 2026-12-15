@@ -18,7 +18,7 @@ import {
   linearLabelsClash,
   linearNamed,
   onlyOneLinearNamed
-} from '../../../cloud/packages/connector-contract/src/linear-issue-names'
+} from '../../shared/connector-contract/linear-issue-names'
 import { lookUp, refuse, type Refused } from './bot-automation-eval-linear-names'
 import WORLD from './bot-automation-eval-linear-world.json'
 

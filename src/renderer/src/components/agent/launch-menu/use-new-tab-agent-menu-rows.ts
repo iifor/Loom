@@ -30,6 +30,7 @@ import {
 } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { useHostStructuredAgentAvailability } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent-availability'
 import {
+  agentMenuRowReady,
   buildNewTabAgentMenuRows,
   type HostChatAnswer
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
@@ -215,7 +216,9 @@ export function useAgentMenuObservation(
     hostChatAnswer: answerFor,
     offerAgentSetup: options?.offerAgentSetup,
     hostPlatform: facts.hostPlatform
-  }).map((row) => ({ ...row, executionHostId }))
+  })
+    .filter((row) => !local || agentMenuRowReady(row))
+    .map((row) => ({ ...row, executionHostId }))
   const { acquisitionKey, contextKey } = agentMenuContextKeys(workspace, launchCwd, facts)
   const model: NewTabAgentMenuModel = loading
     ? {

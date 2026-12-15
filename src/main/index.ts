@@ -28,7 +28,6 @@ import { registerMainProcessIpcHandlers } from './startup/main-process-ipc-boots
 import { initializeMainProcessReady } from './startup/main-process-ready'
 import { installMainProcessQuitHandlers } from './startup/quit/main-process-quit'
 import { shouldActivateDesktopForSecondInstance } from './startup/profile-startup/single-instance-lock'
-import type { DeepLink } from './startup/deep-link-state'
 import { resolveOsOpenedDocuments } from './startup/open-routing/os-opened-documents'
 import {
   formatProfileStateStartupFailure,
@@ -89,17 +88,12 @@ const requestDesktopHandoff = createDesktopHandoff({
   drainArguments: () => desktopHandoffArguments(state)
 })
 
-function publishDeepLink(link: DeepLink): void {
+function publishDeepLink(): void {
   const window = state.mainWindow
   if (!window || window.isDestroyed()) {
     return
   }
-  if (link.kind === 'skill-share') {
-    window.webContents.send('ui:openSkillShare', link.shareId)
-  } else {
-    // Only a doorbell: the renderer pulls the link, so it is delivered exactly once.
-    window.webContents.send('ui:botLinkPending')
-  }
+  window.webContents.send('ui:botLinkPending')
 }
 
 function requestDesktopActivation(argv: readonly string[] = []): void {
