@@ -62,11 +62,21 @@ export type PipelineReleaseRisk =
   | { from: 'script'; title: string; detail: string; undo: string }
   /** Lines Loom itself found in the change that look like they alter or delete stored data. */
   | { from: 'loom'; found: string[] }
+  /** What is live isn't what this work, or Loom's last release, knew about. */
+  | { from: 'live'; reason: 'unknown' | 'missing' | 'moved'; summary: string; last: string | null }
+
+export type PipelineCheckOutcome = 'passed' | 'failed' | 'unchecked'
 
 export type PipelineReleaseVerdict = {
-  outcome: 'passed' | 'failed' | 'unchecked'
+  outcome: PipelineCheckOutcome
   summary: string
-  checks: { text: string; outcome: 'passed' | 'failed' | 'unchecked'; note: string }[]
+  checks: {
+    text: string
+    outcome: PipelineCheckOutcome
+    note: string
+    /** The same check on the version that was live, when the two were compared. */
+    before?: PipelineCheckOutcome
+  }[]
   evidence: PipelineDeliveryFile[]
 }
 
@@ -78,6 +88,12 @@ export type PipelineRelease = {
   risks: PipelineReleaseRisk[]
   /** Names the result, the script, its settings and the risks; the owner's yes is for exactly this. */
   digest: string | null
+  /** What was live when it was checked, in the script's words. */
+  liveSummary: string | null
+  /** Open for its owner to try until the release is decided. */
+  previewUrl: string | null
+  /** The preview compared with what was live. */
+  before: PipelineReleaseVerdict | null
   deploySummary: string | null
   url: string | null
   verdict: PipelineReleaseVerdict | null

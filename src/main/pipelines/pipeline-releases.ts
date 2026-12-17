@@ -1,23 +1,26 @@
 // Puts results live, one at a time: checks the result, waits for the owner's yes, runs the script,
 // looks at what is live, and puts the old version back when that look fails. Checks may run again
 // after a restart; a step that changes what is live never does.
-import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { BotFailureError, type BotFailureCode } from '../../shared/bots/bot-failure-copy'
 import {
   PipelineDeployOutput,
   PipelineStepOutput
 } from '../../shared/pipelines/pipeline-release-output'
 import type { PipelineReleaseVerdict } from '../../shared/pipelines/pipeline-release'
-import { runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
 import {
-  botFailureNoticeText,
-  botOwnerNoticeText,
-  type BotOwnerNoticeCode
-} from '../bots/bot-owner-notice-copy'
+  judgeLive,
+  previewBreaksSomething,
+  withSecondLook
+} from '../../shared/pipelines/pipeline-release-judge'
+import { botOwnerNoticeText } from '../bots/bot-owner-notice-copy'
 import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { PipelineStageError } from './pipeline-collector'
 import { isPipelineRefusal, pipelineFailureOf } from './pipeline-failure'
 import { PipelineReleaseCheck } from './pipeline-release-check'
+import { PipelineReleaseNotices } from './pipeline-release-notices'
+import { pipelinePreviewBrokeComment } from './pipeline-release-post'
+import { PipelineReleasePreviews } from './pipeline-release-preview'
 import type { ReleaseRecord } from './pipeline-release-row'
 import type { PipelineReleaseScripts } from './pipeline-release-scripts'
 import { PipelineReleaseVerify } from './pipeline-release-verify'
@@ -29,15 +32,22 @@ export class PipelineReleases {
   private readonly waitingOnOwner = new Set<string>()
   private readonly before: PipelineReleaseCheck
   private readonly after: PipelineReleaseVerify
+  private readonly previews: PipelineReleasePreviews
+  private readonly notices: PipelineReleaseNotices
 
   constructor(
-    private readonly runtime: LoomRuntimeService,
+    runtime: LoomRuntimeService,
     private readonly store: PipelineStore,
     readonly scripts: PipelineReleaseScripts,
     private readonly moved: () => void
   ) {
     this.before = new PipelineReleaseCheck(runtime, store, scripts)
     this.after = new PipelineReleaseVerify(runtime, store, scripts)
+    this.notices = new PipelineReleaseNotices(runtime, store)
+    this.previews = new PipelineReleasePreviews(store, scripts, {
+      busy: (id) => this.running.has(id),
+      stopLook: (id) => this.after.stop(id)
+    })
   }
 
   asks(releaseId: string): boolean {
@@ -49,6 +59,7 @@ export class PipelineReleases {
     for (const { id, status } of this.store.releasesIn('checking', 'verifying')) {
       this.once(id, () => (status === 'checking' ? this.check(id) : this.lookAtLive(id)))
     }
+    this.previews.discardOver()
   }
 
   private once(id: string, step: () => Promise<void>): void {
@@ -58,13 +69,16 @@ export class PipelineReleases {
     this.running.add(id)
     void step()
       .catch((error: unknown) => console.warn('[pipelines] a release could not move on', error))
-      .finally(() => this.running.delete(id))
+      .finally(() => {
+        this.running.delete(id)
+        this.previews.discardOver()
+      })
   }
 
   /** Tells the owner about each release that was cut off while it changed what is live. */
   reportInterrupted(): void {
     for (const release of this.store.interruptedReleases()) {
-      this.notifyStuck(release.id)
+      this.notices.notifyStuck(release.id)
     }
   }
 
@@ -77,16 +91,20 @@ export class PipelineReleases {
       return
     }
     try {
+      if (release.digest !== null) {
+        return await this.lookAtPreview(release, delivery)
+      }
       const found = await this.before.run(release, delivery)
       if (isHostShuttingDown()) {
         return
       }
       if ('fix' in found) {
-        if (!this.sendBack(release, delivery, found.fix)) {
-          throw new PipelineStageError({ code: 'pipelineReleaseRefused' }, found.fix)
+        this.mustFix(release, delivery, found.fix)
+      } else if (this.store.releaseFound(id, found)) {
+        // Without a preview there is nothing to look at before it is live.
+        if (!found.prepared?.url || release.config.verify === null) {
+          this.nowReady(id, null)
         }
-      } else if (this.store.releaseReady(id, found)) {
-        this.notifyReady(release, found.risks.length > 0)
         this.moved()
       }
     } catch (error) {
@@ -94,23 +112,48 @@ export class PipelineReleases {
         !isHostShuttingDown() &&
         this.store.releaseBlocked(id, pipelineFailureOf(error, 'pipelineReleaseNotChecked'))
       ) {
-        this.notify(release, 'pipelineFailed', this.failureText(id))
+        this.notices.notify(release, 'pipelineFailed', this.notices.failureText(id))
         this.moved()
+        await this.after.stop(id)
       }
     }
   }
 
-  /** False once Loom itself has sent it back as often as the settings allow. */
-  private sendBack(release: ReleaseRecord, delivery: DeliveryRecord, comment: string): boolean {
-    const limit = delivery.config?.maxSendBacks ?? 0
-    if (this.store.autoSendBacks(delivery.id) >= limit) {
-      return false
+  private async lookAtPreview(release: ReleaseRecord, delivery: DeliveryRecord): Promise<void> {
+    const seen = await this.after.look(release, delivery, this.before.input(release, delivery))
+    if (seen === 'asking') {
+      this.nowAsking(release)
+      return
+    }
+    this.waitingOnOwner.delete(release.id)
+    if (seen === null || isHostShuttingDown()) {
+      return
+    }
+    await this.after.stop(release.id)
+    if (previewBreaksSomething(seen)) {
+      const scenario = this.store.get(release.pipelineId).config
+      this.mustFix(release, delivery, pipelinePreviewBrokeComment(scenario, seen))
+    } else {
+      this.nowReady(release.id, seen)
+      this.moved()
+    }
+  }
+
+  private nowReady(id: string, before: PipelineReleaseVerdict | null): void {
+    if (this.store.releaseReady(id, before)) {
+      this.notices.notifyReady(this.store.release(id))
+    }
+  }
+
+  /** Back to the work, unless Loom itself has sent it back as often as the settings allow. */
+  private mustFix(release: ReleaseRecord, delivery: DeliveryRecord, comment: string): void {
+    if (this.store.autoSendBacks(delivery.id) >= (delivery.config?.maxSendBacks ?? 0)) {
+      throw new PipelineStageError({ code: 'pipelineReleaseRefused' }, comment)
     }
     if (this.store.release(release.id).status === 'checking') {
       this.store.requeueDelivery(delivery.id, comment, 'loom')
       this.moved()
     }
-    return true
   }
 
   // ── The owner's yes ──
@@ -128,10 +171,8 @@ export class PipelineReleases {
     }
     if (!(await this.before.stillTheSame(release))) {
       const { config } = this.store.get(release.pipelineId)
-      this.store.releaseBlocked(release.id, {
-        failure: { code: 'pipelineReleaseChanged' },
-        detail: null
-      })
+      const failure = { code: 'pipelineReleaseChanged' as const }
+      this.store.releaseBlocked(release.id, { failure, detail: null })
       if (config.release) {
         this.store.checkReleaseAgain(deliveryId, config.release, 'loom')
       }
@@ -165,7 +206,7 @@ export class PipelineReleases {
       }
       this.store.releaseDeployed(id, said, config.verify !== null)
       if (config.verify === null) {
-        this.notify(release, 'pipelineReleased', said.summary)
+        this.notices.notify(release, 'pipelineReleased', said.summary)
       }
     } catch (error) {
       if (isHostShuttingDown()) {
@@ -173,10 +214,10 @@ export class PipelineReleases {
       }
       if (isPipelineRefusal(error)) {
         this.store.releaseFailed(id, pipelineFailureOf(error, 'pipelineReleaseNothingLive'))
-        this.notify(release, 'pipelineFailed', this.failureText(id))
+        this.notices.notify(release, 'pipelineFailed', this.notices.failureText(id))
       } else {
         this.store.releaseStuck(id, pipelineFailureOf(error, 'pipelineReleaseUnknown'))
-        this.notifyStuck(id)
+        this.notices.notifyStuck(id)
       }
     }
     this.moved()
@@ -190,8 +231,7 @@ export class PipelineReleases {
     let verdict: PipelineReleaseVerdict
     try {
       const seen = await this.after.look(release, delivery, {
-        ...this.before.input(release, delivery),
-        url: release.url
+        ...this.before.input(release, delivery)
       })
       if (seen === 'asking') {
         this.nowAsking(release)
@@ -207,35 +247,42 @@ export class PipelineReleases {
         return
       }
       this.store.releaseStuck(id, pipelineFailureOf(error, 'pipelineReleaseUnchecked'))
-      this.notifyStuck(id)
+      this.notices.notifyStuck(id)
       this.moved()
       await this.after.stop(id)
       return
     }
     await this.after.stop(id)
-    if (verdict.outcome === 'passed') {
-      if (this.store.releaseVerified(id, verdict)) {
-        this.notify(release, 'pipelineReleased', verdict.summary)
+    const { firstLook } = release
+    const whole = firstLook ? withSecondLook(firstLook, verdict) : verdict
+    const judged = judgeLive(whole, release.before)
+    if (judged === 'fine') {
+      if (this.store.releaseVerified(id, whole)) {
+        this.notices.notify(release, 'pipelineReleased', whole.summary)
       }
-    } else if (verdict.outcome === 'unchecked') {
-      const failure = { code: 'pipelineReleaseUnchecked' as const }
-      this.store.releaseStuck(id, { failure, detail: verdict.summary || null }, verdict)
-      this.notifyStuck(id)
+    } else if (!firstLook && whole.outcome === 'failed') {
+      this.store.lookAgain(id, whole)
+    } else if (judged === 'unclear') {
+      const failed = whole.outcome === 'failed'
+      this.endsStuck(id, failed ? 'pipelineReleaseUnclear' : 'pipelineReleaseUnchecked', whole)
     } else if (!(await this.scripts.canRollBack(release.config))) {
-      const failure = { code: 'pipelineReleaseBroken' as const }
-      this.store.releaseStuck(id, { failure, detail: verdict.summary }, verdict)
-      this.notifyStuck(id)
-    } else if (this.store.rollBackFailedCheck(id, verdict)) {
+      this.endsStuck(id, 'pipelineReleaseBroken', whole)
+    } else if (this.store.rollBackFailedCheck(id, whole)) {
       this.moved()
       await this.rollBack(id)
     }
     this.moved()
   }
 
+  private endsStuck(id: string, code: BotFailureCode, verdict: PipelineReleaseVerdict): void {
+    this.store.releaseStuck(id, { failure: { code }, detail: verdict.summary || null }, verdict)
+    this.notices.notifyStuck(id)
+  }
+
   private nowAsking(release: ReleaseRecord): void {
     if (!this.waitingOnOwner.has(release.id)) {
       this.waitingOnOwner.add(release.id)
-      this.notify(
+      this.notices.notify(
         release,
         'pipelineDeliveryAsking',
         botOwnerNoticeText('pipelineDeliveryAskingBody', {})
@@ -271,51 +318,14 @@ export class PipelineReleases {
         throw new Error(summary || status)
       }
       this.store.releaseRolledBack(id)
-      this.notify(release, 'pipelineRolledBack', release.verdict?.summary ?? summary)
+      this.notices.notify(release, 'pipelineRolledBack', release.verdict?.summary ?? summary)
     } catch (error) {
       if (isHostShuttingDown()) {
         return
       }
       this.store.releaseStuck(id, pipelineFailureOf(error, 'pipelineRollbackFailed'))
-      this.notifyStuck(id)
+      this.notices.notifyStuck(id)
     }
     this.moved()
-  }
-
-  // ── Notices ──
-
-  private notifyReady(release: ReleaseRecord, risky: boolean): void {
-    const acceptance = this.store.attempts(release.deliveryId).at(-1)?.result?.acceptance ?? []
-    this.notify(
-      release,
-      'pipelineDeliveryReady',
-      botOwnerNoticeText(risky ? 'pipelineReleaseRisksBody' : 'pipelineDeliveryReadyBody', {
-        passed: acceptance.filter((entry) => entry.outcome === 'passed').length,
-        total: acceptance.length
-      })
-    )
-  }
-
-  private failureText(id: string): string {
-    const { failure } = this.store.release(id)
-    return failure ? botFailureNoticeText(failure.failure) : ''
-  }
-
-  private notifyStuck(id: string): void {
-    this.notify(this.store.release(id), 'pipelineReleaseStuck', this.failureText(id))
-  }
-
-  private notify(
-    { id, deliveryId, pipelineId }: ReleaseRecord,
-    code: BotOwnerNoticeCode,
-    body: string
-  ) {
-    const { title } = this.store.delivery(deliveryId)
-    const pipeline = this.store.get(pipelineId).config.name
-    runtimeBotOwnerNotice(this.runtime).notify({
-      id: `pipeline-release:${id}:${code}`,
-      title: botOwnerNoticeText(code, { pipeline, title }),
-      body: body.slice(0, 500)
-    })
   }
 }

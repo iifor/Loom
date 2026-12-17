@@ -3,43 +3,18 @@ import type { PipelineDeliveryFailure } from '../../shared/pipelines/pipeline-de
 import type { PipelineDeployOutput } from '../../shared/pipelines/pipeline-release-output'
 import type {
   PipelineReleaseConfig,
-  PipelineReleaseRisk,
   PipelineReleaseStatus,
   PipelineReleaseVerdict
 } from '../../shared/pipelines/pipeline-release'
 import type { ReleaseRecord } from './pipeline-release-row'
-import { PipelineReleaseRecordsStore, type ReleaseValues } from './pipeline-store-release-records'
+import { NO_LOOK, PipelineReleaseChecksStore } from './pipeline-store-release-checks'
+import type { ReleaseValues } from './pipeline-store-release-records'
 
 type Decision = 'release' | 'rollback' | 'keep' | 'again'
 
 /** Putting results live. A step that changes what is live starts only from the owner's decision or a
  *  failed check, and is never started again by a restart. */
-export abstract class PipelineReleasesStore extends PipelineReleaseRecordsStore {
-  releaseReady(
-    id: string,
-    found: {
-      summary: string
-      risks: readonly PipelineReleaseRisk[]
-      digest: string
-      deployHash: string
-    }
-  ): boolean {
-    return this.step(id, ['checking'], 'ready', {
-      check_summary: found.summary,
-      risks: JSON.stringify(found.risks),
-      digest: found.digest,
-      deploy_hash: found.deployHash
-    })
-  }
-
-  releaseBlocked(id: string, failure: PipelineDeliveryFailure, now = Date.now()): boolean {
-    return this.step(id, ['checking', 'ready'], 'blocked', {
-      failure: JSON.stringify(failure),
-      digest: null,
-      ended_at: now
-    })
-  }
-
+export abstract class PipelineReleasesStore extends PipelineReleaseChecksStore {
   private decideRelease(
     release: ReleaseRecord,
     decision: Decision,
@@ -102,6 +77,7 @@ export abstract class PipelineReleasesStore extends PipelineReleaseRecordsStore 
     now = Date.now()
   ): boolean {
     return this.step(id, ['releasing'], verifies ? 'verifying' : 'released', {
+      ...NO_LOOK,
       deployed: JSON.stringify(deployed),
       released_at: now,
       ended_at: verifies ? null : now
@@ -237,21 +213,6 @@ export abstract class PipelineReleasesStore extends PipelineReleaseRecordsStore 
       this.decideRelease(release, 'again', by, now)
       this.move(deliveryId, 'confirming', now)
       this.insertCheck(deliveryId, config, now)
-    })
-  }
-
-  releaseAsked(
-    id: string,
-    sessionId: string,
-    request: { id: string; text: string },
-    now = Date.now()
-  ): boolean {
-    return this.step(id, ['verifying'], 'verifying', {
-      session_id: sessionId,
-      nudges: this.release(id).requestId === null ? 0 : this.release(id).nudges + 1,
-      request_id: request.id,
-      request_text: request.text,
-      requested_at: now
     })
   }
 

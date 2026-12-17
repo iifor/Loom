@@ -29,7 +29,7 @@ export const BOT_OWNER_NOTICE_COPY = {
   pipelineDeliveryAskingBody: 'Its chat waits for your answer.',
   pipelineDeliveryReturned: '{{pipeline}}: "{{title}}" went back to discussion',
   pipelineReleaseRisksBody:
-    '{{passed}} of {{total}} criteria passed. Releasing it needs your permission for risky changes.',
+    '{{passed}} of {{total}} criteria passed. Releasing it needs your yes to something first.',
   pipelineReleased: '{{pipeline}}: "{{title}}" is live',
   pipelineRolledBack: '{{pipeline}}: "{{title}}" was rolled back',
   pipelineReleaseStuck: '{{pipeline}}: look at what is live for "{{title}}"'

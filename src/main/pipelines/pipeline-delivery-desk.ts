@@ -72,13 +72,18 @@ export class PipelineDeliveryDesk {
       checkSummary: found.checkSummary,
       risks: found.risks,
       digest: found.digest,
+      liveSummary: found.live?.summary ?? null,
+      previewUrl: found.previewOpen ? (found.prepared?.url ?? null) : null,
+      before: found.before,
       deploySummary: found.deploySummary,
       url: found.url,
       verdict: found.verdict,
       failure: found.failure,
       canRollBack: this.store.mayRollBack(found) && (await scripts.canRollBack(found.config)),
       sessionId: found.sessionId,
-      asking: found.status === 'verifying' && this.deps.releases.asks(found.id),
+      asking:
+        (found.status === 'verifying' || found.status === 'checking') &&
+        this.deps.releases.asks(found.id),
       createdAt: found.createdAt,
       releasedAt: found.releasedAt,
       endedAt: found.endedAt
@@ -86,10 +91,11 @@ export class PipelineDeliveryDesk {
   }
 
   async readFile(deliveryId: string, sha256: string): Promise<PipelineDeliveryFileContent> {
+    const release = this.store.latestRelease(deliveryId)
     const file = this.store
       .attempts(deliveryId)
       .flatMap(({ result }) => (result ? [...result.files, ...result.evidence] : []))
-      .concat(this.store.latestRelease(deliveryId)?.verdict?.evidence ?? [])
+      .concat(release?.before?.evidence ?? [], release?.verdict?.evidence ?? [])
       .findLast((entry) => entry.sha256 === sha256)
     return file ? readDeliveryFile(file) : { kind: 'other' }
   }

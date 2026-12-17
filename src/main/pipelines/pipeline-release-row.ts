@@ -1,11 +1,19 @@
-import type { PipelineDeployOutput } from '../../shared/pipelines/pipeline-release-output'
+import type {
+  PipelineCurrentOutput,
+  PipelineDeployOutput,
+  PipelinePrepareOutput
+} from '../../shared/pipelines/pipeline-release-output'
 import {
   PipelineReleaseConfig,
   type PipelineRelease,
-  type PipelineReleaseStatus
+  type PipelineReleaseStatus,
+  type PipelineReleaseVerdict
 } from '../../shared/pipelines/pipeline-release'
 
-export type ReleaseRecord = Omit<PipelineRelease, 'canRollBack' | 'asking'> & {
+export type ReleaseRecord = Omit<
+  PipelineRelease,
+  'canRollBack' | 'asking' | 'liveSummary' | 'previewUrl'
+> & {
   pipelineId: string
   attempt: number
   config: PipelineReleaseConfig
@@ -13,6 +21,11 @@ export type ReleaseRecord = Omit<PipelineRelease, 'canRollBack' | 'asking'> & {
   commit: string | null
   deployHash: string | null
   deployed: PipelineDeployOutput | null
+  live: PipelineCurrentOutput | null
+  prepared: PipelinePrepareOutput | null
+  previewOpen: boolean
+  lookSince: number | null
+  firstLook: PipelineReleaseVerdict | null
   requestId: string | null
   requestText: string | null
   requestedAt: number | null
@@ -42,6 +55,12 @@ export function releaseRow(row: Record<string, unknown>): ReleaseRecord {
     deployed,
     deploySummary: deployed?.summary ?? null,
     url: deployed?.url ?? null,
+    live: json(row.live),
+    prepared: json(row.prepared),
+    previewOpen: row.preview_open === 1,
+    before: json(row.before),
+    lookSince: time(row.look_since),
+    firstLook: json(row.first_look),
     verdict: json(row.verdict),
     failure: json(row.failure),
     sessionId: text(row.session_id),

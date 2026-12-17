@@ -35,10 +35,17 @@ function CredentialField({
   return (
     <PipelineFormField
       label={name}
-      hint={t(
-        'pipelines.credential.hint',
-        'Encrypted on the computer that runs it. Only the release script gets it, after you approve a release.'
-      )}
+      hint={
+        capability.manifest?.effect === 'live'
+          ? t(
+              'pipelines.credential.hint',
+              'Encrypted on the computer that runs it. Only the release script gets it, after you approve a release.'
+            )
+          : t(
+              'pipelines.credential.collectHint',
+              'Encrypted on the computer that runs it. Only this script gets it, each time it collects.'
+            )
+      }
     >
       {(id) => (
         <div className="space-y-1.5">

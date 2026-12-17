@@ -1,24 +1,32 @@
 import React from 'react'
-import { ExternalLink, MessageSquare, TriangleAlert } from 'lucide-react'
+import { ExternalLink, MessageSquare } from 'lucide-react'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { PipelineDeliveryDetail } from '../../../../shared/pipelines/pipeline-records'
-import type {
-  PipelineRelease,
-  PipelineReleaseRisk,
-  PipelineReleaseVerdict
-} from '../../../../shared/pipelines/pipeline-release'
+import type { PipelineRelease } from '../../../../shared/pipelines/pipeline-release'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { callPipelines, usePipelineAction } from './pipeline-calls'
 import { openDeliveryChat } from './pipeline-delivery-open'
-import { isPipelineImage, PipelineFileButton, PipelineFileThumbnail } from './PipelineDeliveryFile'
-import { OutcomeIcon } from './PipelineDeliveryResult'
 import { PipelineFailure } from './PipelineFailure'
+import { Risks, Verdict } from './PipelineReleaseFindings'
 
-function progress({ status, asking }: PipelineRelease, t: Translate): string | null {
+function progress({ status, asking, previewUrl }: PipelineRelease, t: Translate): string | null {
   switch (status) {
     case 'checking':
+      if (asking) {
+        return t(
+          'pipelines.release.previewAsking',
+          'The chat that checks the preview waits for your answer.'
+        )
+      }
+      if (previewUrl) {
+        return t(
+          'pipelines.release.nowPreviewing',
+          'The preview is up. Comparing it with what is live, then you are asked.'
+        )
+      }
       return t(
         'pipelines.release.nowChecking',
         'Checking before release. You are asked after this.'
@@ -42,103 +50,6 @@ function progress({ status, asking }: PipelineRelease, t: Translate): string | n
   }
 }
 
-function Risks({ risks }: { risks: readonly PipelineReleaseRisk[] }): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="space-y-3 rounded-lg border border-border p-4">
-      <p className="flex items-center gap-2 text-sm font-medium">
-        <TriangleAlert className="size-4 shrink-0" />
-        {t('pipelines.release.risks', 'Releasing this does things that may be hard to undo')}
-      </p>
-      <ul className="space-y-3">
-        {risks.map((risk) => (
-          <li key={JSON.stringify(risk)} className="space-y-1 text-sm">
-            {risk.from === 'script' ? (
-              <>
-                <p>{risk.title}</p>
-                {risk.detail ? (
-                  <p className="whitespace-pre-wrap text-muted-foreground">{risk.detail}</p>
-                ) : null}
-                <p className="whitespace-pre-wrap text-muted-foreground">
-                  {risk.undo
-                    ? t('pipelines.release.undo', 'To undo: {{how}}', { how: risk.undo })
-                    : t('pipelines.release.noUndo', 'The check does not say how to undo it.')}
-                </p>
-              </>
-            ) : (
-              <>
-                <p>{t('pipelines.release.foundByLoom', 'Loom found this in the code changes')}</p>
-                <pre className="scrollbar-sleek max-h-48 overflow-auto font-mono text-xs whitespace-pre-wrap text-muted-foreground select-text">
-                  {risk.found.join('\n')}
-                </pre>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function Verdict({
-  hostId,
-  deliveryId,
-  verdict
-}: {
-  hostId: ExecutionHostId
-  deliveryId: string
-  verdict: PipelineReleaseVerdict
-}): React.JSX.Element {
-  const t = useTranslate()
-  const source = { hostId, deliveryId }
-  const pictures = verdict.evidence.filter(isPipelineImage).slice(0, 4)
-  const others = verdict.evidence.filter((file) => !pictures.includes(file))
-  return (
-    <section className="space-y-2">
-      <h2 className="text-sm font-semibold">
-        {t('pipelines.release.verdict', 'Check of what went live')}
-      </h2>
-      {verdict.summary ? (
-        <p className="text-sm whitespace-pre-wrap select-text">{verdict.summary}</p>
-      ) : null}
-      {verdict.checks.length > 0 ? (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {verdict.checks.map((check) => (
-            <li key={JSON.stringify(check)} className="flex gap-2.5 px-3 py-2.5 text-sm">
-              <OutcomeIcon outcome={check.outcome} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="[overflow-wrap:anywhere]">{check.text}</p>
-                {check.note ? (
-                  <p className="text-xs whitespace-pre-wrap text-muted-foreground">{check.note}</p>
-                ) : null}
-                {check.outcome === 'unchecked' ? (
-                  <p className="text-xs font-medium">
-                    {t('pipelines.result.unchecked', 'Check this one yourself')}
-                  </p>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {pictures.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 @min-[40rem]/rail-page:grid-cols-4">
-          {pictures.map((file) => (
-            <PipelineFileThumbnail key={file.sha256} {...source} file={file} whole={false} />
-          ))}
-        </ul>
-      ) : null}
-      {others.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5">
-          {others.map((file) => (
-            <PipelineFileButton key={file.path} {...source} file={file} />
-          ))}
-        </div>
-      ) : null}
-    </section>
-  )
-}
-
 /** Where putting this result live stands, and everything its owner should read before deciding. */
 export function PipelineReleasePanel({
   hostId,
@@ -154,7 +65,8 @@ export function PipelineReleasePanel({
   if (!release || delivery.status === 'returned' || delivery.status === 'dropped') {
     return null
   }
-  const { status, url, sessionId } = release
+  const { status, url, sessionId, previewUrl, before, verdict } = release
+  const looks = { hostId, deliveryId: delivery.id }
   const doing = progress(release, t)
   const openChat = () =>
     run(async () => {
@@ -174,11 +86,21 @@ export function PipelineReleasePanel({
             {t('pipelines.release.openChat', 'Check chat')}
           </Button>
         ) : null}
+        {previewUrl ? (
+          <Button
+            variant="outline"
+            size="toolbar"
+            onClick={() => openAppHttpLink(previewUrl, { destination: 'system' })}
+          >
+            <ExternalLink className="size-3.5" />
+            {t('pipelines.release.openPreview', 'Open the preview')}
+          </Button>
+        ) : null}
         {url ? (
           <Button
             variant="outline"
             size="toolbar"
-            onClick={() => void run(() => window.api.shell.openUrl(url))}
+            onClick={() => openAppHttpLink(url, { destination: 'system' })}
           >
             <ExternalLink className="size-3.5" />
             {t('pipelines.release.openLive', 'Open it live')}
@@ -225,14 +147,34 @@ export function PipelineReleasePanel({
       {status === 'ready' && release.checkSummary ? (
         <p className="text-sm whitespace-pre-wrap select-text">{release.checkSummary}</p>
       ) : null}
+      {status === 'ready' &&
+      release.liveSummary &&
+      !release.risks.some(({ from }) => from === 'live') ? (
+        <p className="text-sm whitespace-pre-wrap text-muted-foreground select-text">
+          {t('pipelines.release.liveNow', 'Live now: {{what}}', { what: release.liveSummary })}
+        </p>
+      ) : null}
       {status === 'ready' && release.risks.length > 0 ? <Risks risks={release.risks} /> : null}
       {release.deploySummary && status !== 'rolled_back' ? (
         <p className="text-sm whitespace-pre-wrap text-muted-foreground select-text">
           {release.deploySummary}
         </p>
       ) : null}
-      {release.verdict ? (
-        <Verdict hostId={hostId} deliveryId={delivery.id} verdict={release.verdict} />
+      {verdict ? (
+        <Verdict
+          {...looks}
+          title={t('pipelines.release.verdict', 'Check of what went live')}
+          verdict={verdict}
+        />
+      ) : before ? (
+        <Verdict
+          {...looks}
+          title={t(
+            'pipelines.release.previewVerdict',
+            'Check of the preview, next to what is live'
+          )}
+          verdict={before}
+        />
       ) : null}
     </section>
   )

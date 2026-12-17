@@ -2,7 +2,12 @@
 // what is live, has scripts that can run, and every change to stored data is listed.
 import { createHash } from 'node:crypto'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
-import { PipelineReleaseCheckOutput } from '../../shared/pipelines/pipeline-release-output'
+import {
+  PipelinePrepareOutput,
+  PipelineReleaseCheckOutput,
+  type PipelineCurrentOutput
+} from '../../shared/pipelines/pipeline-release-output'
+import type { PipelineConfig } from '../../shared/pipelines/pipeline-records'
 import { findStoredDataChanges } from '../../shared/pipelines/pipeline-release-risks'
 import type { PipelineReleaseRisk } from '../../shared/pipelines/pipeline-release'
 import type { LoomRuntimeService } from '../runtime/loom-runtime'
@@ -10,15 +15,15 @@ import { PipelineStageError } from './pipeline-collector'
 import { currentDeliveryDigest } from './pipeline-delivery-check'
 import { buildsOnLive, readChangeSince } from './pipeline-delivery-workspace'
 import { pipelineBehindComment, pipelineRefusedComment } from './pipeline-release-post'
+import { liveCommit, liveRisks, readLive } from './pipeline-release-live'
 import type { ReleaseRecord } from './pipeline-release-row'
 import type { PipelineReleaseScripts } from './pipeline-release-scripts'
 import type { DeliveryRecord } from './pipeline-rows'
 import type { PipelineStore } from './pipeline-store'
+import type { ReleaseFound } from './pipeline-store-release-checks'
 
-export type ReleaseCheckFound =
-  /** What the work has to fix first. */
-  | { fix: string }
-  | { summary: string; risks: PipelineReleaseRisk[]; digest: string; deployHash: string }
+/** `fix` is what the work has to put right first. */
+export type ReleaseCheckFound = { fix: string } | ReleaseFound
 
 export class PipelineReleaseCheck {
   constructor(
@@ -41,8 +46,11 @@ export class PipelineReleaseCheck {
       workspace: delivery.workspace?.path ?? null,
       folder: delivery.folder,
       code: result?.code ?? null,
-      /** The commit live now, so a script can tell what is new; null when no release knows. */
-      live: release.projectId ? (this.store.liveRelease(release.projectId)?.commit ?? null) : null,
+      /** The commit live now, so a script can tell what is new; null when nobody knows. */
+      live: liveCommit(this.store, release, release.live),
+      /** What `current` last called it, so a script can tell that someone else released. */
+      liveVersion: release.live?.version ?? null,
+      prepared: release.prepared?.prepared ?? null,
       files: result?.files ?? []
     }
   }
@@ -56,50 +64,68 @@ export class PipelineReleaseCheck {
     ) {
       throw new BotFailureError('pipelineDeliveryChanged')
     }
-    const live = await this.missingFromResult(release, delivery)
-    if (live) {
-      return { fix: pipelineBehindComment(scenario, live) }
-    }
     const { config } = release
     const deploy = await this.scripts.require(config.deploy, 'deploy', true)
     await this.scripts.credentials(deploy)
     if (config.verify?.kind === 'capability') {
       await this.scripts.require(config.verify, 'verify', true)
     }
+    const live = await readLive(this.scripts, release)
+    const undone = await this.missingFromResult(release, delivery, live)
+    if (undone) {
+      return { fix: pipelineBehindComment(scenario, undone) }
+    }
+    const input = this.input({ ...release, live }, delivery)
     const said = config.check
-      ? await this.scripts.run(
-          config.check,
-          'check',
-          this.input(release, delivery),
-          PipelineReleaseCheckOutput
-        )
+      ? await this.scripts.run(config.check, 'check', input, PipelineReleaseCheckOutput)
       : null
-    if (said?.status === 'failed') {
-      return { fix: pipelineRefusedComment(scenario, said.summary) }
+    const refused = this.refusal(scenario, said)
+    if (refused) {
+      return refused
     }
-    if (said?.status === 'needs_owner') {
-      throw new PipelineStageError({ code: 'pipelineReleaseRefused' }, said.summary)
-    }
-    const risks: PipelineReleaseRisk[] = (said?.risks ?? []).map((risk) => ({
-      from: 'script',
-      ...risk
-    }))
-    const found = await this.storedDataChanges(release, delivery)
+    const risks: PipelineReleaseRisk[] = [
+      ...(await liveRisks(this.runtime, this.store, release, delivery, live)),
+      ...(said?.risks ?? []).map((risk) => ({ from: 'script' as const, ...risk }))
+    ]
+    const found = await this.storedDataChanges(release, delivery, live)
     if (found.length > 0) {
       risks.push({ from: 'loom', found })
     }
+    let prepared: PipelinePrepareOutput | null = null
+    if (deploy.manifest.prepare && this.store.openPreview(release.id)) {
+      prepared = await this.scripts.run(config.deploy, 'prepare', input, PipelinePrepareOutput)
+      const unfit = this.refusal(scenario, prepared)
+      if (unfit) {
+        return unfit
+      }
+    }
     const digest = createHash('sha256')
-      .update(JSON.stringify([result.digest, config, deploy.hash, risks]))
+      .update(JSON.stringify([result.digest, config, deploy.hash, risks, live, prepared]))
       .digest('hex')
-    return { summary: said?.summary ?? '', risks, digest, deployHash: deploy.hash }
+    const summary = [said?.summary, prepared?.summary].filter(Boolean).join('\n')
+    return { summary, risks, live, prepared, digest, deployHash: deploy.hash }
+  }
+
+  private refusal(
+    scenario: PipelineConfig,
+    said: { status: 'ok' | 'failed' | 'needs_owner'; summary: string } | null
+  ): { fix: string } | null {
+    if (said?.status === 'needs_owner') {
+      throw new PipelineStageError({ code: 'pipelineReleaseRefused' }, said.summary)
+    }
+    return said?.status === 'failed'
+      ? { fix: pipelineRefusedComment(scenario, said.summary) }
+      : null
   }
 
   /** The commit that is live but not part of this result, if any: releasing would undo it. */
   private async missingFromResult(
-    { projectId, commit }: ReleaseRecord,
-    { workspace }: DeliveryRecord
+    release: ReleaseRecord,
+    { workspace }: DeliveryRecord,
+    current: PipelineCurrentOutput | null
   ): Promise<string | null> {
-    const live = projectId && this.store.liveRelease(projectId)?.commit
+    const { projectId, commit } = release
+    const live = liveCommit(this.store, release, current)
     if (!projectId || !workspace || !commit || !live) {
       return null
     }
@@ -108,14 +134,16 @@ export class PipelineReleaseCheck {
   }
 
   private async storedDataChanges(
-    { projectId, commit }: ReleaseRecord,
-    { workspace }: DeliveryRecord
+    release: ReleaseRecord,
+    { workspace }: DeliveryRecord,
+    current: PipelineCurrentOutput | null
   ): Promise<string[]> {
+    const { projectId, commit } = release
     if (!projectId || !workspace?.base || !commit) {
       return []
     }
     const where = { projectId, workspace }
-    const live = this.store.liveRelease(projectId)?.commit
+    const live = liveCommit(this.store, release, current)
     const known = live && (await buildsOnLive(this.runtime, where, live, commit))
     const from = live && known ? live : workspace.base
     return findStoredDataChanges(await readChangeSince(this.runtime, where, from, commit))
@@ -127,13 +155,15 @@ export class PipelineReleaseCheck {
     const result = this.store.attempts(release.deliveryId).at(-1)?.result
     const { config } = this.store.get(release.pipelineId)
     const deploy = await this.scripts.require(release.config.deploy, 'deploy', true)
+    const live = await readLive(this.scripts, release)
     return (
+      live?.version === release.live?.version &&
       result !== null &&
       result !== undefined &&
       (await currentDeliveryDigest(this.runtime, delivery, result)) === result.digest &&
       deploy.hash === release.deployHash &&
       JSON.stringify(config.release) === JSON.stringify(release.config) &&
-      (await this.missingFromResult(release, delivery)) === null
+      (await this.missingFromResult(release, delivery, live)) === null
     )
   }
 }

@@ -87,7 +87,15 @@ function ready(pipelineId: string, commit: string, risks: PipelineReleaseRisk[] 
   })
   store.startReleaseChecks(pipelineId, RELEASE)
   const release = store.latestRelease(work.id)!
-  store.releaseReady(release.id, { summary: '', risks, digest: `d-${commit}`, deployHash: 'h' })
+  store.releaseFound(release.id, {
+    summary: '',
+    risks,
+    live: null,
+    prepared: null,
+    digest: `d-${commit}`,
+    deployHash: 'h'
+  })
+  store.releaseReady(release.id, null)
   return { work: work.id, release: release.id }
 }
 
@@ -173,5 +181,32 @@ describe('PipelineStore releases', () => {
     expect(states(again)).toEqual(['confirming', 'ready'])
     store.requeueDelivery(one.work, 'mine', 'desktop')
     expect(store.autoSendBacks(one.work)).toBe(0)
+  })
+
+  it('clears a preview away only once its release is over, even if making it broke off', () => {
+    const id = pipeline(['one'])
+    const one = ready(id, 'c1')
+    store.requeueDelivery(one.work, 'fix', 'desktop')
+    store.startNextDelivery(id, DELIVERY)
+    store.deliveryDone(one.work, {
+      summary: '',
+      acceptance: [],
+      evidence: [],
+      files: [],
+      code: { base: 'base', commit: 'c2', branch: null, files: [] },
+      sendBacks: 0,
+      risks: [],
+      digest: 'c2'
+    })
+    store.startReleaseChecks(id, RELEASE)
+    const { id: release } = store.latestRelease(one.work)!
+    store.openPreview(release)
+    expect(store.previewsToDiscard()).toEqual([])
+    store.close()
+    store = PipelineStore.open(path())
+    store.releaseBlocked(release, FAILURE)
+    expect(store.previewsToDiscard().map((each) => each.id)).toEqual([release])
+    store.previewDiscarded(release)
+    expect(store.previewsToDiscard()).toEqual([])
   })
 })

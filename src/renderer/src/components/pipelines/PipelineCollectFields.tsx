@@ -3,13 +3,12 @@ import type { PipelineCapability } from '../../../../shared/pipelines/pipeline-c
 import type { PipelineCollectTrial } from '../../../../shared/pipelines/pipeline-records'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { callPipelines, usePipelineAction } from './pipeline-calls'
 import type { PipelineDraft } from './pipeline-draft'
-import { PipelineFormField, PipelineSelect } from './PipelineFormField'
-import { PipelineTrustDialog } from './PipelineTrustDialog'
+import { PipelineCapabilityField } from './PipelineCapabilityField'
+import { PipelineFormField } from './PipelineFormField'
 
 function canCollect({ manifest }: PipelineCapability): boolean {
   return manifest?.stages.includes('collect') ?? false
@@ -32,7 +31,6 @@ export function PipelineCollectFields({
   onCapabilitiesChanged: () => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
-  const [trusting, setTrusting] = useState(false)
   const [trial, setTrial] = useState<PipelineCollectTrial | null>(null)
   const { busy, error, run } = usePipelineAction()
   const usable = capabilities.filter(canCollect)
@@ -50,62 +48,49 @@ export function PipelineCollectFields({
       const collect = { capabilityId: draft.capabilityId, params: draft.params }
       setTrial(await callPipelines(hostId, 'pipelines.tryCollect', { collect }))
     })
-  const missing = picked?.manifest?.params.some(
-    (param) => param.required && !draft.params[param.name]?.trim()
+  const missing =
+    picked?.manifest?.params.some((param) => param.required && !draft.params[param.name]?.trim()) ||
+    picked?.manifest?.credentials.some((name) => !picked.savedCredentials.includes(name))
+  const hint = (
+    <>
+      {t('pipelines.form.sourceHint', 'Scripts live in')}{' '}
+      <span className="font-mono break-all select-text">{root}</span>
+    </>
   )
   return (
     <>
-      <PipelineFormField
-        label={t('pipelines.form.source', 'Source')}
-        hint={
-          <>
-            {t('pipelines.form.sourceHint', 'Scripts live in')}{' '}
-            <span className="font-mono break-all select-text">{root}</span>
-          </>
-        }
-      >
-        {(id) => (
-          <div className="flex flex-wrap items-center gap-2">
-            {usable.length > 0 ? (
-              <PipelineSelect
-                id={id}
-                value={draft.capabilityId}
-                placeholder={t('pipelines.form.pickSource', 'Pick a script')}
-                options={usable.flatMap(({ manifest }) =>
-                  manifest ? [{ value: manifest.id, label: manifest.name }] : []
-                )}
-                onChange={(capabilityId) => {
-                  setTrial(null)
-                  onChange({ capabilityId, params: {} })
-                }}
-              />
-            ) : (
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => void addSample()}>
-                {t('pipelines.form.addSample', 'Add the sample script')}
-              </Button>
-            )}
-            {picked && !picked.trusted ? (
-              <Button variant="outline" size="sm" onClick={() => setTrusting(true)}>
-                {t('pipelines.trust.review', 'Check the script')}
-              </Button>
-            ) : null}
-          </div>
-        )}
-      </PipelineFormField>
-      {picked?.manifest?.params.map((param) => (
-        <PipelineFormField key={param.name} label={param.label ?? param.name}>
+      {usable.length > 0 ? (
+        <PipelineCapabilityField
+          hostId={hostId}
+          label={t('pipelines.form.source', 'Source')}
+          hint={hint}
+          placeholder={t('pipelines.form.pickSource', 'Pick a script')}
+          value={draft.capabilityId}
+          params={draft.params}
+          capabilities={usable}
+          onPick={(capabilityId) => {
+            setTrial(null)
+            onChange({ capabilityId, params: {} })
+          }}
+          onParams={(params) => onChange({ params })}
+          onCapabilitiesChanged={onCapabilitiesChanged}
+        />
+      ) : (
+        <PipelineFormField label={t('pipelines.form.source', 'Source')} hint={hint}>
           {(id) => (
-            <Input
+            <Button
               id={id}
-              density="compact"
-              value={draft.params[param.name] ?? ''}
-              onChange={(event) =>
-                onChange({ params: { ...draft.params, [param.name]: event.target.value } })
-              }
-            />
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => void addSample()}
+            >
+              {t('pipelines.form.addSample', 'Add the sample script')}
+            </Button>
           )}
         </PipelineFormField>
-      ))}
+      )}
       {picked?.trusted ? (
         <div className="space-y-2">
           <Button
@@ -144,17 +129,6 @@ export function PipelineCollectFields({
         <p role="alert" className="text-sm whitespace-pre-wrap text-destructive">
           {error}
         </p>
-      ) : null}
-      {trusting && picked ? (
-        <PipelineTrustDialog
-          hostId={hostId}
-          capability={picked}
-          onClose={() => setTrusting(false)}
-          onTrusted={() => {
-            setTrusting(false)
-            void onCapabilitiesChanged()
-          }}
-        />
       ) : null}
     </>
   )

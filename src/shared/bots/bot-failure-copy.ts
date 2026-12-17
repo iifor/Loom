@@ -136,8 +136,7 @@ export const BOT_FAILURE_COPY = {
   pipelineSchedule: "Loom can't read this schedule.",
   pipelineCapabilityUntrusted:
     'The script "{{capability}}" is new or changed. Check it and trust it to run.',
-  pipelineCapabilityUnsupported:
-    '"{{capability}}" can\'t collect yet: only read-only scripts without credentials can.',
+  pipelineCapabilityUnsupported: '"{{capability}}" can\'t collect: only read-only scripts can.',
   pipelineParamMissing: '"{{capability}}" needs a value for {{param}}.',
   pipelineCollectFailed: "The collect script didn't finish.",
   pipelineDiscussionFailed: "The discussion couldn't start.",
@@ -182,6 +181,9 @@ export const BOT_FAILURE_COPY = {
     "Loom closed while this was changing what is live, so how far it got is unknown. Look at it yourself. Loom won't run it again on its own.",
   pipelineReleaseUnchecked:
     'It is live, but the check after release reached no result. Look at it yourself.',
+  pipelineReleaseUnclear:
+    "It is live, and a check fails that didn't clearly work before either. Nothing was put back. Look at it yourself.",
+  pipelineReleaseLiveUnread: 'What is live now could not be read, so nothing was released.',
   pipelineReleaseBroken:
     "It is live, and the check after release failed. This script can't put the old version back.",
   pipelineRollbackFailed:

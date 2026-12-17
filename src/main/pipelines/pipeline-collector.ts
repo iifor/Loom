@@ -12,7 +12,7 @@ import {
 import type { PipelineCollectTrial, PipelineConfig } from '../../shared/pipelines/pipeline-records'
 import { listPipelineCapabilities, readPipelineCapability } from './pipeline-capabilities'
 import type { PipelineCredentials } from './pipeline-credentials'
-import { runPipelineScript } from './pipeline-script-run'
+import { runCheckedPipelineScript } from './pipeline-script-run'
 import type { PipelineStore } from './pipeline-store'
 
 /** A failure the round page names by code, with what the script or room said. */
@@ -53,6 +53,18 @@ export class PipelineCollector {
       })
     }
     await this.credentials.set(capabilityId, name, value)
+  }
+
+  /** Every value the manifest names, only for the trusted script about to run. */
+  async credentialsFor(manifest: PipelineCapabilityManifest): Promise<Record<string, string>> {
+    const { values, missing } = await this.credentials.values(manifest.id, manifest.credentials)
+    if (missing) {
+      throw new BotFailureError('pipelineCredentialMissing', {
+        capability: manifest.name,
+        name: missing
+      })
+    }
+    return values
   }
 
   async capability(id: string): Promise<PipelineCapability> {
@@ -105,8 +117,7 @@ export class PipelineCollector {
       manifest.kind !== 'script' ||
       !manifest.command ||
       manifest.effect !== 'read' ||
-      !manifest.stages.includes('collect') ||
-      manifest.credentials.length > 0
+      !manifest.stages.includes('collect')
     ) {
       throw new BotFailureError('pipelineCapabilityUnsupported', { capability })
     }
@@ -150,19 +161,16 @@ export class PipelineCollector {
         capability: manifest?.name ?? collect.capabilityId
       })
     }
-    const raw = await runPipelineScript(
+    const output = await runCheckedPipelineScript(
       { folder, command: manifest.command, timeoutSeconds: manifest.timeoutSeconds },
-      { version: 1, stage: 'collect', params: collect.params, ...round }
+      { version: 1, stage: 'collect', params: collect.params, ...round },
+      PipelineCollectOutput,
+      await this.credentialsFor(manifest)
     )
-    const output = PipelineCollectOutput.safeParse(raw)
-    if (!output.success) {
-      const issue = output.error.issues[0]
-      throw new Error(`${issue.path.join('.') || 'result'}: ${issue.message}`)
+    if (output.status !== 'ok') {
+      throw new Error(output.summary || output.status)
     }
-    if (output.data.status !== 'ok') {
-      throw new Error(output.data.summary || output.data.status)
-    }
-    return output.data
+    return output
   }
 
   /** Runs the collector without starting a round or saving anything. */

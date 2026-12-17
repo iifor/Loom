@@ -4,6 +4,9 @@ import { mkdtemp, open, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runProcess } from '@loom/process-host'
+import type * as z from 'zod'
+import { errorMessage } from '../../shared/errors/error-message'
+import { redactCredentials } from './pipeline-credentials'
 import { decodeWindowsShellOutput } from '../windows/windows-shell-output-decoding'
 import {
   isBunAotExecutable,
@@ -79,10 +82,10 @@ async function runScript(script: PipelineScript, extra: NodeJS.ProcessEnv): Prom
 }
 
 /** The script's parsed result, unvalidated; throws with what it printed when it did not succeed. */
-export async function runPipelineScript(
+async function runPipelineScript(
   script: PipelineScript,
   input: unknown,
-  credentials: Record<string, string> = {}
+  credentials: Record<string, string>
 ): Promise<unknown> {
   const folder = await mkdtemp(join(tmpdir(), 'loom-pipeline-'))
   try {
@@ -97,5 +100,26 @@ export async function runPipelineScript(
     return await readOutput(outputPath)
   } finally {
     await rm(folder, { recursive: true, force: true }).catch(() => undefined)
+  }
+}
+
+/** The result as `output` reads it. Nothing the script printed or returned keeps a credential. */
+export async function runCheckedPipelineScript<T>(
+  script: PipelineScript,
+  input: unknown,
+  output: z.ZodType<T>,
+  credentials: Record<string, string>
+): Promise<T> {
+  try {
+    const raw = await runPipelineScript(script, input, credentials)
+    const read = output.safeParse(redactCredentials(raw, credentials))
+    if (!read.success) {
+      const issue = read.error.issues[0]
+      throw new Error(`${issue.path.join('.') || 'result'}: ${issue.message}`)
+    }
+    return read.data
+  } catch (error) {
+    // No `cause`: the original may hold a credential the script printed.
+    throw new Error(redactCredentials(errorMessage(error), credentials))
   }
 }

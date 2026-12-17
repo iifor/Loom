@@ -1,7 +1,6 @@
 // The scripts a release runs: which may take part at which step, and only the trusted content of each.
 import type * as z from 'zod'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
-import { errorMessage } from '../../shared/errors/error-message'
 import type {
   PipelineCapability,
   PipelineCapabilityManifest
@@ -15,10 +14,17 @@ import {
   requireCapabilityParams,
   type PipelineCollector
 } from './pipeline-collector'
-import { redactCredentials } from './pipeline-credentials'
-import { runPipelineScript } from './pipeline-script-run'
+import { runCheckedPipelineScript } from './pipeline-script-run'
 
-export type PipelineReleaseScriptStep = 'check' | 'deploy' | 'rollback' | 'verify'
+/** All but the last two belong to the one script that releases. */
+export type PipelineReleaseScriptStep =
+  | 'current'
+  | 'prepare'
+  | 'deploy'
+  | 'rollback'
+  | 'discard'
+  | 'check'
+  | 'verify'
 type Found = PipelineCapability & { manifest: PipelineCapabilityManifest; hash: string }
 
 function mayTakePart(
@@ -29,10 +35,22 @@ function mayTakePart(
   if (!stages.includes('release') || (kind === 'script' && !command)) {
     return false
   }
-  return step === 'deploy' || step === 'rollback'
+  return step !== 'check' && step !== 'verify'
     ? kind === 'script' && effect === 'live'
     : effect === 'read' && credentials.length === 0 && (kind === 'script' || step === 'verify')
 }
+
+function commandFor(
+  manifest: PipelineCapabilityManifest,
+  step: PipelineReleaseScriptStep
+): readonly string[] | undefined {
+  return step === 'check' || step === 'verify' || step === 'deploy'
+    ? manifest.command
+    : manifest[step]
+}
+
+/** Reading what is live also happens while the owner waits for their click to take. */
+const CURRENT_TIMEOUT_SECONDS = 25
 
 export class PipelineReleaseScripts {
   constructor(private readonly collector: PipelineCollector) {}
@@ -72,18 +90,8 @@ export class PipelineReleaseScripts {
     }
   }
 
-  async credentials({ manifest }: Found): Promise<Record<string, string>> {
-    const { values, missing } = await this.collector.credentials.values(
-      manifest.id,
-      manifest.credentials
-    )
-    if (missing) {
-      throw new BotFailureError('pipelineCredentialMissing', {
-        capability: manifest.name,
-        name: missing
-      })
-    }
-    return values
+  credentials({ manifest }: Found): Promise<Record<string, string>> {
+    return this.collector.credentialsFor(manifest)
   }
 
   async canRollBack({ deploy }: PipelineReleaseConfig): Promise<boolean> {
@@ -98,27 +106,20 @@ export class PipelineReleaseScripts {
   ): Promise<T> {
     const found = await this.require({ capabilityId, params }, step, true)
     const { manifest, folder } = found
-    const command = step === 'rollback' ? manifest.rollback : manifest.command
+    const command = commandFor(manifest, step)
     if (!command) {
       throw new BotFailureError('pipelineReleaseUnsupported', { capability: manifest.name })
     }
-    const credentials =
-      step === 'deploy' || step === 'rollback' ? await this.credentials(found) : {}
-    try {
-      const raw = await runPipelineScript(
-        { folder, command, timeoutSeconds: manifest.timeoutSeconds },
-        { version: 1, stage: 'release', step, params, ...input },
-        credentials
-      )
-      const read = output.safeParse(redactCredentials(raw, credentials))
-      if (!read.success) {
-        const issue = read.error.issues[0]
-        throw new Error(`${issue.path.join('.') || 'result'}: ${issue.message}`)
-      }
-      return read.data
-    } catch (error) {
-      // No `cause`: the original may hold a credential the script printed.
-      throw new Error(redactCredentials(errorMessage(error), credentials))
-    }
+    const credentials = step === 'check' || step === 'verify' ? {} : await this.credentials(found)
+    const timeoutSeconds =
+      step === 'current'
+        ? Math.min(CURRENT_TIMEOUT_SECONDS, manifest.timeoutSeconds)
+        : manifest.timeoutSeconds
+    return runCheckedPipelineScript(
+      { folder, command, timeoutSeconds },
+      { version: 1, stage: 'release', step, params, ...input },
+      output,
+      credentials
+    )
   }
 }

@@ -44,6 +44,7 @@ export function PipelineReleaseFields({
     )
   const deployers = able(deploys)
   const deployer = deployers.find(({ manifest }) => manifest?.id === release.deploy.id)
+  const previews = Boolean(deployer?.manifest?.prepare)
   const canRollBack = Boolean(deployer?.manifest?.rollback)
   const addSample = () =>
     run(async () => {
@@ -92,10 +93,15 @@ export function PipelineReleaseFields({
               hint={
                 deployer
                   ? canRollBack
-                    ? t(
-                        'pipelines.release.form.rollsBack',
-                        'Changes what is live, so it asks you every time. If the check afterwards fails, it puts the last version back and tells you.'
-                      )
+                    ? previews
+                      ? t(
+                          'pipelines.release.form.previews',
+                          'Makes a preview first and asks you every time. What you approved goes live as it is. If something that worked before then fails, the last version is put back and you are told.'
+                        )
+                      : t(
+                          'pipelines.release.form.rollsBack',
+                          'Changes what is live, so it asks you every time. If the check afterwards fails, it puts the last version back and tells you.'
+                        )
                     : t(
                         'pipelines.release.form.noRollback',
                         'Changes what is live, so it asks you every time. This script has no way back: if the check afterwards fails, Loom tells you and you decide.'
@@ -165,7 +171,7 @@ export function PipelineReleaseFields({
                 label={t('pipelines.release.form.steps', 'What to try there')}
                 hint={t(
                   'pipelines.release.form.stepsHint',
-                  'Needs ego lite on the computer that runs this. Claude follows these steps on the live version after every release.'
+                  'Needs ego lite on the computer that runs this. Claude follows these steps on the preview, next to what is live, and once more after every release.'
                 )}
               >
                 {(id) => (

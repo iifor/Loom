@@ -29826,7 +29826,7 @@
       "pipelineSchedule": "Loom can't read this schedule.",
       "pipelineCapabilityMissing": "The script or skill \"{{capability}}\" is missing or can't be read.",
       "pipelineCapabilityUntrusted": "The script \"{{capability}}\" is new or changed. Check it and trust it to run.",
-      "pipelineCapabilityUnsupported": "\"{{capability}}\" can't collect yet: only read-only scripts without credentials can.",
+      "pipelineCapabilityUnsupported": "\"{{capability}}\" can't collect: only read-only scripts can.",
       "pipelineParamMissing": "\"{{capability}}\" needs a value for {{param}}.",
       "pipelineCollectFailed": "The collect script didn't finish.",
       "pipelineDiscussionFailed": "The discussion couldn't start.",
@@ -29860,7 +29860,9 @@
       "pipelineReleaseInterrupted": "Loom closed while this was changing what is live, so how far it got is unknown. Look at it yourself. Loom won't run it again on its own.",
       "pipelineReleaseUnchecked": "It is live, but the check after release reached no result. Look at it yourself.",
       "pipelineReleaseBroken": "It is live, and the check after release failed. This script can't put the old version back.",
-      "pipelineRollbackFailed": "Putting the old version back failed, so what is live is unknown. Look at it now."
+      "pipelineRollbackFailed": "Putting the old version back failed, so what is live is unknown. Look at it now.",
+      "pipelineReleaseUnclear": "It is live, and a check fails that didn't clearly work before either. Nothing was put back. Look at it yourself.",
+      "pipelineReleaseLiveUnread": "What is live now could not be read, so nothing was released."
     },
     "lookAroundEvery": {
       "every4h": "Every 4 hours, 8 AM to 8 PM",
@@ -29917,7 +29919,7 @@
       "pipelineDeliveryAsking": "{{pipeline}}: \"{{title}}\" asks you something",
       "pipelineDeliveryAskingBody": "Its chat waits for your answer.",
       "pipelineDeliveryReturned": "{{pipeline}}: \"{{title}}\" went back to discussion",
-      "pipelineReleaseRisksBody": "{{passed}} of {{total}} criteria passed. Releasing it needs your permission for risky changes.",
+      "pipelineReleaseRisksBody": "{{passed}} of {{total}} criteria passed. Releasing it needs your yes to something first.",
       "pipelineReleased": "{{pipeline}}: \"{{title}}\" is live",
       "pipelineRolledBack": "{{pipeline}}: \"{{title}}\" was rolled back",
       "pipelineReleaseStuck": "{{pipeline}}: look at what is live for \"{{title}}\""
@@ -31151,7 +31153,8 @@
       "saved": "Saved",
       "replace": "Replace",
       "forget": "Remove",
-      "save": "Save it"
+      "save": "Save it",
+      "collectHint": "Encrypted on the computer that runs it. Only this script gets it, each time it collects."
     },
     "release": {
       "rollbackBody": "Put back the version that was live before this? The script decides what it can restore; changed data may not come back.",
@@ -31176,14 +31179,15 @@
         "browser": "Test it in ego lite",
         "url": "Address to open",
         "steps": "What to try there",
-        "stepsHint": "Needs ego lite on the computer that runs this. Claude follows these steps on the live version after every release."
+        "stepsHint": "Needs ego lite on the computer that runs this. Claude follows these steps on the preview, next to what is live, and once more after every release.",
+        "previews": "Makes a preview first and asks you every time. What you approved goes live as it is. If something that worked before then fails, the last version is put back and you are told."
       },
       "nowChecking": "Checking before release. You are asked after this.",
       "nowReleasing": "Releasing.",
       "asking": "The chat that checks what is live waits for your answer.",
       "nowVerifying": "It is live. Checking it now.",
       "nowRollingBack": "Putting the last version back.",
-      "risks": "Releasing this does things that may be hard to undo",
+      "risks": "Releasing this needs your yes to",
       "undo": "To undo: {{how}}",
       "noUndo": "The check does not say how to undo it.",
       "foundByLoom": "Loom found this in the code changes",
@@ -31199,7 +31203,16 @@
       "verifying": "Checking what is live",
       "rollingBack": "Putting the last version back",
       "released": "Released",
-      "rolledBack": "Rolled back"
+      "rolledBack": "Rolled back",
+      "liveUnknown": "What is live does not say which commit it is, so Loom can’t tell whether releasing this undoes something.",
+      "liveMissing": "What is live comes from a commit this project does not have, so releasing this may undo it.",
+      "liveMoved": "What is live no longer has Loom’s last release ({{commit}}). Releasing this brings that back too.",
+      "failedBefore": "It fails on the version before, too",
+      "previewAsking": "The chat that checks the preview waits for your answer.",
+      "nowPreviewing": "The preview is up. Comparing it with what is live, then you are asked.",
+      "openPreview": "Open the preview",
+      "liveNow": "Live now: {{what}}",
+      "previewVerdict": "Check of the preview, next to what is live"
     }
   }
 }

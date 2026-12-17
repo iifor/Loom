@@ -21,4 +21,19 @@ describe('parsePipelineCheckReport', () => {
     expect(ok(said('passed'))).toBe(false)
     expect(ok('still looking')).toBeUndefined()
   })
+
+  it('refuses answers that do not match the checks asked for', () => {
+    const report = (...checks: object[]) =>
+      `\`\`\`loom-check\n${JSON.stringify({ outcome: 'passed', summary: 's', checks })}\n\`\`\``
+    const check = (n?: number) => ({ text: 't', outcome: 'passed', n })
+    const listed = ['first', 'second']
+    const read = parsePipelineCheckReport(report(check(2), check(1)), { listed })
+    expect(read?.ok && read.report.checks.map(({ text, n }) => [text, n])).toEqual([
+      ['first', 1],
+      ['second', 2]
+    ])
+    expect(parsePipelineCheckReport(report(check(1)), { listed })?.ok).toBe(false)
+    expect(parsePipelineCheckReport(report(check(1), check(1)), { listed })?.ok).toBe(false)
+    expect(parsePipelineCheckReport(report(check()), { compares: true })?.ok).toBe(false)
+  })
 })

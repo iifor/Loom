@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
 import { PipelineCollector } from './pipeline-collector'
 import { PipelineCredentials } from './pipeline-credentials'
 import { addPipelineSample, PIPELINE_SAMPLE_ID } from './pipeline-sample'
@@ -23,6 +24,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   store.close()
+  _resetSecretStoreForTests()
   rmSync(folder, { recursive: true, force: true })
 })
 
@@ -75,5 +77,41 @@ describe('PipelineCollector', () => {
     await expect(collector.collect({ capabilityId: 'hangs', params: {} }, null)).rejects.toThrow(
       'stopped after 1s'
     )
+  })
+
+  it('hands a trusted collector its credential and keeps the value out of what it reports', async () => {
+    mkdirSync(join(root, 'reads-table'), { recursive: true })
+    writeFileSync(
+      join(root, 'reads-table', 'capability.json'),
+      JSON.stringify({
+        id: 'reads-table',
+        name: 'reads-table',
+        kind: 'script',
+        stages: ['collect'],
+        effect: 'read',
+        command: ['node', 'run.mjs'],
+        credentials: ['TABLE_TOKEN']
+      })
+    )
+    writeFileSync(
+      join(root, 'reads-table', 'run.mjs'),
+      `import { writeFileSync } from 'node:fs'
+      const text = process.env.TABLE_TOKEN + ' works'
+      writeFileSync(process.env.LOOM_STEP_OUTPUT, JSON.stringify({ status: 'ok', items: [{ id: '1', text }] }))`
+    )
+    const collect = { capabilityId: 'reads-table', params: {} }
+    await trusted('reads-table')
+    await expect(collector.collect(collect, null)).rejects.toMatchObject({
+      data: { botFailure: { code: 'pipelineCredentialMissing' } }
+    })
+    setSecretStore({
+      isEncryptionAvailable: () => true,
+      encryptString: (text) => Buffer.from(Buffer.from(text).toReversed()),
+      decryptString: (cipher) => Buffer.from(cipher.toReversed()).toString(),
+      describeProtectionGap: () => null,
+      describeSealing: () => ({ kind: 'os-keychain' })
+    })
+    await collector.setCredential('reads-table', 'TABLE_TOKEN', 'table-secret')
+    expect((await collector.collect(collect, null)).items[0].text).toBe('•••• works')
   })
 })

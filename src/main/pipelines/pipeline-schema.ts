@@ -201,6 +201,20 @@ const PIPELINE_MIGRATIONS: readonly SqliteMigration[] = [
     BEGIN SELECT RAISE(ABORT, 'release decisions are append-only'); END;
   CREATE TRIGGER release_decisions_no_delete BEFORE DELETE ON release_decisions
     BEGIN SELECT RAISE(ABORT, 'release decisions are append-only'); END;`
+  },
+  {
+    raisesWriteFloor: true,
+    sql: `
+  -- What the deploy script said was live when this was checked.
+  ALTER TABLE releases ADD COLUMN live TEXT;
+  -- What it made ready; \`preview_open\` until whatever that left running is cleared away.
+  ALTER TABLE releases ADD COLUMN prepared TEXT;
+  ALTER TABLE releases ADD COLUMN preview_open INTEGER NOT NULL DEFAULT 0;
+  -- The preview compared with what was live.
+  ALTER TABLE releases ADD COLUMN before TEXT;
+  -- When the current look began, and what the first look after release found, while it is repeated.
+  ALTER TABLE releases ADD COLUMN look_since INTEGER;
+  ALTER TABLE releases ADD COLUMN first_look TEXT;`
   }
 ]
 

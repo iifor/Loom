@@ -1,5 +1,6 @@
-// Values for the credentials release scripts name: sealed by this host's keychain, never sent to a
-// client or an agent, and only handed to a script as it changes what is live.
+// Values for the credentials scripts name: sealed by this host's keychain, never sent to a
+// client or an agent, and only handed to the trusted script that names them: a collector as it reads,
+// a release script as it changes what is live.
 import { readFile } from 'node:fs/promises'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { errorMessage } from '../../shared/errors/error-message'

@@ -28168,7 +28168,7 @@
       "pipelineSchedule": "Loom 无法识别这个启动时间。",
       "pipelineCapabilityMissing": "找不到脚本或技能「{{capability}}」，或者读取不了。",
       "pipelineCapabilityUntrusted": "脚本“{{capability}}”是新的或内容有变化，请检查并信任后再运行。",
-      "pipelineCapabilityUnsupported": "“{{capability}}”暂时不能用于收集：目前只支持只读且不需要凭证的脚本。",
+      "pipelineCapabilityUnsupported": "“{{capability}}”不能用于收集：只支持只读的脚本。",
       "pipelineParamMissing": "“{{capability}}”还需要填写{{param}}。",
       "pipelineCollectFailed": "收集脚本没有完成。",
       "pipelineDiscussionFailed": "讨论没能开始。",
@@ -28202,7 +28202,9 @@
       "pipelineReleaseInterrupted": "改动线上的过程中 Loom 关闭了，做到哪一步不确定。请亲自看一下，Loom 不会自动重跑。",
       "pipelineReleaseUnchecked": "已经上线，但上线后检查没有得出结果。请亲自看一下。",
       "pipelineReleaseBroken": "已经上线，但上线后检查没通过，而这个脚本不能回退。",
-      "pipelineRollbackFailed": "回退失败，线上现在是什么状态不确定。请马上看一下。"
+      "pipelineRollbackFailed": "回退失败，线上现在是什么状态不确定。请马上看一下。",
+      "pipelineReleaseUnclear": "已经上线，但有一项检查没通过，而它在上线前也不能确认是正常的，所以没有自动回退。请亲自看一下。",
+      "pipelineReleaseLiveUnread": "没能读到线上现在的版本，所以没有上线。"
     },
     "notices": {
       "couldNotFinish": "{{bot}} 未能完成",
@@ -28222,7 +28224,7 @@
       "pipelineDeliveryAsking": "{{pipeline}}：「{{title}}」有事要问你",
       "pipelineDeliveryAskingBody": "对话在等你回答。",
       "pipelineDeliveryReturned": "{{pipeline}}：「{{title}}」已回到讨论",
-      "pipelineReleaseRisksBody": "{{passed}}/{{total}} 条验收标准通过。上线包含需要你允许的危险改动。",
+      "pipelineReleaseRisksBody": "{{passed}}/{{total}} 条验收标准通过。上线前有需要你允许的事项。",
       "pipelineReleased": "{{pipeline}}：“{{title}}”已上线",
       "pipelineRolledBack": "{{pipeline}}：“{{title}}”已回退",
       "pipelineReleaseStuck": "{{pipeline}}：请查看“{{title}}”的线上情况"
@@ -29057,6 +29059,7 @@
       "risks": "需要留意"
     },
     "credential": {
+      "collectHint": "加密保存在运行它的电脑上。只有这个脚本能拿到，每次收集时使用。",
       "hint": "加密保存在运行它的电脑上。只有上线脚本能拿到，而且要等你确认上线以后。",
       "saved": "已保存",
       "replace": "更换",
@@ -29080,7 +29083,8 @@
         "browser": "用 ego lite 自动测试",
         "url": "要打开的网址",
         "steps": "要测试什么",
-        "stepsHint": "运行流水线的电脑上要装有 ego lite。每次上线后，Claude 会在线上版本里照着做一遍。"
+        "stepsHint": "运行流水线的电脑上要装有 ego lite。Claude 会在预览版和线上版本里各做一遍来对比，上线后再做一遍。",
+        "previews": "先做一个预览版，每次都请你确认，确认的是哪一份就上线哪一份。上线后，原来正常的功能如果坏了，会自动恢复上一个版本并通知你。"
       },
       "checking": "上线前检查中",
       "ready": "等你确认上线",
@@ -29100,7 +29104,7 @@
       "asking": "检查线上版本的对话在等你回答。",
       "nowVerifying": "已经上线，正在检查。",
       "nowRollingBack": "正在恢复上一个版本。",
-      "risks": "这次上线有难以撤销的操作",
+      "risks": "上线前需要你允许",
       "undo": "撤销办法：{{how}}",
       "noUndo": "检查结果没有说明怎么撤销。",
       "foundByLoom": "Loom 在代码改动里发现",
@@ -29109,7 +29113,16 @@
       "openLive": "打开线上版本",
       "releasedAt": "{{time}} 已上线。",
       "notVerified": "上线后没有做检查。",
-      "rolledBackBody": "脚本报告已恢复上一个版本，这份成果现在不在线上。"
+      "rolledBackBody": "脚本报告已恢复上一个版本，这份成果现在不在线上。",
+      "liveUnknown": "线上版本没有标明来自哪个提交，Loom 无法判断这次上线会不会盖掉别的改动。",
+      "liveMissing": "线上版本来自这个项目里没有的提交，这次上线可能会把它盖掉。",
+      "liveMoved": "线上已经不是 Loom 上次上线的版本（{{commit}}）。这次上线会把那次的改动也带回来。",
+      "failedBefore": "上一个版本也没有通过这一项",
+      "previewAsking": "检查预览版的对话在等你回答。",
+      "nowPreviewing": "预览版已经打开，正在和线上版本对比，完成后会请你确认。",
+      "openPreview": "打开预览",
+      "liveNow": "线上现在：{{what}}",
+      "previewVerdict": "预览版检查（和线上对比）"
     }
   }
 }
