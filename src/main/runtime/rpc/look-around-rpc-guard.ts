@@ -4,9 +4,10 @@ import {
   REPLY_ONLY_REFUSAL
 } from '../../bots/bot-look-around-policy'
 import type { BotLookAroundStore } from '../../bots/bot-look-around-store'
+import { isReadOnlyBotGroupMemberSession } from '../../../shared/bots/bot-group'
 import { InvalidArgumentError } from './core'
 
-/** An orchestration call from a look-around run may only read: no workers, runs or messages. A
+/** An orchestration call from a look-around run or a read-only room may only read: no workers, runs or messages. A
  *  tidy-up run calls nothing: its inputs are all in its prompt. */
 export function assertLookAroundMayCall(
   // Runtime test fakes may omit the store.
@@ -32,7 +33,7 @@ export function assertLookAroundMayCall(
     sessionId &&
     request.method.startsWith('orchestration.') &&
     !lookAroundOrchestrationAllowed(request.method) &&
-    runtime.lookAround?.botOfLook(sessionId)
+    (isReadOnlyBotGroupMemberSession(sessionId) || runtime.lookAround?.botOfLook(sessionId))
   ) {
     throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
   }

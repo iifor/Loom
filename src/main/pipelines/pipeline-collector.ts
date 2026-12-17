@@ -1,0 +1,146 @@
+// Runs the script a pipeline collects with: present, read-only, filled in, and trusted as it is now.
+import {
+  BotFailureError,
+  botFailureEnglish,
+  type BotFailure
+} from '../../shared/bots/bot-failure-copy'
+import {
+  PipelineCollectOutput,
+  type PipelineCapability
+} from '../../shared/pipelines/pipeline-capability'
+import type { PipelineCollectTrial, PipelineConfig } from '../../shared/pipelines/pipeline-records'
+import { listPipelineCapabilities, readPipelineCapability } from './pipeline-capabilities'
+import { runPipelineScript } from './pipeline-script-run'
+import type { PipelineStore } from './pipeline-store'
+
+/** A failure the round page names by code, with what the script or room said. */
+export class PipelineStageError extends Error {
+  constructor(
+    readonly failure: BotFailure,
+    readonly detail: string | null = null
+  ) {
+    super(botFailureEnglish(failure))
+  }
+}
+
+export class PipelineCollector {
+  constructor(
+    private readonly store: PipelineStore,
+    private readonly capabilitiesRoot: string
+  ) {}
+
+  private capability(id: string): Promise<PipelineCapability> {
+    return readPipelineCapability(this.capabilitiesRoot, id, (name, hash) =>
+      this.store.trusts(name, hash)
+    )
+  }
+
+  async capabilities(): Promise<{ root: string; capabilities: PipelineCapability[] }> {
+    const trusts = (name: string, hash: string) => this.store.trusts(name, hash)
+    return {
+      root: this.capabilitiesRoot,
+      capabilities: await listPipelineCapabilities(this.capabilitiesRoot, trusts)
+    }
+  }
+
+  /** Trusts exactly the content the owner was shown. */
+  async trust(capabilityId: string, hash: string): Promise<void> {
+    const found = await this.capability(capabilityId)
+    if (found.hash !== hash) {
+      throw new BotFailureError('pipelineCapabilityUntrusted', {
+        capability: found.manifest?.name ?? capabilityId
+      })
+    }
+    this.store.trust(capabilityId, hash)
+  }
+
+  /** The script, or why it can't collect; trust is only checked when it runs. */
+  async requireCollector({
+    capabilityId,
+    params
+  }: PipelineConfig['collect']): Promise<PipelineCapability> {
+    const found = await this.capability(capabilityId)
+    const { manifest } = found
+    const capability = manifest?.name ?? capabilityId
+    if (!manifest || !found.hash) {
+      throw new PipelineStageError(
+        { code: 'pipelineCapabilityMissing', params: { capability } },
+        found.error
+      )
+    }
+    if (
+      manifest.kind !== 'script' ||
+      !manifest.command ||
+      manifest.effect !== 'read' ||
+      !manifest.stages.includes('collect') ||
+      manifest.credentials.length > 0
+    ) {
+      throw new BotFailureError('pipelineCapabilityUnsupported', { capability })
+    }
+    const missing = manifest.params.find((param) => param.required && !params[param.name]?.trim())
+    if (missing) {
+      throw new BotFailureError('pipelineParamMissing', {
+        capability,
+        param: missing.label ?? missing.name
+      })
+    }
+    return found
+  }
+
+  /** What carrying a requirement out may use; trust is only checked when work starts. */
+  async requireTools(ids: readonly string[], starting: boolean): Promise<PipelineCapability[]> {
+    const tools: PipelineCapability[] = []
+    for (const id of ids) {
+      const found = await this.capability(id)
+      const { manifest } = found
+      const params = { capability: manifest?.name ?? id }
+      if (!manifest) {
+        throw new PipelineStageError({ code: 'pipelineCapabilityMissing', params }, found.error)
+      }
+      if (
+        !manifest.stages.includes('deliver') ||
+        manifest.effect === 'live' ||
+        manifest.credentials.length > 0 ||
+        (manifest.kind === 'script' && !manifest.command)
+      ) {
+        throw new BotFailureError('pipelineDeliverUnsupported', params)
+      }
+      if (starting && !found.trusted) {
+        throw new BotFailureError('pipelineCapabilityUntrusted', params)
+      }
+      tools.push(found)
+    }
+    return tools
+  }
+
+  async collect(
+    collect: PipelineConfig['collect'],
+    round: { pipeline: { id: string; name: string }; round: number } | null
+  ): Promise<PipelineCollectOutput> {
+    const { manifest, folder, trusted } = await this.requireCollector(collect)
+    if (!manifest?.command || !trusted) {
+      throw new BotFailureError('pipelineCapabilityUntrusted', {
+        capability: manifest?.name ?? collect.capabilityId
+      })
+    }
+    const raw = await runPipelineScript(
+      { folder, command: manifest.command, timeoutSeconds: manifest.timeoutSeconds },
+      { version: 1, stage: 'collect', params: collect.params, ...round }
+    )
+    const output = PipelineCollectOutput.safeParse(raw)
+    if (!output.success) {
+      const issue = output.error.issues[0]
+      throw new Error(`${issue.path.join('.') || 'result'}: ${issue.message}`)
+    }
+    if (output.data.status !== 'ok') {
+      throw new Error(output.data.summary || output.data.status)
+    }
+    return output.data
+  }
+
+  /** Runs the collector without starting a round or saving anything. */
+  async tryCollect(collect: PipelineConfig['collect']): Promise<PipelineCollectTrial> {
+    const { summary, items } = await this.collect(collect, null)
+    return { summary, count: items.length, items: items.slice(0, 5) }
+  }
+}

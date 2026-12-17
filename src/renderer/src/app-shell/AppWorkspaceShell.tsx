@@ -42,6 +42,7 @@ const ActivityPrototypePage = lazy(() => import('../components/activity/Activity
 const Settings = lazy(() => import('../components/settings/Settings'))
 const SkillsPage = lazy(() => import('../components/skills/SkillsPage'))
 const WorkspaceSpacePage = lazy(() => import('../components/workspace-space/WorkspaceSpacePage'))
+const PipelinesPage = lazy(() => import('../components/pipelines/PipelinesPage'))
 const PluginsPage = lazy(() => import('../components/plugins/PluginsPage'))
 const HandToBotFlow = lazy(() =>
   import('../components/bots/hand-to-bot/HandToBotFlow').then((module) => ({
@@ -149,6 +150,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
+      {activeView === 'pipelines' ? <PipelinesPage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotShareReceiveMount />
       <BotTemplatesMount />

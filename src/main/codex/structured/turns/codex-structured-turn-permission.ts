@@ -15,6 +15,7 @@ import type { CodexSandboxPolicy } from '../launch/codex-structured-sandbox-poli
 
 type PermissionHost = {
   connection: Pick<CodexSession['connection'], 'request'>
+  readOnly?: CodexSession['readOnly']
   permissions?: CodexSession['permissions']
 }
 
@@ -89,10 +90,12 @@ export async function admitCodexTurnPermission(
 ): Promise<unknown> {
   let prepared = false
   const enqueue: Parameters<StructuredAgentSessionAdmitFreshInput>[0] = (
-    mode,
+    picked,
     _inheritRunning,
     body
   ) => {
+    // A turn's policy replaces the thread's, so the chat's pick must never widen a read-only session.
+    const mode = session.readOnly ? 'ask' : picked
     if (mode === 'auto' && !prepared) {
       return { kind: 'prepare' }
     }

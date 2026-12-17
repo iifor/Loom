@@ -1754,6 +1754,41 @@
       "lookInterrupted": "Loom stopped during the last look.",
       "lookTimedOut": "The last look was stopped after {{minutes}} min.",
       "lookUnfinished": "The last look didn't finish.",
+      "pipelineBotUnavailable": "{{bot}} is paused or was deleted.",
+      "pipelineBotUnsupported": "{{bot}} can't join: only Claude and Codex bots can be held to reading in a discussion.",
+      "pipelineBriefChanged": "A brief changed after you opened it. Check it again.",
+      "pipelineBriefsUnreadable": "The moderator's briefs were still incomplete after one fix.",
+      "pipelineCapabilityMissing": "The script or skill \"{{capability}}\" is missing or can't be read.",
+      "pipelineCapabilityUnsupported": "\"{{capability}}\" can't collect yet: only read-only scripts without credentials can.",
+      "pipelineCapabilityUntrusted": "The script \"{{capability}}\" is new or changed. Check it and trust it to run.",
+      "pipelineCollectFailed": "The collect script didn't finish.",
+      "pipelineDeliverUnsupported": "\"{{capability}}\" can't be used here: it has to list the deliver stage, stay in its workspace and need no credentials.",
+      "pipelineDeliveryChanged": "The result changed after it was checked. Send it back to be checked again.",
+      "pipelineDeliveryGaveUp": "The agent reported that it couldn't finish.",
+      "pipelineDeliveryGone": "This work is no longer here.",
+      "pipelineDeliveryMoved": "This work has moved on. Check its latest state.",
+      "pipelineDeliveryNotStarted": "The work couldn't start.",
+      "pipelineDeliveryOff": "Carrying out requirements is off. Turn it on in this pipeline's settings.",
+      "pipelineDeliveryOpen": "This pipeline is carrying out a requirement. Give it up or wait for it first.",
+      "pipelineDeliveryReturned": "The requirement has to change. It went back to the discussion.",
+      "pipelineDeliveryStalled": "The work stopped before it reported a result.",
+      "pipelineDeliveryTimedOut": "The work reached its limit of {{hours}} hours and was stopped.",
+      "pipelineDeliveryUnreadable": "The reported result still didn't hold up after {{times}} fixes.",
+      "pipelineDiscussionFailed": "The discussion couldn't start.",
+      "pipelineDiscussionStalled": "The discussion stopped before it reached a result.",
+      "pipelineFlowGone": "The collaboration flow is no longer here or has no stages. Pick another in the settings.",
+      "pipelineGone": "This pipeline is no longer here.",
+      "pipelineGroupGone": "The discussion group is no longer here. Pick another in the settings.",
+      "pipelineGroupNoModerator": "\"{{group}}\" needs a moderator and at least one more bot.",
+      "pipelineGroupNotDiscussion": "\"{{group}}\" is not set to Discussion replies.",
+      "pipelineGroupRemoteBots": "\"{{group}}\" has bots on other computers, which Loom can't hold to reading.",
+      "pipelineNewerFile": "A newer Loom wrote the pipelines file. Update Loom to change it.",
+      "pipelineParamMissing": "\"{{capability}}\" needs a value for {{param}}.",
+      "pipelineProjectGone": "The project to work in is no longer here. Pick another in the settings.",
+      "pipelineRoundGone": "This round is no longer here.",
+      "pipelineRoundMoved": "This round has moved on. Check its latest state.",
+      "pipelineRoundOpen": "This pipeline has an unfinished round. Finish it or give it up first.",
+      "pipelineSchedule": "Loom can't read this schedule.",
       "tidyUpAllSkipped": "Loom skipped every change the last tidy-up asked for, so nothing changed. ({{detail}})",
       "tidyUpAsleep": "The last tidy-up was missed because this computer was asleep.",
       "tidyUpBadTopic": "The last tidy-up named a topic file Loom can't write, so nothing changed.",
@@ -1891,6 +1926,14 @@
       "askedYou": "{{bot}} asked you",
       "couldNotFinish": "{{bot}} couldn't finish",
       "folderMissing": "\"{{automation}}\" couldn't start because the bot's folder is missing.",
+      "pipelineConfirm": "{{pipeline}}: {{briefs}} briefs to confirm",
+      "pipelineConfirmBody": "Round {{round}} finished its discussion.",
+      "pipelineDeliveryAsking": "{{pipeline}}: \"{{title}}\" asks you something",
+      "pipelineDeliveryAskingBody": "Its chat waits for your answer.",
+      "pipelineDeliveryReady": "{{pipeline}}: \"{{title}}\" is ready for you",
+      "pipelineDeliveryReadyBody": "{{passed}} of {{total}} criteria passed.",
+      "pipelineDeliveryReturned": "{{pipeline}}: \"{{title}}\" went back to discussion",
+      "pipelineFailed": "{{pipeline}} needs a look",
       "sessionRefused": "\"{{automation}}\" couldn't start.",
       "turnEnded": "\"{{automation}}\" ended before it finished.",
       "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.",
@@ -3629,12 +3672,67 @@
     "unhide": "Show All",
     "zoom": "Zoom"
   },
+  "orchestration": {
+    "collab": {
+      "prompt": {
+        "agentMissingSelf": "you ({{agent}} is not installed)",
+        "agentMissingStop": "{{agent}}, which is not installed: stop and tell the user before this stage",
+        "agentSelf": "you",
+        "stageDone": "Done when:",
+        "stageInstructions": "Instructions:",
+        "stageSendBack": "If it finds problems: send the work of \"{{stage}}\" back, at most {{count}} times.",
+        "workflow": "Workflow \"{{name}}\", after the requirement is confirmed:"
+      }
+    },
+    "flow": {
+      "bugfix": "Bug fix",
+      "bugfixDescription": "Reproduce first, fix, then retest the reproduction.",
+      "frontend": "Frontend change",
+      "frontendDescription": "Review the approach first; tests include light and dark screenshots.",
+      "stage": {
+        "design": "Approach review",
+        "designDone": "The approach names every changed file",
+        "designInstructions": "List the components and style files to change and which existing components are reused. Add no new colors or font sizes.",
+        "implement": "Implement",
+        "implementDone": "Checks pass and the changed files are reported",
+        "implementInstructions": "Change only what the task needs and follow the repository rules. Run the relevant checks and report the changed files and results.",
+        "reproduce": "Reproduce",
+        "reproduceDone": "Written steps that reproduce the bug",
+        "reproduceInstructions": "Reproduce the bug and write down the exact steps and the observed result. Do not fix it.",
+        "retest": "Retest",
+        "test": "Test",
+        "testDone": "Every acceptance criterion has evidence",
+        "testInstructions": "Independently verify the same changes against each acceptance criterion and attach evidence. Do not change code; for each failure give the steps to reproduce it.",
+        "testScreenshots": "Take one light and one dark screenshot of each changed screen."
+      },
+      "standard": "Standard",
+      "standardDescription": "Implement, then test independently."
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",
       "descriptionOneHour_other": "You have {{count}} tabs you haven't viewed in over an hour. Turn on Memory Saver to free up their memory.",
       "description_one": "You have {{count}} tab you haven't viewed in over {{hours}} hours. Turn on Memory Saver to free up its memory.",
       "description_other": "You have {{count}} tabs you haven't viewed in over {{hours}} hours. Turn on Memory Saver to free up their memory."
+    }
+  },
+  "pipelines": {
+    "brief": {
+      "kinds": "Deliverables",
+      "locked": "Requirement #{{number}} v{{version}}, confirmed. Do not change it."
+    },
+    "kind": {
+      "code": "Code",
+      "image": "Image",
+      "other": "Other",
+      "text": "Writing",
+      "video": "Video"
+    },
+    "priority": {
+      "high": "High",
+      "low": "Low",
+      "medium": "Medium"
     }
   },
   "plugins": {

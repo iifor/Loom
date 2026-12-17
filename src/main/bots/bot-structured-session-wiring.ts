@@ -5,6 +5,7 @@ import type { KnownPairedBotRoster } from './paired-bot-rosters'
 import type { StructuredAgentSessionRuntimeDeps } from '../runtime/agent-session/installation/structured-agent-session-runtime-contract'
 import { botHomeFolder, localBotHomeFilesystem } from './bot-home'
 import type { BotChatRow } from '../../shared/bots/bot-chat-row'
+import { isReadOnlyBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotLookAroundStore } from './bot-look-around-store'
 import type { BotTurnNoteRead } from './bot-active-work'
@@ -318,9 +319,10 @@ export function botStructuredSessionWiring(deps: {
       },
       turnReplied: deps.turnReplied
     },
-    // A look reads through its allow-list; a tidy-up only replies, its new memory in its reply.
+    // A look and a read-only room's member read through the allow-list; a tidy-up only replies, its
+    // new memory in its reply.
     readOnlySession: (sessionId) =>
-      deps.lookAround.botOfLook(sessionId) !== null
+      isReadOnlyBotGroupMemberSession(sessionId) || deps.lookAround.botOfLook(sessionId) !== null
         ? 'look-around'
         : deps.lookAround.botOfTidyUp(sessionId) !== null
           ? 'reply-only'

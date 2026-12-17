@@ -2,6 +2,7 @@ import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import {
   shouldShowAutomationsButton,
+  shouldShowPipelinesButton,
   shouldShowSkillsButton
 } from '@/components/sidebar/chrome/SidebarNav'
 import { navigateFromRail } from './app-rail-navigation'
@@ -17,6 +18,7 @@ const DESTINATION_VISIBLE: Record<
 > = {
   tasks: (settings) => settings?.showTasksButton !== false,
   automations: shouldShowAutomationsButton,
+  pipelines: shouldShowPipelinesButton,
   skills: shouldShowSkillsButton,
   plugins: shouldShowPluginsRailPage
 }
@@ -24,10 +26,15 @@ const DESTINATION_VISIBLE: Record<
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
 const DESTINATION_SETTING: Record<
   AppRailDestinationId,
-  'showTasksButton' | 'showAutomationsButton' | 'showSkillsButton' | 'showPluginsButton'
+  | 'showTasksButton'
+  | 'showAutomationsButton'
+  | 'showPipelinesButton'
+  | 'showSkillsButton'
+  | 'showPluginsButton'
 > = {
   tasks: 'showTasksButton',
   automations: 'showAutomationsButton',
+  pipelines: 'showPipelinesButton',
   skills: 'showSkillsButton',
   plugins: 'showPluginsButton'
 }
@@ -40,6 +47,7 @@ export function setRailDestinationShown(id: AppRailDestinationId, shown: boolean
 const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> = {
   tasks: (state) => state.openTaskPage(),
   automations: (state) => state.openAutomationsPage(),
+  pipelines: (state) => state.openPipelinesPage(),
   skills: (state) => state.openSkillsPage(),
   plugins: (state) => state.openPluginsPage()
 }

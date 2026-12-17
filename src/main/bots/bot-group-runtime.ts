@@ -22,7 +22,8 @@ import {
   createBotGroupThread,
   deleteBotGroup,
   removeBotFromGroups,
-  updateBotGroup
+  updateBotGroup,
+  type BotGroupRoomOptions
 } from './bot-group-membership'
 import {
   assertGroupQueuedMessageAllowed,
@@ -216,6 +217,9 @@ export class BotGroupRuntime {
     { state: 'checking' | 'answered' | 'open'; at: number }
   >()
 
+  /** Hears each room whose discussion just paused or ended. */
+  readonly discussionPaused = new Set<(groupId: string, threadId: string | undefined) => void>()
+
   constructor(readonly runtime: LoomRuntimeService) {
     this.store = new BotGroupStore(runtime.getOrchestrationDb())
   }
@@ -250,14 +254,18 @@ export class BotGroupRuntime {
     return group
   }
 
-  create = (input: z.infer<typeof BotGroupCreate>) => createBotGroup(this, input).then(this.named)
+  create = (input: z.infer<typeof BotGroupCreate>, options?: BotGroupRoomOptions) =>
+    createBotGroup(this, input, options).then(this.named)
   update = (input: z.infer<typeof BotGroupUpdate>) => updateBotGroup(this, input).then(this.named)
   delete = (groupId: string) => deleteBotGroup(this, groupId)
   removeBot = (botId: string) => removeBotFromGroups(this, botId)
   send = (input: z.infer<typeof BotGroupSend>, options?: SendBotGroupMessageOptions) =>
     sendBotGroupMessage(this, input, options)
-  newThread = (groupId: string) =>
-    createBotGroupThread(this, groupId).then((made) => ({ ...made, group: this.named(made.group) }))
+  newThread = (groupId: string, options?: BotGroupRoomOptions) =>
+    createBotGroupThread(this, groupId, options).then((made) => ({
+      ...made,
+      group: this.named(made.group)
+    }))
   renameThread = (input: z.infer<typeof BotGroupRenameThread>) =>
     renameBotGroupThread(this, input).then(this.named)
   read = (params: z.infer<typeof BotGroupRead>): BotGroupTranscript => {

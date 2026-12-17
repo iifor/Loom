@@ -29,6 +29,7 @@ import { MCP_SERVER_METHODS } from './mcp-servers'
 import { MCP_SERVER_SIGN_IN_METHODS } from './mcp-servers-sign-in'
 import { MCP_SERVER_PASTE_METHODS } from './mcp-servers-paste'
 import { BOT_COMPOSIO_METHODS } from './bots-composio'
+import { PIPELINE_METHODS } from './pipelines'
 
 export const BOT_RPC_METHODS = [
   ...BOT_METHODS,
@@ -61,5 +62,6 @@ export const BOT_RPC_METHODS = [
   ...MCP_SERVER_METHODS,
   ...MCP_SERVER_SIGN_IN_METHODS,
   ...MCP_SERVER_PASTE_METHODS,
-  ...BOT_COMPOSIO_METHODS
+  ...BOT_COMPOSIO_METHODS,
+  ...PIPELINE_METHODS
 ] as const

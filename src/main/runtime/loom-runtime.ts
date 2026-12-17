@@ -2,6 +2,7 @@ import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-u
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
 import * as botGroups from '../bots/bot-group-runtime'
+import { startPipelinesSoon } from '../pipelines/pipeline-runtime'
 import * as botGroupRemote from '../bots/bot-group-remote-answers'
 import { chatReplyFollowUp } from './rpc/methods/orchestration/messaging/reply-follow-up'
 import type { SessionOptionValue } from '../../shared/native-chat/input/native-chat-session-options'
@@ -298,6 +299,7 @@ class LoomRuntimeService extends LoomRuntimeWithClosedTabReopen {
     const isCurrent = () => this._orchestrationDb === db
     startRestoredWorkerMailLazy(this, db, isCurrent)
     botGroups.startBotGroupsSoon(this, isCurrent)
+    startPipelinesSoon(this, isCurrent)
     this.startQuestionReconciler(db, (taker, ids, chat) =>
       notifyAgentQuestionLazy(this, taker, ids, chat)
     )

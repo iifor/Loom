@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, CalendarClock, Files, Search } from 'lucide-react'
+import { BookOpen, CalendarClock, Files, Search, Workflow } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -18,6 +18,12 @@ export function shouldShowAutomationsButton(
   settings: Partial<Pick<GlobalSettings, 'showAutomationsButton'>> | null | undefined
 ): boolean {
   return settings?.showAutomationsButton !== false
+}
+
+export function shouldShowPipelinesButton(
+  settings: Partial<Pick<GlobalSettings, 'showPipelinesButton'>> | null | undefined
+): boolean {
+  return settings?.showPipelinesButton !== false
 }
 
 export function shouldShowArtifactsButton(
@@ -56,6 +62,7 @@ const SidebarNav = React.memo(function SidebarNav() {
   useTranslation()
   const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
   const openAutomationsPage = useAppStore((s) => s.openAutomationsPage)
+  const openPipelinesPage = useAppStore((s) => s.openPipelinesPage)
   const openArtifactsPage = useAppStore((s) => s.openArtifactsPage)
   const openSkillsPage = useAppStore((s) => s.openSkillsPage)
   const openModal = useAppStore((s) => s.openModal)
@@ -63,8 +70,10 @@ const SidebarNav = React.memo(function SidebarNav() {
   const activeView = useAppStore((s) => s.activeView)
   const showAgentDashboardButton = useAppStore((s) => shouldShowAgentDashboardButton(s.settings))
   const showAutomationsButton = useAppStore((s) => shouldShowAutomationsButton(s.settings))
+  const showPipelinesButton = useAppStore((s) => shouldShowPipelinesButton(s.settings))
   const showArtifactsButton = useAppStore((s) => shouldShowArtifactsButton(s.settings))
   const showSkillsButton = useAppStore((s) => shouldShowSkillsButton(s.settings))
+  const pipelinesActive = activeView === 'pipelines'
   const automationsActive = activeView === 'automations'
   // With the experimental rail on, Tasks, Automations, Artifacts and Skills live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
@@ -72,6 +81,9 @@ const SidebarNav = React.memo(function SidebarNav() {
   const skillsActive = activeView === 'skills'
   const hideAutomationsButton = React.useCallback(() => {
     void updateSettings({ showAutomationsButton: false })
+  }, [updateSettings])
+  const hidePipelinesButton = React.useCallback(() => {
+    void updateSettings({ showPipelinesButton: false })
   }, [updateSettings])
   const hideArtifactsButton = React.useCallback(() => {
     void updateSettings({ showArtifactsButton: false })
@@ -209,6 +221,33 @@ const SidebarNav = React.memo(function SidebarNav() {
             </button>
           </ContextMenuTrigger>
           <HideSidebarMenu onHide={hideAutomationsButton} />
+        </ContextMenu>
+      ) : null}
+      {showPipelinesButton && !appRailVisible ? (
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <button
+              type="button"
+              onClick={openPipelinesPage}
+              aria-current={pipelinesActive ? 'page' : undefined}
+              className={cn(
+                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                pipelinesActive
+                  ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+                  : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+              )}
+            >
+              <Workflow
+                className={cn(
+                  'size-4 shrink-0',
+                  !pipelinesActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                )}
+                strokeWidth={pipelinesActive ? 2.25 : 1.75}
+              />
+              <span className="flex-1">{t('pipelines.title', 'Pipelines')}</span>
+            </button>
+          </ContextMenuTrigger>
+          <HideSidebarMenu onHide={hidePipelinesButton} />
         </ContextMenu>
       ) : null}
       {showAgentDashboardButton ? (

@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { CollaborationFlow } from '../../../../shared/orchestration/collaboration-flow'
-import { resolveStageAgent, stageAgentLabel } from './collaboration-flows'
+import { collaborationWorkflowText } from '../../../../shared/orchestration/collaboration-workflow-text'
+import { stageAgentLabel } from './collaboration-flows'
 
 /** The coordinator instructions used until the user writes their own in Settings. */
 export function defaultCoordinatorInstructions(): string {
@@ -10,62 +11,17 @@ export function defaultCoordinatorInstructions(): string {
   )
 }
 
-function stageOwner(stage: CollaborationFlow['stages'][number], available: readonly string[]) {
-  const who = resolveStageAgent(stage, available)
-  if (who.kind === 'agent') {
-    return `${stageAgentLabel(who.agent)} (${who.agent})`
-  }
-  if (who.kind === 'stop') {
-    return translate(
-      'orchestration.collab.prompt.agentMissingStop',
-      '{{agent}}, which is not installed: stop and tell the user before this stage',
-      { agent: stageAgentLabel(who.missing) }
-    )
-  }
-  return who.missing
-    ? translate(
-        'orchestration.collab.prompt.agentMissingSelf',
-        'you ({{agent}} is not installed)',
-        {
-          agent: stageAgentLabel(who.missing)
-        }
-      )
-    : translate('orchestration.collab.prompt.agentSelf', 'you')
-}
-
-function stageLines(flow: CollaborationFlow, available: readonly string[]): string[] {
-  return flow.stages.map((stage, index) => {
-    const target = flow.stages.find((candidate) => candidate.id === stage.sendBackTo)
-    const lines = [
-      `${index + 1}. ${stage.name} — ${stageOwner(stage, available)}`,
-      stage.instructions.trim() &&
-        `   ${translate('orchestration.collab.prompt.stageInstructions', 'Instructions:')} ${stage.instructions.trim()}`,
-      stage.doneCriteria.trim() &&
-        `   ${translate('orchestration.collab.prompt.stageDone', 'Done when:')} ${stage.doneCriteria.trim()}`,
-      target &&
-        `   ${translate(
-          'orchestration.collab.prompt.stageSendBack',
-          'If it finds problems: send the work of "{{stage}}" back, at most {{count}} times.',
-          { stage: target.name, count: stage.maxSendBacks }
-        )}`
-    ]
-    return lines.filter(Boolean).join('\n')
-  })
-}
-
 /** What the coordinator is told with the user's first message in a collaboration. */
 export function collaborationCoordinatorPrompt(
   input: { flow: CollaborationFlow; available: readonly string[]; instructions?: string },
   request: string
 ): string {
-  const workflow = [
-    translate(
-      'orchestration.collab.prompt.workflow',
-      'Workflow "{{name}}", after the requirement is confirmed:',
-      { name: input.flow.name }
-    ),
-    ...stageLines(input.flow, input.available)
-  ].join('\n')
+  const workflow = collaborationWorkflowText({
+    flow: input.flow,
+    available: input.available,
+    translate,
+    agentLabel: stageAgentLabel
+  })
   return [
     (input.instructions ?? defaultCoordinatorInstructions()).trim(),
     workflow,

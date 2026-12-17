@@ -129,6 +129,18 @@ export function isBotGroupMemberSession(sessionId: string | null | undefined): s
   return sessionId?.startsWith('bot-group-member-') === true
 }
 
+const READ_ONLY_MEMBER_PREFIX = 'bot-group-member-readonly-'
+
+/** A member session of a room that may only talk and read. The id says so, so the limit holds from
+ *  its first launch and across restarts without a record to look up. */
+export function isReadOnlyBotGroupMemberSession(sessionId: string | null | undefined): boolean {
+  return sessionId?.startsWith(READ_ONLY_MEMBER_PREFIX) === true
+}
+
+export function newBotGroupMemberSessionId(uuid: string, readOnly: boolean): string {
+  return `${readOnly ? READ_ONLY_MEMBER_PREFIX : 'bot-group-member-'}${uuid}`
+}
+
 /** A remote member's id in mentions and reply audiences: bot ids are unique only per computer. */
 export const botGroupRemoteKey = remoteMemberKey
 

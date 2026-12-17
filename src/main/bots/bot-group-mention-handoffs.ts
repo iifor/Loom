@@ -193,6 +193,7 @@ export async function handOffGroupMentions(
         })
       })
       groups.changed(groupId)
+      groups.discussionPaused.forEach((heard) => heard(groupId, threadId))
       return []
     }
     if (targets.length === 0) {

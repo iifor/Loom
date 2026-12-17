@@ -1,5 +1,10 @@
 // Owner notices (a banner here and a phone push) in this host's UI language, as its other
 // notifications are; a headless host sends the English.
+import {
+  BOT_FAILURE_COPY,
+  botFailureEnglish,
+  type BotFailure
+} from '../../shared/bots/bot-failure-copy'
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 
@@ -14,7 +19,15 @@ export const BOT_OWNER_NOTICE_COPY = {
   webhookRefusals:
     '"{{automation}}" refused {{refused}} calls in the last 10 minutes. If you don\'t expect them, pause it.',
   webhookHourlyCap:
-    '"{{automation}}" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.'
+    '"{{automation}}" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.',
+  pipelineConfirm: '{{pipeline}}: {{briefs}} briefs to confirm',
+  pipelineConfirmBody: 'Round {{round}} finished its discussion.',
+  pipelineFailed: '{{pipeline}} needs a look',
+  pipelineDeliveryReady: '{{pipeline}}: "{{title}}" is ready for you',
+  pipelineDeliveryReadyBody: '{{passed}} of {{total}} criteria passed.',
+  pipelineDeliveryAsking: '{{pipeline}}: "{{title}}" asks you something',
+  pipelineDeliveryAskingBody: 'Its chat waits for your answer.',
+  pipelineDeliveryReturned: '{{pipeline}}: "{{title}}" went back to discussion'
 } as const
 
 export type BotOwnerNoticeCode = keyof typeof BOT_OWNER_NOTICE_COPY
@@ -28,4 +41,16 @@ export function botOwnerNoticeText(
   return translate
     ? translate(`bots.notices.${code}`, english, values)
     : englishTranslate(code, english, values)
+}
+
+/** A coded failure in this host's UI language. */
+export function botFailureNoticeText(failure: BotFailure): string {
+  const english = botFailureEnglish(failure)
+  return (
+    getRuntimeDesktopSurface().translateNotification?.(
+      `bots.failures.${failure.code}`,
+      BOT_FAILURE_COPY[failure.code],
+      failure.params ?? {}
+    ) ?? english
+  )
 }

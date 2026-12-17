@@ -155,6 +155,16 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    openPipelinesPage: () =>
+      set((state) => ({
+        activeView: 'pipelines',
+        previousViewBeforePipelines:
+          state.activeView === 'pipelines' ? state.previousViewBeforePipelines : state.activeView
+      })),
+    closePipelinesPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforePipelines
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

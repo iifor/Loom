@@ -61,6 +61,22 @@ import {
   WorkerApprovalsUnsubscribeParams
 } from '../orchestration/orchestration-crew'
 import {
+  PipelineDeliveryAccept,
+  PipelineDeliveryComment,
+  PipelineDeliveryFileRead,
+  PipelineDeliveryTarget
+} from '../pipelines/pipeline-delivery'
+import {
+  PipelineConfirm,
+  PipelineCreate,
+  PipelineCycleTarget,
+  PipelineSendBack,
+  PipelineTarget,
+  PipelineTrust,
+  PipelineTryCollect,
+  PipelineUpdate
+} from '../pipelines/pipeline-records'
+import {
   LoomdDeclareClientParamsSchema,
   LoomdPeerDesktopsParamsSchema
 } from '../remote-runtime/loomd-lifecycle/loomd-peer-desktops-contract'
@@ -1895,6 +1911,29 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.provisionRelay': PairingProvisionRelayParamsSchema,
   'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
   'pairing.revokeDevice': PairingRevokeDeviceParamsSchema,
+  'pipelines.acceptDelivery': PipelineDeliveryAccept,
+  'pipelines.addSample': null,
+  'pipelines.cancel': PipelineCycleTarget,
+  'pipelines.capabilities': null,
+  'pipelines.confirm': PipelineConfirm,
+  'pipelines.create': PipelineCreate,
+  'pipelines.delete': PipelineTarget,
+  'pipelines.discussDelivery': PipelineDeliveryComment,
+  'pipelines.dropDelivery': PipelineDeliveryTarget,
+  'pipelines.list': null,
+  'pipelines.read': PipelineTarget,
+  'pipelines.readDelivery': PipelineDeliveryTarget,
+  'pipelines.readDeliveryFile': PipelineDeliveryFileRead,
+  'pipelines.readRound': PipelineCycleTarget,
+  'pipelines.retry': PipelineCycleTarget,
+  'pipelines.retryDelivery': PipelineDeliveryTarget,
+  'pipelines.run': PipelineTarget,
+  'pipelines.sendBack': PipelineSendBack,
+  'pipelines.sendBackDelivery': PipelineDeliveryComment,
+  'pipelines.skip': PipelineCycleTarget,
+  'pipelines.trustCapability': PipelineTrust,
+  'pipelines.tryCollect': PipelineTryCollect,
+  'pipelines.update': PipelineUpdate,
   'plugins.catalogAdd': PluginCatalogAddParams,
   'plugins.catalogList': null,
   'plugins.catalogRemove': PluginCatalogRemoveParams,

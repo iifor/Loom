@@ -118,7 +118,50 @@ export const BOT_FAILURE_COPY = {
   composioKeyCantCreateSessions:
     'This Composio key can’t create sessions. It needs {{permission}}.',
   composioKeyNeedsPermission: 'This Composio key is missing a permission. It needs {{permission}}.',
-  composioKeyMissingPermission: 'This Composio key is missing a permission Loom needs.'
+  composioKeyMissingPermission: 'This Composio key is missing a permission Loom needs.',
+  pipelineNewerFile: 'A newer Loom wrote the pipelines file. Update Loom to change it.',
+  pipelineGone: 'This pipeline is no longer here.',
+  pipelineRoundGone: 'This round is no longer here.',
+  pipelineRoundOpen: 'This pipeline has an unfinished round. Finish it or give it up first.',
+  pipelineRoundMoved: 'This round has moved on. Check its latest state.',
+  pipelineBriefChanged: 'A brief changed after you opened it. Check it again.',
+  pipelineGroupGone: 'The discussion group is no longer here. Pick another in the settings.',
+  pipelineGroupNotDiscussion: '"{{group}}" is not set to Discussion replies.',
+  pipelineGroupNoModerator: '"{{group}}" needs a moderator and at least one more bot.',
+  pipelineGroupRemoteBots:
+    '"{{group}}" has bots on other computers, which Loom can\'t hold to reading.',
+  pipelineBotUnsupported:
+    "{{bot}} can't join: only Claude and Codex bots can be held to reading in a discussion.",
+  pipelineBotUnavailable: '{{bot}} is paused or was deleted.',
+  pipelineSchedule: "Loom can't read this schedule.",
+  pipelineCapabilityUntrusted:
+    'The script "{{capability}}" is new or changed. Check it and trust it to run.',
+  pipelineCapabilityUnsupported:
+    '"{{capability}}" can\'t collect yet: only read-only scripts without credentials can.',
+  pipelineParamMissing: '"{{capability}}" needs a value for {{param}}.',
+  pipelineCollectFailed: "The collect script didn't finish.",
+  pipelineDiscussionFailed: "The discussion couldn't start.",
+  pipelineDiscussionStalled: 'The discussion stopped before it reached a result.',
+  pipelineBriefsUnreadable: "The moderator's briefs were still incomplete after one fix.",
+  pipelineCapabilityMissing: 'The script or skill "{{capability}}" is missing or can\'t be read.',
+  pipelineDeliveryGone: 'This work is no longer here.',
+  pipelineDeliveryMoved: 'This work has moved on. Check its latest state.',
+  pipelineDeliveryOpen:
+    'This pipeline is carrying out a requirement. Give it up or wait for it first.',
+  pipelineDeliveryChanged:
+    'The result changed after it was checked. Send it back to be checked again.',
+  pipelineDeliveryOff: "Carrying out requirements is off. Turn it on in this pipeline's settings.",
+  pipelineProjectGone: 'The project to work in is no longer here. Pick another in the settings.',
+  pipelineFlowGone:
+    'The collaboration flow is no longer here or has no stages. Pick another in the settings.',
+  pipelineDeliverUnsupported:
+    '"{{capability}}" can\'t be used here: it has to list the deliver stage, stay in its workspace and need no credentials.',
+  pipelineDeliveryNotStarted: "The work couldn't start.",
+  pipelineDeliveryStalled: 'The work stopped before it reported a result.',
+  pipelineDeliveryTimedOut: 'The work reached its limit of {{hours}} hours and was stopped.',
+  pipelineDeliveryUnreadable: "The reported result still didn't hold up after {{times}} fixes.",
+  pipelineDeliveryGaveUp: "The agent reported that it couldn't finish.",
+  pipelineDeliveryReturned: 'The requirement has to change. It went back to the discussion.'
 } as const
 
 export type BotFailureCode = keyof typeof BOT_FAILURE_COPY
