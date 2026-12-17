@@ -6,6 +6,7 @@ import {
   DismissButton,
   InspectionErrorActions,
   PackageManagerActions,
+  PackageManagerChoice,
   ReviewSetupAction,
   SetupScriptPromptBody
 } from './SetupScriptPromptCardViews'
@@ -22,12 +23,15 @@ type SetupScriptPromptCardShellProps = {
   candidateSource: string | null
   candidateProvenance: string | null
   detectedSetupPreview: DetectedSetupPreviewContent | null
+  choices?: readonly string[]
+  selectedChoice?: string | null
   isImporting: boolean
   renderedStateOk: boolean
   onDismiss: () => void
   onRetryInspection: () => void
   onConfigure: () => void
   onImport: () => void
+  onChoiceChange?: (choice: string) => void
   onSetupDraftChange: (value: string) => void
 }
 
@@ -40,15 +44,19 @@ export function SetupScriptPromptCardShell({
   candidateSource,
   candidateProvenance,
   detectedSetupPreview,
+  choices,
+  selectedChoice = null,
   isImporting,
   renderedStateOk,
   onDismiss,
   onRetryInspection,
   onConfigure,
   onImport,
+  onChoiceChange,
   onSetupDraftChange
 }: SetupScriptPromptCardShellProps): React.JSX.Element {
   const t = useTranslate()
+  const isChoiceOpen = choices !== undefined && choices.length > 1
   const [reviewOpen, setReviewOpen] = useState(false)
   const showDetected = !isInspectionError && !sharedSetupIgnored && detectedSetupPreview !== null
   const isImport = showDetected && !detectedSetupPreview.editable
@@ -80,9 +88,18 @@ export function SetupScriptPromptCardShell({
             isInspectionError={isInspectionError}
             sharedSetupIgnored={sharedSetupIgnored}
             isPackageManagerSuggestion={isPackageManagerSuggestion}
+            isChoiceOpen={isChoiceOpen}
             candidateSource={candidateProvenance ?? candidateSource}
           />
         </p>
+
+        {showDetected && isChoiceOpen && onChoiceChange ? (
+          <PackageManagerChoice
+            choices={choices}
+            selected={selectedChoice}
+            onChange={onChoiceChange}
+          />
+        ) : null}
 
         {showDetected && detectedSetupPreview.editable ? (
           <DetectedSetupPreview

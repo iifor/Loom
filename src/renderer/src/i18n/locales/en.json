@@ -8079,6 +8079,8 @@
           "31b8b01a45": "Settings",
           "4a98f907ae": "Retry",
           "0a98169776": "Add a setup command to run when Loom creates new worktrees.",
+          "choosePackageManager": "This repo has lockfiles for more than one package manager. Choose the one to run whenever Loom creates a worktree.",
+          "packageManagerChoice": "Package manager",
           "aef6c0a213": "Save the detected command to run it whenever Loom creates a worktree.",
           "0155fb9ed3": "Couldn't verify this repo's setup script right now.",
           "eefa756190": "Configure manually",

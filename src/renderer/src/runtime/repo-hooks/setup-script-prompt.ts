@@ -18,6 +18,8 @@ export type SetupScriptPromptInspection =
       hasEffectiveSetup: boolean
       hasSharedHooks: boolean
       candidate: SetupScriptImportCandidate | null
+      /** Every package-manager option, `candidate` included, when the repo leaves the choice open. */
+      choices?: readonly SetupScriptImportCandidate[]
     }
   | {
       status: 'error'
@@ -81,12 +83,14 @@ export async function inspectSetupScriptPromptState({
     if (signal?.aborted) {
       return null
     }
+    const candidate = candidates[0] ?? null
     return {
       status: 'ok',
       repoId: repo.id,
       hasEffectiveSetup: false,
       hasSharedHooks: hooksResult.hasHooks,
-      candidate: candidates[0] ?? null
+      candidate,
+      ...(candidate?.choice ? { choices: candidates.filter((entry) => entry.choice) } : {})
     }
   } catch (error) {
     if (signal?.aborted) {
@@ -261,14 +265,8 @@ export function formatCandidateSource(
     : `${label} (${primaryFile})`
 }
 
-// Show matched filenames as provenance: one name, two with and, or first +N more; never substitute provider labels.
+// Show matched filenames as provenance: one or two names, or first +N more; never substitute provider labels.
 export function formatCandidateProvenance(candidate: SetupScriptImportCandidate): string | null {
-  if (candidate.provider === 'package-manager') {
-    const lockfile = candidate.files.find((file) => file !== 'package.json')
-    if (lockfile) {
-      return lockfile
-    }
-  }
   const [primaryFile, secondaryFile, ...rest] = candidate.files
   if (!primaryFile) {
     return null
@@ -277,7 +275,7 @@ export function formatCandidateProvenance(candidate: SetupScriptImportCandidate)
     return primaryFile
   }
   if (rest.length === 0) {
-    return `${primaryFile} and ${secondaryFile}`
+    return `${primaryFile}, ${secondaryFile}`
   }
   return `${primaryFile} +${rest.length + 1} more`
 }

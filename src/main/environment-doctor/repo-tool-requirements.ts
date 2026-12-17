@@ -1,4 +1,4 @@
-import { inspectPackageManagerSetupCandidate } from '../../shared/workspace-setup/setup-script-package-manager-suggestion'
+import { inspectNodeInstallOptions } from '../../shared/workspace-setup/setup-script-node-install'
 
 export type RepoToolRequirement = {
   command: string
@@ -31,17 +31,15 @@ export async function inferRepoToolRequirements(
     }
   }
 
-  const packageManager = await inspectPackageManagerSetupCandidate(readFile, fileExists)
-  if (packageManager) {
-    const manager = packageManager.setup.split(/\s+/)[0]
-    const reason = packageManager.files[0] ?? 'package.json'
+  const nodeOptions = await inspectNodeInstallOptions(readFile, fileExists)
+  // Conflicting lockfiles with no clear manager imply no one tool.
+  if (nodeOptions.length === 1) {
+    const [{ name: manager, file }] = nodeOptions
     // Bun runs package scripts itself; every other manager needs Node.
     if (manager !== 'bun') {
       add('node', 'package.json')
     }
-    if (manager) {
-      add(manager, reason)
-    }
+    add(manager, file)
   }
   for (const marker of MARKER_TOOLS) {
     if (await fileExists(marker.file)) {
