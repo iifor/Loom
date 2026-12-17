@@ -49,6 +49,7 @@ export abstract class PipelineDeliveryDecisionsStore extends PipelineDeliveriesS
           throw new BotFailureError('pipelineDeliveryChanged')
         }
         this.move(id, 'accepted', now)
+        this.cancelUnreleased(id, now)
       },
       now
     )

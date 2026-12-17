@@ -12,6 +12,7 @@ import { PipelineCollectFields } from './PipelineCollectFields'
 import { PipelineDeliveryFields } from './PipelineDeliveryFields'
 import { PipelineDiscussionFields } from './PipelineDiscussionFields'
 import { PipelineFormField, PipelineFormSection, PipelineSelect } from './PipelineFormField'
+import { PipelineReleaseFields } from './PipelineReleaseFields'
 
 export function PipelineEditor({
   hostId,
@@ -182,6 +183,19 @@ export function PipelineEditor({
           onCapabilitiesChanged={reload}
         />
       </PipelineFormSection>
+      {draft.delivers ? (
+        <PipelineFormSection title={t('pipelines.stage.release', 'Release')}>
+          <PipelineReleaseFields
+            hostId={hostId}
+            release={draft.release}
+            capabilities={listed?.capabilities ?? []}
+            onChange={(changes) =>
+              setDraft((last) => ({ ...last, release: { ...last.release, ...changes } }))
+            }
+            onCapabilitiesChanged={reload}
+          />
+        </PipelineFormSection>
+      ) : null}
       <div className="space-y-2">
         {problem ? (
           <p role="alert" className="text-sm text-destructive">
@@ -197,7 +211,10 @@ export function PipelineEditor({
           </Button>
           {pipeline ? (
             <span className="text-xs text-muted-foreground">
-              {t('pipelines.form.nextRound', 'Changes apply from the next round.')}
+              {t(
+                'pipelines.form.nextRound',
+                'Changes apply from the next round, release settings from the next release.'
+              )}
             </span>
           ) : null}
         </div>

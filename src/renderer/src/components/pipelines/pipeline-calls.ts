@@ -62,6 +62,18 @@ type Calls = {
   ]
   'pipelines.tryCollect': [{ collect: PipelineConfig['collect'] }, PipelineCollectTrial]
   'pipelines.trustCapability': [{ capabilityId: string; hash: string }, { ok: true }]
+  'pipelines.approveRelease': [
+    { deliveryId: string; digest: string; risksAccepted: boolean },
+    { ok: true }
+  ]
+  'pipelines.checkReleaseAgain': [{ deliveryId: string }, { ok: true }]
+  'pipelines.rollBackRelease': [{ deliveryId: string }, { ok: true }]
+  'pipelines.keepRelease': [{ deliveryId: string }, { ok: true }]
+  'pipelines.setCredential': [
+    { capabilityId: string; name: string; value: string | null },
+    { ok: true }
+  ]
+  'pipelines.addReleaseSample': [Record<string, never>, { capabilityId: string }]
   'pipelines.addSample': [Record<string, never>, { capabilityId: string; feedbackFile: string }]
 }
 
@@ -124,6 +136,16 @@ export function usePipelineRead<T>(
     : { value: null, error: null, reload }
 }
 
+/** Null once it succeeded, else what to tell the owner. */
+async function actionError(action: () => Promise<unknown>): Promise<string | null> {
+  try {
+    await action()
+    return null
+  } catch (failure) {
+    return botErrorText(failure)
+  }
+}
+
 /** One action at a time, its error kept until the next one starts. */
 export function usePipelineAction(): {
   busy: boolean
@@ -135,15 +157,10 @@ export function usePipelineAction(): {
   const run = useCallback(async (action: () => Promise<unknown>) => {
     setBusy(true)
     setError(null)
-    try {
-      await action()
-      return true
-    } catch (failure) {
-      setError(botErrorText(failure))
-      return false
-    } finally {
-      setBusy(false)
-    }
+    const failed = await actionError(action)
+    setError(failed)
+    setBusy(false)
+    return failed === null
   }, [])
   return { busy, error, run }
 }

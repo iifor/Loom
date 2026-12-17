@@ -2,11 +2,7 @@
 // what it reports, then waits for the owner. Like a round, every step starts from what the store says.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { chatPaneKey } from '../../shared/agent-session/view/chat-pane-address'
-import { errorMessage } from '../../shared/errors/error-message'
-import type {
-  PipelineDeliveryConfig,
-  PipelineDeliveryFailure
-} from '../../shared/pipelines/pipeline-delivery'
+import type { PipelineDeliveryConfig } from '../../shared/pipelines/pipeline-delivery'
 import { parsePipelineDeliveryReport } from '../../shared/pipelines/pipeline-delivery-report'
 import { sliceTailAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import { runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
@@ -32,6 +28,7 @@ import {
   stopDeliverySession
 } from './pipeline-delivery-session'
 import { PipelineDeliveryStart } from './pipeline-delivery-start'
+import { pipelineFailureOf } from './pipeline-failure'
 import type { DeliveryRecord } from './pipeline-rows'
 import type { PipelineStore } from './pipeline-store'
 
@@ -91,15 +88,7 @@ export class PipelineDeliveries {
   }
 
   private async fail(delivery: DeliveryRecord, error: unknown): Promise<void> {
-    const failure: PipelineDeliveryFailure =
-      error instanceof PipelineStageError
-        ? { failure: error.failure, detail: error.detail }
-        : error instanceof BotFailureError
-          ? { failure: error.data.botFailure, detail: null }
-          : {
-              failure: { code: 'pipelineDeliveryNotStarted' },
-              detail: errorMessage(error).slice(0, 4_000)
-            }
+    const failure = pipelineFailureOf(error, 'pipelineDeliveryNotStarted')
     if (this.store.deliveryFailed(delivery.id, failure)) {
       this.notify(delivery, 'pipelineFailed', botFailureNoticeText(failure.failure))
       this.changed()
@@ -233,14 +222,17 @@ export class PipelineDeliveries {
     }
     if (this.store.deliveryDone(delivery.id, checked.result)) {
       const { acceptance } = checked.result
-      this.notify(
-        delivery,
-        'pipelineDeliveryReady',
-        botOwnerNoticeText('pipelineDeliveryReadyBody', {
-          passed: acceptance.filter((entry) => entry.outcome === 'passed').length,
-          total: acceptance.length
-        })
-      )
+      // With a release to check first, the owner hears once that is done too.
+      if (!scenario.release) {
+        this.notify(
+          delivery,
+          'pipelineDeliveryReady',
+          botOwnerNoticeText('pipelineDeliveryReadyBody', {
+            passed: acceptance.filter((entry) => entry.outcome === 'passed').length,
+            total: acceptance.length
+          })
+        )
+      }
       this.changed()
       await this.stop(delivery.id, { chat: false })
     }

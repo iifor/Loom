@@ -47,7 +47,44 @@ export function pipelineScheduleLabel(
   return paused ? t('pipelines.schedule.paused', '{{when}} (paused)', { when }) : when
 }
 
+function releaseLabel({ status, release }: PipelineDelivery, t: Translate): string | null {
+  switch (release) {
+    case 'checking':
+      return t('pipelines.release.checking', 'Checking before release')
+    case 'ready':
+      return t('pipelines.release.ready', 'Ready to release')
+    case 'releasing':
+      return t('pipelines.release.releasing', 'Releasing')
+    case 'verifying':
+      return t('pipelines.release.verifying', 'Checking what is live')
+    case 'rolling_back':
+      return t('pipelines.release.rollingBack', 'Putting the last version back')
+    case 'released':
+      return t('pipelines.release.released', 'Released')
+    case 'rolled_back':
+      return status === 'failed' ? t('pipelines.release.rolledBack', 'Rolled back') : null
+    case 'blocked':
+    case 'failed':
+    case 'stuck':
+      return status === 'failed' || status === 'confirming'
+        ? t('pipelines.state.failed', 'Needs a look')
+        : null
+    case 'canceled':
+    case null:
+      return null
+  }
+}
+
+/** A result still being checked before release waits for Loom, not for its owner. */
+export function pipelineDeliveryWaits({ status, release }: PipelineDelivery): boolean {
+  return (status === 'confirming' && release !== 'checking') || status === 'failed'
+}
+
 export function pipelineDeliveryLabel(delivery: PipelineDelivery, t: Translate): string {
+  const release = releaseLabel(delivery, t)
+  if (release) {
+    return release
+  }
   switch (delivery.status) {
     case 'queued':
       return delivery.waitsFor.length > 0
@@ -85,6 +122,6 @@ export function pipelineStateLabel(
 export function pipelineWaiting({ cycle, delivery }: PipelineSummary): number {
   return (
     Number(cycle?.status === 'confirming') +
-    Number(delivery?.status === 'confirming' || delivery?.status === 'failed')
+    Number(delivery !== null && pipelineDeliveryWaits(delivery))
   )
 }

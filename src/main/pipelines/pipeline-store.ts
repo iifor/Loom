@@ -6,9 +6,9 @@ import { hardenSqliteDatabaseFiles } from '../sqlite/harden-database-files'
 import SyncDatabase from '../sqlite/sync-database'
 import { migratePipelines } from './pipeline-schema'
 import type { CycleRecord } from './pipeline-rows'
-import { PipelineDeliveryDecisionsStore } from './pipeline-store-delivery-decisions'
+import { PipelineReleasesStore } from './pipeline-store-releases'
 
-export class PipelineStore extends PipelineDeliveryDecisionsStore {
+export class PipelineStore extends PipelineReleasesStore {
   static open(path: string): PipelineStore {
     const db = new SyncDatabase(path)
     db.pragma('journal_mode = WAL')

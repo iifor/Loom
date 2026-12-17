@@ -161,7 +161,31 @@ export const BOT_FAILURE_COPY = {
   pipelineDeliveryTimedOut: 'The work reached its limit of {{hours}} hours and was stopped.',
   pipelineDeliveryUnreadable: "The reported result still didn't hold up after {{times}} fixes.",
   pipelineDeliveryGaveUp: "The agent reported that it couldn't finish.",
-  pipelineDeliveryReturned: 'The requirement has to change. It went back to the discussion.'
+  pipelineDeliveryReturned: 'The requirement has to change. It went back to the discussion.',
+  pipelineReleaseUnsupported:
+    '"{{capability}}" can\'t be used here. Check what stage, effect and credentials it lists.',
+  pipelineCredentialMissing:
+    '"{{capability}}" needs a value for {{name}}. Save it in the settings.',
+  pipelineCredentialNotSaved: "The value wasn't saved: {{reason}}",
+  pipelineReleaseOff: "Releasing is off. Turn it on in this pipeline's settings.",
+  pipelineReleaseBusy: 'Something else is going live right now. Try again when it is done.',
+  pipelineReleaseRisks: 'Allow the listed changes first.',
+  pipelineReleaseChanged:
+    'Something changed since you looked, so nothing was released. It is being checked again.',
+  pipelineReleaseNotChecked: "The check before release didn't finish.",
+  pipelineReleaseRefused: 'The check before release did not let this through.',
+  pipelineReleaseNothingLive:
+    'It did not go live. The release script reported that nothing changed.',
+  pipelineReleaseUnknown:
+    "The release script broke off, so what is live is unknown. Look at it yourself. Loom won't run it again on its own.",
+  pipelineReleaseInterrupted:
+    "Loom closed while this was changing what is live, so how far it got is unknown. Look at it yourself. Loom won't run it again on its own.",
+  pipelineReleaseUnchecked:
+    'It is live, but the check after release reached no result. Look at it yourself.',
+  pipelineReleaseBroken:
+    "It is live, and the check after release failed. This script can't put the old version back.",
+  pipelineRollbackFailed:
+    'Putting the old version back failed, so what is live is unknown. Look at it now.'
 } as const
 
 export type BotFailureCode = keyof typeof BOT_FAILURE_COPY

@@ -1,26 +1,26 @@
 // This host's pipelines: the clock that starts and resumes rounds, and what the owner reads and decides.
 import { join } from 'node:path'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
-import {
-  latestAutomationOccurrenceAtOrBefore,
-  nextAutomationOccurrenceAfter
-} from '../../shared/automations/scheduling/automation-schedule-occurrences'
+import { latestAutomationOccurrenceAtOrBefore } from '../../shared/automations/scheduling/automation-schedule-occurrences'
 import { isRunnableAutomationSchedule } from '../../shared/automations/scheduling/automation-schedule-parsing'
 import type {
   PipelineConfig,
   PipelineCycleDetail,
   PipelineSummary
 } from '../../shared/pipelines/pipeline-records'
-import type { PipelineDeliveryStatus } from '../../shared/pipelines/pipeline-delivery'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { LoomRuntimeService } from '../runtime/loom-runtime'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { pipelineCapabilitiesRoot } from './pipeline-capabilities'
 import { PipelineCollector } from './pipeline-collector'
+import { PipelineCredentials } from './pipeline-credentials'
 import { PipelineDeliveries } from './pipeline-deliveries'
 import { PipelineDeliveryDesk } from './pipeline-delivery-desk'
 import { requireDeliveryProject } from './pipeline-delivery-workspace'
+import { nextPipelineRunAt, pipelineShownDelivery } from './pipeline-overview'
 import { assertPipelineDiscussion } from './pipeline-room'
+import { PipelineReleaseScripts } from './pipeline-release-scripts'
+import { PipelineReleases } from './pipeline-releases'
 import { PipelineRounds } from './pipeline-rounds'
 import type { CycleRecord, PipelineRecord } from './pipeline-rows'
 import { PipelineStore, publicCycle } from './pipeline-store'
@@ -28,14 +28,13 @@ import { PipelineStore, publicCycle } from './pipeline-store'
 const DISCUSSION_CHECK_MS = 60_000
 const WORK_CHECK_MS = 15_000
 const SCHEDULE_CHECK_MS = 5 * 60_000
-/** Which of a pipeline's requirements its overview shows. */
-const SHOWN_FIRST: readonly PipelineDeliveryStatus[] = ['confirming', 'failed', 'working', 'queued']
 
 export class PipelineService {
   readonly store: PipelineStore
   private readonly collector: PipelineCollector
   private readonly rounds: PipelineRounds
   private readonly work: PipelineDeliveries
+  private readonly releases: PipelineReleases
   readonly desk: PipelineDeliveryDesk
   private timer: ReturnType<typeof setTimeout> | null = null
   private stopListening: (() => void) | null = null
@@ -46,11 +45,22 @@ export class PipelineService {
     capabilitiesRoot = pipelineCapabilitiesRoot()
   ) {
     this.store = PipelineStore.open(join(userDataPath, 'pipelines.sqlite'))
-    this.collector = new PipelineCollector(this.store, capabilitiesRoot)
+    this.collector = new PipelineCollector(
+      this.store,
+      capabilitiesRoot,
+      new PipelineCredentials(join(userDataPath, 'pipeline-credentials.json'))
+    )
     this.rounds = new PipelineRounds(runtime, this.store, this.collector, () => this.changed())
     this.work = new PipelineDeliveries(runtime, this.store, this.collector, () => this.moved())
+    this.releases = new PipelineReleases(
+      runtime,
+      this.store,
+      new PipelineReleaseScripts(this.collector),
+      () => this.moved()
+    )
     this.desk = new PipelineDeliveryDesk(runtime, this.store, this.work, {
       summary: (id) => this.summary(this.store.get(id)),
+      releases: this.releases,
       moved: () => this.moved()
     })
   }
@@ -75,6 +85,7 @@ export class PipelineService {
     const { discussionPaused } = this.groups
     discussionPaused.add(heard)
     this.stopListening = () => discussionPaused.delete(heard)
+    this.releases.reportInterrupted()
     this.tick()
   }
 
@@ -102,11 +113,13 @@ export class PipelineService {
       if (next) {
         this.work.advanceSoon(next.id)
       }
+      this.store.startReleaseChecks(id, config.delivery && config.release)
       const round = this.store.startReturnedRound(id)
       if (round) {
         this.rounds.advanceSoon(round.id)
       }
     }
+    this.releases.advanceAll()
   }
 
   private changed(): void {
@@ -126,10 +139,12 @@ export class PipelineService {
     const now = Date.now()
     const due = this.store
       .list()
-      .flatMap((pipeline) => this.nextRunAt(pipeline, now) ?? [])
+      .flatMap((pipeline) => nextPipelineRunAt(pipeline, now) ?? [])
       .reduce((soonest, at) => Math.min(soonest, at - now), SCHEDULE_CHECK_MS)
     const discussing = this.store.openCycles().some((cycle) => cycle.status === 'discussing')
-    const working = this.store.workingDeliveries().length > 0
+    const working =
+      this.store.workingDeliveries().length > 0 ||
+      this.store.releasesIn('checking', 'verifying').length > 0
     const wait = Math.max(
       1_000,
       Math.min(due, working ? WORK_CHECK_MS : discussing ? DISCUSSION_CHECK_MS : due)
@@ -159,14 +174,6 @@ export class PipelineService {
       console.warn('[pipelines] could not check the schedule', error)
     }
     this.schedule()
-  }
-
-  private nextRunAt(pipeline: PipelineRecord, now: number): number | null {
-    const { schedule } = pipeline.config
-    if (pipeline.paused || !schedule || !isRunnableAutomationSchedule(schedule)) {
-      return null
-    }
-    return nextAutomationOccurrenceAfter(schedule, 0, now)
   }
 
   /** A missed time runs once when the host is back; times before the schedule was set never run. */
@@ -203,18 +210,15 @@ export class PipelineService {
   // ── What clients read and ask for ──
 
   private summary(pipeline: PipelineRecord): PipelineSummary {
+    const shown = pipelineShownDelivery(this.store.deliveries(pipeline.id))
     const cycle = this.store.openCycle(pipeline.id) ?? this.store.cycles(pipeline.id, 1)[0] ?? null
-    const all = this.store.deliveries(pipeline.id)
-    const delivery = SHOWN_FIRST.flatMap(
-      (status) => all.find((entry) => entry.status === status) ?? []
-    )
     return {
       id: pipeline.id,
       config: pipeline.config,
       paused: pipeline.paused,
-      nextRunAt: this.nextRunAt(pipeline, Date.now()),
+      nextRunAt: nextPipelineRunAt(pipeline, Date.now()),
       cycle: cycle && publicCycle(cycle),
-      delivery: delivery[0] ? this.desk.shown(delivery[0]) : null
+      delivery: shown && this.desk.shown(shown)
     }
   }
 
@@ -249,6 +253,11 @@ export class PipelineService {
     this.changed()
   }
 
+  async setCredential(capabilityId: string, name: string, value: string | null): Promise<void> {
+    await this.collector.setCredential(capabilityId, name, value)
+    this.changed()
+  }
+
   private async assertConfig(config: PipelineConfig): Promise<void> {
     if (config.schedule && !isRunnableAutomationSchedule(config.schedule)) {
       throw new BotFailureError('pipelineSchedule')
@@ -260,6 +269,9 @@ export class PipelineService {
         requireDeliveryProject(this.runtime, config.delivery.place.projectId)
       }
       await this.collector.requireTools(config.delivery.capabilityIds, false)
+      if (config.release) {
+        await this.releases.scripts.requireAll(config.release)
+      }
     }
   }
 

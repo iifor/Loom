@@ -12,7 +12,12 @@ import type {
 import { deliveryAttemptRow, deliveryRow, type DeliveryRecord } from './pipeline-rows'
 import { PipelineBriefsStore } from './pipeline-store-briefs'
 
-const DELIVERY_SELECT = `SELECT deliveries.*, briefs.number AS brief_number, v.content FROM deliveries
+/** Where putting a delivery's latest result live stands. */
+const RELEASE_STATUS = `(SELECT status FROM releases WHERE delivery_id = deliveries.id
+  AND attempt = deliveries.attempt AND status <> 'canceled' ORDER BY rowid DESC LIMIT 1)`
+
+const DELIVERY_SELECT = `SELECT deliveries.*, ${RELEASE_STATUS} AS release_status,
+  briefs.number AS brief_number, v.content FROM deliveries
   JOIN briefs ON briefs.uid = deliveries.brief_uid
   JOIN brief_versions v ON v.uid = deliveries.brief_uid AND v.version = deliveries.brief_version`
 
@@ -80,8 +85,9 @@ export abstract class PipelineDeliveriesStore extends PipelineBriefsStore {
     return this.briefAt(briefUid, briefVersion).dependsOn.flatMap((uid) => {
       const row = this.db
         .prepare(
-          `SELECT briefs.status, v.content, (SELECT status FROM deliveries
-             WHERE brief_uid = briefs.uid ORDER BY brief_version DESC LIMIT 1) AS delivery
+          `SELECT briefs.status, v.content, (SELECT CASE WHEN ${RELEASE_STATUS}
+               IN ('releasing','verifying','rolling_back') THEN 'working' ELSE status END
+             FROM deliveries WHERE brief_uid = briefs.uid ORDER BY brief_version DESC LIMIT 1) AS delivery
            FROM briefs JOIN brief_versions v ON v.uid = briefs.uid AND v.version = briefs.version
            WHERE briefs.uid = ?`
         )
@@ -234,6 +240,19 @@ export abstract class PipelineDeliveriesStore extends PipelineBriefsStore {
     this.db
       .prepare('UPDATE deliveries SET status = ?, deadline_at = NULL, ended_at = ? WHERE id = ?')
       .run(status, status === 'queued' ? null : now, id)
+    if (status === 'queued' || status === 'returned' || status === 'dropped') {
+      this.cancelUnreleased(id, now)
+    }
+  }
+
+  /** The result it was checked for is no longer the one to release. */
+  protected cancelUnreleased(id: string, now: number): void {
+    this.db
+      .prepare(
+        `UPDATE releases SET status = 'canceled', ended_at = ?
+         WHERE delivery_id = ? AND status IN ('checking','ready','blocked')`
+      )
+      .run(now, id)
   }
 
   deliveryDone(id: string, result: PipelineDeliveryResult, now = Date.now()): boolean {

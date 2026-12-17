@@ -92,8 +92,12 @@ export abstract class PipelineRecordsStore {
         throw new BotFailureError('pipelineRoundOpen')
       }
       const working = this.db
-        .prepare("SELECT 1 FROM deliveries WHERE pipeline_id = ? AND status = 'working'")
-        .get(id)
+        .prepare(
+          `SELECT 1 FROM deliveries WHERE pipeline_id = ? AND status = 'working'
+           UNION ALL SELECT 1 FROM releases WHERE pipeline_id = ?
+             AND status IN ('releasing','verifying','rolling_back')`
+        )
+        .get(id, id)
       if (working) {
         throw new BotFailureError('pipelineDeliveryOpen')
       }

@@ -6,10 +6,12 @@ import {
 } from '../../shared/bots/bot-failure-copy'
 import {
   PipelineCollectOutput,
-  type PipelineCapability
+  type PipelineCapability,
+  type PipelineCapabilityManifest
 } from '../../shared/pipelines/pipeline-capability'
 import type { PipelineCollectTrial, PipelineConfig } from '../../shared/pipelines/pipeline-records'
 import { listPipelineCapabilities, readPipelineCapability } from './pipeline-capabilities'
+import type { PipelineCredentials } from './pipeline-credentials'
 import { runPipelineScript } from './pipeline-script-run'
 import type { PipelineStore } from './pipeline-store'
 
@@ -23,23 +25,54 @@ export class PipelineStageError extends Error {
   }
 }
 
+export function requireCapabilityParams(
+  manifest: PipelineCapabilityManifest,
+  params: Record<string, string>
+): void {
+  const missing = manifest.params.find((param) => param.required && !params[param.name]?.trim())
+  if (missing) {
+    throw new BotFailureError('pipelineParamMissing', {
+      capability: manifest.name,
+      param: missing.label ?? missing.name
+    })
+  }
+}
+
 export class PipelineCollector {
   constructor(
     private readonly store: PipelineStore,
-    private readonly capabilitiesRoot: string
+    private readonly capabilitiesRoot: string,
+    readonly credentials: PipelineCredentials
   ) {}
 
-  private capability(id: string): Promise<PipelineCapability> {
-    return readPipelineCapability(this.capabilitiesRoot, id, (name, hash) =>
+  async setCredential(capabilityId: string, name: string, value: string | null): Promise<void> {
+    const { manifest } = await this.capability(capabilityId)
+    if (!manifest?.credentials.includes(name)) {
+      throw new BotFailureError('pipelineReleaseUnsupported', {
+        capability: manifest?.name ?? capabilityId
+      })
+    }
+    await this.credentials.set(capabilityId, name, value)
+  }
+
+  async capability(id: string): Promise<PipelineCapability> {
+    const found = await readPipelineCapability(this.capabilitiesRoot, id, (name, hash) =>
       this.store.trusts(name, hash)
     )
+    return { ...found, savedCredentials: await this.credentials.saved(id) }
   }
 
   async capabilities(): Promise<{ root: string; capabilities: PipelineCapability[] }> {
     const trusts = (name: string, hash: string) => this.store.trusts(name, hash)
+    const listed = await listPipelineCapabilities(this.capabilitiesRoot, trusts)
     return {
       root: this.capabilitiesRoot,
-      capabilities: await listPipelineCapabilities(this.capabilitiesRoot, trusts)
+      capabilities: await Promise.all(
+        listed.map(async (entry) => ({
+          ...entry,
+          savedCredentials: entry.manifest ? await this.credentials.saved(entry.manifest.id) : []
+        }))
+      )
     }
   }
 
@@ -77,13 +110,7 @@ export class PipelineCollector {
     ) {
       throw new BotFailureError('pipelineCapabilityUnsupported', { capability })
     }
-    const missing = manifest.params.find((param) => param.required && !params[param.name]?.trim())
-    if (missing) {
-      throw new BotFailureError('pipelineParamMissing', {
-        capability,
-        param: missing.label ?? missing.name
-      })
-    }
+    requireCapabilityParams(manifest, params)
     return found
   }
 

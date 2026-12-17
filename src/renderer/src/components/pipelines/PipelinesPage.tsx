@@ -62,6 +62,7 @@ function PipelineRows({
             <PipelineStageTrack
               cycle={pipeline.cycle}
               {...(pipeline.config.delivery ? { delivery: pipeline.delivery } : {})}
+              releases={pipeline.config.release !== null}
             />
             <span className="w-36 shrink-0 text-right text-xs text-muted-foreground">
               {pipelineStateLabel(pipeline, t)}

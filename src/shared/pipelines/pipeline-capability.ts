@@ -18,6 +18,8 @@ export const PipelineCapabilityManifest = lazyZodSchema(() =>
     effect: z.enum(['read', 'workspace', 'live']),
     /** Program and arguments, run without a shell from the capability's own folder. */
     command: z.array(z.string().min(1).max(4_096)).min(1).max(64).optional(),
+    /** Puts back what `command` last put live; run the same way. */
+    rollback: z.array(z.string().min(1).max(4_096)).min(1).max(64).optional(),
     /** Names only; values never belong in this file. */
     credentials: z
       .array(z.string().regex(/^[A-Z][A-Z0-9_]*$/))
@@ -46,6 +48,8 @@ export type PipelineCapability = {
   /** Digest of every file in the folder; trust is for exactly this content. */
   hash: string | null
   trusted: boolean
+  /** Which of the credentials it names have a value saved on this host. */
+  savedCredentials: string[]
 }
 
 export const PipelineMaterialInput = lazyZodSchema(() =>

@@ -62,7 +62,8 @@ function confirmed(briefs: ParsedPipelineBrief[]): string {
     minNewItems: 1,
     collect: { capabilityId: 'c', params: {} },
     discussion: { kind: 'group', groupId: 'g' },
-    delivery: DELIVERY
+    delivery: DELIVERY,
+    release: null
   })
   const cycle = store.startCycle(id)
   store.finishCollect(cycle.id, { summary: '', items: [{ id: 'a', text: 't' }] }, () => 1)

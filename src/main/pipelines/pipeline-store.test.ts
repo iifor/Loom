@@ -13,7 +13,8 @@ const CONFIG: PipelineConfig = {
   minNewItems: 2,
   collect: { capabilityId: 'read-local-feedback', params: {} },
   discussion: { kind: 'group', groupId: 'g1' },
-  delivery: null
+  delivery: null,
+  release: null
 }
 const brief = (title: string, changes: Partial<ParsedPipelineBrief> = {}): ParsedPipelineBrief => ({
   title,

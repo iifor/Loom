@@ -51,14 +51,14 @@ async function readOutput(path: string): Promise<unknown> {
   }
 }
 
-async function runScript(script: PipelineScript, files: NodeJS.ProcessEnv): Promise<void> {
+async function runScript(script: PipelineScript, extra: NodeJS.ProcessEnv): Promise<void> {
   const { program, args, env } = scriptLaunch(script.command)
   const result = await runProcess(
     {
       program,
       args,
       cwd: script.folder,
-      env: { ...env, ...files },
+      env: { ...env, ...extra },
       timeoutMs: script.timeoutSeconds * 1000,
       terminationBarrier: true,
       maxOutputBytes: MAX_LOG_BYTES,
@@ -79,13 +79,21 @@ async function runScript(script: PipelineScript, files: NodeJS.ProcessEnv): Prom
 }
 
 /** The script's parsed result, unvalidated; throws with what it printed when it did not succeed. */
-export async function runPipelineScript(script: PipelineScript, input: unknown): Promise<unknown> {
+export async function runPipelineScript(
+  script: PipelineScript,
+  input: unknown,
+  credentials: Record<string, string> = {}
+): Promise<unknown> {
   const folder = await mkdtemp(join(tmpdir(), 'loom-pipeline-'))
   try {
     const inputPath = join(folder, 'input.json')
     const outputPath = join(folder, 'output.json')
     await writeFile(inputPath, JSON.stringify(input), { mode: 0o600 })
-    await runScript(script, { LOOM_STEP_INPUT: inputPath, LOOM_STEP_OUTPUT: outputPath })
+    await runScript(script, {
+      ...credentials,
+      LOOM_STEP_INPUT: inputPath,
+      LOOM_STEP_OUTPUT: outputPath
+    })
     return await readOutput(outputPath)
   } finally {
     await rm(folder, { recursive: true, force: true }).catch(() => undefined)

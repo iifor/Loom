@@ -53,10 +53,15 @@ export function PipelineTrustDialog({
                   'pipelines.trust.description',
                   "It runs with your account's access. It says it only reads, which Loom can't check. If any of its files change, Loom asks again."
                 )
-              : t(
-                  'pipelines.trust.writes',
-                  "It runs with your account's access. It says it changes only files in its workspace, which Loom can't check. If any of its files change, Loom asks again."
-                )}
+              : manifest.effect === 'live'
+                ? t(
+                    'pipelines.trust.live',
+                    "It runs with your account's access and changes what is live. Loom starts it only after you approve a release, or to put the last version back. If any of its files change, Loom asks again."
+                  )
+                : t(
+                    'pipelines.trust.writes',
+                    "It runs with your account's access. It says it changes only files in its workspace, which Loom can't check. If any of its files change, Loom asks again."
+                  )}
           </DialogDescription>
         </DialogHeader>
         <dl className="space-y-2 text-sm">
@@ -73,6 +78,26 @@ export function PipelineTrustDialog({
               </dt>
               <dd className="font-mono text-xs break-all select-text">
                 {manifest.command.join(' ')}
+              </dd>
+            </div>
+          ) : null}
+          {manifest.rollback ? (
+            <div>
+              <dt className="text-xs text-muted-foreground">
+                {t('pipelines.trust.rollback', 'Command that puts the last version back')}
+              </dt>
+              <dd className="font-mono text-xs break-all select-text">
+                {manifest.rollback.join(' ')}
+              </dd>
+            </div>
+          ) : null}
+          {manifest.credentials.length > 0 ? (
+            <div>
+              <dt className="text-xs text-muted-foreground">
+                {t('pipelines.trust.credentials', 'Credentials it gets')}
+              </dt>
+              <dd className="font-mono text-xs break-all select-text">
+                {manifest.credentials.join(', ')}
               </dd>
             </div>
           ) : null}

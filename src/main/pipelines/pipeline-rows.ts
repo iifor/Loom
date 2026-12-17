@@ -119,6 +119,8 @@ export function deliveryRow(row: Row): DeliveryRecord {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the column's CHECK allows only these.
     status: row.status as PipelineDelivery['status'],
     attempt: Number(row.attempt),
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the releases table's CHECK allows only these.
+    release: row.release_status as PipelineDelivery['release'],
     nextComment: text(row.next_comment),
     config: row.config ? PipelineDeliveryConfig.parse(JSON.parse(String(row.config))) : null,
     workspace: row.workspace ? JSON.parse(String(row.workspace)) : null,

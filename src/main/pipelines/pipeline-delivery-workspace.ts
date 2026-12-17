@@ -1,7 +1,6 @@
 // Where one requirement is carried out: a new workspace of the chosen project, or a folder of its own.
 // Evidence always goes to that folder, so a project never gains files it did not ask for.
-import { existsSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { access, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { getRepoExecutionHostId } from '../../shared/execution-host/execution-host'
@@ -71,13 +70,17 @@ async function deliveriesGroupId(runtime: LoomRuntimeService, root: string): Pro
 }
 
 /** False once the owner removed the workspace or its folder. */
-export function deliveryPlaceExists(
+export async function deliveryPlaceExists(
   runtime: LoomRuntimeService,
   { key, path }: PipelineDeliveryWorkspace
-): boolean {
+): Promise<boolean> {
   const scope = parseWorkspaceKey(key)
+  const onDisk = await access(path).then(
+    () => true,
+    () => false
+  )
   return (
-    existsSync(path) &&
+    onDisk &&
     (scope?.type !== 'folder' ||
       runtime.listFolderWorkspaces().some(({ id }) => id === scope.folderWorkspaceId))
   )
@@ -86,7 +89,9 @@ export function deliveryPlaceExists(
 export async function openDeliveryPlace(
   runtime: LoomRuntimeService,
   delivery: Pick<DeliveryRecord, 'id' | 'briefNumber' | 'title'>,
-  place: PipelineDeliveryConfig['place']
+  place: PipelineDeliveryConfig['place'],
+  /** The commit that is live in this project, if Loom put one there. */
+  live: string | null
 ): Promise<DeliveryPlace> {
   const root = pipelineDeliveriesRoot()
   const name = `need-${delivery.briefNumber}-${delivery.id.slice(0, 8)}`
@@ -139,6 +144,10 @@ export async function openDeliveryPlace(
     }
   }
   const run = (args: string[]) => git(runtime, repo.id, worktree.path, args)
+  if (live) {
+    // Released work may not be merged yet. When this can't fast-forward, the check before release says so.
+    await run(['merge', '--ff-only', live]).catch(() => undefined)
+  }
   return {
     folder,
     workspace: {
@@ -205,4 +214,40 @@ export async function readDeliveryCode(
         return { path: path.join('\t'), added: count(added), deleted: count(deleted) }
       })
   }
+}
+
+/** Whether `commit` builds on what is live; null when this repository no longer knows that commit. */
+export async function buildsOnLive(
+  runtime: LoomRuntimeService,
+  { projectId, workspace }: { projectId: string; workspace: PipelineDeliveryWorkspace },
+  live: string,
+  commit: string
+): Promise<boolean | null> {
+  const run = (args: string[]) => git(runtime, projectId, workspace.path, args)
+  try {
+    await run(['cat-file', '-e', `${live}^{commit}`])
+  } catch {
+    return null
+  }
+  const behind = await run(['rev-list', '--count', live, `^${commit}`])
+  return behind.trim() === '0'
+}
+
+export function readChangeSince(
+  runtime: LoomRuntimeService,
+  { projectId, workspace }: { projectId: string; workspace: PipelineDeliveryWorkspace },
+  from: string,
+  commit: string
+): Promise<string> {
+  return git(runtime, projectId, workspace.path, [
+    '-c',
+    'core.quotePath=false',
+    'diff',
+    '--unified=0',
+    '--no-color',
+    '--no-ext-diff',
+    '--no-renames',
+    from,
+    commit
+  ])
 }

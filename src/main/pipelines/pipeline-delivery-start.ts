@@ -41,29 +41,41 @@ export class PipelineDeliveryStart {
     }
   }
 
+  private async usable({ workspace, folder }: DeliveryRecord): Promise<boolean> {
+    return workspace !== null && folder !== null && deliveryPlaceExists(this.runtime, workspace)
+  }
+
   private async placed(
     delivery: DeliveryRecord,
     config: PipelineDeliveryConfig
   ): Promise<{ delivery: DeliveryRecord; reused: boolean }> {
-    const usable = ({ workspace, folder }: DeliveryRecord) =>
-      workspace !== null && folder !== null && deliveryPlaceExists(this.runtime, workspace)
-    if (usable(delivery)) {
+    if (await this.usable(delivery)) {
       return { delivery, reused: delivery.attempt > 1 }
     }
     // A rewritten requirement carries on where its last version was made.
-    const earlier = this.store
-      .deliveries(delivery.pipelineId)
-      .find(
-        (entry) =>
-          entry.briefUid === delivery.briefUid &&
-          entry.id !== delivery.id &&
-          usable(entry) &&
-          JSON.stringify(entry.config?.place) === JSON.stringify(config.place)
-      )
+    let earlier: DeliveryRecord | undefined
+    for (const entry of this.store.deliveries(delivery.pipelineId)) {
+      if (
+        entry.briefUid === delivery.briefUid &&
+        entry.id !== delivery.id &&
+        JSON.stringify(entry.config?.place) === JSON.stringify(config.place) &&
+        (await this.usable(entry))
+      ) {
+        earlier = entry
+        break
+      }
+    }
     const place =
       earlier?.workspace && earlier.folder
         ? { workspace: earlier.workspace, folder: earlier.folder }
-        : await openDeliveryPlace(this.runtime, delivery, config.place)
+        : await openDeliveryPlace(
+            this.runtime,
+            delivery,
+            config.place,
+            config.place.kind === 'project'
+              ? (this.store.liveRelease(config.place.projectId)?.commit ?? null)
+              : null
+          )
     this.store.deliveryPlaced(delivery.id, place)
     return { delivery: this.store.delivery(delivery.id), reused: earlier !== undefined }
   }

@@ -8,26 +8,13 @@ import {
   PipelineTryCollect,
   PipelineUpdate
 } from '../../../../shared/pipelines/pipeline-records'
-import {
-  PipelineDeliveryAccept,
-  PipelineDeliveryComment,
-  PipelineDeliveryFileRead,
-  PipelineDeliveryTarget
-} from '../../../../shared/pipelines/pipeline-delivery'
+import { PipelineCredentialSet } from '../../../../shared/pipelines/pipeline-release'
 import { runtimePipelines } from '../../../pipelines/pipeline-runtime'
+import { addPipelineReleaseSample } from '../../../pipelines/pipeline-release-sample'
 import { addPipelineSample } from '../../../pipelines/pipeline-sample'
-import { defineMethod, type RpcContext } from '../core'
-
-/** Pipelines answer only to their human owner: an agent or the CLI may neither set one up nor decide. */
-function requireOwner(context: Pick<RpcContext, 'caller'>): string {
-  const kind = context.caller?.kind
-  if (kind === 'desktop' || kind === 'paired-device') {
-    return kind
-  }
-  throw new Error('Only the owner can do this, in the Pipelines page.')
-}
-
-const OWNER_ONLY = { permission: 'workspace', share: 'not-shared' } as const
+import { defineMethod } from '../core'
+import { OWNER_ONLY, requireOwner } from './pipeline-owner'
+import { PIPELINE_DELIVERY_METHODS } from './pipeline-deliveries'
 
 export const PIPELINE_METHODS = [
   defineMethod({
@@ -144,78 +131,14 @@ export const PIPELINE_METHODS = [
       return { ok: true }
     }
   }),
+  ...PIPELINE_DELIVERY_METHODS,
   defineMethod({
-    name: 'pipelines.readDelivery',
+    name: 'pipelines.setCredential',
     ...OWNER_ONLY,
-    params: PipelineDeliveryTarget,
-    handler: async (params, context) => {
+    params: PipelineCredentialSet,
+    handler: async ({ capabilityId, name, value }, context) => {
       requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      return desk.read(params.deliveryId)
-    }
-  }),
-  defineMethod({
-    name: 'pipelines.readDeliveryFile',
-    ...OWNER_ONLY,
-    params: PipelineDeliveryFileRead,
-    handler: async (params, context) => {
-      requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      return desk.readFile(params.deliveryId, params.sha256)
-    }
-  }),
-  defineMethod({
-    name: 'pipelines.acceptDelivery',
-    ...OWNER_ONLY,
-    params: PipelineDeliveryAccept,
-    handler: async (params, context) => {
-      const by = requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      await desk.accept(params.deliveryId, params.digest, by)
-      return { ok: true }
-    }
-  }),
-  defineMethod({
-    name: 'pipelines.sendBackDelivery',
-    ...OWNER_ONLY,
-    params: PipelineDeliveryComment,
-    handler: async (params, context) => {
-      const by = requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      desk.requeue(params.deliveryId, params.comment, by)
-      return { ok: true }
-    }
-  }),
-  defineMethod({
-    name: 'pipelines.retryDelivery',
-    ...OWNER_ONLY,
-    params: PipelineDeliveryTarget,
-    handler: async (params, context) => {
-      const by = requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      desk.requeue(params.deliveryId, null, by)
-      return { ok: true }
-    }
-  }),
-  defineMethod({
-    name: 'pipelines.discussDelivery',
-    ...OWNER_ONLY,
-    params: PipelineDeliveryComment,
-    handler: async (params, context) => {
-      const by = requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      await desk.discuss(params.deliveryId, params.comment, by)
-      return { ok: true }
-    }
-  }),
-  defineMethod({
-    name: 'pipelines.dropDelivery',
-    ...OWNER_ONLY,
-    params: PipelineDeliveryTarget,
-    handler: async (params, context) => {
-      const by = requireOwner(context)
-      const { desk } = await runtimePipelines(context.runtime)
-      await desk.drop(params.deliveryId, by)
+      await (await runtimePipelines(context.runtime)).setCredential(capabilityId, name, value)
       return { ok: true }
     }
   }),
@@ -255,6 +178,16 @@ export const PIPELINE_METHODS = [
       requireOwner(context)
       const { root } = await (await runtimePipelines(context.runtime)).capabilities()
       return addPipelineSample(root)
+    }
+  }),
+  defineMethod({
+    name: 'pipelines.addReleaseSample',
+    ...OWNER_ONLY,
+    params: null,
+    handler: async (_params, context) => {
+      requireOwner(context)
+      const { root } = await (await runtimePipelines(context.runtime)).capabilities()
+      return addPipelineReleaseSample(root)
     }
   })
 ] as const

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PipelineCollector } from './pipeline-collector'
+import { PipelineCredentials } from './pipeline-credentials'
 import { addPipelineSample, PIPELINE_SAMPLE_ID } from './pipeline-sample'
 import { PipelineStore } from './pipeline-store'
 
@@ -14,7 +15,11 @@ beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'loom-collector-'))
   root = join(folder, 'capabilities')
   store = PipelineStore.open(':memory:')
-  collector = new PipelineCollector(store, root)
+  collector = new PipelineCollector(
+    store,
+    root,
+    new PipelineCredentials(join(folder, 'credentials.json'))
+  )
 })
 afterEach(() => {
   store.close()

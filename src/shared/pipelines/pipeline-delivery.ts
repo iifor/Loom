@@ -4,6 +4,7 @@ import type { BotFailure } from '../bots/bot-failure-copy'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { PipelineBriefContent } from './pipeline-brief'
 import { PIPELINE_CAPABILITY_ID } from './pipeline-capability'
+import type { PipelineReleaseStatus } from './pipeline-release'
 
 export const PipelineDeliveryConfig = lazyZodSchema(() =>
   z.object({
@@ -96,6 +97,8 @@ export type PipelineDelivery = {
   status: PipelineDeliveryStatus
   /** How many times it was started. */
   attempt: number
+  /** Where putting its latest result live stands; null when that has not begun. */
+  release: PipelineReleaseStatus | null
   /** Titles of unfinished requirements it waits for while queued. */
   waitsFor: string[]
   workspace: PipelineDeliveryWorkspace | null

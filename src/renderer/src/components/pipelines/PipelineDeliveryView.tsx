@@ -1,14 +1,12 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback } from 'react'
 import { FolderOpen, MessageSquare, Workflow } from 'lucide-react'
-import { botFailureText, type BotFailureCode } from '../../../../shared/bots/bot-failure-copy'
+import { botFailureText } from '../../../../shared/bots/bot-failure-copy'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { PipelineCapability } from '../../../../shared/pipelines/pipeline-capability'
 import type { PipelineDeliveryAttempt } from '../../../../shared/pipelines/pipeline-delivery'
 import type { PipelineDeliveryDetail } from '../../../../shared/pipelines/pipeline-records'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { callPipelines, usePipelineAction, usePipelineRead } from './pipeline-calls'
 import { pipelineDeliveryLabel } from './pipeline-copy'
 import {
@@ -19,7 +17,8 @@ import {
 import { PipelineBriefCard } from './PipelineBriefCard'
 import { PipelineDeliveryActions } from './PipelineDeliveryActions'
 import { PipelineDeliveryResult } from './PipelineDeliveryResult'
-import { PipelineTrustDialog } from './PipelineTrustDialog'
+import { PipelineFailure } from './PipelineFailure'
+import { PipelineReleasePanel } from './PipelineReleasePanel'
 
 function OpenButtons({
   hostId,
@@ -77,66 +76,6 @@ function OpenButtons({
   )
 }
 
-/** Their detail is prose; any other is a script's or a program's output. */
-const WRITTEN_BY_AGENT = new Set<BotFailureCode>([
-  'pipelineDeliveryGaveUp',
-  'pipelineDeliveryReturned'
-])
-
-function Failure({
-  hostId,
-  failure
-}: {
-  hostId: ExecutionHostId
-  failure: NonNullable<PipelineDeliveryAttempt['failure']>
-}): React.JSX.Element {
-  const t = useTranslate()
-  const [trusting, setTrusting] = useState<PipelineCapability | null>(null)
-  const { error, run } = usePipelineAction()
-  const { code, params } = failure.failure
-  const review = () =>
-    run(async () => {
-      const { capabilities } = await callPipelines(hostId, 'pipelines.capabilities', {})
-      setTrusting(capabilities.find((entry) => entry.manifest?.name === params?.capability) ?? null)
-    })
-  return (
-    <div className="space-y-3 rounded-lg border border-border p-4">
-      <p
-        className={cn(
-          'text-sm font-medium',
-          code !== 'pipelineDeliveryReturned' && 'text-destructive'
-        )}
-      >
-        {botFailureText(failure.failure, t)}
-      </p>
-      {failure.detail ? (
-        <div
-          className={cn(
-            'scrollbar-sleek max-h-48 overflow-auto whitespace-pre-wrap text-muted-foreground select-text',
-            WRITTEN_BY_AGENT.has(code) ? 'text-sm' : 'font-mono text-xs'
-          )}
-        >
-          {failure.detail}
-        </div>
-      ) : null}
-      {code === 'pipelineCapabilityUntrusted' ? (
-        <Button variant="outline" size="toolbar" onClick={() => void review()}>
-          {t('pipelines.trust.review', 'Check the script')}
-        </Button>
-      ) : null}
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
-      {trusting ? (
-        <PipelineTrustDialog
-          hostId={hostId}
-          capability={trusting}
-          onClose={() => setTrusting(null)}
-          onTrusted={() => setTrusting(null)}
-        />
-      ) : null}
-    </div>
-  )
-}
-
 function EarlierAttempts({ attempts }: { attempts: readonly PipelineDeliveryAttempt[] }) {
   const t = useTranslate()
   const time = new Intl.DateTimeFormat(useIntlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
@@ -162,7 +101,7 @@ function EarlierAttempts({ attempts }: { attempts: readonly PipelineDeliveryAtte
             </div>
             {attempt.comment ? (
               <p className="text-xs whitespace-pre-wrap text-muted-foreground">
-                {t('pipelines.delivery.youAsked', 'You asked: {{comment}}', {
+                {t('pipelines.delivery.sentBackWith', 'Sent back with: {{comment}}', {
                   comment: attempt.comment
                 })}
               </p>
@@ -191,6 +130,7 @@ export function PipelineDeliveryView({
   const { value: detail, error } = usePipelineRead(load, hostId)
   const latest = detail?.attempts.at(-1)
   const delivery = detail?.delivery
+  const shownResult = delivery?.status === 'confirming' || delivery?.status === 'accepted'
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 px-(--rail-page-gutter) py-6">
       {error ? (
@@ -231,10 +171,9 @@ export function PipelineDeliveryView({
             </p>
           ) : null}
           {(delivery.status === 'failed' || delivery.status === 'returned') && latest?.failure ? (
-            <Failure hostId={hostId} failure={latest.failure} />
+            <PipelineFailure hostId={hostId} failure={latest.failure} />
           ) : null}
-          {(delivery.status === 'confirming' || delivery.status === 'accepted') &&
-          latest?.result ? (
+          {latest?.result && (shownResult || detail.release) ? (
             <PipelineDeliveryResult
               hostId={hostId}
               deliveryId={deliveryId}
@@ -242,7 +181,7 @@ export function PipelineDeliveryView({
               acceptance={detail.brief.content.acceptance}
             />
           ) : null}
-          {delivery.status === 'accepted' && latest?.result?.code ? (
+          {delivery.status === 'accepted' && !detail.release && latest?.result?.code ? (
             <p className="text-sm text-muted-foreground">
               {t(
                 'pipelines.delivery.acceptedCode',
@@ -250,8 +189,14 @@ export function PipelineDeliveryView({
               )}
             </p>
           ) : null}
+          <PipelineReleasePanel hostId={hostId} detail={detail} />
           <PipelineDeliveryActions
-            key={`${delivery.status}:${delivery.attempt}`}
+            key={[
+              delivery.status,
+              delivery.attempt,
+              detail.release?.status,
+              detail.release?.digest
+            ].join(':')}
             hostId={hostId}
             detail={detail}
           />

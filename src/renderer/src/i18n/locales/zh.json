@@ -28187,7 +28187,22 @@
       "pipelineDeliveryTimedOut": "落地超过了 {{hours}} 小时的上限，已经停下。",
       "pipelineDeliveryUnreadable": "成果报告修正了 {{times}} 次，仍然对不上。",
       "pipelineDeliveryGaveUp": "执行的 Agent 报告说没能完成。",
-      "pipelineDeliveryReturned": "需求要变，已回到讨论。"
+      "pipelineDeliveryReturned": "需求要变，已回到讨论。",
+      "pipelineReleaseUnsupported": "“{{capability}}”不能用在这里。请检查它声明的阶段、影响和凭证。",
+      "pipelineCredentialMissing": "“{{capability}}”需要 {{name}} 的值，请在配置里保存。",
+      "pipelineCredentialNotSaved": "没有保存：{{reason}}",
+      "pipelineReleaseOff": "上线没有打开，请在这条流水线的配置里打开。",
+      "pipelineReleaseBusy": "另一项正在上线，等它结束后再试。",
+      "pipelineReleaseRisks": "请先勾选允许列出的改动。",
+      "pipelineReleaseChanged": "你查看之后有内容变了，所以没有上线，正在重新检查。",
+      "pipelineReleaseNotChecked": "上线前检查没有跑完。",
+      "pipelineReleaseRefused": "上线前检查没有通过。",
+      "pipelineReleaseNothingLive": "没有上线。上线脚本报告说线上没有变化。",
+      "pipelineReleaseUnknown": "上线脚本中途出错，线上现在是什么状态不确定。请亲自看一下，Loom 不会自动重跑。",
+      "pipelineReleaseInterrupted": "改动线上的过程中 Loom 关闭了，做到哪一步不确定。请亲自看一下，Loom 不会自动重跑。",
+      "pipelineReleaseUnchecked": "已经上线，但上线后检查没有得出结果。请亲自看一下。",
+      "pipelineReleaseBroken": "已经上线，但上线后检查没通过，而这个脚本不能回退。",
+      "pipelineRollbackFailed": "回退失败，线上现在是什么状态不确定。请马上看一下。"
     },
     "notices": {
       "couldNotFinish": "{{bot}} 未能完成",
@@ -28206,7 +28221,11 @@
       "pipelineDeliveryReadyBody": "验收标准通过 {{passed}}/{{total}}。",
       "pipelineDeliveryAsking": "{{pipeline}}：「{{title}}」有事要问你",
       "pipelineDeliveryAskingBody": "对话在等你回答。",
-      "pipelineDeliveryReturned": "{{pipeline}}：「{{title}}」已回到讨论"
+      "pipelineDeliveryReturned": "{{pipeline}}：「{{title}}」已回到讨论",
+      "pipelineReleaseRisksBody": "{{passed}}/{{total}} 条验收标准通过。上线包含需要你允许的危险改动。",
+      "pipelineReleased": "{{pipeline}}：“{{title}}”已上线",
+      "pipelineRolledBack": "{{pipeline}}：“{{title}}”已回退",
+      "pipelineReleaseStuck": "{{pipeline}}：请查看“{{title}}”的线上情况"
     },
     "tools": {
       "pasteInvalid": "粘贴的内容无效",
@@ -28884,7 +28903,7 @@
       "minNew": "至少几条新反馈才讨论",
       "minNewHint": "不够就留到下次。每条反馈只讨论一次。",
       "discuss": "讨论定需求",
-      "nextRound": "修改从下一轮开始生效。",
+      "nextRound": "修改从下一轮开始生效，上线设置从下一次上线开始生效。",
       "afterConfirm": "确认需求以后",
       "deliverOff": "由我自己安排",
       "deliverOn": "自动开始落地",
@@ -28906,7 +28925,10 @@
       "description": "它会以你的账户权限运行。它声明自己只读，但 Loom 无法验证。任何文件有变化，Loom 都会再次询问。",
       "folder": "文件夹",
       "command": "命令",
-      "confirm": "信任并允许"
+      "confirm": "信任并允许",
+      "live": "它以你的账号权限运行，会修改线上内容。只有你确认上线后，或者要恢复上一个版本时，Loom 才会运行它。文件有任何变化，Loom 会重新询问。",
+      "rollback": "恢复上一个版本的命令",
+      "credentials": "它会拿到的凭证"
     },
     "delete": {
       "title": "删除“{{name}}”？",
@@ -28957,7 +28979,8 @@
       "collect": "收集",
       "discuss": "讨论",
       "confirm": "确认需求",
-      "deliver": "落地"
+      "deliver": "落地",
+      "release": "上线"
     },
     "candidates": "留待下轮讨论",
     "waiting": "{{total}} 项等你确认",
@@ -29007,7 +29030,7 @@
       "attempts": "历次执行",
       "working": "落地中",
       "stopped": "已停止",
-      "youAsked": "你的意见：{{comment}}",
+      "sentBackWith": "退回意见：{{comment}}",
       "facts": "需求 #{{number}} v{{version}}",
       "asking": "它的对话在等你回答。",
       "until": "Agent 正在落地，最晚到 {{time}}。",
@@ -29032,6 +29055,61 @@
       "files": "文件",
       "code": "代码改动",
       "risks": "需要留意"
+    },
+    "credential": {
+      "hint": "加密保存在运行它的电脑上。只有上线脚本能拿到，而且要等你确认上线以后。",
+      "saved": "已保存",
+      "replace": "更换",
+      "forget": "删除",
+      "save": "保存凭证"
+    },
+    "release": {
+      "form": {
+        "when": "成果做好以后",
+        "off": "由你自己上线",
+        "on": "你确认后自动上线",
+        "check": "上线前检查",
+        "checkHint": "在请你确认之前运行。Loom 也会自己查看代码改动，把可能修改已有数据的地方列给你。",
+        "loomOnly": "只用 Loom 自带的检查",
+        "deploy": "上线脚本",
+        "rollsBack": "会修改线上，所以每次都先请你确认。上线后检查失败时，自动恢复上一个版本并通知你。",
+        "noRollback": "会修改线上，所以每次都先请你确认。这个脚本不能回退：上线后检查失败时，Loom 会通知你，由你决定。",
+        "addSample": "添加示例：发布到本地文件夹",
+        "verify": "上线后检查",
+        "noVerify": "不检查",
+        "browser": "用 ego lite 自动测试",
+        "url": "要打开的网址",
+        "steps": "要测试什么",
+        "stepsHint": "运行流水线的电脑上要装有 ego lite。每次上线后，Claude 会在线上版本里照着做一遍。"
+      },
+      "checking": "上线前检查中",
+      "ready": "等你确认上线",
+      "releasing": "上线中",
+      "verifying": "检查线上版本",
+      "rollingBack": "回退中",
+      "released": "已上线",
+      "rolledBack": "已回退",
+      "rollbackBody": "恢复到这次上线之前的版本？能恢复什么由脚本决定，改动过的数据不一定能恢复。",
+      "rollback": "回退",
+      "allow": "我已了解，允许上面列出的操作",
+      "approve": "采用成果并上线",
+      "keep": "线上没问题",
+      "again": "重新检查并上线",
+      "nowChecking": "正在做上线前检查，完成后会请你确认。",
+      "nowReleasing": "正在上线。",
+      "asking": "检查线上版本的对话在等你回答。",
+      "nowVerifying": "已经上线，正在检查。",
+      "nowRollingBack": "正在恢复上一个版本。",
+      "risks": "这次上线有难以撤销的操作",
+      "undo": "撤销办法：{{how}}",
+      "noUndo": "检查结果没有说明怎么撤销。",
+      "foundByLoom": "Loom 在代码改动里发现",
+      "verdict": "上线后检查",
+      "openChat": "检查对话",
+      "openLive": "打开线上版本",
+      "releasedAt": "{{time}} 已上线。",
+      "notVerified": "上线后没有做检查。",
+      "rolledBackBody": "脚本报告已恢复上一个版本，这份成果现在不在线上。"
     }
   }
 }

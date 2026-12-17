@@ -2,6 +2,11 @@ import { buildAutomationRrule } from '../../../../shared/automations/scheduling/
 import { describeAutomationSchedule } from '../../../../shared/automations/scheduling/automation-schedules'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import type { PipelineConfig } from '../../../../shared/pipelines/pipeline-records'
+import {
+  pipelineReleaseConfigOf,
+  pipelineReleaseDraft,
+  type PipelineReleaseDraft
+} from './pipeline-release-draft'
 
 export type PipelineDraft = {
   name: string
@@ -27,6 +32,7 @@ export type PipelineDraft = {
   toolIds: string[]
   maxSendBacks: string
   maxHours: string
+  release: PipelineReleaseDraft
 }
 
 export function newDraftMember(): PipelineDraft['members'][number] {
@@ -54,7 +60,8 @@ export function pipelineDraft(config: PipelineConfig | null): PipelineDraft {
     flowId: null,
     toolIds: [],
     maxSendBacks: '2',
-    maxHours: '3'
+    maxHours: '3',
+    release: pipelineReleaseDraft(config?.release ?? null)
   }
   if (!config) {
     return draft
@@ -156,8 +163,10 @@ export function pipelineConfigOf(draft: PipelineDraft): PipelineConfig | null {
           rounds
         }
   const delivery = draftDelivery(draft)
+  const release = delivery ? pipelineReleaseConfigOf(draft.release) : null
   if (
     delivery === undefined ||
+    release === undefined ||
     !draft.name.trim() ||
     !draft.goal.trim() ||
     !draft.capabilityId ||
@@ -175,6 +184,7 @@ export function pipelineConfigOf(draft: PipelineDraft): PipelineConfig | null {
     minNewItems,
     collect: { capabilityId: draft.capabilityId, params: draft.params },
     discussion,
-    delivery
+    delivery,
+    release
   }
 }

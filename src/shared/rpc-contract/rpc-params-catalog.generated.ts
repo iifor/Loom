@@ -76,6 +76,7 @@ import {
   PipelineTryCollect,
   PipelineUpdate
 } from '../pipelines/pipeline-records'
+import { PipelineCredentialSet, PipelineReleaseApprove } from '../pipelines/pipeline-release'
 import {
   LoomdDeclareClientParamsSchema,
   LoomdPeerDesktopsParamsSchema
@@ -1912,14 +1913,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
   'pairing.revokeDevice': PairingRevokeDeviceParamsSchema,
   'pipelines.acceptDelivery': PipelineDeliveryAccept,
+  'pipelines.addReleaseSample': null,
   'pipelines.addSample': null,
+  'pipelines.approveRelease': PipelineReleaseApprove,
   'pipelines.cancel': PipelineCycleTarget,
   'pipelines.capabilities': null,
+  'pipelines.checkReleaseAgain': PipelineDeliveryTarget,
   'pipelines.confirm': PipelineConfirm,
   'pipelines.create': PipelineCreate,
   'pipelines.delete': PipelineTarget,
   'pipelines.discussDelivery': PipelineDeliveryComment,
   'pipelines.dropDelivery': PipelineDeliveryTarget,
+  'pipelines.keepRelease': PipelineDeliveryTarget,
   'pipelines.list': null,
   'pipelines.read': PipelineTarget,
   'pipelines.readDelivery': PipelineDeliveryTarget,
@@ -1927,9 +1932,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'pipelines.readRound': PipelineCycleTarget,
   'pipelines.retry': PipelineCycleTarget,
   'pipelines.retryDelivery': PipelineDeliveryTarget,
+  'pipelines.rollBackRelease': PipelineDeliveryTarget,
   'pipelines.run': PipelineTarget,
   'pipelines.sendBack': PipelineSendBack,
   'pipelines.sendBackDelivery': PipelineDeliveryComment,
+  'pipelines.setCredential': PipelineCredentialSet,
   'pipelines.skip': PipelineCycleTarget,
   'pipelines.trustCapability': PipelineTrust,
   'pipelines.tryCollect': PipelineTryCollect,

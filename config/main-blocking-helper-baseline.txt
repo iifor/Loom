@@ -919,6 +919,8 @@
 13 src/main/pi/managed-extensions/legacy-omp-overlay-migration.ts
 3 src/main/pi/managed-extensions/titlebar-extension-service.ts
 2 src/main/pi/rpc/launch/rpc-launch-resolution.ts
+1 src/main/pipelines/pipeline-schema.ts # owner-approved: one-shot pipelines.sqlite open and migration
+2 src/main/pipelines/pipeline-store.ts # owner-approved: one-shot pipelines.sqlite open and migration
 1 src/main/plugins/appearance/plugin-appearance-service.ts
 1 src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts
 1 src/main/plugins/catalog/plugin-marketplace-installer.ts

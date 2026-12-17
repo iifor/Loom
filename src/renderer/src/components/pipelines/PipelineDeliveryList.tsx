@@ -1,13 +1,22 @@
 import React from 'react'
 import type { PipelineDelivery } from '../../../../shared/pipelines/pipeline-delivery'
+import { PIPELINE_RELEASE_LIVE } from '../../../../shared/pipelines/pipeline-release'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { pipelineDeliveryLabel } from './pipeline-copy'
+import { pipelineDeliveryLabel, pipelineDeliveryWaits } from './pipeline-copy'
 
-const ORDER: readonly PipelineDelivery['status'][] = ['confirming', 'failed', 'working', 'queued']
-const rank = ({ status }: PipelineDelivery): number => {
-  const at = ORDER.indexOf(status)
-  return at === -1 ? ORDER.length : at
+function rank(delivery: PipelineDelivery): number {
+  const { status, release } = delivery
+  if (pipelineDeliveryWaits(delivery)) {
+    return status === 'failed' ? 1 : 0
+  }
+  return status === 'working' ||
+    release === 'checking' ||
+    (release !== null && PIPELINE_RELEASE_LIVE.includes(release))
+    ? 2
+    : status === 'queued'
+      ? 3
+      : 4
 }
 
 /** Confirmed requirements being carried out, the ones waiting for the owner first. */
@@ -39,7 +48,7 @@ export function PipelineDeliveryList({
                 <span
                   className={cn(
                     'max-w-60 shrink-0 truncate text-xs text-muted-foreground',
-                    delivery.status === 'confirming' && 'font-medium text-foreground',
+                    pipelineDeliveryWaits(delivery) && 'font-medium text-foreground',
                     delivery.status === 'failed' && 'font-medium text-destructive'
                   )}
                 >

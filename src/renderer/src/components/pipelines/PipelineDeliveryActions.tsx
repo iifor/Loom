@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 import { callPipelines, usePipelineAction } from './pipeline-calls'
+import { PipelineReleaseActions } from './PipelineReleaseActions'
 
-type Asking = 'sendBack' | 'discuss' | 'drop'
+type Asking = 'sendBack' | 'discuss' | 'drop' | 'rollback'
 
 /** What the owner may decide where the work stands; a decision that needs words asks for them. */
 export function PipelineDeliveryActions({
@@ -17,15 +18,19 @@ export function PipelineDeliveryActions({
   detail: PipelineDeliveryDetail
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { delivery, attempts } = detail
+  const { delivery, attempts, pipeline, release } = detail
   const { id: deliveryId, status } = delivery
+  const releases = pipeline.config.delivery !== null && pipeline.config.release !== null
   const [asking, setAsking] = useState<Asking | null>(null)
   const [comment, setComment] = useState('')
   const { busy, error, run } = usePipelineAction()
-  if (status === 'accepted' || status === 'returned' || status === 'dropped') {
+  const over = status === 'accepted' || status === 'returned' || status === 'dropped'
+  const canRollBack =
+    release?.canRollBack === true && (status === 'accepted' || status === 'failed')
+  if (over && !canRollBack) {
     return null
   }
-  const digest = status === 'confirming' ? attempts.at(-1)?.result?.digest : undefined
+  const digest = status === 'confirming' && !releases ? attempts.at(-1)?.result?.digest : undefined
   const decide = async (action: () => Promise<unknown>): Promise<void> => {
     if (await run(action)) {
       setAsking(null)
@@ -97,6 +102,31 @@ export function PipelineDeliveryActions({
           </div>
         </>
       ) : null}
+      {asking === 'rollback' ? (
+        <>
+          <p className="text-sm">
+            {t(
+              'pipelines.release.rollbackBody',
+              'Put back the version that was live before this? The script decides what it can restore; changed data may not come back.'
+            )}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="destructive"
+              size="toolbar"
+              disabled={busy}
+              onClick={() =>
+                void decide(() =>
+                  callPipelines(hostId, 'pipelines.rollBackRelease', { deliveryId })
+                )
+              }
+            >
+              {t('pipelines.release.rollback', 'Roll back')}
+            </Button>
+            {cancel}
+          </div>
+        </>
+      ) : null}
       {asking === null ? (
         <div className="flex flex-wrap items-center gap-2">
           {digest ? (
@@ -112,7 +142,26 @@ export function PipelineDeliveryActions({
               {t('pipelines.delivery.accept', 'Accept the result')}
             </Button>
           ) : null}
-          {status === 'failed' ? (
+          {release && !over ? (
+            <PipelineReleaseActions
+              hostId={hostId}
+              release={release}
+              on={releases}
+              busy={busy}
+              decide={decide}
+            />
+          ) : null}
+          {canRollBack ? (
+            <Button
+              variant="outline"
+              size="toolbar"
+              disabled={busy}
+              onClick={() => setAsking('rollback')}
+            >
+              {t('pipelines.release.rollback', 'Roll back')}
+            </Button>
+          ) : null}
+          {status === 'failed' && !release ? (
             <Button
               size="toolbar"
               disabled={busy}
@@ -123,7 +172,7 @@ export function PipelineDeliveryActions({
               {t('pipelines.round.retry', 'Try again')}
             </Button>
           ) : null}
-          {status === 'confirming' ? (
+          {status === 'confirming' || (status === 'failed' && release) ? (
             <Button
               variant="outline"
               size="toolbar"
@@ -133,17 +182,27 @@ export function PipelineDeliveryActions({
               {t('pipelines.delivery.sendBack', 'Send back to fix')}
             </Button>
           ) : null}
-          <Button
-            variant="outline"
-            size="toolbar"
-            disabled={busy}
-            onClick={() => setAsking('discuss')}
-          >
-            {t('pipelines.delivery.discuss', 'Change the requirement')}
-          </Button>
-          <Button variant="ghost" size="toolbar" disabled={busy} onClick={() => setAsking('drop')}>
-            {t('pipelines.delivery.drop', 'Give up')}
-          </Button>
+          {over ? null : (
+            <>
+              {' '}
+              <Button
+                variant="outline"
+                size="toolbar"
+                disabled={busy}
+                onClick={() => setAsking('discuss')}
+              >
+                {t('pipelines.delivery.discuss', 'Change the requirement')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="toolbar"
+                disabled={busy}
+                onClick={() => setAsking('drop')}
+              >
+                {t('pipelines.delivery.drop', 'Give up')}
+              </Button>
+            </>
+          )}
         </div>
       ) : null}
       {error ? (

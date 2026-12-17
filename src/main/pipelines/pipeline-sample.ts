@@ -49,7 +49,7 @@ const FEEDBACK = [
   ['首页不知道是做什么的', '第一次打开首页，看了半天没明白这个网站能帮我做什么。']
 ].map(([title, text], index) => ({ id: `sample-${index + 1}`, title, text }))
 
-async function writeNew(path: string, text: string): Promise<void> {
+export async function writeSampleFile(path: string, text: string): Promise<void> {
   await writeFile(path, text, { flag: 'wx' }).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'EEXIST') {
       throw error
@@ -65,8 +65,11 @@ export async function addPipelineSample(
   const feedbackFile = join(feedbackFolder, 'sample-feedback.json')
   await mkdir(folder, { recursive: true })
   await mkdir(feedbackFolder, { recursive: true })
-  await writeNew(join(folder, 'read-feedback.mjs'), SCRIPT)
-  await writeNew(join(folder, PIPELINE_CAPABILITY_FILE), `${JSON.stringify(MANIFEST, null, 2)}\n`)
-  await writeNew(feedbackFile, `${JSON.stringify(FEEDBACK, null, 2)}\n`)
+  await writeSampleFile(join(folder, 'read-feedback.mjs'), SCRIPT)
+  await writeSampleFile(
+    join(folder, PIPELINE_CAPABILITY_FILE),
+    `${JSON.stringify(MANIFEST, null, 2)}\n`
+  )
+  await writeSampleFile(feedbackFile, `${JSON.stringify(FEEDBACK, null, 2)}\n`)
   return { capabilityId: PIPELINE_SAMPLE_ID, feedbackFile }
 }

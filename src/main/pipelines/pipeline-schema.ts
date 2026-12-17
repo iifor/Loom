@@ -151,6 +151,56 @@ const PIPELINE_MIGRATIONS: readonly SqliteMigration[] = [
     BEGIN SELECT RAISE(ABORT, 'delivery decisions are append-only'); END;
   CREATE TRIGGER delivery_decisions_no_delete BEFORE DELETE ON delivery_decisions
     BEGIN SELECT RAISE(ABORT, 'delivery decisions are append-only'); END;`
+  },
+  {
+    raisesWriteFloor: true,
+    sql: `
+  CREATE TABLE releases (
+    id TEXT PRIMARY KEY,
+    pipeline_id TEXT NOT NULL,
+    delivery_id TEXT NOT NULL,
+    attempt INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('checking','ready','blocked','releasing','verifying',
+      'released','rolling_back','rolled_back','failed','stuck','canceled')),
+    -- The settings the checks ran with; a release uses these and no later ones.
+    config TEXT NOT NULL,
+    -- Whose live version this becomes, and the commit it puts there; null outside Git.
+    project_id TEXT,
+    commit_id TEXT,
+    deploy_hash TEXT,
+    check_summary TEXT,
+    risks TEXT NOT NULL DEFAULT '[]',
+    digest TEXT,
+    -- What the deploy script reported, with what its rollback needs.
+    deployed TEXT,
+    verdict TEXT,
+    failure TEXT,
+    session_id TEXT,
+    request_id TEXT,
+    request_text TEXT,
+    requested_at INTEGER,
+    nudges INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    released_at INTEGER,
+    ended_at INTEGER
+  );
+  CREATE INDEX idx_releases_delivery ON releases(delivery_id);
+  CREATE UNIQUE INDEX idx_releases_one_live ON releases(pipeline_id)
+    WHERE status IN ('releasing','verifying','rolling_back');
+  CREATE TABLE release_decisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    release_id TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK(decision IN ('release','rollback','keep','again')),
+    digest TEXT,
+    -- The risks the owner was shown and allowed.
+    risks TEXT,
+    decided_by TEXT NOT NULL,
+    decided_at INTEGER NOT NULL
+  );
+  CREATE TRIGGER release_decisions_no_update BEFORE UPDATE ON release_decisions
+    BEGIN SELECT RAISE(ABORT, 'release decisions are append-only'); END;
+  CREATE TRIGGER release_decisions_no_delete BEFORE DELETE ON release_decisions
+    BEGIN SELECT RAISE(ABORT, 'release decisions are append-only'); END;`
   }
 ]
 

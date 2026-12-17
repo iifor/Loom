@@ -29845,7 +29845,22 @@
       "pipelineDeliveryTimedOut": "The work reached its limit of {{hours}} hours and was stopped.",
       "pipelineDeliveryUnreadable": "The reported result still didn't hold up after {{times}} fixes.",
       "pipelineDeliveryGaveUp": "The agent reported that it couldn't finish.",
-      "pipelineDeliveryReturned": "The requirement has to change. It went back to the discussion."
+      "pipelineDeliveryReturned": "The requirement has to change. It went back to the discussion.",
+      "pipelineReleaseUnsupported": "\"{{capability}}\" can't be used here. Check what stage, effect and credentials it lists.",
+      "pipelineCredentialMissing": "\"{{capability}}\" needs a value for {{name}}. Save it in the settings.",
+      "pipelineCredentialNotSaved": "The value wasn't saved: {{reason}}",
+      "pipelineReleaseOff": "Releasing is off. Turn it on in this pipeline's settings.",
+      "pipelineReleaseBusy": "Something else is going live right now. Try again when it is done.",
+      "pipelineReleaseRisks": "Allow the listed changes first.",
+      "pipelineReleaseChanged": "Something changed since you looked, so nothing was released. It is being checked again.",
+      "pipelineReleaseNotChecked": "The check before release didn't finish.",
+      "pipelineReleaseRefused": "The check before release did not let this through.",
+      "pipelineReleaseNothingLive": "It did not go live. The release script reported that nothing changed.",
+      "pipelineReleaseUnknown": "The release script broke off, so what is live is unknown. Look at it yourself. Loom won't run it again on its own.",
+      "pipelineReleaseInterrupted": "Loom closed while this was changing what is live, so how far it got is unknown. Look at it yourself. Loom won't run it again on its own.",
+      "pipelineReleaseUnchecked": "It is live, but the check after release reached no result. Look at it yourself.",
+      "pipelineReleaseBroken": "It is live, and the check after release failed. This script can't put the old version back.",
+      "pipelineRollbackFailed": "Putting the old version back failed, so what is live is unknown. Look at it now."
     },
     "lookAroundEvery": {
       "every4h": "Every 4 hours, 8 AM to 8 PM",
@@ -29901,7 +29916,11 @@
       "pipelineDeliveryReadyBody": "{{passed}} of {{total}} criteria passed.",
       "pipelineDeliveryAsking": "{{pipeline}}: \"{{title}}\" asks you something",
       "pipelineDeliveryAskingBody": "Its chat waits for your answer.",
-      "pipelineDeliveryReturned": "{{pipeline}}: \"{{title}}\" went back to discussion"
+      "pipelineDeliveryReturned": "{{pipeline}}: \"{{title}}\" went back to discussion",
+      "pipelineReleaseRisksBody": "{{passed}} of {{total}} criteria passed. Releasing it needs your permission for risky changes.",
+      "pipelineReleased": "{{pipeline}}: \"{{title}}\" is live",
+      "pipelineRolledBack": "{{pipeline}}: \"{{title}}\" was rolled back",
+      "pipelineReleaseStuck": "{{pipeline}}: look at what is live for \"{{title}}\""
     },
     "tools": {
       "pasteInvalid": "The paste is invalid.",
@@ -30974,7 +30993,7 @@
       "minNew": "New items to start a discussion",
       "minNewHint": "Fewer than this wait for the next time. An item is discussed once.",
       "discuss": "Discuss",
-      "nextRound": "Changes apply from the next round.",
+      "nextRound": "Changes apply from the next round, release settings from the next release.",
       "afterConfirm": "After you confirm a requirement",
       "deliverOff": "You arrange the work",
       "deliverOn": "Start the work right away",
@@ -30996,7 +31015,10 @@
       "description": "It runs with your account's access. It says it only reads, which Loom can't check. If any of its files change, Loom asks again.",
       "folder": "Folder",
       "command": "Command",
-      "confirm": "Trust and allow"
+      "confirm": "Trust and allow",
+      "live": "It runs with your account's access and changes what is live. Loom starts it only after you approve a release, or to put the last version back. If any of its files change, Loom asks again.",
+      "rollback": "Command that puts the last version back",
+      "credentials": "Credentials it gets"
     },
     "delete": {
       "title": "Delete \"{{name}}\"?",
@@ -31047,7 +31069,8 @@
       "collect": "Collect",
       "discuss": "Discuss",
       "confirm": "Confirm",
-      "deliver": "Carry out"
+      "deliver": "Carry out",
+      "release": "Release"
     },
     "candidates": "Left for the next discussion",
     "waiting": "{{total}} waiting for you",
@@ -31097,7 +31120,7 @@
       "attempts": "Attempts",
       "working": "In progress",
       "stopped": "Stopped",
-      "youAsked": "You asked: {{comment}}",
+      "sentBackWith": "Sent back with: {{comment}}",
       "facts": "Requirement #{{number}} v{{version}}",
       "asking": "Its chat waits for your answer.",
       "until": "Agents are working on it, until {{time}} at most.",
@@ -31122,6 +31145,61 @@
       "files": "Files",
       "code": "Code changes",
       "risks": "Watch out for"
+    },
+    "credential": {
+      "hint": "Encrypted on the computer that runs it. Only the release script gets it, after you approve a release.",
+      "saved": "Saved",
+      "replace": "Replace",
+      "forget": "Remove",
+      "save": "Save it"
+    },
+    "release": {
+      "rollbackBody": "Put back the version that was live before this? The script decides what it can restore; changed data may not come back.",
+      "rollback": "Roll back",
+      "allow": "I understand, allow the changes listed above",
+      "approve": "Accept and release",
+      "keep": "What is live is fine",
+      "again": "Check and release again",
+      "form": {
+        "when": "When a result is ready",
+        "off": "You release it yourself",
+        "on": "Release it after you approve",
+        "check": "Check before releasing",
+        "checkHint": "Runs before you are asked. Loom also looks for changes to stored data in the code and lists them for you.",
+        "loomOnly": "Only Loom’s own",
+        "deploy": "Release with",
+        "rollsBack": "Changes what is live, so it asks you every time. If the check afterwards fails, it puts the last version back and tells you.",
+        "noRollback": "Changes what is live, so it asks you every time. This script has no way back: if the check afterwards fails, Loom tells you and you decide.",
+        "addSample": "Add a sample that publishes to a folder",
+        "verify": "Check after releasing",
+        "noVerify": "None",
+        "browser": "Test it in ego lite",
+        "url": "Address to open",
+        "steps": "What to try there",
+        "stepsHint": "Needs ego lite on the computer that runs this. Claude follows these steps on the live version after every release."
+      },
+      "nowChecking": "Checking before release. You are asked after this.",
+      "nowReleasing": "Releasing.",
+      "asking": "The chat that checks what is live waits for your answer.",
+      "nowVerifying": "It is live. Checking it now.",
+      "nowRollingBack": "Putting the last version back.",
+      "risks": "Releasing this does things that may be hard to undo",
+      "undo": "To undo: {{how}}",
+      "noUndo": "The check does not say how to undo it.",
+      "foundByLoom": "Loom found this in the code changes",
+      "verdict": "Check of what went live",
+      "openChat": "Check chat",
+      "openLive": "Open it live",
+      "releasedAt": "Went live {{time}}.",
+      "notVerified": "It was not checked afterwards.",
+      "rolledBackBody": "The script reports the last version is back. This result is not live.",
+      "checking": "Checking before release",
+      "ready": "Ready to release",
+      "releasing": "Releasing",
+      "verifying": "Checking what is live",
+      "rollingBack": "Putting the last version back",
+      "released": "Released",
+      "rolledBack": "Rolled back"
     }
   }
 }

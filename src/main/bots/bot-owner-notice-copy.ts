@@ -27,7 +27,12 @@ export const BOT_OWNER_NOTICE_COPY = {
   pipelineDeliveryReadyBody: '{{passed}} of {{total}} criteria passed.',
   pipelineDeliveryAsking: '{{pipeline}}: "{{title}}" asks you something',
   pipelineDeliveryAskingBody: 'Its chat waits for your answer.',
-  pipelineDeliveryReturned: '{{pipeline}}: "{{title}}" went back to discussion'
+  pipelineDeliveryReturned: '{{pipeline}}: "{{title}}" went back to discussion',
+  pipelineReleaseRisksBody:
+    '{{passed}} of {{total}} criteria passed. Releasing it needs your permission for risky changes.',
+  pipelineReleased: '{{pipeline}}: "{{title}}" is live',
+  pipelineRolledBack: '{{pipeline}}: "{{title}}" was rolled back',
+  pipelineReleaseStuck: '{{pipeline}}: look at what is live for "{{title}}"'
 } as const
 
 export type BotOwnerNoticeCode = keyof typeof BOT_OWNER_NOTICE_COPY

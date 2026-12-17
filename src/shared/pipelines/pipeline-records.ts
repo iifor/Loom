@@ -9,6 +9,7 @@ import {
   type PipelineDelivery,
   type PipelineDeliveryAttempt
 } from './pipeline-delivery'
+import { PipelineReleaseConfig, type PipelineRelease } from './pipeline-release'
 
 const BotId = lazyZodSchema(() => z.string().min(1).max(200))
 
@@ -48,7 +49,9 @@ export const PipelineConfig = lazyZodSchema(() =>
     collect: Collect,
     discussion: PipelineDiscussion,
     /** Null leaves carrying out confirmed requirements to the owner. */
-    delivery: PipelineDeliveryConfig.nullable().default(null)
+    delivery: PipelineDeliveryConfig.nullable().default(null),
+    /** Null leaves putting accepted results live to the owner. Ignored without `delivery`. */
+    release: PipelineReleaseConfig.nullable().default(null)
   })
 )
 export type PipelineConfig = z.infer<typeof PipelineConfig>
@@ -127,6 +130,8 @@ export type PipelineDeliveryDetail = {
   /** At the version the work is for. */
   brief: PipelineBrief
   attempts: PipelineDeliveryAttempt[]
+  /** Of the latest result; null until its checks begin. */
+  release: PipelineRelease | null
   /** Its chat waits for an answer or a permission. */
   asking: boolean
 }

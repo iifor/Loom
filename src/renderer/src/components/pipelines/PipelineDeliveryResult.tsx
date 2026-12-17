@@ -38,7 +38,8 @@ function ChangedFiles({ files }: { files: NonNullable<Result['code']>['files'] }
   )
 }
 
-function OutcomeIcon({ outcome }: { outcome: PipelineCriterionOutcome }) {
+/** Read out where it decides something; an unchecked one is said in words beside it. */
+export function OutcomeIcon({ outcome }: { outcome: PipelineCriterionOutcome }) {
   const t = useTranslate()
   if (outcome === 'unchecked') {
     return <CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

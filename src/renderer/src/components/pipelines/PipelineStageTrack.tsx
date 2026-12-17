@@ -33,7 +33,33 @@ function stageStates(cycle: PipelineCycle | null): [StageState, StageState, Stag
   }
 }
 
+function releaseState(delivery: PipelineDelivery | null): StageState {
+  switch (delivery?.release) {
+    case 'checking':
+    case 'releasing':
+    case 'verifying':
+    case 'rolling_back':
+      return 'now'
+    case 'ready':
+      return 'waiting'
+    case 'released':
+      return 'done'
+    case 'blocked':
+    case 'failed':
+    case 'stuck':
+    case 'rolled_back':
+      return 'failed'
+    case 'canceled':
+    case null:
+    case undefined:
+      return 'ahead'
+  }
+}
+
 function deliveryState(delivery: PipelineDelivery | null): StageState {
+  if (delivery?.release && delivery.status !== 'returned' && delivery.status !== 'dropped') {
+    return 'done'
+  }
   switch (delivery?.status) {
     case 'working':
       return 'now'
@@ -54,19 +80,27 @@ function deliveryState(delivery: PipelineDelivery | null): StageState {
 /** Collect, discuss, confirm, and with `delivery` the work after: which are behind, which is on. */
 export function PipelineStageTrack({
   cycle,
-  delivery
+  delivery,
+  releases = false
 }: {
   cycle: PipelineCycle | null
   /** Left out where only a round is shown, or the owner carries requirements out. */
   delivery?: PipelineDelivery | null
+  /** Results go live from here too. */
+  releases?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const states = [...stageStates(cycle), deliveryState(delivery ?? null)]
+  const states = [
+    ...stageStates(cycle),
+    deliveryState(delivery ?? null),
+    releaseState(delivery ?? null)
+  ]
   const labels = [
     t('pipelines.stage.collect', 'Collect'),
     t('pipelines.stage.discuss', 'Discuss'),
     t('pipelines.stage.confirm', 'Confirm'),
-    ...(delivery === undefined ? [] : [t('pipelines.stage.deliver', 'Carry out')])
+    ...(delivery === undefined ? [] : [t('pipelines.stage.deliver', 'Carry out')]),
+    ...(delivery !== undefined && releases ? [t('pipelines.stage.release', 'Release')] : [])
   ]
   return (
     <ol className="flex items-center gap-1.5 text-xs">

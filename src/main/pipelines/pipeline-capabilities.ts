@@ -69,7 +69,8 @@ export async function readPipelineCapability(
     manifest: null,
     error,
     hash: null,
-    trusted: false
+    trusted: false,
+    savedCredentials: []
   })
   try {
     const raw: unknown = JSON.parse(await readFile(join(folder, PIPELINE_CAPABILITY_FILE), 'utf8'))
@@ -82,7 +83,14 @@ export async function readPipelineCapability(
       return unusable(`${PIPELINE_CAPABILITY_FILE}: id must be the folder's name, "${id}".`)
     }
     const hash = await hashCapabilityFolder(folder)
-    return { folder, manifest: manifest.data, error: null, hash, trusted: trusts(id, hash) }
+    return {
+      folder,
+      manifest: manifest.data,
+      error: null,
+      hash,
+      trusted: trusts(id, hash),
+      savedCredentials: []
+    }
   } catch (error) {
     return unusable(errorMessage(error))
   }

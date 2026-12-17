@@ -55,6 +55,21 @@ export async function findDeliveryFile(
   return null
 }
 
+/** Those of `named` that are really in `folders`, as they are now. */
+export async function readDeliveryFiles(
+  named: readonly string[],
+  folders: readonly string[]
+): Promise<PipelineDeliveryFile[]> {
+  const files: PipelineDeliveryFile[] = []
+  for (const name of named) {
+    const found = await findDeliveryFile(name, folders)
+    if (found) {
+      files.push({ ...found, title: '', sha256: await hashFile(found.path) })
+    }
+  }
+  return files
+}
+
 const digestOf = (
   commit: string | null,
   files: readonly Pick<PipelineDeliveryFile, 'path' | 'sha256'>[]
