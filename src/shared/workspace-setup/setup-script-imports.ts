@@ -5,7 +5,7 @@ import { inspectCopilotSetupStepsConfig } from './setup-script-import-copilot-se
 import { inspectCursorEnvironmentConfig } from './setup-script-import-cursor-environment'
 import { inspectDevcontainerConfig } from './setup-script-import-devcontainer'
 import { asRecord, parseJsonObject } from './setup-script-import-parsers'
-import { inspectPackageManagerSetupCandidate } from './setup-script-package-manager-suggestion'
+import { inspectPackageManagerSetupCandidates } from './setup-script-package-manager-suggestion'
 import type { SetupScriptImportProvider } from './setup-script-import-providers'
 import {
   isSetupScriptImportFieldWithinLimit,
@@ -27,6 +27,8 @@ export type SetupScriptImportCandidate = {
   setup: string
   archive?: string
   unsupportedFields?: string[]
+  /** Names this option when the repo's package manager is ambiguous and the user must pick one. */
+  choice?: string
 }
 
 export type SetupScriptImportFileRead = (relativePath: string) => Promise<string | null>
@@ -38,7 +40,7 @@ const CMUX_CONFIG_PATHS = ['.cmux/cmux.json', 'cmux.json'] as const
 
 export async function inspectSetupScriptImportCandidates(
   readFile: SetupScriptImportFileRead,
-  options?: { fileExists?: SetupScriptImportFileExists }
+  options?: { fileExists?: SetupScriptImportFileExists; windowsShell?: boolean }
 ): Promise<SetupScriptImportCandidate[]> {
   const boundedReadFile: SetupScriptImportFileRead = async (relativePath) => {
     const content = await readFile(relativePath)
@@ -53,13 +55,13 @@ export async function inspectSetupScriptImportCandidates(
     inspectCmuxConfig(boundedReadFile),
     inspectCursorEnvironmentConfig(boundedReadFile),
     inspectCapySetupConfig(boundedReadFile),
-    inspectPackageManagerSetupCandidate(boundedReadFile, options?.fileExists),
+    inspectPackageManagerSetupCandidates(boundedReadFile, options),
     inspectCopilotSetupStepsConfig(boundedReadFile),
     inspectDevcontainerConfig(boundedReadFile)
   ])
-  return candidates.filter(
-    (candidate): candidate is SetupScriptImportCandidate => candidate != null
-  )
+  return candidates
+    .flat()
+    .filter((candidate): candidate is SetupScriptImportCandidate => candidate != null)
 }
 
 async function inspectSupersetConfig(

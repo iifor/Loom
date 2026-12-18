@@ -2,6 +2,7 @@ import React from 'react'
 import { Check, LoaderCircle, PackageCheck, RefreshCw, ScrollText, Settings, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/class-names'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
@@ -85,6 +86,45 @@ export function DetectedSetupPreview({
   )
 }
 
+export type PackageManagerChoiceProps = {
+  choices: readonly string[]
+  selected: string | null
+  onChange: (choice: string) => void
+}
+
+export function PackageManagerChoice({
+  choices,
+  selected,
+  onChange
+}: PackageManagerChoiceProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <ToggleGroup
+      type="single"
+      variant="chip"
+      size="xs"
+      spacing={1.5}
+      value={selected ?? ''}
+      aria-label={t(
+        'auto.components.sidebar.SetupScriptPromptCardViews.packageManagerChoice',
+        'Package manager'
+      )}
+      className="mt-3 w-full flex-wrap"
+      onValueChange={(value) => {
+        if (value) {
+          onChange(value)
+        }
+      }}
+    >
+      {choices.map((choice) => (
+        <ToggleGroupItem key={choice} value={choice}>
+          {choice}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}
+
 export type ReviewSetupActionProps = {
   onReview: () => void
 }
@@ -161,6 +201,7 @@ export type SetupScriptPromptBodyProps = {
   isInspectionError: boolean
   sharedSetupIgnored: boolean
   isPackageManagerSuggestion: boolean
+  isChoiceOpen: boolean
   candidateSource: string | null
 }
 
@@ -168,6 +209,7 @@ export function SetupScriptPromptBody({
   isInspectionError,
   sharedSetupIgnored,
   isPackageManagerSuggestion,
+  isChoiceOpen,
   candidateSource
 }: SetupScriptPromptBodyProps): React.JSX.Element {
   const t = useTranslate()
@@ -194,6 +236,16 @@ export function SetupScriptPromptBody({
     )
   }
   const sourceElement = <span className="break-words text-foreground" />
+  if (isChoiceOpen) {
+    return (
+      <>
+        {t(
+          'auto.components.sidebar.SetupScriptPromptCardViews.choosePackageManager',
+          'This repo has lockfiles for more than one package manager. Choose the one to run whenever Loom creates a worktree.'
+        )}
+      </>
+    )
+  }
   if (isPackageManagerSuggestion) {
     return (
       <>

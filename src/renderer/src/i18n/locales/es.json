@@ -6757,6 +6757,8 @@
           "31b8b01a45": "Ajustes",
           "4a98f907ae": "Reintentar",
           "0a98169776": "Agrega un comando de setup para ejecutar cuando Loom cree nuevos worktrees.",
+          "choosePackageManager": "Este repositorio tiene lockfiles de varios gestores de paquetes. Elige el que se usará cada vez que Loom cree un worktree.",
+          "packageManagerChoice": "Gestor de paquetes",
           "aef6c0a213": "Guarda el comando detectado para ejecutarlo cada vez que Loom cree un worktree.",
           "0155fb9ed3": "No se pudo verificar el script de configuración de este repositorio en este momento.",
           "eefa756190": "Configurar manualmente",

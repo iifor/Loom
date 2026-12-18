@@ -1,5 +1,6 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { SetupScriptImportCandidate } from '../../../../../shared/workspace-setup/setup-script-imports'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import {
   ignoresSharedSetupScripts,
@@ -16,6 +17,27 @@ export type SetupScriptPromptState = SetupScriptPromptInspection & {
 export type SetupScriptDraftEdit = {
   repoHostIdentity: string
   draft: string
+}
+
+/** The package manager picked for a repo, kept by name so re-inspection cannot reset it. */
+export type SetupScriptChoice = {
+  repoHostIdentity: string
+  choice: string
+}
+
+/** The candidate to show and save: the user's pick while it is still offered, else the first. */
+export function getSelectedSetupCandidate(
+  state: SetupScriptPromptState | null,
+  selected: SetupScriptChoice | null
+): SetupScriptImportCandidate | null {
+  if (state?.status !== 'ok') {
+    return null
+  }
+  const picked =
+    selected?.repoHostIdentity === state.repoHostIdentity
+      ? state.choices?.find((entry) => entry.choice === selected.choice)
+      : undefined
+  return picked ?? state.candidate
 }
 
 export type LastVisibleSetupScriptPrompt = {

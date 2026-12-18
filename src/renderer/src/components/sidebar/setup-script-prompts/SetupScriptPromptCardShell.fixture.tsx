@@ -163,3 +163,26 @@ export const packageManager = defineFixture({
     </Frame>
   )
 })
+
+export const packageManagerChoice = defineFixture({
+  width: 303,
+  render: () => (
+    <Frame>
+      <SetupScriptPromptCardShell
+        {...base}
+        isPackageManagerSuggestion
+        candidateSource="package manager (pnpm-lock.yaml +1)"
+        candidateProvenance="pnpm-lock.yaml, go.mod"
+        choices={['pnpm', 'npm']}
+        selectedChoice="pnpm"
+        onChoiceChange={noop}
+        detectedSetupPreview={{
+          setup: 'pnpm install\ngo mod download',
+          archive: null,
+          editable: true,
+          skippedFields: []
+        }}
+      />
+    </Frame>
+  )
+})

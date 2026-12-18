@@ -3,100 +3,58 @@ import type {
   SetupScriptImportFileExists,
   SetupScriptImportFileRead
 } from './setup-script-imports'
-import { parseJsonObject } from './setup-script-import-parsers'
-import { isSetupScriptImportFieldWithinLimit } from './setup-script-import-limits'
+import { inspectNodeInstallOptions } from './setup-script-node-install'
+import { inspectPythonInstallOptions } from './setup-script-python-install'
 
-const PACKAGE_JSON_PATH = 'package.json'
-type PackageManagerName = 'pnpm' | 'bun' | 'yarn' | 'npm'
+export type SetupInstallOption = { name: string; file: string; setup: string }
 
-const PACKAGE_MANAGER_LOCKFILES = [
-  { path: 'pnpm-lock.yaml', manager: 'pnpm', setup: 'pnpm install' },
-  { path: 'bun.lock', manager: 'bun', setup: 'bun install' },
-  { path: 'bun.lockb', manager: 'bun', setup: 'bun install' },
-  { path: 'yarn.lock', manager: 'yarn', setup: 'yarn install' },
-  { path: 'package-lock.json', manager: 'npm', setup: 'npm install' },
-  { path: 'npm-shrinkwrap.json', manager: 'npm', setup: 'npm install' }
-] as const
+const SINGLE_TOOL_ECOSYSTEMS: readonly SetupInstallOption[] = [
+  { name: 'go', file: 'go.mod', setup: 'go mod download' },
+  { name: 'cargo', file: 'Cargo.toml', setup: 'cargo fetch' },
+  { name: 'bundler', file: 'Gemfile', setup: 'bundle install' },
+  { name: 'composer', file: 'composer.json', setup: 'composer install' }
+]
 
-export async function inspectPackageManagerSetupCandidate(
+/**
+ * One suggestion that installs every ecosystem at the repo root. Several, told apart by `choice`,
+ * only when an ecosystem's tool is ambiguous.
+ */
+export async function inspectPackageManagerSetupCandidates(
   readFile: SetupScriptImportFileRead,
-  fileExists?: SetupScriptImportFileExists
-): Promise<SetupScriptImportCandidate | null> {
-  const packageJsonContent = await readFile(PACKAGE_JSON_PATH)
-  const packageJson = parseJsonObject(packageJsonContent)
-  if (!packageJson) {
-    return null
+  options: { fileExists?: SetupScriptImportFileExists; windowsShell?: boolean } = {}
+): Promise<SetupScriptImportCandidate[]> {
+  const fileExists =
+    options.fileExists ?? (async (relativePath) => (await readFile(relativePath)) !== null)
+  const ecosystems = (
+    await Promise.all([
+      inspectNodeInstallOptions(readFile, fileExists),
+      inspectPythonInstallOptions(readFile, fileExists, options.windowsShell ?? false),
+      ...SINGLE_TOOL_ECOSYSTEMS.map(async (option) =>
+        (await fileExists(option.file)) ? [option] : []
+      )
+    ])
+  ).filter((ecosystem) => ecosystem.length > 0)
+  if (ecosystems.length === 0) {
+    return []
   }
 
-  const packageManager = getPackageManagerName(packageJson.packageManager)
-  const packageManagerSetup = packageManager ? getPackageManagerSetup(packageManager) : null
-  if (packageManagerSetup) {
+  const combinations = ecosystems.reduce<SetupInstallOption[][]>(
+    (partials, ecosystem) =>
+      partials.flatMap((partial) => ecosystem.map((option) => [...partial, option])),
+    [[]]
+  )
+  return combinations.map((combination) => {
+    const choice = combination
+      .filter((_, index) => ecosystems[index].length > 1)
+      .map((option) => option.name)
+      .join(' + ')
     return {
       provider: 'package-manager',
       label: 'package manager',
-      files: [PACKAGE_JSON_PATH],
-      setup: packageManagerSetup,
-      unsupportedFields: []
+      files: combination.map((option) => option.file),
+      setup: combination.map((option) => option.setup).join('\n'),
+      unsupportedFields: [],
+      ...(choice ? { choice } : {})
     }
-  }
-
-  const checkFileExists = fileExists ?? fallbackFileExists(readFile)
-  const lockfileReads = await Promise.all(
-    PACKAGE_MANAGER_LOCKFILES.map(async (entry) => ({
-      ...entry,
-      exists: await checkFileExists(entry.path)
-    }))
-  )
-  const lockfiles = lockfileReads.filter((entry) => entry.exists)
-  const lockfileManagers = new Set(lockfiles.map((entry) => entry.manager))
-  const selectedLockfile = lockfileManagers.size === 1 ? lockfiles[0] : null
-  if (lockfileManagers.size > 1) {
-    return null
-  }
-  const setup = selectedLockfile?.setup ?? 'npm install'
-
-  return {
-    provider: 'package-manager',
-    label: 'package manager',
-    files: selectedLockfile ? [selectedLockfile.path] : [PACKAGE_JSON_PATH],
-    setup,
-    unsupportedFields: []
-  }
-}
-
-function fallbackFileExists(readFile: SetupScriptImportFileRead): SetupScriptImportFileExists {
-  return async (relativePath) => (await readFile(relativePath)) !== null
-}
-
-function getPackageManagerName(value: unknown): PackageManagerName | null {
-  if (typeof value !== 'string' || !isSetupScriptImportFieldWithinLimit(value)) {
-    return null
-  }
-  const packageManager = value.trim().toLowerCase()
-  if (packageManager.startsWith('pnpm@')) {
-    return 'pnpm'
-  }
-  if (packageManager.startsWith('bun@')) {
-    return 'bun'
-  }
-  if (packageManager.startsWith('yarn@')) {
-    return 'yarn'
-  }
-  if (packageManager.startsWith('npm@')) {
-    return 'npm'
-  }
-  return null
-}
-
-function getPackageManagerSetup(packageManager: PackageManagerName): string {
-  switch (packageManager) {
-    case 'pnpm':
-      return 'pnpm install'
-    case 'bun':
-      return 'bun install'
-    case 'yarn':
-      return 'yarn install'
-    case 'npm':
-      return 'npm install'
-  }
+  })
 }

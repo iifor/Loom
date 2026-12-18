@@ -19,8 +19,10 @@ import { showSavedInProjectSettingsToast } from './SetupScriptPromptToast'
 import { openSetupScriptSettings } from './open-setup-script-settings'
 import {
   findSetupScriptPromptRepo,
+  getSelectedSetupCandidate,
   isSharedSetupIgnored,
   markSetupScriptPromptSaved,
+  type SetupScriptChoice,
   type SetupScriptDraftEdit,
   type SetupScriptPromptState
 } from './setup-script-prompt-render-state'
@@ -59,6 +61,7 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
   const dismissSetupScriptPrompt = useAppStore((s) => s.dismissSetupScriptPrompt)
   const [promptState, setPromptState] = useState<SetupScriptPromptState | null>(null)
   const [setupDraftEdit, setSetupDraftEdit] = useState<SetupScriptDraftEdit | null>(null)
+  const [setupChoice, setSetupChoice] = useState<SetupScriptChoice | null>(null)
   const [importingRepoHostIdentity, setImportingRepoHostIdentity] = useState<string | null>(null)
   const [inspectionRetryKey, setInspectionRetryKey] = useState(0)
   const mountedRef = useMountedRef()
@@ -88,6 +91,16 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
     (draft: string) => {
       if (activeRepoHostIdentity) {
         setSetupDraftEdit({ repoHostIdentity: activeRepoHostIdentity, draft })
+      }
+    },
+    [activeRepoHostIdentity]
+  )
+
+  const handleChoiceChange = useCallback(
+    (choice: string) => {
+      if (activeRepoHostIdentity) {
+        setSetupChoice({ repoHostIdentity: activeRepoHostIdentity, choice })
+        setSetupDraftEdit(null)
       }
     },
     [activeRepoHostIdentity]
@@ -221,20 +234,21 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
   )
 
   const handleImport = useCallback(async () => {
-    if (!activeRepo || promptState?.status !== 'ok' || !promptState.candidate) {
+    const selected = getSelectedSetupCandidate(promptState, setupChoice)
+    if (!activeRepo || promptState?.status !== 'ok' || !selected) {
       return
     }
-    const isPackageManagerCandidate = promptState.candidate.provider === 'package-manager'
-    const setupDraft = editedSetupDraft ?? promptState.candidate.setup
+    const isPackageManagerCandidate = selected.provider === 'package-manager'
+    const setupDraft = editedSetupDraft ?? selected.setup
     const actionPrefix = isPackageManagerCandidate ? 'save_detected_setup' : 'import'
     const editedBeforeSave =
-      isPackageManagerCandidate && setupDraft.trim() !== promptState.candidate.setup.trim()
+      isPackageManagerCandidate && setupDraft.trim() !== selected.setup.trim()
     const candidate = isPackageManagerCandidate
       ? {
-          ...promptState.candidate,
+          ...selected,
           setup: setupDraft.trim()
         }
-      : promptState.candidate
+      : selected
     if (!candidate.setup) {
       toast.error(
         translate(
@@ -251,7 +265,7 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
       actionPrefix,
       editedBeforeSave: isPackageManagerCandidate ? editedBeforeSave : undefined
     })
-  }, [activeRepo, editedSetupDraft, promptState, saveSetupCandidate])
+  }, [activeRepo, editedSetupDraft, promptState, saveSetupCandidate, setupChoice])
 
   const promptTargetHidden =
     !sidebarOpen ||
@@ -277,7 +291,8 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
   }
 
   const isInspectionError = renderedPromptState.status === 'error'
-  const candidate = renderedPromptState.status === 'ok' ? renderedPromptState.candidate : null
+  const candidate = getSelectedSetupCandidate(renderedPromptState, setupChoice)
+  const choices = renderedPromptState.status === 'ok' ? (renderedPromptState.choices ?? []) : []
   const isPackageManagerSuggestion = candidate?.provider === 'package-manager'
   const sharedSetupIgnored = isSharedSetupIgnored(renderedPromptState, activeRepo)
   const candidateSource = candidate ? formatCandidateSource(candidate, t) : null
@@ -297,12 +312,15 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
         candidateSource={candidateSource}
         candidateProvenance={candidateProvenance}
         detectedSetupPreview={detectedSetupPreview}
+        choices={choices.flatMap((entry) => entry.choice ?? [])}
+        selectedChoice={candidate?.choice ?? null}
         isImporting={importingRepoHostIdentity === activeRepoHostIdentity}
         renderedStateOk={renderedPromptState.status === 'ok'}
         onDismiss={handleDismiss}
         onRetryInspection={handleRetryInspection}
         onConfigure={handleConfigure}
         onImport={() => void handleImport()}
+        onChoiceChange={handleChoiceChange}
         onSetupDraftChange={handleSetupDraftChange}
       />
     </Suspense>
