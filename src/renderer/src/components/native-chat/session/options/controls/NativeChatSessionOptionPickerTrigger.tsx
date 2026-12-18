@@ -10,6 +10,7 @@ export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
   ...props
 }: {
+  rolePrefix?: string | null
   agentIcon?: string | null
   modelLabel: string
   /** The options' values, shown after the model; empty when there are none to show. */
@@ -37,7 +38,7 @@ export function NativeChatSessionOptionPickerTrigger({
             aria-label={props.accessibleName}
             aria-description={props.ariaDescription || undefined}
             aria-disabled={props.disabled || undefined}
-            className={props.agentIcon ? 'max-w-72' : 'max-w-64'}
+            className={props.rolePrefix ? 'max-w-80' : props.agentIcon ? 'max-w-72' : 'max-w-64'}
             onClick={(event) => {
               if (props.disabled) {
                 event.preventDefault()
@@ -54,6 +55,7 @@ export function NativeChatSessionOptionPickerTrigger({
             }}
           >
             <span data-composer-label className="flex min-w-0 items-center gap-1">
+              {props.rolePrefix ? <span className="shrink-0">{props.rolePrefix} ·</span> : null}
               {props.agentIcon && isTuiAgent(props.agentIcon) ? (
                 <span
                   data-agent-icon={props.agentIcon}

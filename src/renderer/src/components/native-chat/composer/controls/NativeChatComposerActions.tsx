@@ -274,6 +274,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
           isWorking={isWorking}
           pickerRequest={sessionOptionsPickerRequest}
           harnessSwitch={harnessSwitch}
+          rolePrefix={
+            collaboration ? t('orchestration.collab.coordinatorAgent', 'Coordinator') : undefined
+          }
           focusComposer={focusComposer}
         />
       )

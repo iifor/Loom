@@ -47,6 +47,8 @@ export type NativeChatSessionOptionPickersProps = {
   focusComposer?: () => void
   /** Present on structured chats that can switch harnesses in place. */
   harnessSwitch?: NativeChatHarnessSwitchControl | null
+  /** Clarifies who this picker controls when the chat coordinates other agents. */
+  rolePrefix?: string | null
   /** Fixtures only: open the popover on initial mount. */
   defaultOpen?: boolean
 }
@@ -94,6 +96,7 @@ function SessionOptionPopover(props: {
   onAction: (descriptor: SessionOptionDescriptor) => void
   focusComposer?: () => void
   harnessSwitch?: NativeChatHarnessSwitchControl | null
+  rolePrefix?: string | null
   defaultOpen?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -214,12 +217,17 @@ function SessionOptionPopover(props: {
   return (
     <Popover open={open} onOpenChange={(next) => setOpen(next && canOpen)}>
       <NativeChatSessionOptionPickerTrigger
+        rolePrefix={props.rolePrefix}
         agentIcon={shownAgent}
         modelLabel={modelLabel}
         optionsLabel={optionsLabel}
-        tooltipLabel={baseTooltipLabel}
+        tooltipLabel={
+          props.rolePrefix ? `${props.rolePrefix} · ${baseTooltipLabel}` : baseTooltipLabel
+        }
         pendingSwitchHint={pendingSwitchHint}
-        accessibleName={accessibleName}
+        accessibleName={
+          props.rolePrefix ? `${props.rolePrefix} · ${accessibleName}` : accessibleName
+        }
         ariaDescription={ariaDescription}
         disabled={!canOpen}
         disabledReason={harnessSwitch ? null : (modelReason ?? optionsReason)}
@@ -355,6 +363,7 @@ function NativeChatSessionOptionPickersInner({
   pickerRequest,
   focusComposer,
   harnessSwitch,
+  rolePrefix,
   defaultOpen
 }: NativeChatSessionOptionPickersProps): React.JSX.Element | null {
   useUiLanguageRevision()
@@ -393,6 +402,7 @@ function NativeChatSessionOptionPickersInner({
         pendingIds={new Set(pending.keys())}
         request={pickerRequest ?? null}
         harnessSwitch={harnessSwitch}
+        rolePrefix={rolePrefix}
         defaultOpen={defaultOpen}
         onSet={(descriptor, value) =>
           runSessionOptionSurfaceCall(
