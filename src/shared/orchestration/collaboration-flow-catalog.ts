@@ -58,6 +58,7 @@ export function builtInCollaborationFlows(t: CopyTranslate): CollaborationFlow[]
         'orchestration.flow.standardDescription',
         'Implement, then test independently.'
       ),
+      coordination: '',
       stages: [implement, test]
     },
     {
@@ -67,6 +68,7 @@ export function builtInCollaborationFlows(t: CopyTranslate): CollaborationFlow[]
         'orchestration.flow.frontendDescription',
         'Review the approach first; tests include light and dark screenshots.'
       ),
+      coordination: '',
       stages: [
         stage(
           'design',
@@ -92,6 +94,7 @@ export function builtInCollaborationFlows(t: CopyTranslate): CollaborationFlow[]
         'orchestration.flow.bugfixDescription',
         'Reproduce first, fix, then retest the reproduction.'
       ),
+      coordination: '',
       stages: [
         stage(
           'reproduce',
@@ -105,6 +108,63 @@ export function builtInCollaborationFlows(t: CopyTranslate): CollaborationFlow[]
         ),
         implement,
         { ...test, name: t('orchestration.flow.stage.retest', 'Retest') }
+      ]
+    },
+    {
+      id: 'stepwise',
+      name: t('orchestration.flow.stepwise', 'Step by step'),
+      description: t(
+        'orchestration.flow.stepwiseDescription',
+        'One agent plans and accepts each step; another implements it.'
+      ),
+      coordination: t(
+        'orchestration.flow.stepwiseCoordination',
+        'Choose one plan file path and name it in the spec of every task. Create only the Plan task first. When the plan is written, create one Implement step task and one Accept and adjust task for its next step only. After each acceptance passes, read the updated plan and create the two tasks for the next step. Go to the final review only when an acceptance reports that all steps are done.'
+      ),
+      stages: [
+        stage(
+          'plan',
+          t('orchestration.flow.stage.plan', 'Plan'),
+          'antigravity',
+          t(
+            'orchestration.flow.stage.planInstructions',
+            'Read the code and write the plan to the plan file named in the task: ordered steps, each with what to change and its acceptance criteria. Do not write code.'
+          ),
+          t(
+            'orchestration.flow.stage.planDone',
+            'The plan file lists ordered steps, each with acceptance criteria'
+          )
+        ),
+        stage(
+          'step',
+          t('orchestration.flow.stage.step', 'Implement step'),
+          'codex',
+          t(
+            'orchestration.flow.stage.stepInstructions',
+            'Do only the step named in the task, as the plan file describes it. Do not start later steps. Run the relevant checks and report the changed files and results.'
+          ),
+          t(
+            'orchestration.flow.stage.stepDone',
+            'The checks for this step pass and the changed files are reported'
+          )
+        ),
+        {
+          ...stage(
+            'accept',
+            t('orchestration.flow.stage.acceptStep', 'Accept and adjust'),
+            'antigravity',
+            t(
+              'orchestration.flow.stage.acceptStepInstructions',
+              'Verify the step just finished against its acceptance criteria in the plan file. Do not change code. If it fails, list each problem with the steps to reproduce it. If it passes, update the remaining steps in the plan file to match the code as it is now, and end with the next step to do or with "All steps done".'
+            ),
+            t(
+              'orchestration.flow.stage.acceptStepDone',
+              'Says pass or fail, and names the next step or says all steps are done'
+            ),
+            'step'
+          ),
+          maxSendBacks: 3
+        }
       ]
     }
   ]

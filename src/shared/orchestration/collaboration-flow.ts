@@ -21,6 +21,8 @@ export type CollaborationFlow = {
   id: string
   name: string
   description: string
+  /** Told to the coordinator only: how to run the stages, such as repeating some per step. */
+  coordination: string
   stages: CollaborationStage[]
 }
 
@@ -78,6 +80,7 @@ function normalizeFlow(value: unknown): CollaborationFlow | null {
     id,
     name,
     description: text(flow.description),
+    coordination: text(flow.coordination),
     // A send-back target that was deleted no longer applies.
     stages: stages.map((stage) =>
       stage.sendBackTo && !ids.has(stage.sendBackTo) ? { ...stage, sendBackTo: null } : stage

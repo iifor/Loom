@@ -13,6 +13,7 @@ import {
   copyCollaborationFlow,
   deleteFlow,
   materializeFlowSettings,
+  missingBuiltInFlows,
   newCollaborationFlow,
   upsertFlow
 } from './collaboration-flow-edits'
@@ -127,6 +128,23 @@ export function CollaborationFlowsSettings({ settings, updateSettings }: Props):
               >
                 <Trash2 />
               </IconButton>
+            </li>
+          ))}
+          {missingBuiltInFlows(choice.flows).map((flow) => (
+            <li key={flow.id} className="flex items-center gap-3 py-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-muted-foreground">
+                <span className="text-sm font-medium">{flow.name}</span>
+                <span className="truncate text-xs">{flow.description}</span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => save((current) => upsertFlow(current, flow))}
+              >
+                <Plus />
+                {t('orchestration.flow.addBuiltIn', 'Add')}
+              </Button>
             </li>
           ))}
         </ul>

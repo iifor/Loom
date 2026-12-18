@@ -55,7 +55,7 @@ function stageLines(input: CollaborationWorkflowInput): string[] {
   })
 }
 
-/** The stages in order, who does each, and where a failed check sends the work back. */
+/** The stages in order, who does each, where a failed check sends the work back, and how to run them. */
 export function collaborationWorkflowText(input: CollaborationWorkflowInput): string {
   return [
     input.translate(
@@ -63,6 +63,10 @@ export function collaborationWorkflowText(input: CollaborationWorkflowInput): st
       'Workflow "{{name}}", after the requirement is confirmed:',
       { name: input.flow.name }
     ),
-    ...stageLines(input)
-  ].join('\n')
+    ...stageLines(input),
+    input.flow.coordination.trim() &&
+      `${input.translate('orchestration.collab.prompt.flowCoordination', 'How to run this workflow:')} ${input.flow.coordination.trim()}`
+  ]
+    .filter(Boolean)
+    .join('\n')
 }

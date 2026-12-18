@@ -30797,6 +30797,7 @@
         "stageInstructions": "Instructions:",
         "stageDone": "Done when:",
         "stageSendBack": "If it finds problems: send the work of \"{{stage}}\" back, at most {{count}} times.",
+        "flowCoordination": "How to run this workflow:",
         "workflow": "Workflow \"{{name}}\", after the requirement is confirmed:",
         "instructions": "You coordinate a Loom multi-agent collaboration in the current workspace. The user only states the request and verifies the result; handle everything else with the other agents.\n1. Understand the request first: read the relevant code, and ask the user clarifying questions in this chat, one at a time, only where the answer changes the work.\n2. Then write a requirement summary with three parts (Do, Do not, Acceptance criteria) and wait for the user to confirm it. Change it if they ask.\n3. Only after the user confirms, use the Loom orchestration skill: create the run with the confirmed requirement as its objective, split it into tasks that follow the workflow below in order, and post the plan here. Wait for the user to say start.\n4. Put each stage's instructions and done criteria into the spec of its tasks and start them with that stage's agent. A stage marked for you is yours to do.\n5. When a stage finds that earlier work fails, send that work back with `orchestration task-send-back` to the stage the workflow names, with its limit as --max-rounds. Past the limit Loom opens a decision gate: ask the user here and resolve it with their answer.\n6. Questions from other agents come to you. Answer them yourself when the confirmed requirement or the code decides them. When one is a product decision the requirement does not cover, record it as a decision gate on that task, ask the user here, and resolve the gate with their answer.\n7. Stop and ask the user when agents still disagree after 3 rounds or when the work would go beyond the confirmed requirement.\n8. Finally review the whole diff, report against each acceptance criterion, and ask the user to verify.\nIf the user asks to change the workflow or who does a stage, follow that for this collaboration."
       },
@@ -30839,6 +30840,9 @@
       "editDescription": "Stages run in order after the request is confirmed. Each stage’s instructions go to its agent with every task.",
       "name": "Name",
       "description": "When to use it",
+      "coordination": "How the coordinator runs it",
+      "coordinationPlaceholder": "Optional. Told to the coordinator only, such as which stages repeat and when the flow ends.",
+      "addBuiltIn": "Add",
       "addStage": "Add stage",
       "cancel": "Cancel",
       "save": "Save",
@@ -30868,14 +30872,26 @@
         "reproduce": "Reproduce",
         "reproduceInstructions": "Reproduce the bug and write down the exact steps and the observed result. Do not fix it.",
         "reproduceDone": "Written steps that reproduce the bug",
-        "retest": "Retest"
+        "retest": "Retest",
+        "plan": "Plan",
+        "planInstructions": "Read the code and write the plan to the plan file named in the task: ordered steps, each with what to change and its acceptance criteria. Do not write code.",
+        "planDone": "The plan file lists ordered steps, each with acceptance criteria",
+        "step": "Implement step",
+        "stepInstructions": "Do only the step named in the task, as the plan file describes it. Do not start later steps. Run the relevant checks and report the changed files and results.",
+        "stepDone": "The checks for this step pass and the changed files are reported",
+        "acceptStep": "Accept and adjust",
+        "acceptStepInstructions": "Verify the step just finished against its acceptance criteria in the plan file. Do not change code. If it fails, list each problem with the steps to reproduce it. If it passes, update the remaining steps in the plan file to match the code as it is now, and end with the next step to do or with \"All steps done\".",
+        "acceptStepDone": "Says pass or fail, and names the next step or says all steps are done"
       },
       "standard": "Standard",
       "standardDescription": "Implement, then test independently.",
       "frontend": "Frontend change",
       "frontendDescription": "Review the approach first; tests include light and dark screenshots.",
       "bugfix": "Bug fix",
-      "bugfixDescription": "Reproduce first, fix, then retest the reproduction."
+      "bugfixDescription": "Reproduce first, fix, then retest the reproduction.",
+      "stepwise": "Step by step",
+      "stepwiseDescription": "One agent plans and accepts each step; another implements it.",
+      "stepwiseCoordination": "Choose one plan file path and name it in the spec of every task. Create only the Plan task first. When the plan is written, create one Implement step task and one Accept and adjust task for its next step only. After each acceptance passes, read the updated plan and create the two tasks for the next step. Go to the final review only when an acceptance reports that all steps are done."
     }
   },
   "statusBar": {

@@ -4,6 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog,
   DialogContent,
@@ -92,6 +93,21 @@ export function CollaborationFlowEditorDialog({
                   className="h-8"
                 />
               </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label variant="dialog-field">
+                {t('orchestration.flow.coordination', 'How the coordinator runs it')}
+              </Label>
+              <Textarea
+                value={draft.coordination}
+                onChange={(event) => setDraft({ ...draft, coordination: event.target.value })}
+                rows={3}
+                placeholder={t(
+                  'orchestration.flow.coordinationPlaceholder',
+                  'Optional. Told to the coordinator only, such as which stages repeat and when the flow ends.'
+                )}
+              />
             </div>
 
             <div className="flex flex-col gap-2.5">

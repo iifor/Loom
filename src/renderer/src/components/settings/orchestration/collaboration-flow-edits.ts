@@ -6,7 +6,10 @@ import {
   type CollaborationFlowSettings,
   type CollaborationStage
 } from '../../../../../shared/orchestration/collaboration-flow'
-import { readCollaborationFlows } from '@/lib/orchestration/collaboration-flows'
+import {
+  builtInCollaborationFlows,
+  readCollaborationFlows
+} from '@/lib/orchestration/collaboration-flows'
 
 const newId = (prefix: string): string => `${prefix}-${createBrowserUuid().slice(0, 8)}`
 
@@ -38,6 +41,7 @@ export function newCollaborationFlow(): CollaborationFlow {
     id: newId('flow'),
     name: translate('orchestration.flow.newFlow', 'New flow'),
     description: '',
+    coordination: '',
     stages: [newCollaborationStage()]
   }
 }
@@ -74,6 +78,12 @@ export function removeStage(stages: CollaborationStage[], id: string): Collabora
   return stages
     .filter((stage) => stage.id !== id)
     .map((stage) => (stage.sendBackTo === id ? { ...stage, sendBackTo: null } : stage))
+}
+
+/** Built-in flows the saved settings do not have, by id. */
+export function missingBuiltInFlows(flows: readonly CollaborationFlow[]): CollaborationFlow[] {
+  const ids = new Set(flows.map((flow) => flow.id))
+  return builtInCollaborationFlows().filter((flow) => !ids.has(flow.id))
 }
 
 export function upsertFlow(
