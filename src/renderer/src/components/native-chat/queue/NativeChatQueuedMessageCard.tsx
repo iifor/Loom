@@ -4,6 +4,7 @@ import {
   nativeChatReplySummaryOmits
 } from '../composer/reply/NativeChatReplyQuoteChip'
 import { nativeChatReplyQuoteOf } from '../composer/reply/native-chat-reply-quote'
+import { parseCollaborationCoordinatorPrompt } from '../../../../../shared/orchestration/collaboration-prompt-envelope'
 import type { QueuedMessageDragPresentation } from '@/components/native-chat/queue/NativeChatQueuedMessageRows'
 import { useId, useState } from 'react'
 import { AlertCircle, ListEnd, Pencil, Trash2 } from 'lucide-react'
@@ -139,10 +140,11 @@ export function NativeChatQueuedMessageCard({
   const t = useTranslate()
   const caption = queuedMessageCardCaption(card, agentName, statedFailures, t)
   const cardText = queuedMessageCardLine(card, nativeChatImageLabelCopy(t))
+  const ownCardText = parseCollaborationCoordinatorPrompt(cardText)?.request ?? cardText
   // A reply's card leads with the user's own words; its quote sits under them, muted, and opens
   // in full so the user can check what the agent will read.
-  const replyQuote = nativeChatReplyQuoteOf(cardText)
-  const line = replyQuote ? replyQuote.rest.trim() : cardText
+  const replyQuote = nativeChatReplyQuoteOf(ownCardText)
+  const line = replyQuote ? replyQuote.rest.trim() : ownCardText
   const returned = card.state === 'returned'
   const attention = queuedMessageCardNeedsAttention(card)
   const failed = attention && caption !== null

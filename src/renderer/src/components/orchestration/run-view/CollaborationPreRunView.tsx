@@ -1,8 +1,10 @@
 import React from 'react'
-import { Check } from 'lucide-react'
+import { Check, Settings2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { preRunSteps } from './run-view-model'
-import { RunStepper } from './RunStepper'
+import type { CollaborationFlow } from '../../../../../shared/orchestration/collaboration-flow'
+import { preRunSteps } from './run-steps-model'
+import { locateRunSection, RunStepper } from './RunStepper'
 
 export type CollaborationStageRow = {
   key: string
@@ -25,7 +27,7 @@ function StageRow({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <li className="flex gap-3 py-2.5">
+    <li tabIndex={-1} className="flex gap-3 rounded-md py-2.5 outline-none focus:bg-accent">
       <span className="flex size-5 flex-none items-center justify-center rounded-full bg-muted text-2xs font-semibold text-muted-foreground">
         {index + 1}
       </span>
@@ -57,13 +59,16 @@ function StageRow({
 
 /** The collaboration tab before its chat has created a Run: the flow, stop rules and what comes next. */
 export function CollaborationPreRunView({
-  flowName,
-  stages
+  flow,
+  stages,
+  onManageFlows
 }: {
-  flowName: string
+  flow: CollaborationFlow
   stages: CollaborationStageRow[]
+  onManageFlows?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const listRef = React.useRef<HTMLOListElement>(null)
   const stops = [
     t('orchestration.collab.stop.plan', 'Confirm the plan before building'),
     t('orchestration.collab.stop.disagree', 'Agents still disagree after 3 rounds'),
@@ -73,7 +78,7 @@ export function CollaborationPreRunView({
   return (
     <div className="scrollbar-sleek h-full overflow-y-auto bg-background">
       <header className="flex flex-col gap-3 border-b border-border px-6 pt-4 pb-3.5">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-base font-semibold text-muted-foreground">
             {t('orchestration.collab.newTitle', 'New collaboration · request not confirmed yet')}
           </h1>
@@ -81,20 +86,40 @@ export function CollaborationPreRunView({
             {t('orchestration.collab.understanding', 'Understanding the request')}
           </span>
         </div>
-        <RunStepper steps={preRunSteps(t)} />
+        <RunStepper
+          steps={preRunSteps(flow, t)}
+          actionFor={(_, index) =>
+            stages[index]
+              ? () => locateRunSection(listRef.current?.querySelectorAll('li')[index] ?? null)
+              : undefined
+          }
+        />
       </header>
       <div className="flex max-w-3xl flex-col gap-4 p-4">
         <section className="rounded-lg border border-border bg-card px-4 py-3.5">
-          <h2 className="text-sm font-semibold">
-            {t('orchestration.collab.flowTitle', 'Flow · {{name}}', { name: flowName })}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">
+              {t('orchestration.collab.flowTitle', 'Flow · {{name}}', { name: flow.name })}
+            </h2>
+            {onManageFlows ? (
+              <Button type="button" variant="ghost" size="xs" onClick={onManageFlows}>
+                <Settings2 className="size-3.5" aria-hidden="true" />
+                {t('orchestration.collab.manageFlows', 'Manage flows…')}
+              </Button>
+            ) : null}
+          </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {t(
-              'orchestration.collab.flowHint',
-              'To change a stage for this collaboration, tell the coordinator in the chat. Edit flows in Settings > Orchestration.'
-            )}
+            {onManageFlows
+              ? t(
+                  'orchestration.collab.flowHintShort',
+                  'To change a stage for this collaboration, tell the coordinator in the chat.'
+                )
+              : t(
+                  'orchestration.collab.flowHint',
+                  'To change a stage for this collaboration, tell the coordinator in the chat. Edit flows in Settings > Collaboration.'
+                )}
           </p>
-          <ol className="mt-1 divide-y divide-border">
+          <ol ref={listRef} className="mt-1 divide-y divide-border">
             {stages.map((row, index) => (
               <StageRow key={row.key} row={row} index={index} />
             ))}

@@ -6,7 +6,25 @@ import type {
   RunQuestion,
   RunTask
 } from './run-activity-types'
+import type { CollaborationFlow } from '../../../../../shared/orchestration/collaboration-flow'
 import { RunViewBody } from './RunViewBody'
+
+const flow: CollaborationFlow = {
+  id: 'standard',
+  name: 'Standard',
+  description: '',
+  coordination: '',
+  stages: ['Implement', 'Test'].map((name) => ({
+    id: name.toLowerCase(),
+    name,
+    agent: 'coordinator',
+    fallback: 'coordinator',
+    instructions: '',
+    doneCriteria: '',
+    sendBackTo: null,
+    maxSendBacks: 2
+  }))
+}
 
 const NOW = Date.parse('2026-12-14T10:24:00Z')
 const at = (minute: number, second = 0): string =>
@@ -25,10 +43,18 @@ function task(id: string, title: string, status: RunTask['status'], deps: string
     id,
     task_title: title,
     display_name: null,
-    spec: title,
+    spec:
+      {
+        t1: 'Remove the collaboration shortcut from the sidebar. Keep existing runs accessible from history.',
+        t2: 'Add Collaboration to the workspace + menu and open the launcher when selected.',
+        t3: 'Check both light and dark themes and verify keyboard navigation.'
+      }[id] ?? title,
     status,
     deps: JSON.stringify(deps),
-    result: null,
+    result:
+      status === 'completed' && id === 't1'
+        ? 'Removed the sidebar entry and verified history access remains intact.\nSidebarNav.tsx +2 -24, pnpm tc:web passes.'
+        : null,
     created_at: at(2),
     completed_at: status === 'completed' ? at(10) : null
   }
@@ -99,7 +125,7 @@ const messages: RunActivitySnapshot['messages'] = [
     from_handle: 'term_codex',
     to_handle: 'term_coordinator',
     subject: 'done',
-    body: 'Removed the sidebar entry.\nSidebarNav.tsx +2 −24, tc:web passes.',
+    body: 'Removed the sidebar entry.\nSidebarNav.tsx +2 −24, tc:web passes.\nChecked light and dark themes across split and full-width viewports.\nVerified keyboard navigation and history submenu entry.\nNo regressions in existing workspace shortcuts.',
     type: 'worker_done',
     payload: null,
     created_at: at(9)
@@ -126,15 +152,23 @@ const messages: RunActivitySnapshot['messages'] = [
 ]
 
 const tasks = (s1: RunTask['status'], s2: RunTask['status'], s3: RunTask['status']): RunTask[] => [
-  task('t1', 'Remove the sidebar entry', s1),
-  task('t2', 'Add the menu entry and launcher', s2),
-  task('t3', 'Test independently', s3, ['t1', 't2'])
+  task('t1', '[Implement] Remove the sidebar entry', s1),
+  task('t2', '[Implement] Add the menu entry and launcher', s2),
+  task('t3', '[Test] Test independently', s3, ['t1', 't2'])
 ]
 
 const snapshots: Record<string, RunActivitySnapshot> = {
   planning: {
     run,
     tasks: [],
+    dispatches: [],
+    questions: [],
+    gates: [],
+    messages: []
+  },
+  review: {
+    run,
+    tasks: tasks('pending', 'pending', 'pending'),
     dispatches: [],
     questions: [],
     gates: [],
@@ -166,6 +200,7 @@ const snapshots: Record<string, RunActivitySnapshot> = {
       dispatch('d3', 't2', 'codex', 'circuit_broken', {
         created_at: at(14),
         dispatched_at: at(14),
+        completed_at: at(16),
         last_failure: 'Same error as the previous attempt.'
       })
     ],
@@ -181,7 +216,8 @@ const snapshots: Record<string, RunActivitySnapshot> = {
       dispatch('d2', 't2', 'codex', 'completed'),
       dispatch('d3', 't3', 'antigravity', 'completed', {
         created_at: at(15),
-        dispatched_at: at(15)
+        dispatched_at: at(15),
+        completed_at: at(20)
       })
     ],
     questions: [question],
@@ -190,17 +226,35 @@ const snapshots: Record<string, RunActivitySnapshot> = {
   }
 }
 
-const shot = (key: string) =>
-  defineFixture({
-    width: 1280,
+const shot = (
+  key: string,
+  options: { known?: boolean; accepted?: boolean; width?: number } = {}
+) => {
+  const { known = true, accepted = false, width = 1280 } = options
+  return defineFixture({
+    width,
     render: () => (
       <div className="h-[760px]">
-        <RunViewBody snapshot={snapshots[key]} now={NOW} onAnswerInChat={() => {}} />
+        <RunViewBody
+          snapshot={snapshots[key]}
+          now={NOW}
+          flow={known ? flow : null}
+          accepted={accepted}
+          onAnswerInChat={() => {}}
+          onFocusAgent={() => {}}
+          onSendToCoordinator={known ? () => 'sent' : undefined}
+        />
       </div>
     )
   })
+}
 
 export const planning = shot('planning')
+export const review = shot('review')
+// Opened from history: no flow and no chat to send to.
+export const executingFromHistory = shot('executing', { known: false })
 export const executing = shot('executing')
+export const executingNarrow = shot('executing', { width: 780 })
 export const blocked = shot('blocked')
 export const verify = shot('verify')
+export const done = shot('verify', { accepted: true })

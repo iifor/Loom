@@ -48,3 +48,35 @@ export function useCoordinatorRun(
 
   return runId
 }
+
+/** The chat coordinating a Run opened from history, so replies can go there; undefined while unknown. */
+export function useRunCoordinatorSession(
+  runtimeEnvironmentId: string | null | undefined,
+  runId: string | undefined
+): string | undefined {
+  const [found, setFound] = useState<{ runId: string; session: string | null }>()
+
+  useEffect(() => {
+    if (!runId) {
+      return
+    }
+    let disposed = false
+    const target = runtimeTargetForOwnerEnvironment(runtimeEnvironmentId ?? null)
+    callRuntimeRpc<{ session: string | null }>(target, 'orchestration.runCoordinatorSession', {
+      id: runId
+    })
+      .then((result) => {
+        if (!disposed) {
+          setFound({ runId, session: result.session })
+        }
+      })
+      .catch(() => {
+        // Older hosts lack the method; the view still offers the coordinator chat.
+      })
+    return () => {
+      disposed = true
+    }
+  }, [runtimeEnvironmentId, runId])
+
+  return found && found.runId === runId ? (found.session ?? undefined) : undefined
+}

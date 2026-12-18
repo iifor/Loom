@@ -7169,7 +7169,6 @@
           "3933401d28": "Configurer",
           "31b8b01a45": "Paramètres",
           "4a98f907ae": "Réessayer",
-          "0a98169776": "Ajoutez une commande de setup à exécuter quand Loom crée de nouveaux worktrees.",
           "choosePackageManager": "Ce dépôt contient des lockfiles pour plusieurs gestionnaires de paquets. Choisissez celui à utiliser chaque fois que Loom crée un worktree.",
           "packageManagerChoice": "Gestionnaire de paquets",
           "aef6c0a213": "Enregistrez la commande détectée pour l'exécuter chaque fois qu'Loom crée un worktree.",

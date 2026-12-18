@@ -1,4 +1,8 @@
+import React from 'react'
+import { ChevronDown } from 'lucide-react'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/class-names'
 import { AutomationAgentLaunchPicker } from './AutomationAgentLaunchPicker'
 import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { useTranslate } from '@/i18n/use-translate'
@@ -87,6 +91,12 @@ export function AutomationEditorSettingsSidebar({
   onManageProjects
 }: AutomationEditorSettingsSidebarProps): React.JSX.Element {
   const t = useTranslate()
+  const [advancedOpen, setAdvancedOpen] = React.useState(
+    () =>
+      draft.reuseSession ||
+      draft.precheckCommand.trim().length > 0 ||
+      draft.missedRunGraceMinutes.trim().length > 0
+  )
   const botTarget = draft.bot
   // Edit drafts carry no botHostId, so they match by id alone.
   const targetBot = botTarget
@@ -230,6 +240,28 @@ export function AutomationEditorSettingsSidebar({
   return (
     <aside className={SETTINGS_SIDEBAR_CLASS}>
       <div className="flex flex-col">
+        {schedulePicker(
+          t('auto.components.automations.AutomationEditorDialog.c4b19094c2', 'Schedule')
+        )}
+        {destination ? (
+          <div className="mb-4">
+            <AutomationDestinationField
+              control={destination}
+              labelClassName={AUTOMATION_EDITOR_SECTION_LABEL_CLASS}
+              hasBots={offeredBots.length > 0}
+            />
+          </div>
+        ) : null}
+        {targetPicker}
+        <div className="mb-4">
+          <AutomationWorkspaceField
+            draft={draft}
+            worktrees={worktrees}
+            repoMap={repoMap}
+            pickerTriggerClassName={pickerTriggerClassName}
+            onDraftChange={onDraftChange}
+          />
+        </div>
         <div className="mb-4 flex flex-col gap-5">
           <Field
             labelClassName={AUTOMATION_EDITOR_SECTION_LABEL_CLASS}
@@ -253,57 +285,57 @@ export function AutomationEditorSettingsSidebar({
             />
           </Field>
         </div>
-        {destination ? (
-          <div className="mb-4">
-            <AutomationDestinationField
-              control={destination}
-              labelClassName={AUTOMATION_EDITOR_SECTION_LABEL_CLASS}
-              hasBots={offeredBots.length > 0}
+        <div className="border-t border-border/60 pt-2">
+          <Button
+            type="button"
+            variant="ghost-muted"
+            size="xs"
+            aria-expanded={advancedOpen}
+            onClick={() => setAdvancedOpen((open) => !open)}
+            className="-ml-2"
+          >
+            {t('automations.editor.moreRunOptions', 'More run options')}
+            <ChevronDown
+              className={cn('size-3.5 transition-transform', advancedOpen && 'rotate-180')}
             />
-          </div>
-        ) : null}
-        {targetPicker}
-        <div className="mb-4">
-          <AutomationWorkspaceField
-            draft={draft}
-            worktrees={worktrees}
-            repoMap={repoMap}
-            pickerTriggerClassName={pickerTriggerClassName}
-            onDraftChange={onDraftChange}
-          />
+          </Button>
+          {advancedOpen ? (
+            <div className="mt-3 flex flex-col">
+              <div className="mb-4">
+                <AutomationSessionField draft={draft} onDraftChange={onDraftChange} />
+              </div>
+              <div className="mb-4">
+                <AutomationMissedRunGraceField
+                  disabled={false}
+                  draft={draft}
+                  pickerTriggerClassName={pickerTriggerClassName}
+                  onDraftChange={onDraftChange}
+                />
+              </div>
+              <div className="mb-4">
+                <div className="flex flex-col gap-5">
+                  <AutomationPrecheckFields
+                    disabled={false}
+                    draft={draft}
+                    pickerTriggerClassName={pickerTriggerClassName}
+                    onDraftChange={onDraftChange}
+                  />
+                </div>
+              </div>
+              <AutomationSetupDecisionField
+                draft={draft}
+                repos={repos}
+                projectHostSetups={projectHostSetups}
+                yamlHooks={
+                  automationYamlHooksByRepoKey[getAutomationHooksCacheKey(draft.projectId)]
+                }
+                inline
+                onDraftChange={onDraftChange}
+                onSetupDecisionTouched={onSetupDecisionTouched}
+              />
+            </div>
+          ) : null}
         </div>
-        <div className="mb-4">
-          <AutomationSessionField draft={draft} onDraftChange={onDraftChange} />
-        </div>
-        {schedulePicker(
-          t('auto.components.automations.AutomationEditorDialog.c4b19094c2', 'Schedule')
-        )}
-        <div className="mb-4">
-          <AutomationMissedRunGraceField
-            disabled={false}
-            draft={draft}
-            pickerTriggerClassName={pickerTriggerClassName}
-            onDraftChange={onDraftChange}
-          />
-        </div>
-        <div className="mb-4">
-          <div className="flex flex-col gap-5">
-            <AutomationPrecheckFields
-              disabled={false}
-              draft={draft}
-              pickerTriggerClassName={pickerTriggerClassName}
-              onDraftChange={onDraftChange}
-            />
-          </div>
-        </div>
-        <AutomationSetupDecisionField
-          draft={draft}
-          repos={repos}
-          projectHostSetups={projectHostSetups}
-          yamlHooks={automationYamlHooksByRepoKey[getAutomationHooksCacheKey(draft.projectId)]}
-          onDraftChange={onDraftChange}
-          onSetupDecisionTouched={onSetupDecisionTouched}
-        />
       </div>
     </aside>
   )

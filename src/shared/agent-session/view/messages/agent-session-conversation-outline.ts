@@ -11,6 +11,7 @@ import {
   nativeChatRowRendersContent
 } from '../../../native-chat/transcript/row-content/native-chat-row-content'
 import { withoutSentImagePromptMarkers } from '../../../native-chat/transcript/images/native-chat-sent-image-prompt-markers'
+import { parseCollaborationCoordinatorPrompt } from '../../../orchestration/collaboration-prompt-envelope'
 import { isNativeChatDirectiveLine } from '../../../native-chat/visuals/native-chat-visual-directive'
 import { iterateProcessOutputLines } from '../../../process-observation/process-output-field-scanner'
 import { createMarkdownFenceTracker } from '../../../markdown/markdown-fence-scanner'
@@ -61,8 +62,10 @@ export function nativeChatUserMessagePreview(
     return cached
   }
   const content = deriveNativeChatRowContent(withoutSentImagePromptMarkers(message))
+  const ownMarkdown =
+    parseCollaborationCoordinatorPrompt(content.markdown)?.request ?? content.markdown
   const preview = {
-    text: content.markdown.replace(/\s+/g, ' ').trim(),
+    text: ownMarkdown.replace(/\s+/g, ' ').trim(),
     imageCount: content.prose.filter((block) => block.type === 'image-ref').length
   }
   previews.set(message.blocks, preview)

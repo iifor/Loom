@@ -6,9 +6,25 @@ export const waiting = defineFixture({
   render: () => (
     <div className="h-[640px]">
       <CollaborationPreRunView
-        flowName="Frontend change"
+        flow={{
+          id: 'frontend',
+          name: 'Frontend change',
+          description: '',
+          coordination: '',
+          stages: ['Approach review', 'Implement', 'Test'].map((name) => ({
+            id: name,
+            name,
+            agent: 'coordinator',
+            fallback: 'coordinator',
+            instructions: '',
+            doneCriteria: '',
+            sendBackTo: null,
+            maxSendBacks: 2
+          }))
+        }}
         stages={[
           { key: 'intake', name: 'Confirm request', agent: 'This chat', fixed: true },
+          { key: 'plan', name: 'Split and confirm plan', agent: 'This chat', fixed: true },
           {
             key: 'design',
             name: 'Approach review',

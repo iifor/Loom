@@ -40,3 +40,10 @@ export const CoordinatorSessionRunParams = lazyZodSchema(() =>
     session: requiredString('Missing --session')
   })
 )
+
+/** A Run's id; the view finds the chat that coordinates it, to answer there from history. */
+export const RunCoordinatorSessionParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing --id')
+  })
+)

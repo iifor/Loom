@@ -94,7 +94,7 @@ export function useNativeChatCollaborationMode({
         structuredTransport.onError(
           translate(
             'orchestration.collab.emptyFlow',
-            'This collaboration flow has no stages. Add one in Settings > Orchestration.'
+            'This collaboration flow has no stages. Add one in Settings > Collaboration.'
           )
         )
         return false

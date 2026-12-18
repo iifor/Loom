@@ -4082,7 +4082,7 @@
         "0059bd17f3": "Enable agents to control any app on your computer.",
         "b35e92364b": "Computer Use",
         "cd50cec5d7": "Coordinate multiple coding agents through Loom.",
-        "58a868e8e4": "Orchestration",
+        "58a868e8e4": "Collaboration",
         "4121f7a0a2": "Manage AI agents, set a default, and customize commands.",
         "b49abbd2f7": "Agents",
         "dev": "Dev Tools",
@@ -8084,7 +8084,7 @@
           "3933401d28": "Configure",
           "31b8b01a45": "Settings",
           "4a98f907ae": "Retry",
-          "0a98169776": "Add a setup command to run when Loom creates new worktrees.",
+          "whatItDoes": "Each new worktree starts as a clean checkout. A setup command, such as installing dependencies or copying .env, runs there first so agents can build and test right away. Optional.",
           "choosePackageManager": "This repo has lockfiles for more than one package manager. Choose the one to run whenever Loom creates a worktree.",
           "packageManagerChoice": "Package manager",
           "aef6c0a213": "Save the detected command to run it whenever Loom creates a worktree.",
@@ -10104,7 +10104,7 @@
           "coordinatorApprovalsKeywordApprove": "approve",
           "coordinatorApprovalsKeywordPermission": "permission",
           "7bc082f4de": "Copy install command",
-          "8a94078d05": "Agent orchestration"
+          "8a94078d05": "Multi-agent collaboration"
         },
         "OrchestrationSetupCard": {
           "e7d2a5146c": "Enables agents to hand off context and coordinate work through Loom.",
@@ -21036,7 +21036,8 @@
         "forkSessionTerminal": "Fork the session in Terminal",
         "renameSessionTerminal": "Rename the session in Terminal",
         "timelineTerminal": "Browse the session timeline in Terminal",
-        "exportTerminal": "Export the session in Terminal"
+        "exportTerminal": "Export the session in Terminal",
+        "collaborate": "Multi-agent collaboration: this chat coordinates other agents"
       },
       "modelDescriptions": {
         "grok_4_7": "xAI's latest frontier model",
@@ -26205,7 +26206,10 @@
     "webhooksOff": "Won’t run: Loom Cloud doesn’t support webhooks yet",
     "webhooksOffScheduled": "Runs on its schedule only: Loom Cloud doesn’t support webhooks yet",
     "openConnectors": "Open connectors",
-    "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
+    "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back.",
+    "editor": {
+      "moreRunOptions": "More run options"
+    }
   },
   "codeHost": {
     "errors": {
@@ -30698,16 +30702,16 @@
         "progress": "{{done}}/{{total}} done",
         "stopped": "Stopped · {{progress}}",
         "waitingForYou": "Waiting for you · {{progress}}",
-        "plan": "Split tasks",
         "planning": "Coordinator is splitting…",
-        "confirm": "Confirm plan",
-        "confirmWait": "Waiting for your go-ahead",
         "confirmed": "Confirmed",
         "execute": "Build and test",
         "accept": "Accept",
         "verify": "Waiting for you to verify",
         "intake": "Confirm request",
-        "intakeActive": "Talking it through with you"
+        "intakeActive": "Talking it through with you",
+        "planAndConfirm": "Split and confirm plan",
+        "accepted": "Accepted",
+        "planWait": "{{count}} tasks · waiting for your go-ahead"
       },
       "task": {
         "working": "Working…",
@@ -30720,15 +30724,13 @@
         "returned": "Sent back {{count}} times",
         "needsYou": "Question for you",
         "asking": "Asking the coordinator",
-        "retried": "Retried {{count}} times"
+        "retried": "Retried {{count}} times",
+        "result": "Result"
       },
       "coordinator": "Coordinator",
       "agent": {
         "splitting": "Splitting the request into tasks",
-        "supervising": "Supervising workers",
-        "accepted": "Done, waiting for you to verify",
-        "waiting": "Waiting for you",
-        "finished": "{{count}} tasks done"
+        "supervising": "Supervising workers"
       },
       "worker": "Worker",
       "tasks": "Tasks",
@@ -30737,31 +30739,30 @@
         "coordinator": "Coordinates",
         "worker": "Works"
       },
-      "attention": "{{count}} questions for you",
       "meta": "Running for {{elapsed}} · {{done}}/{{total}} tasks done",
       "clarify": {
         "resolved": "Clarified",
         "closed": "Closed unanswered",
         "forYou": "Waiting for your answer",
         "open": "Waiting for an answer",
-        "answerInChat": "Answer in the coordinator chat",
-        "asked": "asked for clarification"
+        "asked": "asked for clarification",
+        "options": "Options: {{options}}",
+        "goToAnswer": "Go to question"
       },
       "timeline": "Activity",
       "timelineEmpty": "Nothing has happened yet.",
-      "live": "is working",
       "you": "You",
       "event": {
-        "planned": "Split the request into {{count}} tasks",
         "dispatched": "Gave \"{{task}}\" to {{agent}}",
         "redispatched": "Sent \"{{task}}\" back to {{agent}} (attempt {{attempt}})",
         "failed": "\"{{task}}\" did not pass",
         "reported": "Finished and reported",
         "escalated": "Raised a problem",
         "update": "Posted an update",
-        "working": "Working on \"{{task}}\"",
         "sentBack": "Sent \"{{to}}\" back for round {{round}} of {{max}}, after \"{{from}}\" failed",
-        "sendBackLimit": "\"{{to}}\" was sent back {{max}} times and still fails; asking you how to continue"
+        "sendBackLimit": "\"{{to}}\" was sent back {{max}} times and still fails; asking you how to continue",
+        "dispatchGroup": "{{count}} assignments",
+        "finishedTask": "Finished \"{{task}}\""
       },
       "loading": "Loading collaboration…",
       "loadFailed": "Could not load this collaboration",
@@ -30772,9 +30773,57 @@
         "running": "Running",
         "needsYou": "Needs your answer",
         "blocked": "Stopped",
-        "verify": "Ready to verify"
+        "verify": "Ready to verify",
+        "done": "Done"
       },
-      "tabTitle": "Collaboration"
+      "tabTitle": "Collaboration",
+      "focusAgentFailed": "That agent session is no longer open",
+      "needsYou": {
+        "gateTitle": "Question for you",
+        "gateFrom": "From \"{{task}}\"",
+        "blockedTitle": "Stopped at \"{{task}}\"",
+        "planTitle": "The plan is ready: {{count}} tasks",
+        "planText": "Review the tasks below before starting. Expand a task to see its details.",
+        "verifyTitle": "All {{count}} tasks are done",
+        "verifyText": "Check the result against the acceptance criteria.",
+        "retry": "Ask to retry",
+        "retryReply": "\"{{task}}\" stopped. Find the cause and try again.",
+        "inspectFailure": "See what the agent did",
+        "noResult": "No report",
+        "start": "Start",
+        "startReply": "The plan looks good. Start.",
+        "accept": "Accept",
+        "acceptReply": "Verified. I accept the result.",
+        "ownAnswer": "Or write your own answer",
+        "answer": "Write your answer",
+        "instructions": "Suggest how to proceed",
+        "planChanges": "Describe changes to the plan",
+        "resultChanges": "Describe what still needs work",
+        "openChat": "Open coordinator chat",
+        "sent": "Sent to the coordinator",
+        "draft": "Your reply is waiting in the coordinator chat; send it there",
+        "feedback": "Regarding “{{title}}” — {{answer}}",
+        "answerLabel": "Your answer",
+        "send": "Send",
+        "sentCount": "Sent {{count}} · Waiting for the coordinator",
+        "gateReply": "About \"{{task}}\": {{question}}\nMy answer: {{answer}}",
+        "gateReplyNoTask": "{{question}}\nMy answer: {{answer}}"
+      },
+      "inspectAgent": "Inspect",
+      "allTasks": "All",
+      "taskIssues": "Issues",
+      "workspaceChanges": "View workspace changes",
+      "messageCoordinator": "Message the coordinator",
+      "reportCollapse": "Show less",
+      "reportExpand": "Show full report",
+      "metaDone": "{{done}}/{{total}} tasks done",
+      "metaElapsed": "Elapsed {{elapsed}} · {{done}}/{{total}} tasks done",
+      "liveTask": "is working on \"{{task}}\"",
+      "filter": {
+        "only": "Only T{{index}} · {{task}}",
+        "clear": "Show all activity",
+        "empty": "No activity for this task yet."
+      }
     },
     "collab": {
       "thisChat": "This chat",
@@ -30790,7 +30839,7 @@
       "emptyTitle": "Once you confirm the request, the coordinator splits it into tasks here",
       "emptyText": "What each agent does, who asked whom, and how it was settled will appear here as it happens.",
       "prompt": {
-        "request": "Request:",
+        "stageTitles": "Start each task title with its stage name in square brackets, such as \"[{{stage}}] …\", so the collaboration view can tell which stage it belongs to.",
         "agentMissingStop": "{{agent}}, which is not installed: stop and tell the user before this stage",
         "agentMissingSelf": "you ({{agent}} is not installed)",
         "agentSelf": "you",
@@ -30811,11 +30860,15 @@
       "fixedStage": "Always",
       "doneWhen": "Done when",
       "flowTitle": "Flow · {{name}}",
-      "flowHint": "To change a stage for this collaboration, tell the coordinator in the chat. Edit flows in Settings > Orchestration.",
-      "emptyFlow": "This collaboration flow has no stages. Add one in Settings > Orchestration.",
+      "flowHint": "To change a stage for this collaboration, tell the coordinator in the chat. Edit flows in Settings > Collaboration.",
+      "emptyFlow": "This collaboration flow has no stages. Add one in Settings > Collaboration.",
       "chooseFlow": "Choose collaboration flow",
       "flows": "Collaboration flow",
-      "manageFlows": "Manage flows…"
+      "manageFlows": "Manage flows…",
+      "sentWithFlow": "Multi-agent · {{flow}}",
+      "openView": "Open collaboration view",
+      "openViewShort": "Open",
+      "flowHintShort": "To change a stage for this collaboration, tell the coordinator in the chat."
     },
     "flow": {
       "newStage": "New stage",
@@ -31031,7 +31084,7 @@
       "folderHint": "For results that are files, not changes to a project.",
       "newFolder": "A new folder each time",
       "flow": "Collaboration flow",
-      "flowHint": "Claude leads and gives each stage to its agent. Edit flows in Settings > Orchestration.",
+      "flowHint": "Claude leads and gives each stage to its agent. Edit flows in Settings > Collaboration.",
       "defaultFlow": "Default: {{flow}} ({{stages}})",
       "tools": "Scripts and skills it may use",
       "maxSendBacks": "Send-backs per check",

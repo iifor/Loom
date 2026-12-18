@@ -3,6 +3,7 @@ import {
   DispatchListParams,
   QuestionListParams,
   RunActivitySubscribeParams,
+  RunCoordinatorSessionParams,
   RunMessagesParams
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-run-activity-params'
 import {
@@ -17,6 +18,7 @@ import {
 } from '../access/orchestration-method-access'
 import { inspectedRunAccess } from '../access/run-access-rules'
 import { exposeRun } from './run-receipt'
+import { currentRunCoordinatorLoomSessionId } from '../../../../orchestration/db/runs/run-coordinator-loom-session'
 import { isLoomSessionId } from '../../../../../../shared/agent-session/identity/loom-session-address'
 
 // Coalesces a burst of writes (a worker report settles several rows) into one revision.
@@ -40,6 +42,18 @@ export const ORCHESTRATION_RUN_ACTIVITY_METHODS = [
         .getOrchestrationDb()
         .runsBoundToCoordinator({ terminalHandle: null, paneKey: null, loomSessionId: session })[0]
       return { run: run ? exposeRun(run) : null }
+    }
+  }),
+  defineOrchestrationMethod({
+    name: 'orchestration.runCoordinatorSession',
+    access: { kind: 'reads', targets: { id: 'run' } },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: RunCoordinatorSessionParams,
+    // Kept off the Run receipt so agents reading runs never see the chat's session id.
+    handler: ({ id }, { runtime }) => {
+      const run = runtime.getOrchestrationDb().getRun(id)
+      return { session: run ? currentRunCoordinatorLoomSessionId(run) : null }
     }
   }),
   defineOrchestrationMethod({

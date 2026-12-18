@@ -15,6 +15,9 @@ const NO_WORKERS: readonly OrchestrationSessionWorker[] = []
 export const NativeChatWorkersContext =
   createContext<readonly OrchestrationSessionWorker[]>(NO_WORKERS)
 
+/** The structured session this chat shows, for rows that link to views keyed by it. */
+export const NativeChatSessionIdContext = createContext<string | null>(null)
+
 export function useNativeChatWorkers(): readonly OrchestrationSessionWorker[] {
   return useContext(NativeChatWorkersContext)
 }
@@ -39,11 +42,13 @@ export function NativeChatWorkersProvider({
   // The same shared feed the workers tray reads; it polls only while a worker runs.
   const workers = useOrchestrationSessionsWorkers(target, sessionIds, { visible }).get(sessionId)
   return (
-    <NativeChatWorkersRereadContext.Provider value={value}>
-      <NativeChatWorkersContext.Provider value={workers ?? NO_WORKERS}>
-        {children}
-      </NativeChatWorkersContext.Provider>
-    </NativeChatWorkersRereadContext.Provider>
+    <NativeChatSessionIdContext.Provider value={sessionId}>
+      <NativeChatWorkersRereadContext.Provider value={value}>
+        <NativeChatWorkersContext.Provider value={workers ?? NO_WORKERS}>
+          {children}
+        </NativeChatWorkersContext.Provider>
+      </NativeChatWorkersRereadContext.Provider>
+    </NativeChatSessionIdContext.Provider>
   )
 }
 

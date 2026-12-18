@@ -3703,6 +3703,7 @@
         "stageDone": "Done when:",
         "stageInstructions": "Instructions:",
         "stageSendBack": "If it finds problems: send the work of \"{{stage}}\" back, at most {{count}} times.",
+        "stageTitles": "Start each task title with its stage name in square brackets, such as \"[{{stage}}] …\", so the collaboration view can tell which stage it belongs to.",
         "workflow": "Workflow \"{{name}}\", after the requirement is confirmed:"
       }
     },

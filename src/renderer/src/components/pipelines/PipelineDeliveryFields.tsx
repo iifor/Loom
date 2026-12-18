@@ -93,7 +93,7 @@ export function PipelineDeliveryFields({
             label={t('pipelines.form.flow', 'Collaboration flow')}
             hint={t(
               'pipelines.form.flowHint',
-              'Claude leads and gives each stage to its agent. Edit flows in Settings > Orchestration.'
+              'Claude leads and gives each stage to its agent. Edit flows in Settings > Collaboration.'
             )}
           >
             {(id) => (

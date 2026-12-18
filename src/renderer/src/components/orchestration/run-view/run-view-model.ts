@@ -4,15 +4,31 @@ import type { Translate } from '@/i18n/use-translate'
 import type { RunActivitySnapshot, RunDispatch, RunTask } from './run-activity-types'
 
 export type RunStepState = 'done' | 'active' | 'wait' | 'todo'
-export type RunStep = { key: string; label: string; state: RunStepState; detail: string }
-export type RunStatus = 'planning' | 'review' | 'running' | 'needsYou' | 'blocked' | 'verify'
+export type RunStep = {
+  key: string
+  label: string
+  state: RunStepState
+  detail: string
+  taskIds?: string[]
+}
+export type RunStatus =
+  | 'planning'
+  | 'review'
+  | 'running'
+  | 'needsYou'
+  | 'blocked'
+  | 'verify'
+  | 'done'
 
 export type RunTaskRowState = 'waiting' | 'running' | 'done' | 'failed' | 'blocked'
 export type RunTaskRow = {
   id: string
   index: number
   label: string
+  spec: string
+  result: string
   agent: string | null
+  handle: string | null
   state: RunTaskRowState
   detail: string
   since: string | null
@@ -26,9 +42,9 @@ export type RunAgentRow = {
   key: string
   name: string
   role: 'coordinator' | 'worker'
-  busy: boolean
   detail: string
   since: string | null
+  handle: string | null
 }
 
 /** SQLite rows say `YYYY-MM-DD HH:MM:SS` in UTC; exposed ones are ISO. */
@@ -48,8 +64,17 @@ export function agentName(agent: string | null | undefined, fallback: string): s
   return getAgentCatalog().find((entry) => entry.id === agent)?.label ?? agent
 }
 
-export function taskLabel(task: RunTask): string {
+/** The title as the coordinator wrote it, stage tag included. */
+export function rawTaskTitle(task: RunTask): string {
   return task.task_title?.trim() || task.display_name?.trim() || task.spec.split('\n')[0].trim()
+}
+
+const STAGE_TAG = /^[[【][^\]】]{1,40}[\]】]\s*/
+
+/** The title without its leading stage tag; the stepper already shows the stage. */
+export function taskLabel(task: RunTask): string {
+  const title = rawTaskTitle(task)
+  return title.replace(STAGE_TAG, '') || title
 }
 
 export function latestDispatchByTask(dispatches: RunDispatch[]): Map<string, RunDispatch> {
@@ -69,13 +94,24 @@ function isStopped(snapshot: RunActivitySnapshot): boolean {
   )
 }
 
-export function runStatus(snapshot: RunActivitySnapshot): RunStatus {
+/** Stable signature of a Run's completed tasks; changes if new tasks are added or rerun. */
+export function runCompletionSignature(snapshot: RunActivitySnapshot): string | null {
+  if (snapshot.tasks.length === 0 || !snapshot.tasks.every((task) => task.status === 'completed')) {
+    return null
+  }
+  return snapshot.tasks
+    .map((task) => `${task.id}:${task.completed_at ?? ''}`)
+    .sort()
+    .join('|')
+}
+
+export function runStatus(snapshot: RunActivitySnapshot, accepted = false): RunStatus {
   const { tasks, dispatches, gates } = snapshot
   if (tasks.length === 0) {
     return 'planning'
   }
   if (tasks.every((task) => task.status === 'completed')) {
-    return 'verify'
+    return accepted ? 'done' : 'verify'
   }
   if (isStopped(snapshot)) {
     return 'blocked'
@@ -84,91 +120,6 @@ export function runStatus(snapshot: RunActivitySnapshot): RunStatus {
     return 'needsYou'
   }
   return dispatches.length === 0 ? 'review' : 'running'
-}
-
-function intakeStep(t: Translate, state: RunStepState): RunStep {
-  return {
-    key: 'intake',
-    label: t('orchestration.run.step.intake', 'Confirm request'),
-    state,
-    detail:
-      state === 'done'
-        ? t('orchestration.run.step.confirmed', 'Confirmed')
-        : t('orchestration.run.step.intakeActive', 'Talking it through with you')
-  }
-}
-
-/** Before the chat creates its Run: the request is still being worked out in the chat. */
-export function preRunSteps(t: Translate): RunStep[] {
-  const todo = (key: string, label: string): RunStep => ({ key, label, state: 'todo', detail: '' })
-  return [
-    intakeStep(t, 'active'),
-    todo('plan', t('orchestration.run.step.plan', 'Split tasks')),
-    todo('confirm', t('orchestration.run.step.confirm', 'Confirm plan')),
-    todo('execute', t('orchestration.run.step.execute', 'Build and test')),
-    todo('accept', t('orchestration.run.step.accept', 'Accept'))
-  ]
-}
-
-export function runSteps(snapshot: RunActivitySnapshot, t: Translate): RunStep[] {
-  const status = runStatus(snapshot)
-  const total = snapshot.tasks.length
-  const done = snapshot.tasks.filter((task) => task.status === 'completed').length
-  const planned = t('orchestration.run.step.planned', '{{count}} tasks', { count: total })
-  const progress = t('orchestration.run.step.progress', '{{done}}/{{total}} done', { done, total })
-  const execute: RunStepState =
-    status === 'verify' ? 'done' : status === 'needsYou' || status === 'blocked' ? 'wait' : 'active'
-  const executeDetail =
-    status === 'blocked'
-      ? t('orchestration.run.step.stopped', 'Stopped · {{progress}}', { progress })
-      : status === 'needsYou'
-        ? t('orchestration.run.step.waitingForYou', 'Waiting for you · {{progress}}', { progress })
-        : progress
-  const steps: Record<RunStatus, [RunStepState, RunStepState, RunStepState, RunStepState]> = {
-    planning: ['active', 'todo', 'todo', 'todo'],
-    review: ['done', 'wait', 'todo', 'todo'],
-    running: ['done', 'done', execute, 'todo'],
-    needsYou: ['done', 'done', execute, 'todo'],
-    blocked: ['done', 'done', execute, 'todo'],
-    verify: ['done', 'done', 'done', 'wait']
-  }
-  const [plan, confirm, run, accept] = steps[status]
-  return [
-    intakeStep(t, 'done'),
-    {
-      key: 'plan',
-      label: t('orchestration.run.step.plan', 'Split tasks'),
-      state: plan,
-      detail:
-        plan === 'active'
-          ? t('orchestration.run.step.planning', 'Coordinator is splitting…')
-          : planned
-    },
-    {
-      key: 'confirm',
-      label: t('orchestration.run.step.confirm', 'Confirm plan'),
-      state: confirm,
-      detail:
-        confirm === 'wait'
-          ? t('orchestration.run.step.confirmWait', 'Waiting for your go-ahead')
-          : confirm === 'done'
-            ? t('orchestration.run.step.confirmed', 'Confirmed')
-            : ''
-    },
-    {
-      key: 'execute',
-      label: t('orchestration.run.step.execute', 'Build and test'),
-      state: run,
-      detail: run === 'todo' ? '' : executeDetail
-    },
-    {
-      key: 'accept',
-      label: t('orchestration.run.step.accept', 'Accept'),
-      state: accept,
-      detail:
-        accept === 'wait' ? t('orchestration.run.step.verify', 'Waiting for you to verify') : ''
-    }
-  ]
 }
 
 function taskRowState(task: RunTask, dispatch: RunDispatch | undefined): RunTaskRowState {
@@ -210,8 +161,7 @@ export function runTaskRows(snapshot: RunActivitySnapshot, t: Translate): RunTas
       .filter((label): label is string => Boolean(label))
     const detail =
       state === 'running'
-        ? (dispatch?.progress_note ??
-          dispatch?.stage ??
+        ? (readableProgress(dispatch?.progress_note) ??
           t('orchestration.run.task.working', 'Working…'))
         : state === 'failed' || state === 'blocked'
           ? (dispatch?.last_failure ?? '')
@@ -221,8 +171,11 @@ export function runTaskRows(snapshot: RunActivitySnapshot, t: Translate): RunTas
     return {
       id: task.id,
       index: index + 1,
+      spec: task.spec.trim(),
+      result: task.result?.trim() ?? '',
       label: labels.get(task.id) ?? task.id,
       agent: dispatch ? agentName(dispatch.agent, '') || null : null,
+      handle: dispatch?.assignee_handle ?? null,
       state,
       detail,
       since: state === 'running' ? (dispatch?.dispatched_at ?? null) : null,
@@ -231,6 +184,12 @@ export function runTaskRows(snapshot: RunActivitySnapshot, t: Translate): RunTas
       clarify: gated ? 'needsYou' : asking ? 'open' : 'none'
     }
   })
+}
+
+/** Hosts also write machine states like `input_accepted` as progress; only prose is worth showing. */
+export function readableProgress(note: string | null | undefined): string | null {
+  const text = note?.trim()
+  return text && !/^[a-z0-9]+(?:[_.-][a-z0-9]+)*$/.test(text) ? text : null
 }
 
 export function parseDeps(deps: string): string[] {
@@ -242,44 +201,43 @@ export function parseDeps(deps: string): string[] {
   }
 }
 
-export function runAgentRows(snapshot: RunActivitySnapshot, t: Translate): RunAgentRow[] {
-  const status = runStatus(snapshot)
-  const coordinator: RunAgentRow = {
-    key: 'coordinator',
-    name: t('orchestration.run.coordinator', 'Coordinator'),
-    role: 'coordinator',
-    busy: status === 'planning' || status === 'running',
-    detail:
-      status === 'planning'
-        ? t('orchestration.run.agent.splitting', 'Splitting the request into tasks')
-        : status === 'running'
-          ? t('orchestration.run.agent.supervising', 'Supervising workers')
-          : status === 'verify'
-            ? t('orchestration.run.agent.accepted', 'Done, waiting for you to verify')
-            : t('orchestration.run.agent.waiting', 'Waiting for you'),
-    since: status === 'planning' ? snapshot.run.created_at : null
+export function runAgentRows(
+  snapshot: RunActivitySnapshot,
+  t: Translate,
+  status: RunStatus
+): RunAgentRow[] {
+  const rows: RunAgentRow[] = []
+  if (status === 'planning' || status === 'running') {
+    rows.push({
+      key: 'coordinator',
+      name: t('orchestration.run.coordinator', 'Coordinator'),
+      role: 'coordinator',
+      detail:
+        status === 'planning'
+          ? t('orchestration.run.agent.splitting', 'Splitting the request into tasks')
+          : t('orchestration.run.agent.supervising', 'Supervising workers'),
+      since: snapshot.run.created_at,
+      handle: snapshot.run.coordinator_handle
+    })
   }
   const labels = new Map(snapshot.tasks.map((task) => [task.id, taskLabel(task)]))
-  const byAgent = new Map<string, RunDispatch[]>()
+  const seen = new Set<string>()
   for (const dispatch of snapshot.dispatches) {
     const key = dispatch.agent ?? dispatch.assignee_handle ?? dispatch.id
-    byAgent.set(key, [...(byAgent.get(key) ?? []), dispatch])
-  }
-  const workers = [...byAgent.entries()].map(([key, list]): RunAgentRow => {
-    const active = list.find((dispatch) => dispatch.status === 'dispatched')
-    const finished = list.filter((dispatch) => dispatch.status === 'completed').length
-    return {
-      key,
-      name: agentName(list[0].agent, t('orchestration.run.worker', 'Worker')),
-      role: 'worker',
-      busy: Boolean(active),
-      detail: active
-        ? (active.progress_note ?? labels.get(active.task_id) ?? '')
-        : t('orchestration.run.agent.finished', '{{count}} tasks done', { count: finished }),
-      since: active?.dispatched_at ?? null
+    if (dispatch.status !== 'dispatched' || seen.has(key)) {
+      continue
     }
-  })
-  return [coordinator, ...workers]
+    seen.add(key)
+    rows.push({
+      key: `worker:${key}`,
+      name: agentName(dispatch.agent, t('orchestration.run.worker', 'Worker')),
+      role: 'worker',
+      detail: readableProgress(dispatch.progress_note) ?? labels.get(dispatch.task_id) ?? '',
+      since: dispatch.dispatched_at ?? dispatch.created_at,
+      handle: dispatch.assignee_handle
+    })
+  }
+  return rows
 }
 
 export function formatElapsed(since: string | null, now: number): string {

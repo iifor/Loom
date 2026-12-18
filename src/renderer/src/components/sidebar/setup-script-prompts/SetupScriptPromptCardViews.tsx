@@ -272,8 +272,8 @@ export function SetupScriptPromptBody({
   return (
     <>
       {t(
-        'auto.components.sidebar.SetupScriptPromptCardViews.0a98169776',
-        'Add a setup command to run when Loom creates new worktrees.'
+        'auto.components.sidebar.SetupScriptPromptCardViews.whatItDoes',
+        'Each new worktree starts as a clean checkout. A setup command, such as installing dependencies or copying .env, runs there first so agents can build and test right away. Optional.'
       )}
     </>
   )

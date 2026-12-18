@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'
-import { Clock, Goal, RotateCw } from 'lucide-react'
+import { ArrowUpRight, Clock, Goal, Network, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { AUTOMATION_RESULT_NOTE_COPY } from '../../../../../../shared/bots/bot-automation-result-note'
@@ -18,7 +18,11 @@ import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
 import { NativeChatReplyAction } from '../actions/NativeChatReplyAction'
 import { NativeChatReplyQuoteChip } from '../../composer/reply/NativeChatReplyQuoteChip'
 import { nativeChatReplyQuoteOf } from '../../composer/reply/native-chat-reply-quote'
+import { parseCollaborationCoordinatorPrompt } from '../../../../../../shared/orchestration/collaboration-prompt-envelope'
 import { NativeChatMessageTimestamp } from './NativeChatMessageTimestamp'
+import { NativeChatViewTabContext } from '../../pane/ownership/native-chat-view-memory'
+import { NativeChatSessionIdContext } from '../../native-chat-workers-context'
+import { openCollaborationBesideChat } from '@/lib/orchestration/orchestration-run-tab'
 import { useFoldedIntoBotRequest } from '../../bot-request-folded-mail'
 import { NATIVE_CHAT_ROW_LANDING_RING } from './native-chat-row-landing-ring'
 import { NativeChatBotFindUnfoldedContext } from '../../viewport/find/native-chat-find-query'
@@ -130,9 +134,11 @@ export function NativeChatUserMessageRow({
   if (folded && !unfoldedForFind) {
     return <div ref={rowRef} hidden />
   }
-  // The quote a reply carries is for the agent; the user sees it as one compact line.
-  const replyQuote = from ? null : nativeChatReplyQuoteOf(markdown)
-  const shownMarkdown = replyQuote?.rest ?? markdown
+  // Coordinator instructions and reply quotes are for the agent; the user sees their own words.
+  const collaboration = from ? null : parseCollaborationCoordinatorPrompt(markdown)
+  const bodyMarkdown = collaboration?.request ?? markdown
+  const replyQuote = from ? null : nativeChatReplyQuoteOf(bodyMarkdown)
+  const shownMarkdown = replyQuote?.rest ?? bodyMarkdown
   return (
     <div
       ref={rowRef}
@@ -207,6 +213,7 @@ export function NativeChatUserMessageRow({
           )}
         </NativeChatUserBubble>
       )}
+      {collaboration ? <CollaborationRequestChip flowName={collaboration.flowName} /> : null}
       {message.sentAs === 'goal' ? (
         <div className="flex items-center gap-1 text-xs text-chat-foreground-faint">
           <Goal className="size-3" aria-hidden />
@@ -245,7 +252,7 @@ export function NativeChatUserMessageRow({
       ) : null}
       {!from && !(sending && deliveryNotice?.text !== undefined) ? (
         <UserMessageMeta
-          markdown={markdown}
+          markdown={bodyMarkdown}
           messageId={message.id}
           timestamp={message.timestamp}
           sending={sending}
@@ -330,5 +337,36 @@ function NativeChatDeliveryLine({
         </Button>
       ) : null}
     </div>
+  )
+}
+
+/** Reopens the request's collaboration view beside this chat, since closing its split leaves no other way back from here. */
+function CollaborationRequestChip({ flowName }: { flowName?: string | null }): React.JSX.Element {
+  const t = useTranslate()
+  const view = useContext(NativeChatViewTabContext)
+  const sessionId = useContext(NativeChatSessionIdContext)
+  const label = flowName
+    ? t('orchestration.collab.sentWithFlow', 'Multi-agent · {{flow}}', { flow: flowName })
+    : t('orchestration.collab.chip', 'Multi-agent')
+  if (!view || !sessionId) {
+    return (
+      <div className="flex items-center gap-1 text-xs text-chat-foreground-faint">
+        <Network className="size-3" aria-hidden />
+        <span>{label}</span>
+      </div>
+    )
+  }
+  return (
+    <button
+      type="button"
+      className="group/collab flex items-center gap-1 rounded-sm text-xs text-chat-foreground-faint hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      title={t('orchestration.collab.openView', 'Open collaboration view')}
+      onClick={() => openCollaborationBesideChat(view.worktreeId, view.tabId, sessionId)}
+    >
+      <Network className="size-3" aria-hidden />
+      <span>{label}</span>
+      <span className="text-primary">{t('orchestration.collab.openViewShort', 'Open')}</span>
+      <ArrowUpRight className="size-3 text-primary" aria-hidden />
+    </button>
   )
 }

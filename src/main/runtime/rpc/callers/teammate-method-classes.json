@@ -939,6 +939,7 @@
     "orchestration.requestShow",
     "orchestration.reset",
     "orchestration.runActivitySubscribe",
+    "orchestration.runCoordinatorSession",
     "orchestration.runCreate",
     "orchestration.runCurrent",
     "orchestration.runList",

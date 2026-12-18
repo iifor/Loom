@@ -69,7 +69,7 @@ export function buildCapabilitySettingsSections(
       : []),
     {
       id: 'orchestration',
-      title: t('auto.hooks.useSettingsNavigationMetadata.58a868e8e4', 'Orchestration'),
+      title: t('auto.hooks.useSettingsNavigationMetadata.58a868e8e4', 'Collaboration'),
       description: t(
         'auto.hooks.useSettingsNavigationMetadata.cd50cec5d7',
         'Coordinate multiple coding agents through Loom.'

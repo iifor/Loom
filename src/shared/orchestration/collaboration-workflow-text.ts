@@ -65,7 +65,13 @@ export function collaborationWorkflowText(input: CollaborationWorkflowInput): st
     ),
     ...stageLines(input),
     input.flow.coordination.trim() &&
-      `${input.translate('orchestration.collab.prompt.flowCoordination', 'How to run this workflow:')} ${input.flow.coordination.trim()}`
+      `${input.translate('orchestration.collab.prompt.flowCoordination', 'How to run this workflow:')} ${input.flow.coordination.trim()}`,
+    input.flow.stages[0] &&
+      input.translate(
+        'orchestration.collab.prompt.stageTitles',
+        'Start each task title with its stage name in square brackets, such as "[{{stage}}] …", so the collaboration view can tell which stage it belongs to.',
+        { stage: input.flow.stages[0].name }
+      )
   ]
     .filter(Boolean)
     .join('\n')

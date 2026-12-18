@@ -7377,7 +7377,6 @@
           "3933401d28": "Konfigurieren",
           "31b8b01a45": "Einstellungen",
           "4a98f907ae": "Erneut versuchen",
-          "0a98169776": "Einen Setup-Befehl hinzufügen, der ausgeführt wird, wenn Loom neue Worktrees erstellt.",
           "choosePackageManager": "Dieses Repo enthält Lockfiles für mehrere Paketmanager. Wählen Sie den Paketmanager aus, den Loom bei jeder Worktree-Erstellung verwenden soll.",
           "packageManagerChoice": "Paketmanager",
           "aef6c0a213": "Den erkannten Befehl speichern, damit er bei jeder Worktree-Erstellung durch Loom ausgeführt wird.",

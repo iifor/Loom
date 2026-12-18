@@ -3473,7 +3473,7 @@
         "0059bd17f3": "使代理程式能夠控制你電腦上的任何應用程式。",
         "b35e92364b": "電腦控制",
         "cd50cec5d7": "透過 Loom 協調多個程式開發代理程式。",
-        "58a868e8e4": "編排",
+        "58a868e8e4": "多智能體協作",
         "4121f7a0a2": "管理 AI 代理程式、設定預設值並自訂命令。",
         "b49abbd2f7": "代理程式",
         "dev": "開發工具",
@@ -7304,7 +7304,7 @@
           "3933401d28": "設定",
           "31b8b01a45": "設定",
           "4a98f907ae": "重試",
-          "0a98169776": "新增在 Loom 建立新工作樹時執行的設定命令。",
+          "whatItDoes": "每個新工作樹都是一份乾淨的程式碼副本。設定命令（如安裝相依套件、複製 .env）會先在其中執行，讓 AI 一進去就能直接建置和測試。可選，不設定也能使用。",
           "choosePackageManager": "此存放庫有多個套件管理工具的鎖定檔。請選擇 Loom 建立工作樹時要使用的套件管理工具。",
           "packageManagerChoice": "套件管理工具",
           "aef6c0a213": "儲存已偵測的命令，以便在 Loom 建立工作樹時執行它。",
@@ -9273,7 +9273,7 @@
           "coordinatorApprovalsDescriptionOnHost": "協調者代理程式可以允許工作代理程式的權限請求，並提供理由。你仍會看到「允許」和「拒絕」，以最先給出的答覆為準。適用於 {{host}} 啟動的工作代理程式。",
           "coordinatorApprovalsKeywordApprove": "核准",
           "coordinatorApprovalsKeywordPermission": "權限",
-          "8a94078d05": "代理程式編排"
+          "8a94078d05": "多智能體協作"
         },
         "OrchestrationSetupCard": {
           "e7d2a5146c": "使代理程式能夠透過 Loom 交接上下文並協調工作。",
@@ -19835,6 +19835,7 @@
         "extensions": "在終端機中開啟擴充功能儀表板",
         "hotkeys": "在終端機中顯示鍵盤快速鍵",
         "mcpManage": "管理 MCP 伺服器",
+        "collaborate": "多智能體協作：由目前對話協調其他智能體",
         "agentsTerminal": "在終端機中選擇代理程式",
         "sessionsTerminal": "在終端機中切換工作階段",
         "skillsTerminal": "在終端機中瀏覽技能",
@@ -24435,6 +24436,9 @@
       "listSkipped": "已略過設定",
       "listSkippedTitle": "由於分支的 loom.yaml 設定命令已變更，上次執行略過了設定。請從動作選單中審查。"
     },
+    "editor": {
+      "moreRunOptions": "更多執行選項"
+    },
     "botTarget": {
       "chat": "{{name}} 的聊天",
       "runsIn": "執行位置",
@@ -28554,16 +28558,16 @@
         "progress": "{{done}}/{{total}} 完成",
         "stopped": "已暫停 · {{progress}}",
         "waitingForYou": "等你回答 · {{progress}}",
-        "plan": "拆解任務",
         "planning": "協調者正在拆解…",
-        "confirm": "確認計畫",
-        "confirmWait": "等你確認",
         "confirmed": "已確認",
         "execute": "執行與測試",
         "accept": "驗收",
+        "accepted": "已驗收",
         "verify": "等你驗證",
         "intake": "確認需求",
-        "intakeActive": "正在和你討論需求"
+        "intakeActive": "正在和你討論需求",
+        "planAndConfirm": "拆解並確認計畫",
+        "planWait": "{{count}} 個任務 · 等你確認"
       },
       "task": {
         "working": "進行中…",
@@ -28576,15 +28580,13 @@
         "returned": "退回 {{count}} 次",
         "needsYou": "澄清 · 等你回答",
         "asking": "澄清 · 等協調者回答",
-        "retried": "重試 {{count}} 次"
+        "retried": "重試 {{count}} 次",
+        "result": "完成結果"
       },
       "coordinator": "協調者",
       "agent": {
         "splitting": "正在把需求拆成任務",
-        "supervising": "正在監督各 Agent",
-        "accepted": "已完成，等你驗證",
-        "waiting": "等你處理",
-        "finished": "完成 {{count}} 個任務"
+        "supervising": "正在監督各 Agent"
       },
       "worker": "執行者",
       "tasks": "任務拆解",
@@ -28593,44 +28595,91 @@
         "coordinator": "協調",
         "worker": "執行"
       },
-      "attention": "{{count}} 個問題等你回答",
       "meta": "已執行 {{elapsed}} · {{done}}/{{total}} 個任務完成",
+      "metaElapsed": "用時 {{elapsed}} · {{done}}/{{total}} 個任務完成",
+      "metaDone": "{{done}}/{{total}} 個任務完成",
       "clarify": {
         "resolved": "澄清 · 已解決",
         "closed": "澄清 · 未回答已關閉",
         "forYou": "澄清 · 等你回答",
         "open": "澄清 · 待回答",
-        "answerInChat": "到協調者對話中回答",
+        "goToAnswer": "前往回答",
+        "options": "可選：{{options}}",
         "asked": "提出澄清"
       },
       "timeline": "協作記錄",
       "timelineEmpty": "還沒有動態。",
-      "live": "正在執行",
+      "reportExpand": "展開全文",
+      "allTasks": "全部",
+      "taskIssues": "異常",
+      "workspaceChanges": "查看工作區變更",
+      "messageCoordinator": "傳訊息給協調者",
+      "reportCollapse": "收起",
       "you": "你",
       "event": {
-        "planned": "把需求拆成了 {{count}} 個任務",
+        "dispatchGroup": "任務派發 × {{count}}",
         "dispatched": "把「{{task}}」派給 {{agent}}",
         "redispatched": "把「{{task}}」退回給 {{agent}}（第 {{attempt}} 次）",
         "failed": "「{{task}}」未通過",
         "reported": "完成並回報",
         "escalated": "回報了問題",
         "update": "發布了進展",
-        "working": "正在處理「{{task}}」",
         "sentBack": "「{{from}}」未通過，把「{{to}}」退回重做（第 {{round}}/{{max}} 輪）",
-        "sendBackLimit": "「{{to}}」已退回 {{max}} 次仍未通過，轉給你決定"
+        "sendBackLimit": "「{{to}}」已退回 {{max}} 次仍未通過，轉給你決定",
+        "finishedTask": "完成「{{task}}」"
       },
       "loading": "正在載入協作…",
       "loadFailed": "無法載入這次協作",
       "focusFailed": "協調者的對話已經關閉",
+      "focusAgentFailed": "該 Agent 工作階段已關閉",
+      "inspectAgent": "查看過程",
       "status": {
         "planning": "拆解中",
         "review": "計畫待確認",
         "running": "執行中",
         "needsYou": "等你回答",
         "blocked": "已暫停",
-        "verify": "等你驗證"
+        "verify": "等你驗證",
+        "done": "已完成"
       },
-      "tabTitle": "協作"
+      "tabTitle": "協作",
+      "needsYou": {
+        "gateTitle": "需要你回答",
+        "gateFrom": "來自「{{task}}」",
+        "blockedTitle": "在「{{task}}」停下了",
+        "planTitle": "計畫已拆成 {{count}} 個任務",
+        "planText": "確認下方任務後開始執行。點選任務可展開查看詳情。",
+        "verifyTitle": "{{count}} 個任務都完成了",
+        "verifyText": "對照驗收標準檢查結果。",
+        "retry": "讓協調者重試",
+        "retryReply": "「{{task}}」停下了。請找出原因後重試。",
+        "inspectFailure": "查看 AI 做了什麼",
+        "noResult": "沒有匯報",
+        "start": "開始執行",
+        "startReply": "計畫沒問題，開始執行。",
+        "accept": "驗收通過",
+        "acceptReply": "驗收通過，結果沒問題。",
+        "gateReply": "關於「{{task}}」：{{question}}\n我的回答：{{answer}}",
+        "gateReplyNoTask": "{{question}}\n我的回答：{{answer}}",
+        "openChat": "開啟協調者對話",
+        "instructions": "寫下接下來的處理建議",
+        "planChanges": "寫下計畫需要調整的地方",
+        "resultChanges": "寫下結果還需要修改的地方",
+        "feedback": "關於「{{title}}」，我的建議是：{{answer}}",
+        "sent": "已傳給協調者",
+        "draft": "回覆已放進協調者對話的輸入框，請到那裡傳送",
+        "answerLabel": "你的回答",
+        "sentCount": "已傳送 {{count}} 則，等待協調者處理",
+        "ownAnswer": "或者寫下你的回答",
+        "answer": "寫下你的回答",
+        "send": "傳送"
+      },
+      "liveTask": "正在處理「{{task}}」",
+      "filter": {
+        "only": "僅看 T{{index}} · {{task}}",
+        "clear": "顯示全部記錄",
+        "empty": "這個任務還沒有記錄。"
+      }
     },
     "collab": {
       "thisChat": "目前對話",
@@ -28646,7 +28695,6 @@
       "emptyTitle": "確認需求後，協調者會在這裡拆解任務",
       "emptyText": "之後每個 Agent 做了什麼、誰問了誰、結果如何，都會即時出現在這裡。",
       "prompt": {
-        "request": "需求：",
         "agentMissingStop": "{{agent}}（未安裝）：開始這個環節前先停下來告訴使用者",
         "agentMissingSelf": "你（{{agent}} 未安裝）",
         "agentSelf": "你",
@@ -28655,9 +28703,13 @@
         "stageSendBack": "發現問題時：退回「{{stage}}」的工作，最多 {{count}} 次。",
         "flowCoordination": "這個流程的協調方式：",
         "workflow": "需求確認後的流程「{{name}}」：",
-        "instructions": "你是目前工作區一次 Loom 多智能體協作的協調者。使用者只負責提出需求和驗證結果，其餘工作由你和其他 Agent 完成。\n1. 先理解需求：閱讀相關程式碼；只在答案會影響工作時，在這個對話中向使用者提出澄清問題，一次一個。\n2. 接著寫出需求說明，包含三部分（要做、不做、驗收標準），等使用者確認；使用者要求修改就修改。\n3. 使用者確認後才使用 Loom orchestration 技能：以確認後的需求為目標建立 run，依下面的流程順序拆解任務，並把計畫發在這裡。等使用者說開始。\n4. 把每個環節的指令和完成標準寫進它的任務 spec，並用該環節指定的 Agent 啟動。標為「你」的環節由你自己完成。\n5. 某個環節發現前面的工作未通過時，用 `orchestration task-send-back` 把工作退回到流程指定的環節，並用它的上限作為 --max-rounds。超過上限時 Loom 會開一個 decision gate：在這裡問使用者，並用使用者的回答解決它。\n6. 其他 Agent 的問題會先送到你這裡。需求說明或程式碼能決定的，你自己回答。屬於需求說明未涵蓋的產品決定時，在對應任務上記錄一個 decision gate，在這裡問使用者，並用使用者的回答解決這個 gate。\n7. Agent 討論 3 輪仍不一致，或工作會超出確認的需求範圍時，停下來問使用者。\n8. 最後審查完整變更，逐條對照驗收標準回報，並請使用者驗證。\n如果使用者要求調整流程或更換某個環節的執行者，這次協作就照做。"
+        "instructions": "你是目前工作區一次 Loom 多智能體協作的協調者。使用者只負責提出需求和驗證結果，其餘工作由你和其他 Agent 完成。\n1. 先理解需求：閱讀相關程式碼；只在答案會影響工作時，在這個對話中向使用者提出澄清問題，一次一個。\n2. 接著寫出需求說明，包含三部分（要做、不做、驗收標準），等使用者確認；使用者要求修改就修改。\n3. 使用者確認後才使用 Loom orchestration 技能：以確認後的需求為目標建立 run，依下面的流程順序拆解任務，並把計畫發在這裡。等使用者說開始。\n4. 把每個環節的指令和完成標準寫進它的任務 spec，並用該環節指定的 Agent 啟動。標為「你」的環節由你自己完成。\n5. 某個環節發現前面的工作未通過時，用 `orchestration task-send-back` 把工作退回到流程指定的環節，並用它的上限作為 --max-rounds。超過上限時 Loom 會開一個 decision gate：在這裡問使用者，並用使用者的回答解決它。\n6. 其他 Agent 的問題會先送到你這裡。需求說明或程式碼能決定的，你自己回答。屬於需求說明未涵蓋的產品決定時，在對應任務上記錄一個 decision gate，在這裡問使用者，並用使用者的回答解決這個 gate。\n7. Agent 討論 3 輪仍不一致，或工作會超出確認的需求範圍時，停下來問使用者。\n8. 最後審查完整變更，逐條對照驗收標準回報，並請使用者驗證。\n如果使用者要求調整流程或更換某個環節的執行者，這次協作就照做。",
+        "stageTitles": "每個任務標題都以方括號裡的環節名開頭，例如「[{{stage}}] …」，方便協作頁面辨識它屬於哪個環節。"
       },
       "chip": "多智能體協作",
+      "sentWithFlow": "多智能體協作 · {{flow}}",
+      "openView": "開啟協作面板",
+      "openViewShort": "開啟面板",
       "exitMode": "退出多智能體協作",
       "placeholder": "說說你要做什麼。目前對話會先和你澄清需求，再拆給各個 Agent。",
       "coordinatorAgent": "協調者",
@@ -28667,8 +28719,9 @@
       "fixedStage": "固定",
       "doneWhen": "完成標準",
       "flowTitle": "流程 · {{name}}",
-      "flowHint": "要調整這次協作的某個環節，在對話中告訴協調者。編輯流程範本在 設定 > 編排。",
-      "emptyFlow": "這個協作流程沒有環節。請到 設定 > 編排 新增。",
+      "flowHint": "要調整這次協作的某個環節，在對話中告訴協調者。編輯流程範本在 設定 > 多智能體協作。",
+      "flowHintShort": "要調整這次協作的某個環節，在對話中告訴協調者。",
+      "emptyFlow": "這個協作流程沒有環節。請到 設定 > 多智能體協作 新增。",
       "chooseFlow": "選擇協作流程",
       "flows": "協作流程",
       "manageFlows": "管理流程…"

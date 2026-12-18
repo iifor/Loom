@@ -69,6 +69,13 @@ const SHARED_SLASH_COMMAND_DESCRIPTIONS: SlashCommandDescriptionCopy = {
   mcp: {
     'Manage MCP servers': () =>
       translate('components.native-chat.slashCommandDescriptions.mcpManage', 'Manage MCP servers')
+  },
+  collaborate: {
+    'Multi-agent collaboration: this chat coordinates other agents': () =>
+      translate(
+        'components.native-chat.slashCommandDescriptions.collaborate',
+        'Multi-agent collaboration: this chat coordinates other agents'
+      )
   }
 }
 

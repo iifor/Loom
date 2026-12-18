@@ -2,8 +2,9 @@ import type { Translate } from '@/i18n/use-translate'
 import type { CollaborationFlow } from '../../../../../shared/orchestration/collaboration-flow'
 import { resolveStageAgent, stageAgentLabel } from '@/lib/orchestration/collaboration-flows'
 import type { CollaborationStageRow } from './CollaborationPreRunView'
+import { planStepLabel } from './run-steps-model'
 
-/** A flow as the collaboration tab lists it: intake, its stages with who really does each, acceptance. */
+/** A flow as the collaboration tab lists it, step for step with its stepper: intake, plan, stages with who really does each, acceptance. */
 export function collaborationStageRows(
   flow: CollaborationFlow,
   available: readonly string[],
@@ -61,6 +62,7 @@ export function collaborationStageRows(
       agent: coordinator,
       fixed: true
     },
+    { key: 'plan', name: planStepLabel(t), agent: coordinator, fixed: true },
     ...stages,
     {
       key: 'accept',

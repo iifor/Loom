@@ -7381,7 +7381,6 @@
           "3933401d28": "Yapılandır",
           "31b8b01a45": "Ayarlar",
           "4a98f907ae": "Yeniden dene",
-          "0a98169776": "Loom yeni worktree'ler oluşturduğunda çalıştırılacak bir kurulum komutu ekleyin.",
           "choosePackageManager": "Bu depoda birden fazla paket yöneticisinin kilit dosyası var. Loom worktree oluşturduğunda kullanılacak olanı seçin.",
           "packageManagerChoice": "Paket yöneticisi",
           "aef6c0a213": "Loom bir worktree oluşturduğunda çalıştırmak için algılanan komutu kaydedin.",

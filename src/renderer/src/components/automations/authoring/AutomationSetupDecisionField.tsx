@@ -14,6 +14,7 @@ type AutomationSetupDecisionFieldProps = {
   repos: readonly Repo[]
   projectHostSetups: readonly ProjectHostSetup[]
   yamlHooks?: LoomHooks | null
+  inline?: boolean
   onDraftChange: (updater: (current: AutomationDraft) => AutomationDraft) => void
   onSetupDecisionTouched: () => void
 }
@@ -23,6 +24,7 @@ export function AutomationSetupDecisionField({
   repos,
   projectHostSetups,
   yamlHooks,
+  inline = false,
   onDraftChange,
   onSetupDecisionTouched
 }: AutomationSetupDecisionFieldProps): React.JSX.Element | null {
@@ -43,6 +45,46 @@ export function AutomationSetupDecisionField({
     'auto.components.automations.AutomationSetupDecisionField.5a7863909c',
     'Run setup for each new workspace'
   )
+  const content = (
+    <>
+      <label className="group flex items-center gap-2 text-xs text-foreground">
+        <span
+          className={cn(
+            'flex size-4 items-center justify-center rounded-[3px] border shadow-sm transition',
+            checked
+              ? 'border-emerald-500/60 bg-emerald-500 text-white'
+              : 'border-foreground/20 bg-background dark:border-white/20 dark:bg-muted/10'
+          )}
+        >
+          <Check
+            className={cn('size-3 transition-opacity', checked ? 'opacity-100' : 'opacity-0')}
+          />
+        </span>
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(event) => {
+            onSetupDecisionTouched()
+            onDraftChange((current) => ({
+              ...current,
+              setupDecision: event.target.checked ? 'run' : 'skip'
+            }))
+          }}
+          className="sr-only"
+        />
+        <span>{label}</span>
+      </label>
+      <p className="pl-6 text-xs text-muted-foreground">
+        {t(
+          'auto.components.automations.AutomationSetupDecisionField.874b72195b',
+          "When this automation creates a workspace, prepare it the same way creating a worktree by hand does — run the project's setup and open its terminal tabs."
+        )}
+      </p>
+    </>
+  )
+  if (inline) {
+    return <div className="space-y-1">{content}</div>
+  }
   return (
     // Keep the advanced setup option behind the New Workspace composer’s disclosure pattern.
     <div className="mt-1">
@@ -72,39 +114,7 @@ export function AutomationSetupDecisionField({
                 : '-translate-y-1 opacity-0 delay-0'
             )}
           >
-            <label className="group flex items-center gap-2 text-xs text-foreground">
-              <span
-                className={cn(
-                  'flex size-4 items-center justify-center rounded-[3px] border shadow-sm transition',
-                  checked
-                    ? 'border-emerald-500/60 bg-emerald-500 text-white'
-                    : 'border-foreground/20 bg-background dark:border-white/20 dark:bg-muted/10'
-                )}
-              >
-                <Check
-                  className={cn('size-3 transition-opacity', checked ? 'opacity-100' : 'opacity-0')}
-                />
-              </span>
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={(event) => {
-                  onSetupDecisionTouched()
-                  onDraftChange((current) => ({
-                    ...current,
-                    setupDecision: event.target.checked ? 'run' : 'skip'
-                  }))
-                }}
-                className="sr-only"
-              />
-              <span>{label}</span>
-            </label>
-            <p className="pl-6 text-xs text-muted-foreground">
-              {t(
-                'auto.components.automations.AutomationSetupDecisionField.874b72195b',
-                "When this automation creates a workspace, prepare it the same way creating a worktree by hand does — run the project's setup and open its terminal tabs."
-              )}
-            </p>
+            {content}
           </div>
         </div>
       </div>

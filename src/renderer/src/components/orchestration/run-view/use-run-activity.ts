@@ -72,78 +72,87 @@ function errorText(error: unknown): string {
 }
 
 /** Reads one Run and rereads it whenever the host reports a new activity revision. */
+function subscribeRunActivity(
+  runtimeEnvironmentId: string | null | undefined,
+  runId: string,
+  setState: (state: RunActivityState) => void
+): () => void {
+  const target = runtimeTargetForOwnerEnvironment(runtimeEnvironmentId ?? null)
+  let disposed = false
+  let latest: RunActivitySnapshot | null = null
+  let inFlight = false
+  let dirty = false
+  let stop: (() => void) | undefined
+
+  const refresh = async (): Promise<void> => {
+    if (inFlight) {
+      dirty = true
+      return
+    }
+    inFlight = true
+    try {
+      do {
+        dirty = false
+        const next = await readSnapshot(target, runId, latest)
+        if (disposed) {
+          return
+        }
+        latest = next
+        setState({ kind: 'ready', snapshot: next })
+      } while (dirty && !disposed)
+    } catch (error) {
+      if (!disposed && !latest) {
+        setState({ kind: 'error', message: errorText(error) })
+      }
+    } finally {
+      inFlight = false
+    }
+  }
+
+  void refresh()
+  // Older hosts lack the stream; the first read still draws the page.
+  void subscribeRuntimeRpc(
+    target,
+    'orchestration.runActivitySubscribe',
+    { run: runId },
+    {
+      onEvent: (value) => {
+        if (typeof value === 'object' && value !== null && 'type' in value) {
+          if (value.type === 'revision') {
+            void refresh()
+          }
+        }
+      },
+      onError: () => {},
+      onClose: () => {}
+    }
+  ).then(
+    (handle) => {
+      if (disposed) {
+        handle.unsubscribe()
+      } else {
+        stop = handle.unsubscribe
+      }
+    },
+    () => {}
+  )
+
+  return () => {
+    disposed = true
+    stop?.()
+  }
+}
+
 export function useRunActivity(
   runtimeEnvironmentId: string | null | undefined,
   runId: string
 ): RunActivityState {
   const [state, setState] = useState<RunActivityState>({ kind: 'loading' })
 
-  useEffect(() => {
-    const target = runtimeTargetForOwnerEnvironment(runtimeEnvironmentId ?? null)
-    let disposed = false
-    let latest: RunActivitySnapshot | null = null
-    let inFlight = false
-    let dirty = false
-    let stop: (() => void) | undefined
-
-    const refresh = async (): Promise<void> => {
-      if (inFlight) {
-        dirty = true
-        return
-      }
-      inFlight = true
-      try {
-        do {
-          dirty = false
-          const next = await readSnapshot(target, runId, latest)
-          if (disposed) {
-            return
-          }
-          latest = next
-          setState({ kind: 'ready', snapshot: next })
-        } while (dirty && !disposed)
-      } catch (error) {
-        if (!disposed && !latest) {
-          setState({ kind: 'error', message: errorText(error) })
-        }
-      } finally {
-        inFlight = false
-      }
-    }
-
-    void refresh()
-    // Older hosts lack the stream; the first read still draws the page.
-    void subscribeRuntimeRpc(
-      target,
-      'orchestration.runActivitySubscribe',
-      { run: runId },
-      {
-        onEvent: (value) => {
-          if (typeof value === 'object' && value !== null && 'type' in value) {
-            if (value.type === 'revision') {
-              void refresh()
-            }
-          }
-        },
-        onError: () => {},
-        onClose: () => {}
-      }
-    ).then(
-      (handle) => {
-        if (disposed) {
-          handle.unsubscribe()
-        } else {
-          stop = handle.unsubscribe
-        }
-      },
-      () => {}
-    )
-
-    return () => {
-      disposed = true
-      stop?.()
-    }
-  }, [runtimeEnvironmentId, runId])
+  useEffect(
+    () => subscribeRunActivity(runtimeEnvironmentId, runId, setState),
+    [runtimeEnvironmentId, runId]
+  )
 
   return state
 }

@@ -1,14 +1,15 @@
 import React, { useState } from 'react'
-import { History } from 'lucide-react'
+import { Network, Settings2 } from 'lucide-react'
 import {
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import { useTranslate } from '@/i18n/use-translate'
-import { getIntlLocale } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
@@ -20,13 +21,20 @@ const RECENT_RUNS = 8
 
 type Listing = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; runs: RunInfo[] }
 
-/** Recent collaborations on this workspace's host, each opening its Run view in a tab. */
+function openCollaborationFlowSettings(): void {
+  const state = useAppStore.getState()
+  state.openSettingsTarget({ pane: 'orchestration', repoId: null })
+  state.openSettingsPage()
+}
+
+/** Recent collaborations on this workspace's host, plus a shortcut to manage flows. */
 export function OrchestrationRunsSubmenu({
   worktreeId
 }: {
   worktreeId: string
 }): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const [listing, setListing] = useState<Listing>({ kind: 'loading' })
 
   const load = (): void => {
@@ -41,10 +49,13 @@ export function OrchestrationRunsSubmenu({
   return (
     <DropdownMenuSub onOpenChange={(open) => open && load()}>
       <DropdownMenuSubTrigger>
-        <History className="size-4" />
-        {t('orchestration.run.history', 'Collaboration history')}
+        <Network className="size-4" />
+        {t('orchestration.run.tabTitle', 'Collaboration')}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-80">
+        <DropdownMenuLabel>
+          {t('orchestration.run.history', 'Collaboration history')}
+        </DropdownMenuLabel>
         {listing.kind === 'loading' ? (
           <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
             <LoadingSpinner className="size-3" />
@@ -66,7 +77,7 @@ export function OrchestrationRunsSubmenu({
             >
               <span className="min-w-0 flex-1 truncate">{run.objective}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
-                {new Date(run.created_at).toLocaleDateString(getIntlLocale(), {
+                {new Date(run.created_at).toLocaleDateString(intlLocale, {
                   month: 'short',
                   day: 'numeric'
                 })}
@@ -74,6 +85,11 @@ export function OrchestrationRunsSubmenu({
             </DropdownMenuItem>
           ))
         )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={openCollaborationFlowSettings}>
+          <Settings2 className="size-4" />
+          {t('orchestration.collab.manageFlows', 'Manage flows…')}
+        </DropdownMenuItem>
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   )

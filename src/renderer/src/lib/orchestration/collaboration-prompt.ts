@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { CollaborationFlow } from '../../../../shared/orchestration/collaboration-flow'
+import { wrapCollaborationCoordinatorPrompt } from '../../../../shared/orchestration/collaboration-prompt-envelope'
 import { collaborationWorkflowText } from '../../../../shared/orchestration/collaboration-workflow-text'
 import { stageAgentLabel } from './collaboration-flows'
 
@@ -22,9 +23,8 @@ export function collaborationCoordinatorPrompt(
     translate,
     agentLabel: stageAgentLabel
   })
-  return [
-    (input.instructions ?? defaultCoordinatorInstructions()).trim(),
-    workflow,
-    `${translate('orchestration.collab.prompt.request', 'Request:')}\n${request.trim()}`
-  ].join('\n\n')
+  const preamble = [(input.instructions ?? defaultCoordinatorInstructions()).trim(), workflow].join(
+    '\n\n'
+  )
+  return wrapCollaborationCoordinatorPrompt(input.flow.name, preamble, request)
 }

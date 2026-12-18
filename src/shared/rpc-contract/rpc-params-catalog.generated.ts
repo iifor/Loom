@@ -668,6 +668,7 @@ import {
   DispatchListParams,
   QuestionListParams,
   RunActivitySubscribeParams,
+  RunCoordinatorSessionParams,
   RunMessagesParams
 } from './orchestration/orchestration-run-activity-params'
 import { RequestShowParams } from './orchestration/orchestration-runs-mutation-request-show-params'
@@ -1871,6 +1872,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.reset': ResetParams,
   'orchestration.run': RunParams,
   'orchestration.runActivitySubscribe': RunActivitySubscribeParams,
+  'orchestration.runCoordinatorSession': RunCoordinatorSessionParams,
   'orchestration.runCreate': RunCreateParams,
   'orchestration.runCurrent': RunCurrentParams,
   'orchestration.runList': RunListParams,

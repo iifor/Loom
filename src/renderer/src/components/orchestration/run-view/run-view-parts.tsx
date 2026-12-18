@@ -1,5 +1,7 @@
 import React from 'react'
+import { AlertCircle, Check, X } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import type { Translate } from '@/i18n/use-translate'
 import type { RunActor } from './run-timeline-model'
 import type { RunStatus } from './run-view-model'
@@ -28,12 +30,30 @@ export function RunAvatar({
 }
 
 const STATUS_TONE: Record<RunStatus, string> = {
-  planning: 'bg-muted text-foreground',
-  review: 'bg-status-warning-background text-status-warning-text',
-  running: 'bg-muted text-foreground',
-  needsYou: 'bg-status-warning-background text-status-warning-text',
-  blocked: 'bg-destructive/10 text-destructive',
-  verify: 'bg-status-success-background text-status-success'
+  planning: 'border-status-info-border bg-status-info-background text-status-info',
+  review: 'border-status-warning-border bg-status-warning-background text-status-warning-text',
+  running: 'border-status-info-border bg-status-info-background text-status-info',
+  needsYou: 'border-status-warning-border bg-status-warning-background text-status-warning-text',
+  blocked: 'border-destructive/30 bg-destructive/10 text-destructive',
+  verify: 'border-status-success-border bg-status-success-background text-status-success',
+  done: 'border-status-success-border bg-status-success-background text-status-success'
+}
+
+function StatusMark({ status }: { status: RunStatus }): React.JSX.Element {
+  if (status === 'running' || status === 'planning') {
+    return (
+      <span className="inline-flex text-status-info">
+        <LoadingSpinner className="size-3" />
+      </span>
+    )
+  }
+  if (status === 'done' || status === 'verify') {
+    return <Check className="size-3" aria-hidden="true" />
+  }
+  if (status === 'blocked') {
+    return <X className="size-3" aria-hidden="true" />
+  }
+  return <AlertCircle className="size-3" aria-hidden="true" />
 }
 
 export function runStatusLabel(status: RunStatus, t: Translate): string {
@@ -50,6 +70,8 @@ export function runStatusLabel(status: RunStatus, t: Translate): string {
       return t('orchestration.run.status.blocked', 'Stopped')
     case 'verify':
       return t('orchestration.run.status.verify', 'Ready to verify')
+    case 'done':
+      return t('orchestration.run.status.done', 'Done')
   }
 }
 
@@ -63,10 +85,11 @@ export function RunStatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex h-5 items-center rounded-full px-2 text-xs font-medium',
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-xs font-medium',
         STATUS_TONE[status]
       )}
     >
+      <StatusMark status={status} />
       {runStatusLabel(status, t)}
     </span>
   )
@@ -75,21 +98,34 @@ export function RunStatusBadge({
 export function RunPanel({
   title,
   aside,
+  toolbar,
   children,
-  className
+  className,
+  bodyRef,
+  bodyClassName,
+  onBodyScroll
 }: {
-  title: string
+  title: React.ReactNode
   aside?: React.ReactNode
+  toolbar?: React.ReactNode
   children: React.ReactNode
   className?: string
+  bodyRef?: React.Ref<HTMLDivElement>
+  bodyClassName?: string
+  onBodyScroll?: React.UIEventHandler<HTMLDivElement>
 }): React.JSX.Element {
   return (
-    <section className={cn('min-w-0 rounded-lg border border-border bg-card', className)}>
-      <header className="flex h-10 items-center justify-between gap-2 border-b border-border px-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {aside ? <span className="truncate text-xs text-muted-foreground">{aside}</span> : null}
+    <section
+      className={cn('flex min-w-0 flex-col rounded-lg border border-border bg-card', className)}
+    >
+      <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
+        <h2 className="min-w-0 truncate text-sm font-semibold">{title}</h2>
+        {aside ? <span className="flex min-w-0 shrink-0 items-center text-xs">{aside}</span> : null}
       </header>
-      {children}
+      {toolbar}
+      <div ref={bodyRef} onScroll={onBodyScroll} className={cn('min-h-0', bodyClassName)}>
+        {children}
+      </div>
     </section>
   )
 }

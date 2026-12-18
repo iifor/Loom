@@ -186,6 +186,9 @@
   --color-status-success: var(--status-success);
   --color-status-success-background: var(--status-success-background);
   --color-status-success-border: var(--status-success-border);
+  --color-status-info: var(--status-info);
+  --color-status-info-background: var(--status-info-background);
+  --color-status-info-border: var(--status-info-border);
   --color-status-warning: var(--status-warning);
   --color-status-warning-text: var(--status-warning-text);
   --color-jira-priority-high: var(--jira-priority-high);
@@ -678,6 +681,9 @@
   --destructive: #e40014;
   --destructive-foreground: #fff;
   --status-success: #147638;
+  --status-info: #0969da;
+  --status-info-background: color-mix(in srgb, var(--status-info) 10%, transparent);
+  --status-info-border: color-mix(in srgb, var(--status-info) 28%, transparent);
   --status-success-background: color-mix(in srgb, var(--status-success) 10%, transparent);
   --status-success-border: color-mix(in srgb, var(--status-success) 25%, transparent);
   /* Needs-attention states use yellow, separate from errors and working states. */
@@ -721,6 +727,9 @@
   /* Dark --destructive is a light red, so its label needs dark ink to clear AA. */
   --destructive-foreground: #450a0a;
   --status-success: #86efac;
+  --status-info: #7cb7ff;
+  --status-info-background: color-mix(in srgb, var(--status-info) 10%, transparent);
+  --status-info-border: color-mix(in srgb, var(--status-info) 28%, transparent);
   --status-success-background: color-mix(in srgb, var(--status-success) 10%, transparent);
   --status-success-border: color-mix(in srgb, var(--status-success) 25%, transparent);
   --status-warning: #eab308;

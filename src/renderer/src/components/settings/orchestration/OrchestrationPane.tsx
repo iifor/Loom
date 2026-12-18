@@ -97,7 +97,10 @@ export function OrchestrationPane({
 
   return (
     <SearchableSetting
-      title={t('auto.components.settings.OrchestrationPane.8a94078d05', 'Agent orchestration')}
+      title={t(
+        'auto.components.settings.OrchestrationPane.8a94078d05',
+        'Multi-agent collaboration'
+      )}
       description={t(
         'auto.components.settings.OrchestrationPane.2aacdb0517',
         'Coordinate coding agents across handoffs, worktree handovers, and child-agent work.'
@@ -106,6 +109,8 @@ export function OrchestrationPane({
       forceVisible
       className="space-y-8"
     >
+      <CollaborationFlowsSettings settings={settings} updateSettings={updateSettings} />
+
       <SettingsGroup>
         <div className="py-4">
           <AgentSkillSetupPanel
@@ -157,8 +162,6 @@ export function OrchestrationPane({
           />
         ) : null}
       </SettingsGroup>
-
-      <CollaborationFlowsSettings settings={settings} updateSettings={updateSettings} />
 
       {/* COMPAT(wsl-bridge): removed when WSL runs as an loomd host. */}
       {activeSkillRuntime.agentRuntime?.runtime === 'wsl' ? (
