@@ -35,6 +35,10 @@ export function NativeChatComposerWorkspace({
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
   const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
+  const chatLocation = useAppStore((state) =>
+    creationId ? state.pendingWorktreeCreations[creationId]?.chatLocation : undefined
+  )
+  const choosingCheckout = chatLocation === 'undecided' || chatLocation === 'worktree'
   const hasTransport = structuredTransport !== undefined
   const selector = useMemo(
     () =>
@@ -68,7 +72,7 @@ export function NativeChatComposerWorkspace({
       ? (probedMachineName ?? machine)
       : machine
 
-  const identity = getWorktreeGitIdentityDisplay({ branch, head })
+  const identity = choosingCheckout ? undefined : getWorktreeGitIdentityDisplay({ branch, head })
   const label =
     identity?.kind === 'branch'
       ? identity.branchName
@@ -96,7 +100,7 @@ export function NativeChatComposerWorkspace({
   // Why: for a plain folder the folder icon is literally the kind, so "· Folder" only repeats it.
   // Worktrees and main checkouts reuse that icon, so they keep a suffix to tell them apart.
   const kindLabel =
-    kind === 'folder'
+    choosingCheckout || kind === 'folder'
       ? null
       : kind === 'main'
         ? t('components.native-chat.composerWorkspace.mainCheckout', 'Main checkout')

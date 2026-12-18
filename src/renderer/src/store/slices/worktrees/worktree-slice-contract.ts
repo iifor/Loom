@@ -212,6 +212,7 @@ export type WorktreeSlice = {
       heldChatSkills?: PendingWorktreeCreation['heldChatSkills']
       queuedChatMessages?: PendingWorktreeCreation['queuedChatMessages']
       chatInputHandedOff?: boolean
+      chatLocation?: PendingWorktreeCreation['chatLocation']
       chatHandedOffAt?: number
     }
   ) => void

@@ -1,9 +1,15 @@
 import React from 'react'
 import { CreateFromPicker } from '@/components/repo/CreateFromPicker'
 import { useAppStore } from '@/store'
+import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
+import { getRepoRowsBehindMap } from '@/store/repos/repository-catalog-index'
+import { worktreeBelongsToHost } from '@/store/repos/repo-host-identity'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktree-catalog'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import {
+  getRepoExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -11,7 +17,8 @@ type ComposerBaseRefPickerProps = {
   repoId: string
   baseBranch: string | undefined
   onBaseBranchChange: (value: string | undefined) => void
-  resetHint: string | null | undefined
+  resetHint?: string | null
+  chat?: { hostId: ExecutionHostId; focusComposer: () => void }
   readOnly?: boolean
 }
 
@@ -21,21 +28,31 @@ export function ComposerBaseRefPicker({
   baseBranch,
   onBaseBranchChange,
   resetHint,
+  chat,
   readOnly = false
-}: ComposerBaseRefPickerProps): React.JSX.Element {
+}: ComposerBaseRefPickerProps): React.JSX.Element | null {
   const t = useTranslate()
   const repoMap = useRepoMap()
-  const repo = repoMap.get(repoId)
+  const hostId = chat?.hostId
+  const repo = hostId
+    ? findIndexedRepoOwnerForHost(getRepoRowsBehindMap(repoMap, repoId), repoId, hostId)
+    : repoMap.get(repoId)
   const repoWorktrees = useWorktreesForRepo(repoId)
   const updateRepo = useAppStore((state) => state.updateRepo)
+  if (chat && !repo) {
+    return null
+  }
   return (
     <div className="space-y-1">
       <CreateFromPicker
         // Why: branch search state is repo-scoped, so a project switch must drop it before the next paint.
-        key={repoId}
+        key={hostId ? JSON.stringify([hostId, repoId]) : repoId}
         repoId={repoId}
         repoMap={repoMap}
-        worktrees={repoWorktrees}
+        worktrees={
+          hostId ? repoWorktrees.filter((row) => worktreeBelongsToHost(row, hostId)) : repoWorktrees
+        }
+        chat={chat && repo ? { repo, focusComposer: chat.focusComposer } : undefined}
         value={baseBranch ?? ''}
         compact
         readOnly={readOnly}

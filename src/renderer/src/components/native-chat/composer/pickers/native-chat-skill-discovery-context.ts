@@ -1,4 +1,7 @@
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import {
+  parseExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { runtimeEnvironmentIdForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
@@ -106,13 +109,14 @@ export function isNativeChatSkillDiscoveryAwaitingDirectory(
 export function resolveNativeChatSkillDiscoveryContext(
   state: NativeChatSkillStateInputs,
   terminalTabId: string,
-  launchWorktreeId?: string
+  launchWorktreeId?: string,
+  launchHostId?: ExecutionHostId
 ): NativeChatSkillDiscoveryContext | null {
   const worktreeId = launchWorktreeId ?? findNativeChatTab(state, terminalTabId)?.worktreeId ?? null
   if (!worktreeId) {
     return null
   }
-  const hostId = getExecutionHostIdForWorktree(state, worktreeId)
+  const hostId = launchHostId ?? getExecutionHostIdForWorktree(state, worktreeId)
   const cwd = launchWorktreeId
     ? resolveWorkspaceDirectory(state, launchWorktreeId, hostId)
     : resolveNativeChatSkillDiscoveryCwd(state, terminalTabId)
@@ -131,7 +135,10 @@ export function resolveNativeChatSkillDiscoveryContext(
     }
   }
 
-  const owner = runtimeEnvironmentIdForWorkspaceOwner(state, { workspaceId: worktreeId })
+  const owner = runtimeEnvironmentIdForWorkspaceOwner(state, {
+    workspaceId: worktreeId,
+    hostId: launchHostId
+  })
   // Why: listing one twin's skills under the other's chat would offer skills that host lacks.
   if (owner.kind === 'ambiguous') {
     return null

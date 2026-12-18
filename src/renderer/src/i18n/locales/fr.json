@@ -7694,7 +7694,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "Créer un nouveau worktree pour {{value0}}",
+                "startChat": "Démarrer une discussion dans {{value0}}",
                 "3a70acd808": "Reconnectez la cible SSH avant de créer des espaces de travail pour {{value0}}",
                 "6d022563a8": "Reconnectez la cible SSH avant de créer des espaces de travail",
                 "62e71f2d5d": "Créer un espace de travail pour {{value0}}"
@@ -17223,6 +17223,7 @@
           "55527b7bcf": "Chargement des automatisations"
         },
         "CreateFromPicker": {
+          "basedOn": "Basé sur {{branch}}",
           "f061f49e3f": "Rechercher des branches du dépôt...",
           "dd3841b442": "Brancher depuis",
           "ef6d762538": "Défaut du projet",

@@ -7894,7 +7894,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "{{value0}} için yeni worktree oluştur",
+                "startChat": "{{value0}} içinde sohbet başlat",
                 "3a70acd808": "{{value0}} için çalışma alanları oluşturmadan önce SSH hedefine yeniden bağlanın",
                 "6d022563a8": "Çalışma alanları oluşturmadan önce SSH hedefine yeniden bağlanın",
                 "62e71f2d5d": "{{value0}} için çalışma alanı oluştur"
@@ -17332,6 +17332,7 @@
           "55527b7bcf": "Otomasyonlar yükleniyor"
         },
         "CreateFromPicker": {
+          "basedOn": "{{branch}} temelinde",
           "f061f49e3f": "Repo branch'lerini ara...",
           "dd3841b442": "Şu branch'ten",
           "ef6d762538": "Proje varsayılanı",

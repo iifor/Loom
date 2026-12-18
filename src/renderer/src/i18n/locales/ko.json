@@ -7120,7 +7120,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "{{value0}}에 대한 새 워크트리 만들기",
+                "startChat": "{{value0}}에서 채팅 시작",
                 "3a70acd808": "{{value0}}에 대한 워크스페이스를 만들기 전에 SSH 대상을 다시 연결하세요.",
                 "6d022563a8": "워크스페이스를 만들기 전에 SSH 대상을 다시 연결하세요.",
                 "62e71f2d5d": "{{value0}}에 대한 워크스페이스 만들기"
@@ -16578,6 +16578,7 @@
           "runUsageSummaryTokens_other": "예상 {{cost}} · {{tokens}} 토큰"
         },
         "CreateFromPicker": {
+          "basedOn": "{{branch}} 기반",
           "f061f49e3f": "저장소 브랜치 검색...",
           "dd3841b442": "브랜치 생성 기준",
           "ef6d762538": "프로젝트 기본값",

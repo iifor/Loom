@@ -4295,6 +4295,12 @@
             "vmProvisioningLogEmpty": "正在等待环境模板输出…"
           },
           "PendingNativeChatCreation": {
+            "main": "主检出目录",
+            "worktree": "新工作树",
+            "useMain": "使用主检出目录",
+            "newChat": "新对话",
+            "unavailable": "主检出目录不可用",
+            "openFailed": "无法在主检出目录中打开对话。",
             "sendBlockedFailed": "请重试创建工作树后再发送",
             "openingChat": "正在打开聊天…"
           },
@@ -7063,7 +7069,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "为 {{value0}} 创建新工作树",
+                "startChat": "在 {{value0}} 中发起对话",
                 "3a70acd808": "在为 {{value0}} 创建工作区之前重新连接 SSH 目标",
                 "6d022563a8": "创建工作区之前重新连接 SSH 目标",
                 "62e71f2d5d": "为 {{value0}} 创建工作区"
@@ -16496,6 +16502,7 @@
           "setupSkippedChanged": "设置未运行：此次运行分支中的 loom.yaml 设置命令与保存此自动化时批准的命令不同，请重新保存此自动化以审查当前命令"
         },
         "CreateFromPicker": {
+          "basedOn": "基于 {{branch}}",
           "f061f49e3f": "搜索仓库分支...",
           "dd3841b442": "分支来自",
           "ef6d762538": "项目默认",

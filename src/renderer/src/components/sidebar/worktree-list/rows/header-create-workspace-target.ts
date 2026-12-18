@@ -1,3 +1,7 @@
+import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import { openProjectChat } from '@/lib/workspace/creation/project-chat'
+import { buildExecutionHostRegistry } from '../../../../../../shared/execution-host/execution-host-registry'
+import { indexExecutionHostsById } from '../../../../../../shared/execution-host/managed-loomd-execution-host'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { normalizeDefaultWorktreeHostId } from '../../../../../../shared/execution-host/default-worktree-host'
 import { getProjectIdentityKey } from '../../../../../../shared/project/host-setup/project-host-setup-projection'
@@ -10,6 +14,7 @@ import {
 import { getNewWorkspaceDialogEligibleRepos } from '../../../../../../shared/new-workspace/new-workspace-dialog-repo'
 import { useAppStore } from '@/store'
 import {
+  resolveWorkspaceCreationTarget,
   getRepoWorkspaceCreationTargetHint,
   type WorkspaceCreationTargetHint
 } from '@/lib/workspace/creation/project-host-workspace-target'
@@ -55,7 +60,6 @@ export function getHeaderCreateWorkspaceTarget(
   return { initialWorkspaceTarget: targetHint }
 }
 
-/** A project header's Create: creates from defaults, or opens the composer seeded with its repo; pinned to its host when its rows all sit there. */
 export function openHeaderCreateComposer(
   repo: Repo,
   {
@@ -64,18 +68,51 @@ export function openHeaderCreateComposer(
     openDialog = false
   }: { pinHost: boolean; hostLocalized?: boolean; openDialog?: boolean }
 ): void {
-  const { repos, projectHostSetups, settings, openModal } = useAppStore.getState()
-  const hasDefaultWorktreeHost =
-    normalizeDefaultWorktreeHostId(settings?.defaultWorktreeHostId) !== null
+  const state = useAppStore.getState()
+  const { repos, projectHostSetups, settings, openModal } = state
+  const preferredHostId = normalizeDefaultWorktreeHostId(settings?.defaultWorktreeHostId)
+  const seed = pinHost
+    ? getHeaderCreateWorkspaceTarget(repo, repos, projectHostSetups, {
+        hostLocalized,
+        hasDefaultWorktreeHost: preferredHostId !== null
+      })
+    : {}
+  const git = isGitRepoKind(repo)
+  if (!openDialog && git) {
+    const hosts = buildExecutionHostRegistry({
+      repos,
+      settings,
+      hostSource: 'configured-only',
+      sshTargetLabels: state.sshTargetLabels,
+      sshConnectionStates: state.sshConnectionStates,
+      runtimeEnvironments: state.runtimeEnvironments
+    })
+    const result = resolveWorkspaceCreationTarget({
+      eligibleRepos: getNewWorkspaceDialogEligibleRepos(repos),
+      projects: state.projects,
+      projectHostSetups,
+      initialRepoId: repo.id,
+      ...seed.initialWorkspaceTarget,
+      projectHostSetupHostId: seed.initialWorkspaceTarget?.hostId,
+      actionableHostIds: new Set(hosts.map((host) => host.id)),
+      preferredHostId: preferredHostId
+        ? (indexExecutionHostsById(hosts).get(preferredHostId)?.id ?? preferredHostId)
+        : null,
+      focusedHostScope: state.workspaceHostScope,
+      activeHostId: state.activeWorkspaceExecutionHostId
+    })
+    if (
+      result.status === 'ready' &&
+      isGitRepoKind(result.target.repo) &&
+      openProjectChat(result.target)
+    ) {
+      return
+    }
+  }
   openModal('new-workspace-composer', {
     initialRepoId: repo.id,
-    ...(pinHost
-      ? getHeaderCreateWorkspaceTarget(repo, repos, projectHostSetups, {
-          hostLocalized,
-          hasDefaultWorktreeHost
-        })
-      : {}),
+    ...seed,
     telemetrySource: 'sidebar',
-    ...(openDialog ? {} : { autoSubmit: true })
+    ...(!git && !openDialog ? { autoSubmit: true } : {})
   })
 }

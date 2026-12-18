@@ -7297,7 +7297,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "Crear un nuevo worktree para {{value0}}",
+                "startChat": "Iniciar un chat en {{value0}}",
                 "3a70acd808": "Reconecta el destino SSH antes de crear espacios de trabajo para {{value0}}",
                 "6d022563a8": "Reconecta el destino SSH antes de crear espacios de trabajo",
                 "62e71f2d5d": "Crear espacio de trabajo para {{value0}}"
@@ -16834,6 +16834,7 @@
           "setupSkippedChanged": "La configuración no se ejecutó: la rama de esta ejecución tiene comandos de configuración de loom.yaml distintos de los aprobados cuando se guardó la automatización. Vuelve a guardar la automatización para revisar los comandos actuales."
         },
         "CreateFromPicker": {
+          "basedOn": "Basado en {{branch}}",
           "f061f49e3f": "Buscar ramas del repositorio...",
           "dd3841b442": "Crear desde",
           "ef6d762538": "Valor predeterminado del proyecto",

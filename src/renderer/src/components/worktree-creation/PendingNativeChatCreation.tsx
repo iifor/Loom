@@ -1,4 +1,5 @@
 import React from 'react'
+import { Check } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import {
@@ -7,7 +8,17 @@ import {
 } from '@/lib/syntax-highlighting/syntax-color-scheme'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { retryBackgroundWorktreeCreation } from '@/lib/workspace/creation/worktree-creation-flow'
+import { ComposerBaseRefPicker } from '@/components/new-workspace/branch-selection/ComposerBaseRefPicker'
+import { Button } from '@/components/ui/button'
+import {
+  readNativeChatComposerDraft,
+  subscribeToNativeChatComposerDraft
+} from '@/components/native-chat/drafts/native-chat-composer-draft-store'
+import { inferChatLocation, type ChatLocation } from '@/lib/workspace/creation/chat-location'
+import {
+  startProjectChat,
+  retryBackgroundWorktreeCreation
+} from '@/lib/workspace/creation/worktree-creation-flow'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { holdNativeChatStagedInput } from '@/components/native-chat/drafts/native-chat-draft-attachment-staging'
 import {
@@ -90,6 +101,15 @@ export default function PendingNativeChatCreation({
   const now = useWorktreeCreationClock(status === 'creating' && held)
   const suppressFocus = entry?.request.suppressTerminalFocusOnCompletion === true
 
+  const [choice, setChoice] = React.useState<ChatLocation>()
+  const scopeKey = pendingCreationChatDraftScopeKey(creationId)
+  const suggested = React.useSyncExternalStore(
+    React.useCallback(
+      (listener) => subscribeToNativeChatComposerDraft(scopeKey, listener),
+      [scopeKey]
+    ),
+    () => inferChatLocation(readNativeChatComposerDraft(scopeKey).text)
+  )
   const transport = React.useMemo((): NativeChatStructuredComposerTransport => {
     const sendBlockedReason =
       handedOff && status !== 'error'
@@ -97,12 +117,17 @@ export default function PendingNativeChatCreation({
             'auto.components.worktree.creation.PendingNativeChatCreation.openingChat',
             'Opening chat…'
           )
-        : status === 'error'
+        : status === 'error' && entry?.chatLocation === 'main'
           ? t(
-              'auto.components.worktree.creation.PendingNativeChatCreation.sendBlockedFailed',
-              'Retry creating the worktree to send'
+              'auto.components.worktree.creation.PendingNativeChatCreation.openFailed',
+              'Could not open the chat in the main checkout.'
             )
-          : undefined
+          : status === 'error'
+            ? t(
+                'auto.components.worktree.creation.PendingNativeChatCreation.sendBlockedFailed',
+                'Retry creating the worktree to send'
+              )
+            : undefined
     return {
       capturePresentation: () => () => true,
       // Commands go to the agent as the first message, so nothing is handled here.
@@ -121,6 +146,14 @@ export default function PendingNativeChatCreation({
         const scope = pendingCreationChatDraftScopeKey(creationId)
         // The first message opens the chat; later ones wait here and join its first turn once it opens.
         if (pendingCreationHeldChatMessage(current) !== null) {
+          if (
+            current.chatLocation &&
+            current.heldChatMessage === text &&
+            images.length === current.heldChatAttachments?.length &&
+            images.every((image, index) => image.id === current.heldChatAttachments?.[index]?.id)
+          ) {
+            return false
+          }
           holdNativeChatStagedInput(scope, { text, attachments }, { keepEarlier: true })
           store.updatePendingWorktreeCreation(creationId, {
             queuedChatMessages: [
@@ -141,6 +174,9 @@ export default function PendingNativeChatCreation({
           heldChatAttachments: images,
           heldChatSkills: request?.skills
         })
+        if (current.chatLocation === 'undecided') {
+          startProjectChat(creationId, choice ?? inferChatLocation(text))
+        }
         return true
       },
       ...(sendBlockedReason ? { sendBlockedReason } : {}),
@@ -156,6 +192,8 @@ export default function PendingNativeChatCreation({
     }
   }, [
     creationId,
+    choice,
+    entry?.chatLocation,
     handedOff,
     options.snapshot,
     options.surface,
@@ -198,7 +236,9 @@ export default function PendingNativeChatCreation({
   const steps =
     held || isError ? (
       <WorktreeSetupSteps
-        steps={deriveWorktreeSetupSteps(entry, now)}
+        steps={deriveWorktreeSetupSteps(entry, now).filter(
+          (step) => entry.chatLocation !== 'main' || step.id === 'start-agent'
+        )}
         agentLabel={agentLabel}
         error={isError ? failureText(entry, t) : null}
         errorHelp={entry.errorHelp}
@@ -213,7 +253,11 @@ export default function PendingNativeChatCreation({
     // data-creation-surface: the app-rail shell paints this with the frame, like a real tab group's canvas (main.css).
     <div data-creation-surface="" className="absolute inset-0 flex flex-col bg-background">
       <WorktreeCreationTabStrip
-        title={entry.request.displayName || entry.request.name}
+        title={
+          entry.chatLocation === 'undecided' || entry.chatLocation === 'main'
+            ? t('auto.components.worktree.creation.PendingNativeChatCreation.newChat', 'New chat')
+            : entry.request.displayName || entry.request.name
+        }
         isError={isError}
         reserveCollapsedSidebarHeaderSpace={reserveCollapsedSidebarHeaderSpace}
         onCancel={dismiss}
@@ -241,6 +285,18 @@ export default function PendingNativeChatCreation({
                           />
                         ) : null}
                         {steps}
+                        {isError && entry.chatLocation === 'worktree' && !handedOff && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => startProjectChat(creationId, 'main')}
+                          >
+                            {t(
+                              'auto.components.worktree.creation.PendingNativeChatCreation.useMain',
+                              'Use main checkout'
+                            )}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -249,7 +305,9 @@ export default function PendingNativeChatCreation({
                   <NativeChatEmptyState
                     kind="empty"
                     agent={agent}
-                    status={<PendingCreationStatusLine entry={entry} />}
+                    status={
+                      entry.chatLocation ? undefined : <PendingCreationStatusLine entry={entry} />
+                    }
                   />
                 )}
               </div>
@@ -259,6 +317,60 @@ export default function PendingNativeChatCreation({
                 locked={handedOff}
                 onRemoved={() => composerRef.current?.focus()}
               />
+              {entry.chatLocation === 'undecided' && (
+                <div className="shrink-0 px-3 pb-2 sm:px-4">
+                  <div className="mx-auto flex w-full max-w-(--chat-content-max-width) flex-wrap items-center gap-1">
+                    {(['worktree', 'main'] as const).map((location) => {
+                      const selected = (choice ?? suggested) === location
+                      return (
+                        <Button
+                          key={location}
+                          size="sm"
+                          variant={selected ? 'secondary-pill' : 'ghost-muted'}
+                          aria-pressed={selected}
+                          onClick={() => {
+                            setChoice(location)
+                            composerRef.current?.focus()
+                          }}
+                        >
+                          <Check className={cn('size-4', !selected && 'invisible')} />
+                          {location === 'main'
+                            ? t(
+                                'auto.components.worktree.creation.PendingNativeChatCreation.main',
+                                'Main checkout'
+                              )
+                            : t(
+                                'auto.components.worktree.creation.PendingNativeChatCreation.worktree',
+                                'New worktree'
+                              )}
+                        </Button>
+                      )
+                    })}
+                    {/* Reserve the picker's full footprint so wrapping never moves the location buttons. */}
+                    <div className="h-8 w-52 max-w-full">
+                      {(choice ?? suggested) === 'worktree' && executionHostId && (
+                        <ComposerBaseRefPicker
+                          repoId={entry.request.repoId}
+                          chat={{
+                            hostId: executionHostId,
+                            focusComposer: () => composerRef.current?.focus()
+                          }}
+                          baseBranch={entry.request.baseBranch}
+                          onBaseBranchChange={(baseBranch) => {
+                            const store = useAppStore.getState()
+                            const current = store.pendingWorktreeCreations[creationId]
+                            if (current?.chatLocation === 'undecided') {
+                              store.updatePendingWorktreeCreation(creationId, {
+                                request: { ...current.request, baseBranch }
+                              })
+                            }
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
               <NativeChatComposer
                 ref={composerRef}
                 terminalTabId={tabId}
