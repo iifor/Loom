@@ -104,7 +104,7 @@ export function useWorktreeJumpPaletteQuickActions({
   const openCreateWorkspaceAction = useCallback(() => {
     prefetchCreateWorkspaceBaseForComposer()
     queueMicrotask(() =>
-      openModal('new-workspace-composer', { telemetrySource: 'command_palette' })
+      openModal('new-workspace-composer', { telemetrySource: 'command_palette', autoCreate: true })
     )
   }, [openModal, prefetchCreateWorkspaceBaseForComposer])
   const deleteActiveWorkspaceAction = useCallback(() => {

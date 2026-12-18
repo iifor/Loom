@@ -11,6 +11,7 @@ export function useWorkspaceKanbanCreateWorktree(): {
     (workspaceStatus: WorkspaceStatus) => {
       openModal('new-workspace-composer', {
         telemetrySource: 'sidebar',
+        autoCreate: true,
         initialWorkspaceStatus: workspaceStatus
       })
     },

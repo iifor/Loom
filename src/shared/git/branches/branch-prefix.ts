@@ -6,6 +6,35 @@ export type BranchPrefixSettings = {
   branchPrefixCustom?: string
 }
 
+export type RepoBranchPrefixStrategy = 'global' | BranchPrefixStrategy
+
+export function sanitizeRepoBranchPrefixStrategy(
+  value: unknown
+): RepoBranchPrefixStrategy | undefined {
+  return value === 'global' || value === 'git-username' || value === 'custom' || value === 'none'
+    ? value
+    : undefined
+}
+
+/** Apply a project's prefix override over the host-wide strategy. */
+export function resolveRepoBranchPrefixSettings<
+  T extends { branchPrefix: string; branchPrefixCustom?: string }
+>(
+  repo: { worktreeBranchPrefix?: string; worktreeBranchPrefixCustom?: string } | undefined,
+  settings: T
+): T {
+  const strategy = sanitizeRepoBranchPrefixStrategy(repo?.worktreeBranchPrefix)
+  if (!strategy || strategy === 'global') {
+    return settings
+  }
+  return {
+    ...settings,
+    branchPrefix: strategy,
+    branchPrefixCustom:
+      typeof repo?.worktreeBranchPrefixCustom === 'string' ? repo.worktreeBranchPrefixCustom : ''
+  }
+}
+
 /** Share strategy-to-raw-prefix selection between branch creation and live settings feedback; null disables prefixing. */
 export function selectBranchPrefixInput(
   settings: Omit<BranchPrefixSettings, 'branchPrefix'> & { branchPrefix: string },

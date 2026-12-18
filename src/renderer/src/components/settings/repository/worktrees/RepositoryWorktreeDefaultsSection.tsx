@@ -2,18 +2,28 @@ import type { GlobalSettings } from '../../../../../../shared/settings/global-se
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { Button } from '../../../ui/button'
 import { Label } from '../../../ui/label'
+import { Switch } from '../../../ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { BaseRefPicker } from '../../../source-control/BaseRefPicker'
 import { RepoSettingsDraftInput } from '../RepositorySettingsDraftInput'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
+import { BranchPrefixFeedback } from '../../source-control/BranchPrefixFeedback'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { sanitizeRepoBranchPrefixStrategy } from '../../../../../../shared/git/branches/branch-prefix'
 import {
   effectiveExternalWorktreeVisibility,
   isLegacyRepoForExternalWorktreeVisibility
 } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
 
-type RepositoryWorktreeDefaultsUpdate = Pick<Repo, 'worktreeBasePath' | 'worktreeBaseRef'> & {
+type RepositoryWorktreeDefaultsUpdate = Pick<
+  Repo,
+  | 'worktreeBasePath'
+  | 'worktreeBaseRef'
+  | 'worktreeBranchPrefix'
+  | 'worktreeBranchPrefixCustom'
+  | 'autoCreateWorkspace'
+> & {
   externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
 }
 
@@ -54,8 +64,104 @@ export function RepositoryWorktreeDefaultsSection({
       await refreshRepo(repo.id)
     }
   }
+  const branchPrefix = repo.worktreeBranchPrefix ?? 'global'
+  const autoCreateTitle = t(
+    'components.settings.repository.autoCreateWorkspace',
+    'Create workspaces automatically'
+  )
+  const autoCreateDescription = t(
+    'components.settings.repository.autoCreateWorkspaceDescription',
+    'Starting a new workspace in this project creates it right away from the defaults below, without the create dialog. The dialog still opens when a choice is needed.'
+  )
+  const branchPrefixTitle = t('components.settings.repository.branchPrefix', 'Branch prefix')
   return (
     <>
+      <SearchableSetting
+        title={autoCreateTitle}
+        description={autoCreateDescription}
+        keywords={[repo.displayName, 'auto create', 'automatic', 'new workspace', 'skip dialog']}
+        className="py-3"
+        forceVisible={forceVisible}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <Label>{autoCreateTitle}</Label>
+            <p className="text-xs text-muted-foreground">{autoCreateDescription}</p>
+          </div>
+          <Switch
+            checked={repo.autoCreateWorkspace === true}
+            onCheckedChange={(checked) =>
+              void updateRepo(repo.id, { autoCreateWorkspace: checked })
+            }
+            aria-label={autoCreateTitle}
+          />
+        </div>
+      </SearchableSetting>
+
+      <SearchableSetting
+        title={branchPrefixTitle}
+        description={t(
+          'components.settings.repository.branchPrefixDescription',
+          'Prefix added to branch names when creating worktrees in this project.'
+        )}
+        keywords={[repo.displayName, 'branch naming', 'naming convention', 'prefix', 'custom']}
+        className="space-y-2 py-3"
+        forceVisible={forceVisible}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <Label>{branchPrefixTitle}</Label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'components.settings.repository.branchPrefixDescription',
+                'Prefix added to branch names when creating worktrees in this project.'
+              )}
+            </p>
+          </div>
+          <Select
+            value={branchPrefix}
+            onValueChange={(value) => {
+              const worktreeBranchPrefix = sanitizeRepoBranchPrefixStrategy(value)
+              if (worktreeBranchPrefix) {
+                void updateRepo(repo.id, { worktreeBranchPrefix })
+              }
+            }}
+          >
+            <SelectTrigger size="sm" className="h-8 w-[132px] text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="global">
+                {t('auto.components.settings.RepositoryPane.useGlobal', 'Use global')}
+              </SelectItem>
+              <SelectItem value="git-username">
+                {t('auto.components.settings.GitPane.d12c81a103', 'Git username')}
+              </SelectItem>
+              <SelectItem value="custom">
+                {t('auto.components.settings.GitPane.1f32ba27a6', 'Custom')}
+              </SelectItem>
+              <SelectItem value="none">
+                {t('auto.components.settings.GitPane.3d172725cc', 'None')}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {branchPrefix === 'custom' ? (
+          <>
+            <RepoSettingsDraftInput
+              repoId={repo.id}
+              storeValue={repo.worktreeBranchPrefixCustom ?? ''}
+              placeholder={t('auto.components.settings.GitPane.b559bf9899', 'e.g. feature')}
+              onTextChange={(text) =>
+                void updateRepo(repo.id, { worktreeBranchPrefixCustom: text })
+              }
+              className="h-9 max-w-xs"
+            />
+            <BranchPrefixFeedback rawPrefix={repo.worktreeBranchPrefixCustom ?? ''} />
+          </>
+        ) : null}
+      </SearchableSetting>
+
       <SearchableSetting
         title={t('auto.components.settings.RepositoryPane.externalWorktrees', 'External worktrees')}
         description={t(

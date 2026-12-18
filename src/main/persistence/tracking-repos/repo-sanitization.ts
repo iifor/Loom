@@ -1,5 +1,6 @@
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
+import { sanitizeRepoBranchPrefixStrategy } from '../../../shared/git/branches/branch-prefix'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'
 import type { GitRemoteIdentity } from '../../../shared/git/remotes/git-remote-identity'
 import { normalizeRepoBadgeColor } from '../../../shared/repository/appearance/repo-badge-color'
@@ -79,6 +80,9 @@ export function sanitizeRepoUpdatesForPersistence<
       | 'upstream'
       | 'gitRemoteIdentity'
       | 'worktreeBasePath'
+      | 'worktreeBranchPrefix'
+      | 'worktreeBranchPrefixCustom'
+      | 'autoCreateWorkspace'
       | 'projectHostSetupMethod'
       | 'forkSyncMode'
       | 'agentWorkspaceTrust'
@@ -142,6 +146,21 @@ export function sanitizeRepoUpdatesForPersistence<
     } else {
       delete sanitized.worktreeBasePath
     }
+  }
+  if (
+    'worktreeBranchPrefix' in sanitized &&
+    sanitizeRepoBranchPrefixStrategy(sanitized.worktreeBranchPrefix) === undefined
+  ) {
+    delete sanitized.worktreeBranchPrefix
+  }
+  if (
+    'worktreeBranchPrefixCustom' in sanitized &&
+    typeof sanitized.worktreeBranchPrefixCustom !== 'string'
+  ) {
+    delete sanitized.worktreeBranchPrefixCustom
+  }
+  if ('autoCreateWorkspace' in sanitized && typeof sanitized.autoCreateWorkspace !== 'boolean') {
+    delete sanitized.autoCreateWorkspace
   }
   if ('projectHostSetupMethod' in sanitized) {
     const setupMethod = sanitizeRepoProjectHostSetupMethod(sanitized.projectHostSetupMethod)

@@ -21736,7 +21736,11 @@
           "keywordCleanup": "清理",
           "keywordDelete": "刪除",
           "keywordMerged": "已合併"
-        }
+        },
+        "autoCreateWorkspace": "自動建立工作區",
+        "autoCreateWorkspaceDescription": "在此專案中新增工作區時，直接依下方預設設定建立，不再彈出建立對話框。需要你做選擇時仍會開啟對話框。",
+        "branchPrefix": "分支前綴",
+        "branchPrefixDescription": "在此專案中建立工作樹時加到分支名稱的前綴。"
       },
       "RepositoryHooksSection": {
         "folderRunPolicyDescription": "建立新工作區時的預設行為。",

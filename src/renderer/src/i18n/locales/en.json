@@ -23149,7 +23149,11 @@
           "dialogRuleTitle": "cleanup rules for {{name}}",
           "paused": "Automatic cleanup is paused for {{name}}.",
           "followingGlobal": "Following Global rules: {{rules}}."
-        }
+        },
+        "autoCreateWorkspace": "Create workspaces automatically",
+        "autoCreateWorkspaceDescription": "Starting a new workspace in this project creates it right away from the defaults below, without the create dialog. The dialog still opens when a choice is needed.",
+        "branchPrefix": "Branch prefix",
+        "branchPrefixDescription": "Prefix added to branch names when creating worktrees in this project."
       },
       "bitbucket": {
         "credentials": {
