@@ -1,6 +1,7 @@
 import { getGitCurrentBranchName } from '../../../shared/git/refs/git-current-branch'
 import type { FirstWorkBranchRenameEvent } from './first-work-branch-rename-event'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { resolveRepoBranchPrefixSettings } from '../../../shared/git/branches/branch-prefix'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { getRepoIdFromWorktreeId, splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
@@ -203,7 +204,7 @@ async function runAutoRename(
     return failed(`upstream probe failed: ${probeError}`, false)
   }
 
-  const settings = deps.getSettings()
+  const settings = resolveRepoBranchPrefixSettings(repo, deps.getSettings())
   const hostKey = getCommitMessageModelDiscoveryHostKey(null)
   const {
     generateBranchNameFromContext,

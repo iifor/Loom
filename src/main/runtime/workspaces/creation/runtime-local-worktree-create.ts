@@ -44,6 +44,7 @@ import {
 } from '../../../workspaces/creation/worktree-create-in-flight'
 import { resolveRuntimeSetupDecision } from './runtime-local-worktree-setup'
 import { WorktreeCreateSetupChoiceRefusedError } from './worktree-create-setup-choice-refusal'
+import { resolveRepoBranchPrefixSettings } from '../../../../shared/git/branches/branch-prefix'
 import type { PreparationRearmHolder } from '../../../workspaces/creation/preparation/worktree-create-preparation'
 import {
   localWorktreeCreateExecutionHost,
@@ -92,7 +93,7 @@ async function performRuntimeLocalWorktreeCreate<T>(
   const hostSettings = store.getSettings()
   // Carry layout choice through name retirement and metadata, not just path creation.
   const settings = {
-    ...hostSettings,
+    ...resolveRepoBranchPrefixSettings(repo, hostSettings),
     nestWorkspaces: request.nestWorkspaces ?? hostSettings.nestWorkspaces,
     // Paired desktops own this toggle in their profiles, not the host's.
     refreshLocalBaseRefOnWorktreeCreate:

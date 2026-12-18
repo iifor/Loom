@@ -72,6 +72,8 @@ export type RepositoryApi = {
         | 'editorFormatter'
         | 'worktreeBaseRef'
         | 'worktreeBasePath'
+        | 'worktreeBranchPrefix'
+        | 'worktreeBranchPrefixCustom'
         | 'kind'
         | 'issueSourcePreference'
         | 'defaultJiraProject'

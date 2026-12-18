@@ -40,6 +40,8 @@ type RepositoryUpdates = Partial<
     | 'editorFormatter'
     | 'worktreeBaseRef'
     | 'worktreeBasePath'
+    | 'worktreeBranchPrefix'
+    | 'worktreeBranchPrefixCustom'
     | 'kind'
     | 'symlinkPaths'
     | 'dictationTerms'

@@ -59,6 +59,8 @@ export type RepoUpdate = Partial<
     | 'editorFormatter'
     | 'worktreeBaseRef'
     | 'worktreeBasePath'
+    | 'worktreeBranchPrefix'
+    | 'worktreeBranchPrefixCustom'
     | 'kind'
     | 'symlinkPaths'
     | 'dictationTerms'

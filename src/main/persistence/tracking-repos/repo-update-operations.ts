@@ -102,6 +102,8 @@ export class RepoUpdatePersistenceOperations {
         | 'editorFormatter'
         | 'worktreeBaseRef'
         | 'worktreeBasePath'
+        | 'worktreeBranchPrefix'
+        | 'worktreeBranchPrefixCustom'
         | 'kind'
         | 'folderUpgradeGitRootPath'
         | 'executionHostId'

@@ -4,6 +4,7 @@ import type { GhAccountBinding } from '../github/accounts/account-binding'
 import type { GitHubRepositoryIdentity } from '../github/repositories/repository-identity'
 import type { RepoHookSettings } from '../workspace-setup/loom-yaml-hook-types'
 import type { ForkSyncMode } from '../git/remotes/git-fork-sync'
+import type { RepoBranchPrefixStrategy } from '../git/branches/branch-prefix'
 import type { GitRemoteIdentity } from '../git/remotes/git-remote-identity'
 import type { RepoSourceControlAiOverrides } from '../source-control/ai/settings/source-control-ai-settings-types'
 import type { RepoProjectHostSetupMethod } from '../project/project-types'
@@ -57,6 +58,9 @@ export type Repo = {
   folderUpgradeGitRootPath?: string
   gitUsername?: string
   worktreeBaseRef?: string
+  /** Project override of the global branch prefix; absent or 'global' inherits it. */
+  worktreeBranchPrefix?: RepoBranchPrefixStrategy
+  worktreeBranchPrefixCustom?: string
   /** Optional repo-scoped workspace root override. Relative paths resolve from `path`. */
   worktreeBasePath?: string
   hookSettings?: RepoHookSettings

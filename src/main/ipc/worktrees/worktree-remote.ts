@@ -124,7 +124,10 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { BranchPrefixSettings } from '../../../shared/git/branches/branch-prefix'
+import {
+  resolveRepoBranchPrefixSettings,
+  type BranchPrefixSettings
+} from '../../../shared/git/branches/branch-prefix'
 import {
   parseWorkspaceKey,
   worktreeWorkspaceKey
@@ -1072,7 +1075,7 @@ async function performLocalWorktreeCreate(
           .resolveLineageForWorktreeCreate({ comment: args.comment }, repo)
           .catch(() => undefined)
       : undefined
-  const settings = store.getSettings()
+  const settings = resolveRepoBranchPrefixSettings(repo, store.getSettings())
   const worktreePathSettings = getWorktreePathSettings(
     repo,
     settings,

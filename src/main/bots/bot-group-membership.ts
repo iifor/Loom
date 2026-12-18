@@ -210,7 +210,7 @@ export function deleteBotGroup(groups: BotGroupRuntime, groupId: string): Promis
 
 /** Saves `next` as the following revision; members it dropped keep their turns frozen as
  *  they stood, and their sessions close. A default that left falls back to mentions only. */
-async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
+export async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
   const previous = groups.store.get(next.id)
   const group: BotGroup = {
     ...withFormerSessions(previous, next),

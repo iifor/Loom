@@ -22848,7 +22848,9 @@
           "dialogRuleTitle": "cleanup rules for {{name}}",
           "paused": "Automatic cleanup is paused for {{name}}.",
           "followingGlobal": "Following Global rules: {{rules}}."
-        }
+        },
+        "branchPrefix": "Branch prefix",
+        "branchPrefixDescription": "Prefix added to branch names when creating worktrees in this project."
       },
       "bitbucket": {
         "credentials": {

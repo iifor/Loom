@@ -29,6 +29,17 @@ function getRepositoryGitWorktreeSearchParts(repo: Repo, t: Translate = translat
         ...translateSearchKeyword('auto.components.settings.repository.search.sidebar', 'sidebar')
       ]
     },
+    branchPrefix: {
+      title: t('components.settings.repository.branchPrefix', 'Branch prefix'),
+      description: t(
+        'components.settings.repository.branchPrefixDescription',
+        'Prefix added to branch names when creating worktrees in this project.'
+      ),
+      keywords: [
+        repo.displayName,
+        ...translateSearchKeyword('auto.components.settings.repository.search.9811f3d152', 'branch')
+      ]
+    },
     base: {
       title: t('auto.components.settings.repository.search.88d466b2e3', 'Default worktree base'),
       description: t(
@@ -157,6 +168,7 @@ export function getRepositoryGitWorktreeSearchEntries(
 ): SettingsSearchEntry[] {
   const entries = getRepositoryGitWorktreeSearchParts(repo, t)
   return [
+    entries.branchPrefix,
     entries.externalWorktrees,
     entries.base,
     entries.location,
@@ -168,7 +180,7 @@ export function getRepositoryGitWorktreeSearchEntries(
 export function getRepositoryGitWorktreeSearchMetadata(repo: Repo, t: Translate = translate) {
   const entries = getRepositoryGitWorktreeSearchParts(repo, t)
   return {
-    identity: [entries.externalWorktrees, entries.base, entries.location],
+    identity: [entries.branchPrefix, entries.externalWorktrees, entries.base, entries.location],
     sparsePresets: [entries.sparsePresets],
     sharedPaths: [entries.sharedPaths]
   }

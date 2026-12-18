@@ -17,6 +17,8 @@ import { botHomeFolder } from '../../../bots/bot-home'
 import { advanceBotToolsEpoch } from '../../../bots/bot-tools-revision'
 import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
 import { syncBotLaunchOptions } from '../../../bots/bot-launch-sync'
+import { restartBotGroupMembersOnChangedAgent } from '../../../bots/bot-group-agent-change'
+import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { normalizeBotProjectUpdate } from '../../../../shared/bots/bot-project-context'
 import { sameBotAgentSetup } from '../../../../shared/bots/bot-agent-setup'
 import type { Bot } from '../../../../shared/bot-types'
@@ -66,6 +68,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
           ...(bot.launch ? { launch: bot.launch } : {})
         })
       : bot.launch !== undefined)
+  if (prior.setup && prior.setup.agent !== bot.agent) {
+    await restartBotGroupMembersOnChangedAgent(runtimeBotGroups(context.runtime), bot.id)
+  }
   if (launchChanged && prior.setup) {
     await syncBotLaunchOptions(context.runtime, bot.id, bot.agent, prior.setup)
   }

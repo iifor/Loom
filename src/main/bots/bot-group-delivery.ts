@@ -21,6 +21,7 @@ import { admitBotGroupMessageAttachments, botGroupMessageSummary } from './bot-g
 import { requireStructuredHost } from './bot-chat-session'
 import { assertBotRunWanted, botRunAdmission, type BotRunFields } from './bot-run-message-body'
 import { requireGroupBots } from './bot-group-membership'
+import { restartMembersOnChangedAgent } from './bot-group-agent-change'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
@@ -57,8 +58,11 @@ export async function sendBotGroupMessage(
       }
       return existing
     }
+    // The restart saves the next revision, which the sender has not seen yet.
+    const sentAt = groups.store.get(input.groupId).revision
+    const restarted = await restartMembersOnChangedAgent(groups, input.groupId)
     const group = groups.store.room(input.groupId, input.threadId)
-    if (group.revision !== input.revision) {
+    if (group.revision !== input.revision && !(restarted && sentAt === input.revision)) {
       throw new BotFailureError('groupChangedBeforeSend')
     }
     if (group.members.length === 0) {
