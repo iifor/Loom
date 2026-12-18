@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import {
   findPendingLinkedWorkItemCreationId,
@@ -18,6 +19,9 @@ import {
   getWorktreeCreationIndeterminate
 } from '@/lib/workspace/creation/worktree-creation-flow-startup'
 import { formatWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-format'
+
+import { pendingChatAccountOwner } from '../ownership/visible-account-surface'
+import type { ChatLocation } from './chat-location'
 
 type ContinueBackgroundWorktreeCreationOptions = {
   revealCreationSurface?: boolean
@@ -61,7 +65,8 @@ function seedPendingChatDraft(
 function revealPendingCreation(
   creationId: string,
   request: WorktreeCreationRequest,
-  phase: WorktreeCreationPhase
+  phase: WorktreeCreationPhase,
+  chatFirst = false
 ): void {
   const store = useAppStore.getState()
   const indeterminate = getWorktreeCreationIndeterminate(request)
@@ -72,6 +77,7 @@ function revealPendingCreation(
   )
   store.beginPendingWorktreeCreation({
     creationId,
+    ...(chatFirst ? { chatLocation: 'undecided' as const } : {}),
     phase,
     status: 'creating',
     startedAt: Date.now(),
@@ -109,9 +115,12 @@ export function runBackgroundWorktreeCreation(request: WorktreeCreationRequest):
 }
 
 /** Stage a pending entry before async preflight so the UI shows immediate progress. */
-export function beginBackgroundWorktreePreparation(request: WorktreeCreationRequest): string {
+export function beginBackgroundWorktreePreparation(
+  request: WorktreeCreationRequest,
+  chatFirst = false
+): string {
   const creationId = createBrowserUuid()
-  revealPendingCreation(creationId, request, 'preparing')
+  revealPendingCreation(creationId, request, 'preparing', chatFirst)
   return creationId
 }
 
@@ -148,11 +157,61 @@ export function continueBackgroundWorktreeCreation(
   return true
 }
 
+export function startProjectChat(creationId: string, location: ChatLocation): void {
+  const store = useAppStore.getState()
+  const entry = store.pendingWorktreeCreations[creationId]
+  if (
+    !entry?.chatLocation ||
+    entry.heldChatMessage === undefined ||
+    (entry.chatLocation !== 'undecided' && entry.status !== 'error')
+  ) {
+    return
+  }
+  store.updatePendingWorktreeCreation(creationId, {
+    chatLocation: location,
+    status: 'creating',
+    error: undefined,
+    errorHelp: undefined
+  })
+  if (location === 'worktree') {
+    continueBackgroundWorktreeCreation(creationId, entry.request)
+    return
+  }
+  const id = pendingChatAccountOwner(store, creationId).sourceWorktreeId
+  if (!id) {
+    store.updatePendingWorktreeCreation(creationId, {
+      status: 'error',
+      error: translate(
+        'auto.components.worktree.creation.PendingNativeChatCreation.unavailable',
+        'Main checkout unavailable'
+      )
+    })
+    return
+  }
+  store.updatePendingWorktreeCreation(creationId, {
+    worktreeId: id,
+    chatInputHandedOff: true,
+    chatHandedOffAt: Date.now()
+  })
+  void openWorktreeChat(creationId, id, entry.request).catch((error) => {
+    showWorktreeCreationError(
+      useAppStore.getState(),
+      creationId,
+      'terminal',
+      formatWorkspaceCreateError(error)
+    )
+  })
+}
+
 /** Re-run a failed creation from its panel, reusing the captured request. */
 export function retryBackgroundWorktreeCreation(creationId: string): void {
   const store = useAppStore.getState()
   const entry = store.pendingWorktreeCreations[creationId]
-  if (!entry) {
+  if (entry?.status !== 'error') {
+    return
+  }
+  if (entry.chatLocation === 'main') {
+    startProjectChat(creationId, 'main')
     return
   }
   if (entry.chatInputHandedOff && entry.worktreeId) {
@@ -163,7 +222,7 @@ export function retryBackgroundWorktreeCreation(creationId: string): void {
     })
     store.setActivePendingWorktreeCreation(creationId)
     store.setActiveView('terminal')
-    void retryCreatedWorktreeChat(creationId, entry.worktreeId, entry.request)
+    void openWorktreeChat(creationId, entry.worktreeId, entry.request)
     return
   }
   store.updatePendingWorktreeCreation(creationId, {
@@ -185,7 +244,7 @@ export function retryBackgroundWorktreeCreation(creationId: string): void {
   startWorktreeCreation(creationId, entry.request)
 }
 
-async function retryCreatedWorktreeChat(
+async function openWorktreeChat(
   creationId: string,
   worktreeId: string,
   request: WorktreeCreationRequest

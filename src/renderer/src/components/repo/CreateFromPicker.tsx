@@ -1,5 +1,6 @@
 import React from 'react'
 import { Check, ChevronsUpDown, GitBranch, Star } from 'lucide-react'
+import { useNativeChatPickerFocusReturn } from '@/components/native-chat/composer/focus/native-chat-picker-focus-return'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -16,19 +17,13 @@ import {
 } from '@/components/ui/context-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
-import {
-  branchRefLabel,
-  branchRefLabels,
-  probedDefaultBranchRef
-} from '../../../../shared/git/refs/branch-ref-label'
+import { branchRefLabel, branchRefLabels } from '../../../../shared/git/refs/branch-ref-label'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import {
-  getRuntimeRepoBaseRefDefault,
-  searchRuntimeRepoBaseRefs
-} from '@/runtime/source-control/references/runtime-repo-client'
+import { searchRuntimeRepoBaseRefs } from '@/runtime/source-control/references/runtime-repo-client'
 import { isRuntimeRepoRefSearchQueryWithinLimit } from '@/runtime/source-control/references/runtime-repo-search-bounds'
+import { useCreateFromDefault } from './use-create-from-default'
 import { useTranslate } from '@/i18n/use-translate'
 import { FilePathCursorTooltip } from '@/components/file-actions/file-path-cursor-tooltip'
 
@@ -71,6 +66,7 @@ export function CreateFromPicker({
   worktrees,
   value,
   triggerClassName,
+  chat,
   compact = false,
   readOnly = false,
   onValueChange,
@@ -81,24 +77,25 @@ export function CreateFromPicker({
   worktrees: Worktree[]
   value: string
   triggerClassName?: string
+  chat?: { repo: Repo; focusComposer: () => void }
   compact?: boolean
   readOnly?: boolean
   onValueChange: (baseBranch: string) => void
   onSetDefault?: (baseBranch: string) => void | Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
-  const repo = repoMap.get(repoId)
+  const { triggerRef, notePick, onInteractOutside, onCloseAutoFocus } =
+    useNativeChatPickerFocusReturn(chat?.focusComposer)
+  const repo = chat?.repo ?? repoMap.get(repoId)
   const repoHostId = repo ? getRepoExecutionHostId(repo) : undefined
   const [open, setOpen] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement | null>(null)
   const focusFrameRef = React.useRef<number | null>(null)
-  const [defaultBaseRef, setDefaultBaseRef] = React.useState<string | null>(null)
   const [query, setQuery] = React.useState('')
   const [searchResults, setSearchResults] = React.useState<string[]>([])
   const [isSearching, setIsSearching] = React.useState(false)
   const listId = React.useId()
-  const effectiveDefault =
-    repo?.worktreeBaseRef ?? probedDefaultBranchRef(defaultBaseRef, searchResults)
+  const effectiveDefault = useCreateFromDefault(repo, searchResults, Boolean(chat))
   const selectedValue = value || DEFAULT_VALUE
   const projectDefaultLabel = t(
     'auto.components.automations.CreateFromPicker.ef6d762538',
@@ -115,6 +112,12 @@ export function CreateFromPicker({
     : effectiveDefault
       ? branchRefLabel(effectiveDefault)
       : projectDefaultLabel
+  const triggerLabel =
+    chat && (value || effectiveDefault)
+      ? t('auto.components.automations.CreateFromPicker.basedOn', 'Based on {{branch}}', {
+          branch: compactLabel
+        })
+      : compactLabel
   const { options: branchOptions, labels } = React.useMemo(
     () => createBranchOptions(effectiveDefault, searchResults, worktrees),
     [effectiveDefault, searchResults, worktrees]
@@ -174,28 +177,6 @@ export function CreateFromPicker({
   )
 
   React.useEffect(() => {
-    if (!repoId || !repoHostId) {
-      return
-    }
-    let stale = false
-    setDefaultBaseRef(null)
-    void getRuntimeRepoBaseRefDefault(repoHostId, repoId)
-      .then((result) => {
-        if (!stale) {
-          setDefaultBaseRef(result.defaultBaseRef)
-        }
-      })
-      .catch(() => {
-        if (!stale) {
-          setDefaultBaseRef(null)
-        }
-      })
-    return () => {
-      stale = true
-    }
-  }, [repoHostId, repoId])
-
-  React.useEffect(() => {
     if (!isRuntimeRepoRefSearchQueryWithinLimit(query)) {
       setSearchResults([])
       setIsSearching(false)
@@ -240,12 +221,25 @@ export function CreateFromPicker({
     <>
       <GitBranch className="size-3 shrink-0" aria-hidden="true" />
       <FilePathCursorTooltip path={compactLabel}>
-        <span className="min-w-0 truncate font-mono">{compactLabel}</span>
+        <span className={cn('min-w-0 truncate', !chat && 'font-mono')}>{triggerLabel}</span>
       </FilePathCursorTooltip>
       {!readOnly ? <ChevronsUpDown className="size-3 shrink-0 opacity-60" /> : null}
     </>
   )
-  const trigger = compact ? (
+  const trigger = chat ? (
+    <Button
+      ref={triggerRef}
+      type="button"
+      variant="ghost-muted"
+      size="sm"
+      role="combobox"
+      aria-expanded={open}
+      aria-controls={listId}
+      className="max-w-52"
+    >
+      {compactTriggerContent}
+    </Button>
+  ) : compact ? (
     readOnly ? (
       <span
         aria-label={`${t('auto.components.automations.CreateFromPicker.dd3841b442', 'Branch from')}: ${compactLabel}`}
@@ -299,6 +293,8 @@ export function CreateFromPicker({
         <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger asChild>{trigger}</PopoverTrigger>
           <PopoverContent
+            onInteractOutside={onInteractOutside}
+            onCloseAutoFocus={onCloseAutoFocus}
             align="start"
             className="w-[var(--radix-popover-trigger-width)] min-w-[18rem] p-0"
             onOpenAutoFocus={(event) => {
@@ -333,6 +329,7 @@ export function CreateFromPicker({
                   <CommandItem
                     value={effectiveDefault ? `${effectiveDefault} default` : 'project default'}
                     onSelect={() => {
+                      notePick()
                       onValueChange('')
                       setOpen(false)
                     }}
@@ -340,7 +337,9 @@ export function CreateFromPicker({
                     <Check
                       className={cn(
                         'size-4',
-                        selectedValue === DEFAULT_VALUE ? 'opacity-100' : 'opacity-0'
+                        selectedValue === DEFAULT_VALUE || (chat && value === effectiveDefault)
+                          ? 'opacity-100'
+                          : 'opacity-0'
                       )}
                     />
                     <FilePathCursorTooltip path={effectiveDefault ?? projectDefaultLabel}>
@@ -357,6 +356,7 @@ export function CreateFromPicker({
                         key={branch}
                         value={branch}
                         onSelect={() => {
+                          notePick()
                           onValueChange(branch)
                           setOpen(false)
                         }}

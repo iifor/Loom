@@ -1,3 +1,4 @@
+import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-account-surface'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '../../../../store/index'
@@ -60,18 +61,29 @@ export function useNativeChatSkills(
   agent: AgentType,
   terminalTabId: string,
   enabled = false,
-  launchWorktreeId?: string
+  launchWorktreeId?: string,
+  pendingCreationId?: string
 ): NativeChatSkillDiscovery {
   // Closed is the common state, so the tab-map subscription only runs while the picker is open.
   const inputs = useAppStore(
     useShallow(enabled ? selectNativeChatSkillStateInputs : selectNoSkillStateInputs)
   )
+  const launchHostId = useAppStore((state) =>
+    enabled && pendingCreationId && state.pendingWorktreeCreations[pendingCreationId]?.chatLocation
+      ? (pendingChatAccountOwner(state, pendingCreationId).hostId ?? undefined)
+      : undefined
+  )
   const context = useMemo(
     () =>
       inputs
-        ? resolveNativeChatSkillDiscoveryContext(inputs, terminalTabId, launchWorktreeId)
+        ? resolveNativeChatSkillDiscoveryContext(
+            inputs,
+            terminalTabId,
+            launchWorktreeId,
+            launchHostId
+          )
         : null,
-    [inputs, terminalTabId, launchWorktreeId]
+    [inputs, terminalTabId, launchWorktreeId, launchHostId]
   )
   const awaitingContext = useMemo(
     () =>

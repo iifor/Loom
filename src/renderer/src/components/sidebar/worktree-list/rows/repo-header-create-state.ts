@@ -58,13 +58,13 @@ export function getRepoHeaderCreateState(
   return {
     disabled: false,
     tooltip: t(
-      'auto.components.sidebar.repo.header.create.state.992cfbc44b',
-      'Create new worktree for {{value0}}',
+      'auto.components.sidebar.repo.header.create.state.startChat',
+      'Start a chat in {{value0}}',
       { value0: input.label }
     ),
     ariaLabel: t(
-      'auto.components.sidebar.repo.header.create.state.992cfbc44b',
-      'Create new worktree for {{value0}}',
+      'auto.components.sidebar.repo.header.create.state.startChat',
+      'Start a chat in {{value0}}',
       { value0: input.label }
     ),
     requiresSshReconnect: false

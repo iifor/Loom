@@ -5680,6 +5680,12 @@
             "vmProvisioningLogEmpty": "Waiting for recipe output…"
           },
           "PendingNativeChatCreation": {
+            "main": "Main checkout",
+            "worktree": "New worktree",
+            "useMain": "Use main checkout",
+            "newChat": "New chat",
+            "unavailable": "Main checkout unavailable",
+            "openFailed": "Could not open the chat in the main checkout.",
             "sendBlockedFailed": "Retry creating the worktree to send",
             "openingChat": "Opening chat…"
           },
@@ -8604,7 +8610,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "Create new worktree for {{value0}}",
+                "startChat": "Start a chat in {{value0}}",
                 "3a70acd808": "Reconnect SSH target before creating workspaces for {{value0}}",
                 "6d022563a8": "Reconnect SSH target before creating workspaces",
                 "62e71f2d5d": "Create workspace for {{value0}}"
@@ -18155,6 +18161,7 @@
           "55527b7bcf": "Loading automations"
         },
         "CreateFromPicker": {
+          "basedOn": "Based on {{branch}}",
           "f061f49e3f": "Search repo branches...",
           "dd3841b442": "Branch from",
           "ef6d762538": "Project default",

@@ -54,3 +54,15 @@ export function formatWorkspaceCreateError(error: unknown): WorkspaceCreateError
 export function getWorkspaceCreateErrorToastMessage(error: WorkspaceCreateErrorDisplay): string {
   return error.help ? error.title : error.message
 }
+
+export function chatLaunchFailureMessage(main: boolean): string {
+  return main
+    ? translate(
+        'auto.components.worktree.creation.PendingNativeChatCreation.openFailed',
+        'Could not open the chat in the main checkout.'
+      )
+    : translate(
+        'components.native-chat.creationChatNotOpened',
+        'Your worktree is ready, but the chat could not open. Retry to open it with your message.'
+      )
+}

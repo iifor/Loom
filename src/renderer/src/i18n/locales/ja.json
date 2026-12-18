@@ -7017,7 +7017,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "{{value0}} の新規ワークツリーを作成します",
+                "startChat": "{{value0}} でチャットを開始",
                 "3a70acd808": "{{value0}} のワークスペースを作成する前に SSH ターゲットを再接続してください",
                 "6d022563a8": "ワークスペースを作成する前に SSH ターゲットを再接続します",
                 "62e71f2d5d": "{{value0}} のワークスペースを作成"
@@ -16409,6 +16409,7 @@
           "runUsageSummaryTokens_other": "推定 {{cost}} · {{tokens}} トークン"
         },
         "CreateFromPicker": {
+          "basedOn": "{{branch}} をベースに作成",
           "f061f49e3f": "リポジトリブランチを検索…",
           "dd3841b442": "からの分岐",
           "ef6d762538": "プロジェクトのデフォルト",

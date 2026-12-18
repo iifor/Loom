@@ -5037,6 +5037,12 @@
             "vmProvisioningLogEmpty": "正在等待環境範本輸出…"
           },
           "PendingNativeChatCreation": {
+            "main": "主簽出目錄",
+            "worktree": "新工作樹",
+            "useMain": "使用主簽出目錄",
+            "newChat": "新對話",
+            "unavailable": "主簽出目錄無法使用",
+            "openFailed": "無法在主簽出目錄中開啟對話。",
             "sendBlockedFailed": "請先選擇「重試」，才能傳送訊息",
             "openingChat": "正在開啟聊天…"
           },
@@ -7802,7 +7808,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "為 {{value0}} 建立新工作樹",
+                "startChat": "在 {{value0}} 中開始對話",
                 "3a70acd808": "在為 {{value0}} 建立工作區之前重新連線 SSH 目標",
                 "6d022563a8": "建立工作區之前重新連線 SSH 目標",
                 "62e71f2d5d": "為 {{value0}} 建立工作區"
@@ -17171,6 +17177,7 @@
           "55527b7bcf": "正在載入自動化"
         },
         "CreateFromPicker": {
+          "basedOn": "基於 {{branch}}",
           "f061f49e3f": "搜尋存放庫分支...",
           "dd3841b442": "分支來自",
           "ef6d762538": "專案預設",

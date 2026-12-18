@@ -7892,7 +7892,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "Neuen Worktree für {{value0}} erstellen",
+                "startChat": "Chat in {{value0}} starten",
                 "3a70acd808": "SSH-Ziel erneut verbinden, bevor Arbeitsbereiche für {{value0}} erstellt werden",
                 "6d022563a8": "SSH-Ziel erneut verbinden, bevor Arbeitsbereiche erstellt werden",
                 "62e71f2d5d": "Arbeitsbereich für {{value0}} erstellen"
@@ -17325,6 +17325,7 @@
           "55527b7bcf": "Automatisierungen werden geladen"
         },
         "CreateFromPicker": {
+          "basedOn": "Ausgehend von {{branch}}",
           "f061f49e3f": "Repository-Branches suchen…",
           "dd3841b442": "Branch erstellen aus",
           "ef6d762538": "Projektstandard",

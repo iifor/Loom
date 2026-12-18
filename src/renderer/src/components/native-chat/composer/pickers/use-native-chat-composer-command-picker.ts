@@ -28,6 +28,7 @@ export function useNativeChatComposerCommandPicker(
     | 'onPickerDemand'
     | 'skillsChecking'
     | 'launchWorktreeId'
+    | 'pendingCreationId'
     | 'mentionNameMatches'
     | keyof ResumeArgs['editor']
   > &
@@ -73,7 +74,12 @@ export function useNativeChatComposerCommandPicker(
   )
   const listed = useNativeChatPickerState({
     ...pickerArgs,
-    ...(mode === 'launch' ? { launchWorktreeId: structuredTransport?.worktreeId } : {}),
+    ...(mode === 'launch'
+      ? {
+          launchWorktreeId: structuredTransport?.worktreeId,
+          pendingCreationId: structuredTransport?.pendingCreationId
+        }
+      : {}),
     ...editor,
     agentCommands,
     commandAvailable,

@@ -12509,7 +12509,7 @@
           "header": {
             "create": {
               "state": {
-                "992cfbc44b": "Criar nova worktree para {{value0}}",
+                "startChat": "Iniciar uma conversa em {{value0}}",
                 "3a70acd808": "Reconecte o destino SSH antes de criar espaços de trabalho para {{value0}}",
                 "6d022563a8": "Reconecte o destino SSH antes de criar espaços de trabalho",
                 "62e71f2d5d": "Criar espaço de trabalho para {{value0}}"
@@ -14585,6 +14585,7 @@
           "c2a762a180": "Pré-verificação"
         },
         "CreateFromPicker": {
+          "basedOn": "Com base em {{branch}}",
           "f061f49e3f": "Buscar branches do repositório...",
           "dd3841b442": "Criar branch a partir de",
           "ef6d762538": "Padrão do projeto",

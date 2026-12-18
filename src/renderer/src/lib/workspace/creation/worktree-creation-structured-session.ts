@@ -1,5 +1,5 @@
 import { useAppStore } from '@/store/index'
-import { translate } from '@/i18n/i18n'
+import { chatLaunchFailureMessage } from './workspace-create-error-format'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import type { ActivateAndRevealResult } from '@/lib/workspace/activation/worktree-activation-outcome'
 import { adoptAgentSessionLaunchVerdict } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
@@ -88,6 +88,7 @@ export async function launchStructuredWorktreeSession(
   })
   const needsChat = (): boolean =>
     Boolean(
+      pending?.chatLocation ||
       promptAttachments?.length ||
       queued.count > 0 ||
       pending?.heldChatSkills?.length ||
@@ -98,10 +99,7 @@ export async function launchStructuredWorktreeSession(
     useAppStore.getState().updatePendingWorktreeCreation(args.creationId, {
       worktreeId: args.worktreeId,
       status: 'error',
-      error: translate(
-        'components.native-chat.creationChatNotOpened',
-        'Your worktree is ready, but the chat could not open. Retry to open it with your message.'
-      )
+      error: chatLaunchFailureMessage(pending?.chatLocation === 'main')
     })
     return { ...settled, retainedInput: true, activation, primaryTabId }
   }
@@ -198,11 +196,12 @@ export async function launchStructuredWorktreeSession(
   const inputLost = (): boolean =>
     (!chatOpened && needsChat()) || (!reached && Boolean(plan.prompt?.trim()))
   try {
+    const projectHost = pending?.chatLocation ? { executionHostId: request.executionHostId } : {}
     const launch = beginStructuredAgentSessionProvisionalLaunch({
       plan,
       hooks: { signal: abandoned.signal },
       declinedTerminal: { agentArgs: args.request.launchInputs?.agentArgs },
-      target: { worktreeId: args.worktreeId },
+      target: { worktreeId: args.worktreeId, ...projectHost },
       activate: args.shouldActivateOnCompletion,
       ...(args.shouldActivateOnCompletion
         ? {}
@@ -292,6 +291,7 @@ export async function launchStructuredWorktreeSession(
     }
     if (launch && args.shouldActivateOnCompletion && stillVisible()) {
       activation = activateAndRevealWorktree(args.worktreeId, {
+        ...projectHost,
         providesInitialSurface: chatOpened || (reached && layoutRefused),
         worktreeCreationId: args.creationId
       })

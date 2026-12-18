@@ -24,6 +24,9 @@ export function selectPendingWorktreeCreationKeys(
   }
   const keys: { visible: string[]; hidden: string[] } = { visible: [], hidden: [] }
   for (const creation of Object.values(pendingWorktreeCreations)) {
+    if (creation.chatLocation === 'undecided' || creation.chatLocation === 'main') {
+      continue
+    }
     keys[pendingWorktreeCreationIsVisible(creation) ? 'visible' : 'hidden'].push(
       `${creation.creationId} ${creation.request.repoId}`
     )

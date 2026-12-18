@@ -163,6 +163,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       </Suspense>
       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
+          key={activePendingCreationId}
           creationId={activePendingCreationId}
           reserveCollapsedSidebarHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
         />
