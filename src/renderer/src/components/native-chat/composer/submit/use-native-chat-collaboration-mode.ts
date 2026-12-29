@@ -1,7 +1,5 @@
 import { useCallback, useContext, useMemo, type RefObject } from 'react'
-import { translate } from '@/i18n/i18n'
 import { collaborationCoordinatorPrompt } from '@/lib/orchestration/collaboration-prompt'
-import { openCollaborationBesideChat } from '@/lib/orchestration/orchestration-run-tab'
 import { useCollaborationFlows } from '@/lib/orchestration/use-collaboration-flows'
 import { rememberCollaborationSessionFlow } from '@/lib/orchestration/collaboration-session-flow'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
@@ -90,15 +88,6 @@ export function useNativeChatCollaborationMode({
       if (!active || !structuredTransport) {
         return sendStructured(text, attachments, intent)
       }
-      if (flow.stages.length === 0) {
-        structuredTransport.onError(
-          translate(
-            'orchestration.collab.emptyFlow',
-            'This collaboration flow has no stages. Add one in Settings > Collaboration.'
-          )
-        )
-        return false
-      }
       const prompt = collaborationCoordinatorPrompt(
         { flow, available: choice.available, instructions: choice.coordinatorInstructions },
         text
@@ -107,14 +96,13 @@ export function useNativeChatCollaborationMode({
       const accepted = await sendStructured(prompt, attachments, intent)
       if (accepted) {
         setEntered(false)
-        if (view && sessionId) {
+        if (sessionId) {
           rememberCollaborationSessionFlow(sessionId, flow)
-          openCollaborationBesideChat(view.worktreeId, view.tabId, sessionId)
         }
       }
       return accepted
     },
-    [active, choice, flow, sendStructured, setEntered, structuredTransport, view]
+    [active, choice, flow, sendStructured, setEntered, structuredTransport]
   )
 
   const chip = useMemo<NativeChatCollaborationChip | undefined>(

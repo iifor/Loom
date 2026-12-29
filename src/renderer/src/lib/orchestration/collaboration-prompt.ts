@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { CollaborationFlow } from '../../../../shared/orchestration/collaboration-flow'
+import { formatCapabilityRoutingPromptSection } from '../../../../shared/orchestration/collaboration-capability-routing'
 import { wrapCollaborationCoordinatorPrompt } from '../../../../shared/orchestration/collaboration-prompt-envelope'
 import { collaborationWorkflowText } from '../../../../shared/orchestration/collaboration-workflow-text'
 import { stageAgentLabel } from './collaboration-flows'
@@ -8,7 +9,7 @@ import { stageAgentLabel } from './collaboration-flows'
 export function defaultCoordinatorInstructions(): string {
   return translate(
     'orchestration.collab.prompt.instructions',
-    "You coordinate a Loom multi-agent collaboration in the current workspace. The user only states the request and verifies the result; handle everything else with the other agents.\n1. Understand the request first: read the relevant code, and ask the user clarifying questions in this chat, one at a time, only where the answer changes the work.\n2. Then write a requirement summary with three parts (Do, Do not, Acceptance criteria) and wait for the user to confirm it. Change it if they ask.\n3. Only after the user confirms, use the Loom orchestration skill: create the run with the confirmed requirement as its objective, split it into tasks that follow the workflow below in order, and post the plan here. Wait for the user to say start.\n4. Put each stage's instructions and done criteria into the spec of its tasks and start them with that stage's agent. A stage marked for you is yours to do.\n5. When a stage finds that earlier work fails, send that work back with `orchestration task-send-back` to the stage the workflow names, with its limit as --max-rounds. Past the limit Loom opens a decision gate: ask the user here and resolve it with their answer.\n6. Questions from other agents come to you. Answer them yourself when the confirmed requirement or the code decides them. When one is a product decision the requirement does not cover, record it as a decision gate on that task, ask the user here, and resolve the gate with their answer.\n7. Stop and ask the user when agents still disagree after 3 rounds or when the work would go beyond the confirmed requirement.\n8. Finally review the whole diff, report against each acceptance criterion, and ask the user to verify.\nIf the user asks to change the workflow or who does a stage, follow that for this collaboration."
+    "You coordinate a Chat-First multi-agent collaboration in this workspace. Keep all user interaction concise inside this chat.\n1. Read the relevant code first. Only ask clarifying questions if a product ambiguity would materially change the plan.\n2. Propose a concise dynamic Task DAG directly in this chat (Plan Gate): list each task's goal, capability tag (modeling / backend / ui / general / verify), assigned agent, file scope, dependencies, and verification command. Wait once for the user to confirm or tweak the plan.\n3. After the user confirms, use the Loom orchestration skill to create the Run and dynamic Task DAG. Prefer Type-First handoffs (land shared types/contracts first), run parallel write tasks in isolated worktrees, and assign each task to the best available provider.\n4. When a worker asks a question that code or the confirmed plan answers, reply directly. Only open a decision gate when a real product decision is needed, then resolve it with the user's answer.\n5. Once implementation tasks finish, dispatch an independent cross-model Verifier (using a different provider than the implementers when available) to run real checks and review the full diff. Send concrete defects back with `orchestration task-send-back` (up to 2 rounds; escalate via a decision gate if still failing).\n6. Present a concise final Acceptance Summary with the changed files, verification evidence, and ask the user to accept or request targeted changes.\nIf the user sends `[Steer <task>]` or `[Retry <task>]`, apply that instruction to the named task immediately."
   )
 }
 
@@ -17,14 +18,22 @@ export function collaborationCoordinatorPrompt(
   input: { flow: CollaborationFlow; available: readonly string[]; instructions?: string },
   request: string
 ): string {
-  const workflow = collaborationWorkflowText({
-    flow: input.flow,
-    available: input.available,
-    translate,
-    agentLabel: stageAgentLabel
-  })
-  const preamble = [(input.instructions ?? defaultCoordinatorInstructions()).trim(), workflow].join(
-    '\n\n'
-  )
+  const routing = formatCapabilityRoutingPromptSection(input.available, stageAgentLabel)
+  const workflow =
+    input.flow.stages.length > 0
+      ? collaborationWorkflowText({
+          flow: input.flow,
+          available: input.available,
+          translate,
+          agentLabel: stageAgentLabel
+        })
+      : ''
+  const preamble = [
+    (input.instructions ?? defaultCoordinatorInstructions()).trim(),
+    routing,
+    workflow
+  ]
+    .filter(Boolean)
+    .join('\n\n')
   return wrapCollaborationCoordinatorPrompt(input.flow.name, preamble, request)
 }
