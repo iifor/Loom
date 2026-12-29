@@ -13,6 +13,11 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatDeliveryNotice } from './NativeChatMessageRow'
 import { NativeChatRewindAction } from '../actions/NativeChatRewindAction'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
+import { NativeChatResendAction } from '../actions/NativeChatResendAction'
+import {
+  NativeChatResendContext,
+  type NativeChatResendSurface
+} from '../actions/native-chat-resend-context'
 import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
 import { NativeChatReplyAction } from '../actions/NativeChatReplyAction'
@@ -52,6 +57,7 @@ function UserMessageMeta({
   timestamp,
   sending,
   replyable,
+  resend,
   rewind,
   endsRow
 }: {
@@ -61,11 +67,12 @@ function UserMessageMeta({
   sending: boolean
   /** Delivered, so its id is the message's own: a sending or not-sent row's id goes away. */
   replyable: boolean
+  resend?: NativeChatResendSurface
   rewind?: { itemId: string; surface: NativeChatRewindSurface }
   /** Nothing draws under it, so where hover reveals it, it lies in the gap below and takes no height. */
   endsRow: boolean
 }): React.JSX.Element | null {
-  if (!markdown && timestamp === null && !rewind) {
+  if (!markdown && timestamp === null && !rewind && !resend) {
     return null
   }
   return (
@@ -85,6 +92,9 @@ function UserMessageMeta({
       )}
     >
       {markdown ? <NativeChatCopyButton text={markdown} /> : null}
+      {replyable && resend && !sending ? (
+        <NativeChatResendAction messageId={messageId} resend={resend} />
+      ) : null}
       {markdown && replyable ? (
         <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
       ) : null}
@@ -118,6 +128,7 @@ export function NativeChatUserMessageRow({
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
   const t = useTranslate()
+  const resend = useContext(NativeChatResendContext)
   // Agent-authored input belongs to the turn but uses a left-aligned sender row instead of the person’s bubble.
   const from = message.from
   const sending = deliveryNotice?.sending === true
@@ -257,6 +268,7 @@ export function NativeChatUserMessageRow({
           timestamp={message.timestamp}
           sending={sending}
           replyable={replyable}
+          resend={resend}
           {...(rewind ? { rewind: { itemId: message.id, surface: rewind } } : {})}
           endsRow={
             slackMirrorPostLine(slackPost) === null &&

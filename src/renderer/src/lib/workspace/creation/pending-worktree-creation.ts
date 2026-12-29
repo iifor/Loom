@@ -223,7 +223,7 @@ export function pendingCreationHeldChatMessage(
   return promptDelivery !== 'draft' && quickPrompt.trim() ? quickPrompt : null
 }
 
-/** The pending chat surface owns the first message and draft; hand both to the chat launch. */
+/** The pending chat surface owns the first message, draft, and agent/option picks; hand them to the chat launch. */
 export function withPendingChatInput(
   entry: PendingWorktreeCreation | undefined,
   request: WorktreeCreationRequest
@@ -231,9 +231,20 @@ export function withPendingChatInput(
   if (!entry || !pendingCreationOpensNativeChat({ phase: entry.phase, request })) {
     return request
   }
-  const held = pendingCreationHeldChatMessage({ ...entry, request })
+  const switched = Boolean(entry.request.agent && entry.request.agent !== request.agent)
+  const launchInputs = switched
+    ? entry.request.launchInputs
+    : entry.request.launchInputs
+      ? { ...request.launchInputs, ...entry.request.launchInputs }
+      : request.launchInputs
+  const merged: WorktreeCreationRequest = {
+    ...request,
+    ...(entry.request.agent ? { agent: entry.request.agent } : {}),
+    launchInputs
+  }
+  const held = pendingCreationHeldChatMessage({ ...entry, request: merged })
   // The draft prompt was seeded into the pending composer, whose draft the launch moves over.
-  const { launchDraftPrompt: _seeded, ...rest } = request
+  const { launchDraftPrompt: _seeded, ...rest } = merged
   return { ...rest, quickPrompt: held ?? '', promptDelivery: 'auto-submit' }
 }
 

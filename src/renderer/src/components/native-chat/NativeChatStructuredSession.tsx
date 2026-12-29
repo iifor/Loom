@@ -285,6 +285,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       pane={activeProps}
                       chat={submits.rows}
                       forks={forks}
+                      resend={continuation.resend}
                     >
                       <NativeChatLoomStopContext.Provider value={continuation.view}>
                         <NativeChatHostSetupContext.Provider value={setup}>

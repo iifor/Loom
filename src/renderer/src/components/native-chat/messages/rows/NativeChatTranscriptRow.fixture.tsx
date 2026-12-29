@@ -1,5 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatMessageList } from '../../NativeChatMessageList'
+import { NativeChatResendContext } from '../actions/native-chat-resend-context'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { orchestrationMailFixture } from '../../../../../../shared/agent-session/orchestration-mail.test-fixture'
@@ -81,5 +82,34 @@ export const latestResponseActionsAboveUpdate = defineFixture({
         expandSignal={false}
       />
     </div>
+  )
+})
+
+const interruptedMessages: NativeChatMessage[] = [
+  text('interrupted-ask', 'user', '现在消息发送出去后，支持暂停后一键重发。')
+]
+
+const NOOP_RESEND = { resend: () => {} }
+
+export const interruptedTurnResend = defineFixture({
+  width: 560,
+  render: () => (
+    <NativeChatResendContext.Provider value={NOOP_RESEND}>
+      <div className="flex h-[200px] flex-col">
+        <NativeChatMessageList
+          session={sessionOf(interruptedMessages)}
+          isWorking={false}
+          expandSignal={false}
+          settledTurns={
+            new Map([
+              [
+                'interrupted-ask',
+                { startedAt: STARTED_AT, workedSeconds: 1, verdict: 'cancellation' }
+              ]
+            ])
+          }
+        />
+      </div>
+    </NativeChatResendContext.Provider>
   )
 })

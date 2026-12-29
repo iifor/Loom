@@ -9,6 +9,10 @@ import {
   NativeChatSideChatForkPointContext
 } from '@/components/native-chat/messages/actions/native-chat-fork-context'
 import { NativeChatRewindContext } from '@/components/native-chat/messages/actions/native-chat-rewind-context'
+import {
+  NativeChatResendContext,
+  type NativeChatResendSurface
+} from '@/components/native-chat/messages/actions/native-chat-resend-context'
 import { useNativeChatTabOwnerWorktreeId } from '@/components/native-chat/pane/ownership/use-native-chat-tab-owner'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatRewindSurface } from '@/components/native-chat/messages/actions/use-native-chat-rewind-host'
@@ -25,6 +29,7 @@ export function NativeChatRowActionsProvider({
   pane,
   chat,
   forks,
+  resend,
   children
 }: {
   pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'agent' | 'target'>
@@ -35,6 +40,7 @@ export function NativeChatRowActionsProvider({
   }
   /** The session's fork, shared with its `/fork` and `/btw` commands. */
   forks: NativeChatPaneForks
+  resend?: NativeChatResendSurface
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
@@ -62,17 +68,19 @@ export function NativeChatRowActionsProvider({
   )
   return (
     <NativeChatRewindContext.Provider value={chat.rewind.surface}>
-      <NativeChatForkContext.Provider value={forks.fork}>
-        <NativeChatSideChatForkPointContext.Provider value={forks.sideChat?.reportForkPoint}>
-          <NativeChatForkedFromContext.Provider value={openSource}>
-            <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
-              <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
-                {children}
-              </NativeChatWaitingAgentMailRowsContext.Provider>
-            </NativeChatWaitingAgentMailContext.Provider>
-          </NativeChatForkedFromContext.Provider>
-        </NativeChatSideChatForkPointContext.Provider>
-      </NativeChatForkContext.Provider>
+      <NativeChatResendContext.Provider value={resend}>
+        <NativeChatForkContext.Provider value={forks.fork}>
+          <NativeChatSideChatForkPointContext.Provider value={forks.sideChat?.reportForkPoint}>
+            <NativeChatForkedFromContext.Provider value={openSource}>
+              <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
+                <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
+                  {children}
+                </NativeChatWaitingAgentMailRowsContext.Provider>
+              </NativeChatWaitingAgentMailContext.Provider>
+            </NativeChatForkedFromContext.Provider>
+          </NativeChatSideChatForkPointContext.Provider>
+        </NativeChatForkContext.Provider>
+      </NativeChatResendContext.Provider>
     </NativeChatRewindContext.Provider>
   )
 }

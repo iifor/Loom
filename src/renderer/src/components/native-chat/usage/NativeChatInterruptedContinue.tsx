@@ -43,12 +43,16 @@ import { useNativeChatTargetRestartResuming } from '@/components/native-chat-rec
 import { useNativeChatLaunchResumePending } from '@/components/native-chat-recovery/offers/native-chat-launch-resume-decision'
 import type { NativeChatComposerNoticeContent } from '@/components/native-chat/composer/controls/native-chat-composer-notice'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
+import { useNativeChatResend } from '@/components/native-chat/messages/actions/use-native-chat-resend'
+import type { NativeChatResendSurface } from '@/components/native-chat/messages/actions/native-chat-resend-context'
 
 export type NativeChatInterruptedContinuation = {
   /** Host identity and continuation availability for the cut’s transcript row. */
   view: NativeChatLoomStopView
   /** Show a failed Continue until retry, dismissal or continuation from any client. */
   continueError: (NativeChatComposerNoticeContent & { onDismiss: () => void }) | null
+  /** One-click Resend + auto-return stopped prompt to composer. */
+  resend: NativeChatResendSurface
 }
 
 /** Offer continuation on the latest uncontinued stop cut; older hosts without this operation use ordinary sends. */
@@ -61,6 +65,8 @@ export function useNativeChatInterruptedContinuation(input: {
   latestTurn?: AgentSessionLatestTurn | null
   /** Also true while the host may take no turn: Continue starts one. */
   isWorking: boolean
+  stopPressed?: boolean
+  queuedMessages?: { cards: readonly unknown[] }
   /** Stable; a Continue click is the user's newer action, so it clears the composer's error. */
   reportComposerError: (text: null) => void
   /** Returns keyboard focus when the admitted control leaves the transcript. */
@@ -250,6 +256,18 @@ export function useNativeChatInterruptedContinuation(input: {
       continueUsageLimit
     ]
   )
+  const resend = useNativeChatResend({
+    sessionId,
+    agent,
+    journalItems: input.journalItems,
+    submissions,
+    latestTurn,
+    isWorking: input.isWorking,
+    stopPressed: input.stopPressed === true,
+    queuedCount: input.queuedMessages?.cards.length ?? 0,
+    transport,
+    focusComposer
+  })
   const failedText = t(
     'components.native-chat.interruptedContinue.failed',
     "Couldn't continue this chat. Try again, or send a message."
@@ -257,6 +275,7 @@ export function useNativeChatInterruptedContinuation(input: {
   const usageFailedHere = usageFailure !== null && usageFailure === usageLimitCut?.turnItemId
   return {
     view,
+    resend,
     continueError: usageFailedHere
       ? { text: failedText, onDismiss: () => setUsageFailure(null) }
       : failedHere

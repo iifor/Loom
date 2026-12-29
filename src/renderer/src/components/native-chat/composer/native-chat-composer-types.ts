@@ -98,6 +98,8 @@ export type NativeChatComposerProps = {
   launchSeed?: NativeChatLaunchSeed
   /** Structured journal transport; absent keeps the existing PTY path unchanged. */
   structuredTransport?: NativeChatStructuredComposerTransport
+  /** Optional controls appended to the composer's bottom workspace bar (shown even when details are off). */
+  workspaceFooterExtra?: React.ReactNode
   /** Compose against the source checkout until the new workspace and session exist. */
   workspacePending?: true
   /** The first prompt in an agent's launch panel: one line that grows, Attach as its only control,

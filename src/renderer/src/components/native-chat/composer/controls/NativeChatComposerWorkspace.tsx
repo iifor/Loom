@@ -25,12 +25,16 @@ export function NativeChatComposerWorkspace({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  isWorking = false
+  isWorking = false,
+  showDetails = true,
+  trailing
 }: {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
+  showDetails?: boolean
+  trailing?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
@@ -136,12 +140,22 @@ export function NativeChatComposerWorkspace({
       </Tooltip>
     ) : null
 
+  const hasTrailing = Boolean(identity || trailing)
+
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
-      {hostId && (
+    <div
+      className={
+        trailing
+          ? showDetails
+            ? '@container mt-1 flex min-h-6 shrink-0 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-3 text-2xs text-chat-foreground-faint'
+            : '@container mt-1.5 flex min-h-6 shrink-0 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-2xs text-chat-foreground-faint'
+          : '@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint'
+      }
+    >
+      {showDetails && hostId && (
         <span
           className={
-            identity
+            hasTrailing
               ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 @lg:flex'
               : 'hidden min-w-0 max-w-40 shrink items-center gap-1 @sm:flex'
           }
@@ -156,7 +170,7 @@ export function NativeChatComposerWorkspace({
           )}
         </span>
       )}
-      {checkout && (
+      {showDetails && checkout && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -164,7 +178,7 @@ export function NativeChatComposerWorkspace({
               variant="ghost"
               size="xs"
               className={
-                identity
+                hasTrailing
                   ? 'hidden h-5.5 min-w-0 max-w-56 shrink justify-start @sm:flex'
                   : 'h-5.5 min-w-0 max-w-56 shrink justify-start'
               }
@@ -191,8 +205,8 @@ export function NativeChatComposerWorkspace({
           </TooltipContent>
         </Tooltip>
       )}
-      <NativeChatSlackMirrorItem />
-      {identity && (
+      {showDetails ? <NativeChatSlackMirrorItem /> : null}
+      {showDetails && identity && (
         <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center">
           {identity.kind === 'branch' &&
           rowWorktreeId &&
@@ -217,6 +231,7 @@ export function NativeChatComposerWorkspace({
           )}
         </div>
       )}
+      {trailing}
     </div>
   )
 }

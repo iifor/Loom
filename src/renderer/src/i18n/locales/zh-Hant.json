@@ -5037,12 +5037,12 @@
             "vmProvisioningLogEmpty": "正在等待環境範本輸出…"
           },
           "PendingNativeChatCreation": {
-            "main": "主簽出目錄",
+            "main": "專案目錄",
             "worktree": "新工作樹",
-            "useMain": "使用主簽出目錄",
+            "useMain": "改用專案目錄",
             "newChat": "新對話",
-            "unavailable": "主簽出目錄無法使用",
-            "openFailed": "無法在主簽出目錄中開啟對話。",
+            "unavailable": "專案目錄無法使用",
+            "openFailed": "無法在專案目錄中開啟對話。",
             "sendBlockedFailed": "請先選擇「重試」，才能傳送訊息",
             "openingChat": "正在開啟聊天…"
           },
@@ -20586,6 +20586,9 @@
           "session": "工作階段"
         },
         "stillFailing": "重新連線後仍然失敗。"
+      },
+      "resend": {
+        "action": "重發"
       },
       "reply": {
         "action": "回覆",

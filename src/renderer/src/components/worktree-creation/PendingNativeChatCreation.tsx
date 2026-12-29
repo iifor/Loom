@@ -1,5 +1,4 @@
 import React from 'react'
-import { Check } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import {
@@ -8,8 +7,8 @@ import {
 } from '@/lib/syntax-highlighting/syntax-color-scheme'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { ComposerBaseRefPicker } from '@/components/new-workspace/branch-selection/ComposerBaseRefPicker'
 import { Button } from '@/components/ui/button'
+import { PendingChatLocationBar } from './PendingChatLocationBar'
 import {
   readNativeChatComposerDraft,
   subscribeToNativeChatComposerDraft
@@ -52,6 +51,7 @@ import { useWorktreeCreationClock } from './worktree-creation-clock'
 import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-account-surface'
 import type { NativeChatComposerDraftImage } from '@/components/native-chat/drafts/native-chat-composer-draft-storage'
 import { usePendingNativeChatOptions } from './use-pending-native-chat-options'
+import { usePendingNativeChatHarnessSwitch } from './use-pending-native-chat-harness-switch'
 import { PaneCard } from '@/components/tab-group/panel/PaneCard'
 import { pendingNativeChatHeldMessage } from './pending-native-chat-held-message'
 
@@ -95,6 +95,13 @@ export default function PendingNativeChatCreation({
   const { composerError, reportComposerError } = useNativeChatComposerError(NO_COMMAND_CAUSES)
   const status = entry?.status
   const handedOff = entry?.chatInputHandedOff === true
+  const harnessSwitch = usePendingNativeChatHarnessSwitch({
+    creationId,
+    agent: entry?.request.agent,
+    executionHostId,
+    worktreeId: sourceWorktreeId,
+    handedOff
+  })
   const heldMessage = entry ? pendingCreationHeldChatMessage(entry) : null
   const held = heldMessage !== null
   // After a send the steps card owns progress; before it, the empty state's loader line does.
@@ -182,6 +189,7 @@ export default function PendingNativeChatCreation({
       ...(sendBlockedReason ? { sendBlockedReason } : {}),
       optionsSurface: options.surface,
       optionSnapshot: options.snapshot,
+      ...(harnessSwitch ? { harnessSwitch } : {}),
       pendingCreationId: creationId,
       worktreeId: sourceWorktreeId,
       attachmentStagingScope: pendingCreationChatDraftScopeKey(creationId),
@@ -195,6 +203,7 @@ export default function PendingNativeChatCreation({
     choice,
     entry?.chatLocation,
     handedOff,
+    harnessSwitch,
     options.snapshot,
     options.surface,
     reportComposerError,
@@ -317,60 +326,6 @@ export default function PendingNativeChatCreation({
                 locked={handedOff}
                 onRemoved={() => composerRef.current?.focus()}
               />
-              {entry.chatLocation === 'undecided' && (
-                <div className="shrink-0 px-3 pb-2 sm:px-4">
-                  <div className="mx-auto flex w-full max-w-(--chat-content-max-width) flex-wrap items-center gap-1">
-                    {(['worktree', 'main'] as const).map((location) => {
-                      const selected = (choice ?? suggested) === location
-                      return (
-                        <Button
-                          key={location}
-                          size="sm"
-                          variant={selected ? 'secondary-pill' : 'ghost-muted'}
-                          aria-pressed={selected}
-                          onClick={() => {
-                            setChoice(location)
-                            composerRef.current?.focus()
-                          }}
-                        >
-                          <Check className={cn('size-4', !selected && 'invisible')} />
-                          {location === 'main'
-                            ? t(
-                                'auto.components.worktree.creation.PendingNativeChatCreation.main',
-                                'Main checkout'
-                              )
-                            : t(
-                                'auto.components.worktree.creation.PendingNativeChatCreation.worktree',
-                                'New worktree'
-                              )}
-                        </Button>
-                      )
-                    })}
-                    {/* Reserve the picker's full footprint so wrapping never moves the location buttons. */}
-                    <div className="h-8 w-52 max-w-full">
-                      {(choice ?? suggested) === 'worktree' && executionHostId && (
-                        <ComposerBaseRefPicker
-                          repoId={entry.request.repoId}
-                          chat={{
-                            hostId: executionHostId,
-                            focusComposer: () => composerRef.current?.focus()
-                          }}
-                          baseBranch={entry.request.baseBranch}
-                          onBaseBranchChange={(baseBranch) => {
-                            const store = useAppStore.getState()
-                            const current = store.pendingWorktreeCreations[creationId]
-                            if (current?.chatLocation === 'undecided') {
-                              store.updatePendingWorktreeCreation(creationId, {
-                                request: { ...current.request, baseBranch }
-                              })
-                            }
-                          }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
               <NativeChatComposer
                 ref={composerRef}
                 terminalTabId={tabId}
@@ -381,6 +336,19 @@ export default function PendingNativeChatCreation({
                 structuredTransport={transport}
                 notices={notices}
                 workspacePending
+                workspaceFooterExtra={
+                  entry.chatLocation === 'undecided' ? (
+                    <PendingChatLocationBar
+                      creationId={creationId}
+                      repoId={entry.request.repoId}
+                      baseBranch={entry.request.baseBranch}
+                      executionHostId={executionHostId}
+                      location={choice ?? suggested}
+                      onLocationChange={setChoice}
+                      onFocusComposer={() => composerRef.current?.focus()}
+                    />
+                  ) : undefined
+                }
               />
             </SyntaxColorSchemeContext.Provider>
           </div>

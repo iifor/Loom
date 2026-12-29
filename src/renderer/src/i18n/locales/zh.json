@@ -4486,12 +4486,12 @@
             "vmProvisioningLogEmpty": "正在等待环境模板输出…"
           },
           "PendingNativeChatCreation": {
-            "main": "主检出目录",
+            "main": "项目目录",
             "worktree": "新工作树",
-            "useMain": "使用主检出目录",
+            "useMain": "改用项目目录",
             "newChat": "新对话",
-            "unavailable": "主检出目录不可用",
-            "openFailed": "无法在主检出目录中打开对话。",
+            "unavailable": "项目目录不可用",
+            "openFailed": "无法在项目目录中打开对话。",
             "sendBlockedFailed": "请重试创建工作树后再发送",
             "openingChat": "正在打开聊天…"
           },
@@ -19973,6 +19973,9 @@
         "removed": "已移除",
         "remove": "移除",
         "added": "已添加"
+      },
+      "resend": {
+        "action": "重发"
       },
       "reply": {
         "action": "回复",

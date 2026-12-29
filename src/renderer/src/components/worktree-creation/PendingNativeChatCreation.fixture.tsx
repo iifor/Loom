@@ -1,11 +1,30 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
+import { getDefaultSettings } from '../../../../shared/loom-profiles/constants'
 import type { PendingWorktreeCreation } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import PendingNativeChatCreation from './PendingNativeChatCreation'
 
 const CREATION_ID = 'fixture-creation'
+const REPO_ID = 'fixture-repo'
+const FIXTURE_REPO = {
+  id: REPO_ID,
+  path: '/Users/dev/Kittens-quarrel',
+  displayName: 'Kittens-quarrel',
+  badgeColor: '',
+  addedAt: 0,
+  worktreeBaseRef: 'origin/main'
+}
 
-function frame(agent: TuiAgent, patch: Partial<PendingWorktreeCreation> = {}) {
+function frame(
+  agent: TuiAgent,
+  patch: Partial<PendingWorktreeCreation> = {},
+  options?: {
+    withRepo?: boolean
+    showComposerDetails?: boolean
+    setup?: () => void
+    interact?: (frame: HTMLElement) => Promise<void> | void
+  }
+) {
   const entry: PendingWorktreeCreation = {
     creationId: CREATION_ID,
     phase: 'creating',
@@ -14,7 +33,8 @@ function frame(agent: TuiAgent, patch: Partial<PendingWorktreeCreation> = {}) {
     indeterminate: false,
     loaderVisible: true,
     request: {
-      repoId: 'fixture-repo',
+      repoId: REPO_ID,
+      executionHostId: 'local',
       name: 'ui-fixes',
       setupDecision: 'inherit',
       agent,
@@ -30,12 +50,25 @@ function frame(agent: TuiAgent, patch: Partial<PendingWorktreeCreation> = {}) {
   }
   return defineFixture({
     width: 720,
-    store: { pendingWorktreeCreations: { [CREATION_ID]: entry } },
+    ...(options?.setup ? { setup: options.setup } : {}),
+    store: {
+      pendingWorktreeCreations: { [CREATION_ID]: entry },
+      ...(options?.withRepo ? { repos: [FIXTURE_REPO] } : {}),
+      ...(options?.showComposerDetails !== undefined
+        ? {
+            settings: {
+              ...getDefaultSettings('/tmp'),
+              nativeChatComposerDetails: options.showComposerDetails
+            }
+          }
+        : {})
+    },
     render: () => (
       <div className="relative h-[420px]">
         <PendingNativeChatCreation creationId={CREATION_ID} />
       </div>
-    )
+    ),
+    ...(options?.interact ? { interact: options.interact } : {})
   })
 }
 
@@ -51,3 +84,59 @@ export const openingChat = frame('claude', {
   chatInputHandedOff: true,
   chatHandedOffAt: Date.now() - 1_000
 })
+
+export const undecidedWorktree = frame(
+  'codex',
+  { chatLocation: 'undecided' },
+  { withRepo: true, showComposerDetails: true }
+)
+
+export const undecidedMainCheckout = frame(
+  'codex',
+  { chatLocation: 'undecided' },
+  {
+    withRepo: true,
+    showComposerDetails: true,
+    interact: async (el) => {
+      const trigger = el.querySelector<HTMLButtonElement>('[data-pending-chat-location-trigger]')
+      trigger?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const mainItem = document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')[1]
+      mainItem?.click()
+    }
+  }
+)
+
+export const undecidedLocationMenuOpen = frame(
+  'codex',
+  { chatLocation: 'undecided' },
+  {
+    withRepo: true,
+    showComposerDetails: true,
+    interact: async (el) => {
+      const trigger = el.querySelector<HTMLButtonElement>('[data-pending-chat-location-trigger]')
+      trigger?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
+)
+
+export const undecidedDetailsHidden = frame(
+  'codex',
+  { chatLocation: 'undecided' },
+  { withRepo: true, showComposerDetails: false }
+)
+
+export const undecidedProviderSwitcher = frame(
+  'codex',
+  { chatLocation: 'undecided' },
+  {
+    withRepo: true,
+    showComposerDetails: true,
+    interact: async (el) => {
+      const trigger = el.querySelector<HTMLButtonElement>('[data-agent-icon]')?.closest('button')
+      trigger?.click()
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
+  }
+)

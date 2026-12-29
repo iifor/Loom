@@ -54,9 +54,11 @@ export async function launchStructuredWorktreeSession(
 ): Promise<WorktreeCreationStructuredSessionResult> {
   let { activation, primaryTabId } = args
   const settled = { accepted: true, cancelled: false }
-  const { agent } = args.request
+  const initialAgent =
+    useAppStore.getState().pendingWorktreeCreations[args.creationId]?.request.agent ??
+    args.request.agent
   // The composer's route already asked the host whether it runs this agent as a chat.
-  if (!agent || args.agentLaunchRoute !== 'structured-native-chat') {
+  if (!initialAgent || args.agentLaunchRoute !== 'structured-native-chat') {
     return { ...settled, activation, primaryTabId }
   }
   const isCancelled = (): boolean =>
@@ -71,14 +73,8 @@ export async function launchStructuredWorktreeSession(
     chatHandedOffAt: Date.now()
   })
   const pending = useAppStore.getState().pendingWorktreeCreations[args.creationId]
-  const request = withPendingChatInput(pending, {
-    ...args.request,
-    ...(pending?.request.launchInputs
-      ? {
-          launchInputs: { ...args.request.launchInputs, ...pending.request.launchInputs }
-        }
-      : {})
-  })
+  const request = withPendingChatInput(pending, args.request)
+  const effectiveAgent = request.agent ?? initialAgent
   const sourceScope = pendingCreationChatDraftScopeKey(args.creationId)
   const queued = capturePendingCreationQueuedChatMessages(sourceScope, pending)
   const promptAttachments = queued.heldAttachments
@@ -109,7 +105,7 @@ export async function launchStructuredWorktreeSession(
     ...(needsChat() ? { requestedSurface: 'chat' as const } : {}),
     // One create is one user action: a retry of it re-delivers the same request.
     requestId: args.creationId,
-    agent,
+    agent: effectiveAgent,
     ...(request.launchInputs?.sessionOptions
       ? { launchOptions: request.launchInputs.sessionOptions }
       : {}),
@@ -200,7 +196,7 @@ export async function launchStructuredWorktreeSession(
     const launch = beginStructuredAgentSessionProvisionalLaunch({
       plan,
       hooks: { signal: abandoned.signal },
-      declinedTerminal: { agentArgs: args.request.launchInputs?.agentArgs },
+      declinedTerminal: { agentArgs: request.launchInputs?.agentArgs },
       target: { worktreeId: args.worktreeId, ...projectHost },
       activate: args.shouldActivateOnCompletion,
       ...(args.shouldActivateOnCompletion
@@ -266,7 +262,7 @@ export async function launchStructuredWorktreeSession(
         return { ...settled, cancelled: true, activation, primaryTabId }
       }
       const fallback = launchAgentInNewTabWithOutcome({
-        agent,
+        agent: effectiveAgent,
         ...request.launchInputs,
         worktreeId: args.worktreeId,
         prompt: plan.prompt,
@@ -275,7 +271,7 @@ export async function launchStructuredWorktreeSession(
         agentSessionLaunchPlan: adoptAgentSessionLaunchVerdict({
           route: 'terminal-tui',
           requestId: args.creationId,
-          agent,
+          agent: effectiveAgent,
           worktreeId: args.worktreeId
         })
       })

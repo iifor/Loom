@@ -112,7 +112,7 @@ export function CreateFromPicker({
     : effectiveDefault
       ? branchRefLabel(effectiveDefault)
       : projectDefaultLabel
-  const triggerLabel =
+  const basedOnLabel =
     chat && (value || effectiveDefault)
       ? t('auto.components.automations.CreateFromPicker.basedOn', 'Based on {{branch}}', {
           branch: compactLabel
@@ -220,8 +220,10 @@ export function CreateFromPicker({
   const compactTriggerContent = (
     <>
       <GitBranch className="size-3 shrink-0" aria-hidden="true" />
-      <FilePathCursorTooltip path={compactLabel}>
-        <span className={cn('min-w-0 truncate', !chat && 'font-mono')}>{triggerLabel}</span>
+      <FilePathCursorTooltip path={basedOnLabel}>
+        <span className={cn('min-w-0 truncate font-mono', chat && 'text-2xs font-normal')}>
+          {compactLabel}
+        </span>
       </FilePathCursorTooltip>
       {!readOnly ? <ChevronsUpDown className="size-3 shrink-0 opacity-60" /> : null}
     </>
@@ -230,12 +232,13 @@ export function CreateFromPicker({
     <Button
       ref={triggerRef}
       type="button"
-      variant="ghost-muted"
-      size="sm"
+      variant="ghost"
+      size="xs"
       role="combobox"
+      aria-label={basedOnLabel}
       aria-expanded={open}
       aria-controls={listId}
-      className="max-w-52"
+      className={cn('h-5.5 max-w-52 justify-start', triggerClassName)}
     >
       {compactTriggerContent}
     </Button>

@@ -21815,6 +21815,9 @@
         "sampleNote": "Starts a real run",
         "send": "Send"
       },
+      "resend": {
+        "action": "Resend"
+      },
       "reply": {
         "showOriginal": "Show the original message",
         "originalUnavailable": "Message unavailable",

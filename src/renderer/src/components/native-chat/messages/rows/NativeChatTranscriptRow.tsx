@@ -20,6 +20,10 @@ import type {
   NativeChatDiffTarget
 } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import { NativeChatRewindContext } from '../actions/native-chat-rewind-context'
+import { NativeChatResendContext } from '../actions/native-chat-resend-context'
+import { RotateCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useTranslate } from '@/i18n/use-translate'
 import { nativeChatRowOffersRewind } from '../../../../../../shared/native-chat/transcript/turns/native-chat-rewind-eligibility'
 import { NativeChatForkContext } from '../actions/native-chat-fork-context'
 import { nativeChatSlotOffersFork } from '../actions/native-chat-side-chat-fork-point'
@@ -109,7 +113,9 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   joinsActivityAbove?: boolean
 }): React.JSX.Element {
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
+  const t = useTranslate()
   const rewind = useContext(NativeChatRewindContext)
+  const resend = useContext(NativeChatResendContext)
   const fork = useContext(NativeChatForkContext)
   const { expandSignal, onScrollMessageToTop, runtimeContext } = context
   const renderUpdate = useCallback(
@@ -161,6 +167,16 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     newRowsMarkerBelow,
     timedRowsBelow: members.some((member) => (context.timedRows?.get(member.id)?.length ?? 0) > 0)
   })
+  const canResendInterrupted =
+    (status?.verdict === 'cancellation' || status?.verdict === 'superseded') &&
+    !slot.statusAbove &&
+    !slot.activeTurnIsWorking &&
+    message.role === 'user' &&
+    !message.from &&
+    turnKey !== undefined &&
+    turnKey === context.latestTurnKey &&
+    resend !== undefined &&
+    resend.disabledReason === undefined
   const bar = status ? (
     <NativeChatWorkingStatus
       bot={context.turnBot}
@@ -171,6 +187,19 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       expanded={expanded === true}
       onToggleExpanded={
         slot.turnFolds && turnKey ? () => context.onToggleExpandedTurn(turnKey) : undefined
+      }
+      actions={
+        canResendInterrupted ? (
+          <Button
+            type="button"
+            variant="ghost-muted"
+            size="xs"
+            onClick={() => resend.resend(message.id)}
+          >
+            <RotateCw className="size-3" aria-hidden />
+            {t('components.native-chat.resend.action', 'Resend')}
+          </Button>
+        ) : undefined
       }
     />
   ) : null
