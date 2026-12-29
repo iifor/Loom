@@ -1,3 +1,8 @@
+import {
+  normalizeCollaborationCapabilityOverrides,
+  type CollaborationCapabilityOverrides
+} from './collaboration-capability-routing'
+
 /** Stage agent meaning the coordinating chat does the stage itself. */
 export const COLLABORATION_COORDINATOR_AGENT = 'coordinator'
 
@@ -31,6 +36,8 @@ export type CollaborationFlowSettings = {
   defaultFlowId?: string
   /** Replaces the built-in coordinator instructions; the workflow and request are always appended. */
   coordinatorInstructions?: string
+  /** Preferred agent overrides per collaboration capability; absent keys use built-in defaults. */
+  capabilityRouting?: CollaborationCapabilityOverrides
 }
 
 const MAX_SEND_BACKS = 9
@@ -100,12 +107,14 @@ export function normalizeCollaborationFlowSettings(
     (flow) => normalizeFlow(flow) ?? []
   )
   const instructions = text(settings.coordinatorInstructions).trim()
-  if (flows.length === 0 && !instructions) {
+  const capabilityRouting = normalizeCollaborationCapabilityOverrides(settings.capabilityRouting)
+  if (flows.length === 0 && !instructions && !capabilityRouting) {
     return undefined
   }
   return {
     flows,
     defaultFlowId: text(settings.defaultFlowId) || undefined,
-    coordinatorInstructions: instructions || undefined
+    coordinatorInstructions: instructions || undefined,
+    capabilityRouting
   }
 }

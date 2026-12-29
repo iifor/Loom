@@ -3,19 +3,28 @@ import { AlertTriangle, CheckCircle2, RotateCcw, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
+import { NativeChatCollaborationPlanCard } from './NativeChatCollaborationPlanCard'
 import type { NativeChatCollaborationView } from './native-chat-collaboration-model'
 
 export function NativeChatCollaborationInlineCard({
   view,
   accepted,
+  planConfirmed,
+  availableAgents,
   resolvingGateId,
+  onConfirmPlan,
+  onAdjustPlan,
   onResolveGate,
   onAcceptRun,
   onSendBackRun
 }: {
   view: NativeChatCollaborationView
   accepted: boolean
+  planConfirmed: boolean
+  availableAgents: readonly string[]
   resolvingGateId: string | null
+  onConfirmPlan: (agentOverrides: Record<string, string>) => void
+  onAdjustPlan: (feedback: string) => void
   onResolveGate: (gateId: string, answer: string) => void
   onAcceptRun: () => void
   onSendBackRun: (feedback: string) => void
@@ -87,6 +96,17 @@ export function NativeChatCollaborationInlineCard({
           </form>
         </div>
       </div>
+    )
+  }
+
+  if (view.awaitingPlanApproval && !planConfirmed) {
+    return (
+      <NativeChatCollaborationPlanCard
+        tasks={view.tasks}
+        availableAgents={availableAgents}
+        onConfirm={onConfirmPlan}
+        onAdjust={onAdjustPlan}
+      />
     )
   }
 

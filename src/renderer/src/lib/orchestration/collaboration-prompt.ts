@@ -1,6 +1,9 @@
 import { translate } from '@/i18n/i18n'
 import type { CollaborationFlow } from '../../../../shared/orchestration/collaboration-flow'
-import { formatCapabilityRoutingPromptSection } from '../../../../shared/orchestration/collaboration-capability-routing'
+import {
+  formatCapabilityRoutingPromptSection,
+  type CollaborationCapabilityOverrides
+} from '../../../../shared/orchestration/collaboration-capability-routing'
 import { wrapCollaborationCoordinatorPrompt } from '../../../../shared/orchestration/collaboration-prompt-envelope'
 import { collaborationWorkflowText } from '../../../../shared/orchestration/collaboration-workflow-text'
 import { stageAgentLabel } from './collaboration-flows'
@@ -15,10 +18,19 @@ export function defaultCoordinatorInstructions(): string {
 
 /** What the coordinator is told with the user's first message in a collaboration. */
 export function collaborationCoordinatorPrompt(
-  input: { flow: CollaborationFlow; available: readonly string[]; instructions?: string },
+  input: {
+    flow: CollaborationFlow
+    available: readonly string[]
+    instructions?: string
+    capabilityRouting?: CollaborationCapabilityOverrides
+  },
   request: string
 ): string {
-  const routing = formatCapabilityRoutingPromptSection(input.available, stageAgentLabel)
+  const routing = formatCapabilityRoutingPromptSection(
+    input.available,
+    stageAgentLabel,
+    input.capabilityRouting
+  )
   const workflow =
     input.flow.stages.length > 0
       ? collaborationWorkflowText({

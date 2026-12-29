@@ -89,7 +89,12 @@ export function useNativeChatCollaborationMode({
         return sendStructured(text, attachments, intent)
       }
       const prompt = collaborationCoordinatorPrompt(
-        { flow, available: choice.available, instructions: choice.coordinatorInstructions },
+        {
+          flow,
+          available: choice.available,
+          instructions: choice.coordinatorInstructions,
+          capabilityRouting: choice.capabilityRouting
+        },
         text
       )
       const sessionId = structuredTransport.sessionId

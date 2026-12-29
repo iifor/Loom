@@ -19,7 +19,7 @@ export function NativeChatCollaborationBar({
   const t = useTranslate()
   const attentionCount = view.pendingGates.length + view.pendingQuestions.length
   const dotClass =
-    attentionCount > 0
+    attentionCount > 0 || view.awaitingPlanApproval
       ? 'bg-status-warning'
       : view.failedCount > 0
         ? 'bg-destructive'
@@ -34,27 +34,33 @@ export function NativeChatCollaborationBar({
           'Collaboration · {{count}} item(s) need your decision',
           { count: attentionCount }
         )
-      : view.allCompleted && accepted
+      : view.awaitingPlanApproval
         ? t(
-            'components.native-chat.collaboration.barAccepted',
-            'Collaboration accepted · {{done}}/{{total}} tasks',
-            { done: view.completedCount, total: view.tasks.length }
+            'components.native-chat.collaboration.barPlanGate',
+            'Plan Gate · {{count}} task(s) awaiting confirmation',
+            { count: view.tasks.length }
           )
-        : view.allCompleted
+        : view.allCompleted && accepted
           ? t(
-              'components.native-chat.collaboration.barReadyToAccept',
-              'Ready for acceptance · {{done}}/{{total}} tasks completed',
+              'components.native-chat.collaboration.barAccepted',
+              'Collaboration accepted · {{done}}/{{total}} tasks',
               { done: view.completedCount, total: view.tasks.length }
             )
-          : t(
-              'components.native-chat.collaboration.barRunning',
-              'Collaborating · {{done}}/{{total}} done · {{running}} active',
-              {
-                done: view.completedCount,
-                total: view.tasks.length,
-                running: view.runningCount
-              }
-            )
+          : view.allCompleted
+            ? t(
+                'components.native-chat.collaboration.barReadyToAccept',
+                'Ready for acceptance · {{done}}/{{total}} tasks completed',
+                { done: view.completedCount, total: view.tasks.length }
+              )
+            : t(
+                'components.native-chat.collaboration.barRunning',
+                'Collaborating · {{done}}/{{total}} done · {{running}} active',
+                {
+                  done: view.completedCount,
+                  total: view.tasks.length,
+                  running: view.runningCount
+                }
+              )
 
   return (
     <div

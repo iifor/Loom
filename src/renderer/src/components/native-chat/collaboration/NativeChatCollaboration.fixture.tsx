@@ -62,8 +62,24 @@ const RUNNING_VIEW: NativeChatCollaborationView = {
   failedCount: 0,
   pendingGates: [],
   pendingQuestions: [],
+  awaitingPlanApproval: false,
   allCompleted: false,
   completionSignature: 't1:done'
+}
+
+const PLAN_GATE_VIEW: NativeChatCollaborationView = {
+  ...RUNNING_VIEW,
+  tasks: RUNNING_VIEW.tasks.map((task) => ({
+    ...task,
+    status: 'pending' as const,
+    progressNote: null,
+    completedAt: null
+  })),
+  completedCount: 0,
+  runningCount: 0,
+  awaitingPlanApproval: true,
+  allCompleted: false,
+  completionSignature: ''
 }
 
 const GATE_VIEW: NativeChatCollaborationView = {
@@ -108,11 +124,39 @@ export const runningWithDrawer = defineFixture({
         <div className="flex-1 p-4 text-xs text-muted-foreground">NativeChat transcript area…</div>
         <NativeChatCollaborationDrawer
           tasks={RUNNING_VIEW.tasks}
+          availableAgents={['claude', 'codex', 'gemini']}
           onSteerTask={() => {}}
           onRetryTask={() => {}}
           onClose={() => {}}
         />
       </div>
+    </div>
+  )
+})
+
+export const planGate = defineFixture({
+  width: 720,
+  render: () => (
+    <div className="flex h-[360px] flex-col bg-background">
+      <NativeChatCollaborationBar
+        view={PLAN_GATE_VIEW}
+        accepted={false}
+        drawerOpen={false}
+        onToggleDrawer={() => {}}
+      />
+      <div className="flex-1" />
+      <NativeChatCollaborationInlineCard
+        view={PLAN_GATE_VIEW}
+        accepted={false}
+        planConfirmed={false}
+        availableAgents={['claude', 'codex', 'gemini']}
+        resolvingGateId={null}
+        onConfirmPlan={() => {}}
+        onAdjustPlan={() => {}}
+        onResolveGate={() => {}}
+        onAcceptRun={() => {}}
+        onSendBackRun={() => {}}
+      />
     </div>
   )
 })
@@ -131,7 +175,11 @@ export const decisionGate = defineFixture({
       <NativeChatCollaborationInlineCard
         view={GATE_VIEW}
         accepted={false}
+        planConfirmed
+        availableAgents={['claude', 'codex', 'gemini']}
         resolvingGateId={null}
+        onConfirmPlan={() => {}}
+        onAdjustPlan={() => {}}
         onResolveGate={() => {}}
         onAcceptRun={() => {}}
         onSendBackRun={() => {}}
@@ -154,7 +202,11 @@ export const readyForAcceptance = defineFixture({
       <NativeChatCollaborationInlineCard
         view={ACCEPTANCE_VIEW}
         accepted={false}
+        planConfirmed
+        availableAgents={['claude', 'codex', 'gemini']}
         resolvingGateId={null}
+        onConfirmPlan={() => {}}
+        onAdjustPlan={() => {}}
         onResolveGate={() => {}}
         onAcceptRun={() => {}}
         onSendBackRun={() => {}}

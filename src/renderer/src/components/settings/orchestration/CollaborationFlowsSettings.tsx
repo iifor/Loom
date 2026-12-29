@@ -8,6 +8,7 @@ import type { CollaborationFlow } from '../../../../../shared/orchestration/coll
 import { readCollaborationFlows, stageAgentLabel } from '@/lib/orchestration/collaboration-flows'
 import { defaultCoordinatorInstructions } from '@/lib/orchestration/collaboration-prompt'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { CollaborationCapabilityRoutingSettings } from './CollaborationCapabilityRoutingSettings'
 import { CollaborationFlowEditorDialog } from './CollaborationFlowEditorDialog'
 import {
   copyCollaborationFlow,
@@ -66,6 +67,10 @@ export function CollaborationFlowsSettings({ settings, updateSettings }: Props):
 
   return (
     <>
+      <CollaborationCapabilityRoutingSettings
+        overrides={choice.capabilityRouting}
+        onChange={(capabilityRouting) => save((current) => ({ ...current, capabilityRouting }))}
+      />
       <SettingsGroup
         title={t('orchestration.flow.title', 'Collaboration flows')}
         description={t(

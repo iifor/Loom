@@ -15,6 +15,27 @@ export type CollaborationCapabilityRoute = {
   fallbackUsed: boolean
 }
 
+export type CollaborationCapabilityOverrides = Partial<Record<CollaborationCapability, string>>
+
+export function normalizeCollaborationCapabilityOverrides(
+  value: unknown
+): CollaborationCapabilityOverrides | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined
+  }
+  const source: Record<string, unknown> = { ...value }
+  const out: CollaborationCapabilityOverrides = {}
+  let count = 0
+  for (const capability of COLLABORATION_CAPABILITIES) {
+    const raw = source[capability]
+    if (typeof raw === 'string' && raw.trim()) {
+      out[capability] = raw.trim()
+      count++
+    }
+  }
+  return count > 0 ? out : undefined
+}
+
 const DEFAULT_PREFERENCES: Record<CollaborationCapability, readonly string[]> = {
   coordinator: ['gemini', 'antigravity', 'claude', 'codex'],
   modeling: ['codex', 'claude', 'gemini', 'antigravity'],
@@ -72,23 +93,26 @@ export function resolveCrossModelVerifier(
 
 export function formatCapabilityRoutingPromptSection(
   availableAgents: readonly string[],
-  labelFor: (agent: string) => string
+  labelFor: (agent: string) => string,
+  overrides?: CollaborationCapabilityOverrides
 ): string {
   if (availableAgents.length === 0) {
     return ''
   }
-  const modeling = resolveCapabilityAgent('modeling', availableAgents).agent
-  const ui = resolveCapabilityAgent('ui', availableAgents).agent
-  const general = resolveCapabilityAgent('general', availableAgents).agent
-  const verifier = resolveCrossModelVerifier(
-    [modeling, ui].filter((x): x is string => x !== null),
-    availableAgents
-  )
+  const modeling = resolveCapabilityAgent('modeling', availableAgents, overrides?.modeling).agent
+  const backend = resolveCapabilityAgent('backend', availableAgents, overrides?.backend).agent
+  const ui = resolveCapabilityAgent('ui', availableAgents, overrides?.ui).agent
+  const general = resolveCapabilityAgent('general', availableAgents, overrides?.general).agent
+  const verifier = overrides?.verify
+    ? resolveCapabilityAgent('verify', availableAgents, overrides.verify).agent
+    : resolveCrossModelVerifier(
+        [modeling, backend, ui].filter((x): x is string => x !== null),
+        availableAgents
+      )
   const lines = [
     'Capability-based model routing (pick the best available agent per task):',
-    modeling
-      ? `- Architecture / domain modeling / backend logic: ${labelFor(modeling)} (${modeling})`
-      : null,
+    modeling ? `- Architecture / domain modeling: ${labelFor(modeling)} (${modeling})` : null,
+    backend ? `- Backend logic / APIs: ${labelFor(backend)} (${backend})` : null,
     ui ? `- Frontend UI / styling / interaction polish: ${labelFor(ui)} (${ui})` : null,
     general ? `- Research / general tasks / docs: ${labelFor(general)} (${general})` : null,
     verifier

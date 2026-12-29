@@ -26,20 +26,37 @@ function statusTone(status: RunTaskStatus): string {
 
 export function NativeChatCollaborationDrawer({
   tasks,
+  availableAgents,
   onSteerTask,
   onRetryTask,
   onClose
 }: {
   tasks: readonly CollaborationDagTask[]
+  availableAgents: readonly string[]
   onSteerTask: (taskId: string, instruction: string) => void
-  onRetryTask: (taskId: string) => void
+  onRetryTask: (taskId: string, agentOverride?: string) => void
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [selectedId, setSelectedId] = React.useState<string | null>(tasks[0]?.id ?? null)
   const [steerDraft, setSteerDraft] = React.useState('')
+  const [retryAgentByTask, setRetryAgentByTask] = React.useState<Record<string, string>>({})
 
   const selected = tasks.find((task) => task.id === selectedId) ?? tasks[0] ?? null
+  const agentPool =
+    availableAgents.length > 0 ? availableAgents : (['claude', 'codex', 'gemini'] as const)
+  const selectedRetryAgent = selected
+    ? (retryAgentByTask[selected.id] ?? selected.agent ?? agentPool[0] ?? 'codex')
+    : undefined
+
+  const cycleRetryAgent = (): void => {
+    if (!selected) {
+      return
+    }
+    const current = selectedRetryAgent ?? agentPool[0] ?? 'codex'
+    const next = agentPool[(agentPool.indexOf(current) + 1) % agentPool.length] ?? current
+    setRetryAgentByTask((prev) => ({ ...prev, [selected.id]: next }))
+  }
 
   const statusLabels: Record<RunTaskStatus, string> = {
     pending: t('components.native-chat.collaboration.statusPending', 'Waiting'),
@@ -156,16 +173,37 @@ export function NativeChatCollaborationDrawer({
               <Send className="size-3" aria-hidden />
             </Button>
           </form>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
               type="button"
               variant="outline"
               size="xs"
-              onClick={() => onRetryTask(selected.id)}
+              onClick={() =>
+                onRetryTask(
+                  selected.id,
+                  selectedRetryAgent && selectedRetryAgent !== selected.agent
+                    ? selectedRetryAgent
+                    : undefined
+                )
+              }
             >
               <RotateCcw className="size-3" aria-hidden />
               <span>{t('components.native-chat.collaboration.retryTask', 'Retry task')}</span>
             </Button>
+            {selectedRetryAgent ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={cycleRetryAgent}
+                title={t(
+                  'components.native-chat.collaboration.switchRetryModel',
+                  'Click to switch retry provider'
+                )}
+              >
+                <span className="font-mono text-2xs">{stageAgentLabel(selectedRetryAgent)}</span>
+              </Button>
+            ) : null}
           </div>
         </div>
       ) : null}

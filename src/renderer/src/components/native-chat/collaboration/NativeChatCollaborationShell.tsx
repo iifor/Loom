@@ -10,6 +10,8 @@ import {
   readCollaborationRunAccepted,
   rememberCollaborationRunAccepted
 } from '@/lib/orchestration/collaboration-session-flow'
+import { useCollaborationFlows } from '@/lib/orchestration/use-collaboration-flows'
+import { NativeChatViewTabContext } from '../pane/ownership/native-chat-view-memory'
 import { buildNativeChatCollaborationView } from './native-chat-collaboration-model'
 import { NativeChatDockTranscript } from '../pane/dock/NativeChatDock'
 import { NativeChatCollaborationBar } from './NativeChatCollaborationBar'
@@ -52,8 +54,11 @@ function ActiveCollaborationShell({
   children: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
+  const viewTab = React.useContext(NativeChatViewTabContext)
+  const { available: availableAgents } = useCollaborationFlows(viewTab?.worktreeId ?? null)
   const activity = useRunActivity(runtimeEnvironmentId, runId)
   const [drawerOpen, setDrawerOpen] = React.useState(false)
+  const [planConfirmed, setPlanConfirmed] = React.useState(false)
   const [resolvingGateId, setResolvingGateId] = React.useState<string | null>(null)
   const [acceptedSignature, setAcceptedSignature] = React.useState<string | null>(() =>
     readCollaborationRunAccepted(runId)
@@ -109,15 +114,36 @@ function ActiveCollaborationShell({
     )
   }
 
-  const handleRetryTask = (taskId: string): void => {
+  const handleRetryTask = (taskId: string, agentOverride?: string): void => {
+    const suffix = agentOverride ? ` Use agent ${agentOverride}.` : ''
     sendToCoordinatorChat({
       sessionId,
       runtimeEnvironmentId,
-      text: `[Retry ${taskId}] Please retry this task.`
+      text: `[Retry ${taskId}] Please retry this task.${suffix}`
     })
     toast.success(
       t('components.native-chat.collaboration.retrySent', 'Retry request sent to coordinator')
     )
+  }
+
+  const handleConfirmPlan = (agentOverrides: Record<string, string>): void => {
+    const pairs = Object.entries(agentOverrides).map(([id, agent]) => `${id} -> ${agent}`)
+    const text =
+      pairs.length > 0
+        ? `Confirmed. Start executing the plan with these agent overrides: ${pairs.join(', ')}.`
+        : 'Confirmed. Start executing the plan.'
+    sendToCoordinatorChat({ sessionId, runtimeEnvironmentId, text })
+    setPlanConfirmed(true)
+    toast.success(t('components.native-chat.collaboration.planConfirmedToast', 'Plan confirmed'))
+  }
+
+  const handleAdjustPlan = (feedback: string): void => {
+    sendToCoordinatorChat({
+      sessionId,
+      runtimeEnvironmentId,
+      text: `[Adjust plan] ${feedback}`
+    })
+    toast.success(t('components.native-chat.collaboration.planAdjustToast', 'Plan adjustment sent'))
   }
 
   const handleAcceptRun = (): void => {
@@ -152,7 +178,11 @@ function ActiveCollaborationShell({
           <NativeChatCollaborationInlineCard
             view={view}
             accepted={accepted}
+            planConfirmed={planConfirmed}
+            availableAgents={availableAgents}
             resolvingGateId={resolvingGateId}
+            onConfirmPlan={handleConfirmPlan}
+            onAdjustPlan={handleAdjustPlan}
             onResolveGate={(gateId, answer) => void handleResolveGate(gateId, answer)}
             onAcceptRun={handleAcceptRun}
             onSendBackRun={handleSendBackRun}
@@ -161,6 +191,7 @@ function ActiveCollaborationShell({
         {drawerOpen ? (
           <NativeChatCollaborationDrawer
             tasks={view.tasks}
+            availableAgents={availableAgents}
             onSteerTask={handleSteerTask}
             onRetryTask={handleRetryTask}
             onClose={() => setDrawerOpen(false)}

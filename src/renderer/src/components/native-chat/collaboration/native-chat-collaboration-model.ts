@@ -36,6 +36,7 @@ export type NativeChatCollaborationView = {
   failedCount: number
   pendingGates: readonly CollaborationPendingGate[]
   pendingQuestions: readonly RunQuestion[]
+  awaitingPlanApproval: boolean
   allCompleted: boolean
   completionSignature: string
 }
@@ -104,6 +105,13 @@ export function buildNativeChatCollaborationView(
   const failedCount = tasks.filter((t) => t.status === 'failed').length
   const pendingGates = snapshot.gates.filter((g) => g.status === 'pending').map(toPendingGate)
   const pendingQuestions = snapshot.questions.filter((q) => q.status === 'pending')
+  const awaitingPlanApproval =
+    tasks.length > 0 &&
+    completedCount === 0 &&
+    runningCount === 0 &&
+    failedCount === 0 &&
+    pendingGates.length === 0 &&
+    pendingQuestions.length === 0
   const allCompleted =
     tasks.length > 0 &&
     completedCount === tasks.length &&
@@ -119,6 +127,7 @@ export function buildNativeChatCollaborationView(
     failedCount,
     pendingGates,
     pendingQuestions,
+    awaitingPlanApproval,
     allCompleted,
     completionSignature
   }
