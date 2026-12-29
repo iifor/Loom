@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { stageAgentLabel } from '@/lib/orchestration/collaboration-flows'
+import { useCollaborationFlows } from '@/lib/orchestration/use-collaboration-flows'
 import {
   COLLABORATION_CAPABILITIES,
   resolveCapabilityAgent,
@@ -19,7 +20,7 @@ import {
 } from '../../../../../shared/orchestration/collaboration-capability-routing'
 
 const AUTO_VALUE = '__auto__'
-const ROUTING_AGENTS = ['claude', 'codex', 'gemini', 'antigravity'] as const
+const FALLBACK_ROUTING_AGENTS = ['claude', 'codex', 'gemini', 'antigravity'] as const
 
 export function CollaborationCapabilityRoutingSettings({
   overrides,
@@ -29,6 +30,14 @@ export function CollaborationCapabilityRoutingSettings({
   onChange: (next: CollaborationCapabilityOverrides | undefined) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const { available: detectedAgents } = useCollaborationFlows(null)
+  const routingAgents = React.useMemo(() => {
+    const base = detectedAgents.length > 0 ? detectedAgents : FALLBACK_ROUTING_AGENTS
+    const saved = Object.values(overrides ?? {}).filter(
+      (agent): agent is string => typeof agent === 'string' && agent.trim() !== ''
+    )
+    return Array.from(new Set([...base, ...saved]))
+  }, [detectedAgents, overrides])
 
   const meta: Record<CollaborationCapability, { label: string; hint: string }> = {
     coordinator: {
@@ -100,7 +109,7 @@ export function CollaborationCapabilityRoutingSettings({
       <ul className="divide-y divide-border">
         {COLLABORATION_CAPABILITIES.map((capability) => {
           const selected = overrides?.[capability] ?? AUTO_VALUE
-          const defaultAgent = resolveCapabilityAgent(capability, ROUTING_AGENTS).agent
+          const defaultAgent = resolveCapabilityAgent(capability, routingAgents).agent
           const autoLabel = defaultAgent
             ? t('orchestration.routing.autoWithDefault', 'Auto ({{agent}})', {
                 agent: stageAgentLabel(defaultAgent)
@@ -118,7 +127,7 @@ export function CollaborationCapabilityRoutingSettings({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={AUTO_VALUE}>{autoLabel}</SelectItem>
-                  {ROUTING_AGENTS.map((agent) => (
+                  {routingAgents.map((agent) => (
                     <SelectItem key={agent} value={agent}>
                       {stageAgentLabel(agent)}
                     </SelectItem>

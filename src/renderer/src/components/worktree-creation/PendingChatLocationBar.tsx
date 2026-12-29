@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronsUpDown, Pencil } from 'lucide-react'
+import { ChevronsUpDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
@@ -12,15 +12,10 @@ import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktr
 import { useNativeChatPickerFocusReturn } from '@/components/native-chat/composer/focus/native-chat-picker-focus-return'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { PendingChatBaseBranchSection } from './PendingChatBaseBranchSection'
+import { PendingChatWorktreeNamePopover } from './PendingChatWorktreeNamePopover'
 import type { ChatLocation } from '@/lib/workspace/creation/chat-location'
-import {
-  WORKTREE_NAME_KINDS,
-  applyWorktreeNameKind,
-  detectWorktreeNameKind
-} from '@/lib/workspace/creation/project-chat-worktree-name'
 import {
   getRepoExecutionHostId,
   type ExecutionHostId
@@ -55,25 +50,14 @@ export function PendingChatLocationBar({
   onFocusComposer: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const branchFocus = useNativeChatPickerFocusReturn(onFocusComposer)
-  const nameFocus = useNativeChatPickerFocusReturn(onFocusComposer)
   const {
     triggerRef: branchTriggerRef,
     notePick: noteBranchPick,
     onInteractOutside: onBranchInteractOutside,
     onCloseAutoFocus: onBranchCloseAutoFocus
-  } = branchFocus
-  const {
-    triggerRef: nameTriggerRef,
-    notePick: noteNamePick,
-    onInteractOutside: onNameInteractOutside,
-    onCloseAutoFocus: onNameCloseAutoFocus
-  } = nameFocus
+  } = useNativeChatPickerFocusReturn(onFocusComposer)
 
   const [branchOpen, setBranchOpen] = React.useState(false)
-  const [nameOpen, setNameOpen] = React.useState(false)
-  const [draftName, setDraftName] = React.useState(worktreeName)
-  const nameInputRef = React.useRef<HTMLInputElement | null>(null)
   const checkboxId = React.useId()
 
   const repoMap = useRepoMap()
@@ -116,11 +100,7 @@ export function PendingChatLocationBar({
     }
   }
 
-  const commitWorktreeName = (): void => {
-    const trimmed = draftName.trim()
-    if (!trimmed) {
-      return
-    }
+  const saveWorktreeName = (trimmed: string): void => {
     const store = useAppStore.getState()
     const current = store.pendingWorktreeCreations[creationId]
     if (current?.chatLocation === 'undecided') {
@@ -134,18 +114,13 @@ export function PendingChatLocationBar({
         }
       })
     }
-    noteNamePick()
-    setNameOpen(false)
-  }
-
-  const handleNameOpenChange = (nextOpen: boolean): void => {
-    setNameOpen(nextOpen)
-    if (nextOpen) {
-      setDraftName(worktreeName)
-    }
   }
 
   const isWorktree = location === 'worktree'
+  const worktreeToggleLabel = t(
+    'auto.components.worktree.creation.PendingNativeChatCreation.worktreeToggle',
+    'Worktree'
+  )
 
   if (!isWorktree) {
     return (
@@ -165,7 +140,7 @@ export function PendingChatLocationBar({
             }
           }}
         />
-        <span className={FOOTER_TEXT}>worktree</span>
+        <span className={FOOTER_TEXT}>{worktreeToggleLabel}</span>
       </label>
     )
   }
@@ -178,7 +153,7 @@ export function PendingChatLocationBar({
       >
         <Checkbox size="sm" checked disabled data-pending-chat-worktree-checkbox="" />
         <span className="inline-flex min-w-0 items-center gap-1">
-          <span className={FOOTER_TEXT}>worktree</span>
+          <span className={FOOTER_TEXT}>{worktreeToggleLabel}</span>
           {worktreeBaseLabel ? (
             <>
               <span className="shrink-0 opacity-50" aria-hidden>
@@ -213,12 +188,6 @@ export function PendingChatLocationBar({
         'Select worktree base branch'
       )
 
-  const worktreeNameAriaLabel = t(
-    'auto.components.worktree.creation.PendingNativeChatCreation.editWorktreeNameWithValue',
-    'Worktree name: {{name}}',
-    { name: worktreeName }
-  )
-
   return (
     <div className="inline-flex min-w-0 flex-wrap items-center gap-0.5">
       <span className="inline-flex h-5.5 items-center pl-1">
@@ -226,12 +195,11 @@ export function PendingChatLocationBar({
           id={checkboxId}
           size="sm"
           checked
-          aria-label="worktree"
+          aria-label={worktreeToggleLabel}
           data-pending-chat-worktree-checkbox=""
           onCheckedChange={(checked) => {
             if (checked !== true) {
               setBranchOpen(false)
-              setNameOpen(false)
               onLocationChange('main')
             }
           }}
@@ -250,7 +218,7 @@ export function PendingChatLocationBar({
               title={baseBranchAriaLabel}
               className="h-5.5 min-w-0 max-w-44 justify-start"
             >
-              <span className={FOOTER_TEXT}>worktree</span>
+              <span className={FOOTER_TEXT}>{worktreeToggleLabel}</span>
               {worktreeBaseLabel ? (
                 <>
                   <span className="shrink-0 opacity-50" aria-hidden>
@@ -305,109 +273,15 @@ export function PendingChatLocationBar({
         </Popover>
       ) : (
         <span className="inline-flex h-5.5 items-center px-1 text-2xs">
-          <span className={FOOTER_TEXT}>worktree</span>
+          <span className={FOOTER_TEXT}>{worktreeToggleLabel}</span>
         </span>
       )}
       {worktreeName ? (
-        <Popover open={nameOpen} onOpenChange={handleNameOpenChange}>
-          <PopoverTrigger asChild>
-            <Button
-              ref={nameTriggerRef}
-              type="button"
-              variant="ghost"
-              size="xs"
-              data-pending-chat-worktree-name-trigger=""
-              aria-label={worktreeNameAriaLabel}
-              title={worktreeNameAriaLabel}
-              className="h-5.5 min-w-0 max-w-52 justify-start"
-            >
-              <Pencil className="size-2.5 shrink-0 opacity-60" aria-hidden />
-              <span className={cn(FOOTER_TEXT, 'font-mono')}>{worktreeName}</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            tone="menu"
-            align="start"
-            side="top"
-            sideOffset={4}
-            collisionPadding={8}
-            className="w-72"
-            onOpenAutoFocus={(event) => {
-              event.preventDefault()
-              requestAnimationFrame(() => {
-                nameInputRef.current?.focus()
-                nameInputRef.current?.select()
-              })
-            }}
-            onInteractOutside={onNameInteractOutside}
-            onCloseAutoFocus={onNameCloseAutoFocus}
-          >
-            <form
-              className="space-y-2 p-2.5"
-              onSubmit={(event) => {
-                event.preventDefault()
-                commitWorktreeName()
-              }}
-            >
-              <div className="text-xs font-medium text-foreground">
-                {t(
-                  'auto.components.worktree.creation.PendingNativeChatCreation.worktreeName',
-                  'Worktree name'
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-1">
-                {WORKTREE_NAME_KINDS.map((kind) => {
-                  const active = detectWorktreeNameKind(draftName) === kind
-                  return (
-                    <button
-                      key={kind}
-                      type="button"
-                      data-pending-chat-worktree-kind={kind}
-                      className={cn(
-                        'cursor-pointer rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors',
-                        active
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted/70 text-muted-foreground hover:bg-accent hover:text-foreground'
-                      )}
-                      onClick={() => {
-                        setDraftName((prev) => applyWorktreeNameKind(prev, kind))
-                        nameInputRef.current?.focus()
-                      }}
-                    >
-                      {kind}
-                    </button>
-                  )
-                })}
-              </div>
-              <Input
-                ref={nameInputRef}
-                density="compact"
-                variant="code"
-                value={draftName}
-                onChange={(event) => setDraftName(event.target.value)}
-                placeholder={t(
-                  'auto.components.worktree.creation.PendingNativeChatCreation.worktreeNamePlaceholder',
-                  'Enter worktree name'
-                )}
-                data-pending-chat-worktree-name-input=""
-              />
-              <div className="flex items-center justify-end gap-1.5">
-                <Button type="button" variant="ghost" size="xs" onClick={() => setNameOpen(false)}>
-                  {t(
-                    'auto.components.worktree.creation.WorktreeCreationPanel.532aea14ce',
-                    'Cancel'
-                  )}
-                </Button>
-                <Button type="submit" size="xs" disabled={!draftName.trim()}>
-                  {t(
-                    'auto.components.worktree.creation.PendingNativeChatCreation.saveName',
-                    'Save'
-                  )}
-                </Button>
-              </div>
-            </form>
-          </PopoverContent>
-        </Popover>
+        <PendingChatWorktreeNamePopover
+          worktreeName={worktreeName}
+          onSave={saveWorktreeName}
+          onFocusComposer={onFocusComposer}
+        />
       ) : null}
     </div>
   )

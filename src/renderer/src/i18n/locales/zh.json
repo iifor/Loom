@@ -4486,6 +4486,7 @@
             "vmProvisioningLogEmpty": "正在等待环境模板输出…"
           },
           "PendingNativeChatCreation": {
+            "worktreeToggle": "工作树",
             "baseBranch": "基准分支",
             "currentBranchOption": "{{branch}}（当前分支）",
             "selectBaseBranch": "选择工作树基准分支",

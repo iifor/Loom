@@ -5680,6 +5680,7 @@
             "vmProvisioningLogEmpty": "Waiting for recipe output…"
           },
           "PendingNativeChatCreation": {
+            "worktreeToggle": "Worktree",
             "baseBranch": "Base branch",
             "currentBranchOption": "{{branch}} (current)",
             "selectBaseBranch": "Select worktree base branch",

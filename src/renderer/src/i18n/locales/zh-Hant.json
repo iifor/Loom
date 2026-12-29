@@ -5037,6 +5037,7 @@
             "vmProvisioningLogEmpty": "正在等待環境範本輸出…"
           },
           "PendingNativeChatCreation": {
+            "worktreeToggle": "工作樹",
             "baseBranch": "基準分支",
             "currentBranchOption": "{{branch}}（目前分支）",
             "selectBaseBranch": "選擇 worktree 基準分支",
