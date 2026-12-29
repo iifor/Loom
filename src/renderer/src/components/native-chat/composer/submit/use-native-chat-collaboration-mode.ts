@@ -19,8 +19,10 @@ import {
   type UseNativeChatStructuredComposerSendArgs
 } from './use-native-chat-structured-composer-send'
 
-/** What the composer's mode chip shows while `/collaborate` is on. */
+/** What the composer's mode chip shows for multi-agent collaboration. */
 export type NativeChatCollaborationChip = {
+  active: boolean
+  setActive: (next: boolean) => void
   flowId: string | null
   flowName: string | null
   flows: readonly { id: string; name: string }[]
@@ -113,8 +115,10 @@ export function useNativeChatCollaborationMode({
 
   const chip = useMemo<NativeChatCollaborationChip | undefined>(
     () =>
-      active
+      structuredTransport !== undefined
         ? {
+            active,
+            setActive: setEntered,
             flowId: flow?.id ?? null,
             flowName: flow?.name ?? null,
             flows: choice.flows.map(({ id, name }) => ({ id, name })),
@@ -122,7 +126,7 @@ export function useNativeChatCollaborationMode({
             exit: () => setEntered(false)
           }
         : undefined,
-    [active, choice.flows, flow, setEntered, setFlowId]
+    [active, choice.flows, flow, setEntered, setFlowId, structuredTransport]
   )
   return useMemo(() => ({ chip, via: interceptPick, send }), [chip, interceptPick, send])
 }

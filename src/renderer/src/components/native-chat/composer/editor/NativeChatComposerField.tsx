@@ -318,7 +318,7 @@ export function NativeChatComposerField({
                     ? launchPrompt.placeholder
                     : editSession
                       ? t('components.native-chat.queuedMessages.editMessage', 'Edit message')
-                      : collaboration
+                      : collaboration?.active
                         ? t(
                             'orchestration.collab.placeholder',
                             'Describe what you need. This chat clarifies it with you, then splits it across agents.'
