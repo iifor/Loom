@@ -21,6 +21,8 @@ function openFlowSettings(): void {
   state.openSettingsPage()
 }
 
+const DYNAMIC_FLOW_VALUE = '__dynamic__'
+
 export function NativeChatComposerCollaborationChip({
   chip,
   onDone
@@ -29,7 +31,9 @@ export function NativeChatComposerCollaborationChip({
   onDone?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const selected = chip.flows.find((flow) => flow.name === chip.flowName)?.id
+  const selected = chip.flowId ?? DYNAMIC_FLOW_VALUE
+  const dynamicLabel = t('orchestration.collab.dynamicMode', 'Dynamic plan')
+  const triggerLabel = chip.flowName ?? dynamicLabel
   return (
     <span className="inline-flex items-center gap-1">
       <NativeChatComposerModeChip
@@ -49,21 +53,30 @@ export function NativeChatComposerCollaborationChip({
             size="xs"
             aria-label={t('orchestration.collab.chooseFlow', 'Choose collaboration flow')}
           >
-            <span data-composer-label>{chip.flowName}</span>
+            <span data-composer-label>{triggerLabel}</span>
             <ChevronDown aria-hidden />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
           <DropdownMenuLabel>
-            {t('orchestration.collab.flows', 'Collaboration flow')}
+            {t('orchestration.collab.modeMenuLabel', 'Planning mode')}
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={selected}
             onValueChange={(id) => {
-              chip.selectFlow(id)
+              chip.selectFlow(id === DYNAMIC_FLOW_VALUE ? null : id)
               onDone?.()
             }}
           >
+            <DropdownMenuRadioItem value={DYNAMIC_FLOW_VALUE}>
+              {t('orchestration.collab.dynamicModeOption', 'Dynamic plan (auto routing)')}
+            </DropdownMenuRadioItem>
+            {chip.flows.length > 0 ? <DropdownMenuSeparator /> : null}
+            {chip.flows.length > 0 ? (
+              <DropdownMenuLabel>
+                {t('orchestration.collab.flows', 'Collaboration flow')}
+              </DropdownMenuLabel>
+            ) : null}
             {chip.flows.map((flow) => (
               <DropdownMenuRadioItem key={flow.id} value={flow.id}>
                 {flow.name}
@@ -72,7 +85,7 @@ export function NativeChatComposerCollaborationChip({
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={openFlowSettings}>
-            {t('orchestration.collab.manageFlows', 'Manage flows…')}
+            {t('orchestration.collab.manageRoutingAndPresets', 'Routing & presets…')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

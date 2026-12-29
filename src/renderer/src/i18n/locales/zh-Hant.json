@@ -28762,6 +28762,10 @@
         "stageTitles": "每個任務標題都以方括號裡的環節名開頭，例如「[{{stage}}] …」，方便協作頁面辨識它屬於哪個環節。"
       },
       "chip": "多智能體協作",
+      "dynamicMode": "動態規劃",
+      "dynamicModeOption": "動態規劃（自動按能力路由）",
+      "modeMenuLabel": "協作規劃模式",
+      "manageRoutingAndPresets": "能力路由與預設設定…",
       "sentWithFlow": "多智能體協作 · {{flow}}",
       "openView": "開啟協作面板",
       "openViewShort": "開啟面板",

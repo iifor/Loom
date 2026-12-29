@@ -21,9 +21,10 @@ import {
 
 /** What the composer's mode chip shows while `/collaborate` is on. */
 export type NativeChatCollaborationChip = {
-  flowName: string
+  flowId: string | null
+  flowName: string | null
   flows: readonly { id: string; name: string }[]
-  selectFlow: (flowId: string) => void
+  selectFlow: (flowId: string | null) => void
   exit: () => void
 }
 
@@ -51,7 +52,7 @@ export function useNativeChatCollaborationMode({
     null
   )
   const choice = useCollaborationFlows(view?.worktreeId ?? null)
-  const flow = choice.flows.find((candidate) => candidate.id === flowId) ?? choice.defaultFlow
+  const flow = flowId ? (choice.flows.find((candidate) => candidate.id === flowId) ?? null) : null
 
   const interceptPick = useCallback(
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
@@ -101,7 +102,7 @@ export function useNativeChatCollaborationMode({
       const accepted = await sendStructured(prompt, attachments, intent)
       if (accepted) {
         setEntered(false)
-        if (sessionId) {
+        if (sessionId && flow) {
           rememberCollaborationSessionFlow(sessionId, flow)
         }
       }
@@ -114,13 +115,14 @@ export function useNativeChatCollaborationMode({
     () =>
       active
         ? {
-            flowName: flow.name,
+            flowId: flow?.id ?? null,
+            flowName: flow?.name ?? null,
             flows: choice.flows.map(({ id, name }) => ({ id, name })),
             selectFlow: setFlowId,
             exit: () => setEntered(false)
           }
         : undefined,
-    [active, choice.flows, flow.name, setEntered, setFlowId]
+    [active, choice.flows, flow, setEntered, setFlowId]
   )
   return useMemo(() => ({ chip, via: interceptPick, send }), [chip, interceptPick, send])
 }

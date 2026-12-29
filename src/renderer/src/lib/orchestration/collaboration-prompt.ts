@@ -19,7 +19,7 @@ export function defaultCoordinatorInstructions(): string {
 /** What the coordinator is told with the user's first message in a collaboration. */
 export function collaborationCoordinatorPrompt(
   input: {
-    flow: CollaborationFlow
+    flow: CollaborationFlow | null
     available: readonly string[]
     instructions?: string
     capabilityRouting?: CollaborationCapabilityOverrides
@@ -32,7 +32,7 @@ export function collaborationCoordinatorPrompt(
     input.capabilityRouting
   )
   const workflow =
-    input.flow.stages.length > 0
+    input.flow && input.flow.stages.length > 0
       ? collaborationWorkflowText({
           flow: input.flow,
           available: input.available,
@@ -47,5 +47,7 @@ export function collaborationCoordinatorPrompt(
   ]
     .filter(Boolean)
     .join('\n\n')
-  return wrapCollaborationCoordinatorPrompt(input.flow.name, preamble, request)
+  const modeLabel =
+    input.flow?.name ?? translate('orchestration.collab.dynamicMode', 'Dynamic plan')
+  return wrapCollaborationCoordinatorPrompt(modeLabel, preamble, request)
 }

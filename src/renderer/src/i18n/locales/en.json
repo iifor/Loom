@@ -30906,6 +30906,10 @@
         "instructions": "You coordinate a Chat-First multi-agent collaboration in this workspace. Keep all user interaction concise inside this chat.\n1. Read the relevant code first. Only ask clarifying questions if a product ambiguity would materially change the plan.\n2. Propose a concise dynamic Task DAG directly in this chat (Plan Gate): list each task's goal, capability tag (modeling / backend / ui / general / verify), assigned agent, file scope, dependencies, and verification command. Wait once for the user to confirm or tweak the plan.\n3. After the user confirms, use the Loom orchestration skill to create the Run and dynamic Task DAG. Prefer Type-First handoffs (land shared types/contracts first), run parallel write tasks in isolated worktrees, and assign each task to the best available provider.\n4. When a worker asks a question that code or the confirmed plan answers, reply directly. Only open a decision gate when a real product decision is needed, then resolve it with the user's answer.\n5. Once implementation tasks finish, dispatch an independent cross-model Verifier (using a different provider than the implementers when available) to run real checks and review the full diff. Send concrete defects back with `orchestration task-send-back` (up to 2 rounds; escalate via a decision gate if still failing).\n6. Present a concise final Acceptance Summary with the changed files, verification evidence, and ask the user to accept or request targeted changes.\nIf the user sends `[Steer <task>]` or `[Retry <task>]`, apply that instruction to the named task immediately."
       },
       "chip": "Multi-agent",
+      "dynamicMode": "Dynamic plan",
+      "dynamicModeOption": "Dynamic plan (auto routing)",
+      "modeMenuLabel": "Planning mode",
+      "manageRoutingAndPresets": "Routing & presets…",
       "exitMode": "Exit multi-agent collaboration",
       "placeholder": "Describe what you need. This chat clarifies it with you, then splits it across agents.",
       "coordinatorAgent": "Coordinator",

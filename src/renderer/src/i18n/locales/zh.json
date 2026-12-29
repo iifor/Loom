@@ -29097,6 +29097,10 @@
         "stageTitles": "每个任务标题都以方括号里的环节名开头，例如「[{{stage}}] …」，方便协作页面识别它属于哪个环节。"
       },
       "chip": "多智能体协作",
+      "dynamicMode": "动态规划",
+      "dynamicModeOption": "动态规划（自动按能力路由）",
+      "modeMenuLabel": "协作规划模式",
+      "manageRoutingAndPresets": "能力路由与预设设置…",
       "sentWithFlow": "多智能体协作 · {{flow}}",
       "openView": "打开协作面板",
       "openViewShort": "打开面板",
