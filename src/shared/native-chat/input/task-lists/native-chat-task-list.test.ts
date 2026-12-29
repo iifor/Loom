@@ -113,3 +113,26 @@ it('projects historical ACP frames and isolates named plan dock & predecessor hi
     undefined
   ])
 })
+
+it('clears a finished docked task list once a later user turn starts, while keeping unfinished plans', () => {
+  const userTurn = (id: string) => msg(id, 'user', [{ type: 'text', text: 'Next request' }])
+  const donePlan = stepCall('done', {
+    steps: [
+      { title: 'Step 1', status: 'done' },
+      { title: 'Step 2', status: 'skipped' }
+    ]
+  }).msg
+  const activePlan = stepCall('active', {
+    steps: [
+      { title: 'Step 1', status: 'done' },
+      { title: 'Step 2', status: 'in_progress' }
+    ]
+  }).msg
+
+  expect(nativeChatDockedTaskList([userTurn('u1'), donePlan])).not.toBeNull()
+  expect(nativeChatDockedTaskList([userTurn('u1'), donePlan, userTurn('u2')])).toBeNull()
+  expect(nativeChatDockedTaskList([userTurn('u1'), activePlan, userTurn('u2')])?.tasks).toEqual([
+    { content: 'Step 1', status: 'completed' },
+    { content: 'Step 2', status: 'in_progress' }
+  ])
+})

@@ -9,11 +9,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { PendingChatLocationBar } from './PendingChatLocationBar'
-import {
-  readNativeChatComposerDraft,
-  subscribeToNativeChatComposerDraft
-} from '@/components/native-chat/drafts/native-chat-composer-draft-store'
-import { inferChatLocation, type ChatLocation } from '@/lib/workspace/creation/chat-location'
+import type { ChatLocation } from '@/lib/workspace/creation/chat-location'
 import {
   startProjectChat,
   retryBackgroundWorktreeCreation
@@ -108,15 +104,7 @@ export default function PendingNativeChatCreation({
   const now = useWorktreeCreationClock(status === 'creating' && held)
   const suppressFocus = entry?.request.suppressTerminalFocusOnCompletion === true
 
-  const [choice, setChoice] = React.useState<ChatLocation>()
-  const scopeKey = pendingCreationChatDraftScopeKey(creationId)
-  const suggested = React.useSyncExternalStore(
-    React.useCallback(
-      (listener) => subscribeToNativeChatComposerDraft(scopeKey, listener),
-      [scopeKey]
-    ),
-    () => inferChatLocation(readNativeChatComposerDraft(scopeKey).text)
-  )
+  const [location, setLocation] = React.useState<ChatLocation>('main')
   const transport = React.useMemo((): NativeChatStructuredComposerTransport => {
     const sendBlockedReason =
       handedOff && status !== 'error'
@@ -182,7 +170,7 @@ export default function PendingNativeChatCreation({
           heldChatSkills: request?.skills
         })
         if (current.chatLocation === 'undecided') {
-          startProjectChat(creationId, choice ?? inferChatLocation(text))
+          startProjectChat(creationId, location)
         }
         return true
       },
@@ -200,7 +188,7 @@ export default function PendingNativeChatCreation({
     }
   }, [
     creationId,
-    choice,
+    location,
     entry?.chatLocation,
     handedOff,
     harnessSwitch,
@@ -337,14 +325,17 @@ export default function PendingNativeChatCreation({
                 notices={notices}
                 workspacePending
                 workspaceFooterExtra={
-                  entry.chatLocation === 'undecided' ? (
+                  entry.chatLocation === 'undecided' || entry.chatLocation === 'worktree' ? (
                     <PendingChatLocationBar
                       creationId={creationId}
                       repoId={entry.request.repoId}
+                      sourceWorktreeId={sourceWorktreeId}
                       baseBranch={entry.request.baseBranch}
+                      worktreeName={entry.request.displayName || entry.request.name}
                       executionHostId={executionHostId}
-                      location={choice ?? suggested}
-                      onLocationChange={setChoice}
+                      location={entry.chatLocation === 'worktree' ? 'worktree' : location}
+                      readOnly={entry.chatLocation === 'worktree'}
+                      onLocationChange={setLocation}
                       onFocusComposer={() => composerRef.current?.focus()}
                     />
                   ) : undefined

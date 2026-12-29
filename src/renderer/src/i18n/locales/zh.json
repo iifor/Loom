@@ -4486,8 +4486,14 @@
             "vmProvisioningLogEmpty": "正在等待环境模板输出…"
           },
           "PendingNativeChatCreation": {
-            "main": "项目目录",
-            "worktree": "新工作树",
+            "baseBranch": "基准分支",
+            "currentBranchOption": "{{branch}}（当前分支）",
+            "selectBaseBranch": "选择 worktree 基准分支",
+            "selectBaseBranchWithValue": "worktree 基准分支：{{branch}}",
+            "worktreeName": "Worktree 名称",
+            "worktreeNamePlaceholder": "输入 worktree 名称",
+            "editWorktreeNameWithValue": "worktree 名称：{{name}}",
+            "saveName": "保存",
             "useMain": "改用项目目录",
             "newChat": "新对话",
             "unavailable": "项目目录不可用",

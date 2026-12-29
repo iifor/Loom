@@ -21,6 +21,13 @@ import {
 import { formatWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-format'
 
 import { pendingChatAccountOwner } from '../ownership/visible-account-surface'
+import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
+import {
+  selectDetectedWorktreesByRepo,
+  selectFolderWorkspaces,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
+import { getWorktreeGitIdentityDisplay } from '../../../../../shared/worktree/row-display/git-identity-display'
 import type { ChatLocation } from './chat-location'
 
 type ContinueBackgroundWorktreeCreationOptions = {
@@ -157,6 +164,36 @@ export function continueBackgroundWorktreeCreation(
   return true
 }
 
+function resolveWorktreeBaseBranchFromCurrentCheckout(
+  store: ReturnType<typeof useAppStore.getState>,
+  creationId: string,
+  request: WorktreeCreationRequest
+): WorktreeCreationRequest {
+  const owner = pendingChatAccountOwner(store, creationId)
+  if (!owner.sourceWorktreeId) {
+    return request
+  }
+  const row = findKnownWorktreeById(
+    {
+      repos: store.repos,
+      projectGroups: store.projectGroups,
+      floatingWorkspacePath: store.floatingWorkspacePath,
+      worktreesByRepo: selectWorktreesByRepo(store),
+      folderWorkspaces: selectFolderWorkspaces(store),
+      detectedWorktreesByRepo: selectDetectedWorktreesByRepo(store)
+    },
+    owner.sourceWorktreeId,
+    owner.hostId ?? undefined
+  )
+  const identity = row
+    ? getWorktreeGitIdentityDisplay({ branch: row.branch, head: row.head })
+    : null
+  if (identity?.kind !== 'branch') {
+    return request
+  }
+  return { ...request, baseBranch: `refs/heads/${identity.branchName}` }
+}
+
 export function startProjectChat(creationId: string, location: ChatLocation): void {
   const store = useAppStore.getState()
   const entry = store.pendingWorktreeCreations[creationId]
@@ -174,7 +211,10 @@ export function startProjectChat(creationId: string, location: ChatLocation): vo
     errorHelp: undefined
   })
   if (location === 'worktree') {
-    continueBackgroundWorktreeCreation(creationId, entry.request)
+    const request = entry.request.baseBranch
+      ? entry.request
+      : resolveWorktreeBaseBranchFromCurrentCheckout(store, creationId, entry.request)
+    continueBackgroundWorktreeCreation(creationId, request)
     return
   }
   const id = pendingChatAccountOwner(store, creationId).sourceWorktreeId

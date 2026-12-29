@@ -14,6 +14,25 @@ const FIXTURE_REPO = {
   addedAt: 0,
   worktreeBaseRef: 'origin/main'
 }
+const FIXTURE_MAIN_WORKTREE = {
+  id: 'fixture-main-worktree',
+  repoId: REPO_ID,
+  path: '/Users/dev/Kittens-quarrel',
+  head: 'abc1234',
+  branch: 'refs/heads/main',
+  isBare: false,
+  isMainWorktree: true,
+  displayName: 'Kittens-quarrel',
+  comment: '',
+  linkedIssue: null,
+  linkedLinearIssue: null,
+  linkedPR: null,
+  isArchived: false,
+  isUnread: false,
+  isPinned: false,
+  sortOrder: 0,
+  lastActivityAt: 0
+}
 
 function frame(
   agent: TuiAgent,
@@ -35,7 +54,7 @@ function frame(
     request: {
       repoId: REPO_ID,
       executionHostId: 'local',
-      name: 'ui-fixes',
+      name: 'feat-20261229-a3f8c2d1',
       setupDecision: 'inherit',
       agent,
       agentLaunchRoute: 'structured-native-chat',
@@ -53,7 +72,12 @@ function frame(
     ...(options?.setup ? { setup: options.setup } : {}),
     store: {
       pendingWorktreeCreations: { [CREATION_ID]: entry },
-      ...(options?.withRepo ? { repos: [FIXTURE_REPO] } : {}),
+      ...(options?.withRepo
+        ? {
+            repos: [FIXTURE_REPO],
+            worktreesByRepo: { [REPO_ID]: [FIXTURE_MAIN_WORKTREE] }
+          }
+        : {}),
       ...(options?.showComposerDetails !== undefined
         ? {
             settings: {
@@ -85,40 +109,54 @@ export const openingChat = frame('claude', {
   chatHandedOffAt: Date.now() - 1_000
 })
 
-export const undecidedWorktree = frame(
+export const undecidedMainCheckout = frame(
   'codex',
   { chatLocation: 'undecided' },
   { withRepo: true, showComposerDetails: true }
 )
 
-export const undecidedMainCheckout = frame(
+export const undecidedWorktree = frame(
   'codex',
   { chatLocation: 'undecided' },
   {
     withRepo: true,
     showComposerDetails: true,
     interact: async (el) => {
-      const trigger = el.querySelector<HTMLButtonElement>('[data-pending-chat-location-trigger]')
-      trigger?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      const checkbox = el.querySelector<HTMLButtonElement>('[data-pending-chat-worktree-checkbox]')
+      checkbox?.click()
       await new Promise((resolve) => setTimeout(resolve, 100))
-      const mainItem = document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')[1]
-      mainItem?.click()
+      const branchTrigger = el.querySelector<HTMLButtonElement>(
+        '[data-pending-chat-base-branch-trigger]'
+      )
+      branchTrigger?.click()
+      await new Promise((resolve) => setTimeout(resolve, 100))
     }
   }
 )
 
-export const undecidedLocationMenuOpen = frame(
+export const undecidedWorktreeNameOpen = frame(
   'codex',
   { chatLocation: 'undecided' },
   {
     withRepo: true,
     showComposerDetails: true,
     interact: async (el) => {
-      const trigger = el.querySelector<HTMLButtonElement>('[data-pending-chat-location-trigger]')
-      trigger?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      const checkbox = el.querySelector<HTMLButtonElement>('[data-pending-chat-worktree-checkbox]')
+      checkbox?.click()
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const nameTrigger = el.querySelector<HTMLButtonElement>(
+        '[data-pending-chat-worktree-name-trigger]'
+      )
+      nameTrigger?.click()
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
   }
+)
+
+export const undecidedWorktreeReadOnly = frame(
+  'codex',
+  { chatLocation: 'worktree', heldChatMessage: 'Implement the location bar' },
+  { withRepo: true, showComposerDetails: true }
 )
 
 export const undecidedDetailsHidden = frame(

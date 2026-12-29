@@ -5037,8 +5037,14 @@
             "vmProvisioningLogEmpty": "正在等待環境範本輸出…"
           },
           "PendingNativeChatCreation": {
-            "main": "專案目錄",
-            "worktree": "新工作樹",
+            "baseBranch": "基準分支",
+            "currentBranchOption": "{{branch}}（目前分支）",
+            "selectBaseBranch": "選擇 worktree 基準分支",
+            "selectBaseBranchWithValue": "worktree 基準分支：{{branch}}",
+            "worktreeName": "Worktree 名稱",
+            "worktreeNamePlaceholder": "輸入 worktree 名稱",
+            "editWorktreeNameWithValue": "worktree 名稱：{{name}}",
+            "saveName": "儲存",
             "useMain": "改用專案目錄",
             "newChat": "新對話",
             "unavailable": "專案目錄無法使用",

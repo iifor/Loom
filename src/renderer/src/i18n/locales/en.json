@@ -5680,8 +5680,14 @@
             "vmProvisioningLogEmpty": "Waiting for recipe output…"
           },
           "PendingNativeChatCreation": {
-            "main": "Main checkout",
-            "worktree": "New worktree",
+            "baseBranch": "Base branch",
+            "currentBranchOption": "{{branch}} (current)",
+            "selectBaseBranch": "Select worktree base branch",
+            "selectBaseBranchWithValue": "Worktree base branch: {{branch}}",
+            "worktreeName": "Worktree name",
+            "worktreeNamePlaceholder": "Enter worktree name",
+            "editWorktreeNameWithValue": "Worktree name: {{name}}",
+            "saveName": "Save",
             "useMain": "Use main checkout",
             "newChat": "New chat",
             "unavailable": "Main checkout unavailable",

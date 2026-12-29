@@ -39,13 +39,24 @@ function messageSnapshots(message: NativeChatMessage): DockEntry[] {
   return entries
 }
 
-/** The plan docked above the composer: the latest active snapshot, gone once emptied or removed. */
+function isFinishedTaskList(list: NativeChatTaskList): boolean {
+  return list.tasks.every(
+    (task) => task.status === 'completed' || task.status === 'skipped' || task.status === 'failed'
+  )
+}
+
+/** The plan docked above the composer: the latest active snapshot, gone once emptied, removed, or superseded after completion. */
 export function nativeChatDockedTaskList(
   messages: readonly NativeChatMessage[]
 ): NativeChatTaskList | null {
   const removed = new Set<string>()
+  let seenLaterUserMessage = false
   for (let index = messages.length - 1; index >= 0; index--) {
     const message = messages[index]!
+    if (message.role === 'user') {
+      seenLaterUserMessage = true
+      continue
+    }
     const clearedPlanId = removedTaskListPlanId(message)
     if (clearedPlanId) {
       removed.add(clearedPlanId)
@@ -61,7 +72,13 @@ export function nativeChatDockedTaskList(
       if (running && list.tasks.length === 0) {
         continue
       }
-      return list.tasks.length > 0 ? list : null
+      if (list.tasks.length === 0) {
+        return null
+      }
+      if (seenLaterUserMessage && isFinishedTaskList(list)) {
+        return null
+      }
+      return list
     }
   }
   return null

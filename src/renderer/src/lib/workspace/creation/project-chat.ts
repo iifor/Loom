@@ -7,8 +7,7 @@ import {
 } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import { getRepoMainWorktreeId } from '../../../../../shared/worktree/id'
 import { readDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
-import { getSuggestedCreatureName } from '@/components/sidebar/workspace-creation/naming/worktree-name-suggestions'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { createProjectChatWorktreeName } from './project-chat-worktree-name'
 import type { WorkspaceCreationTarget } from './project-host-workspace-target'
 import { beginBackgroundWorktreePreparation } from './worktree-creation-flow'
 
@@ -47,7 +46,7 @@ export function openProjectChat({
         repoId,
         path: repo.path
       },
-      name: getSuggestedCreatureName(selectWorktreesByRepo(state)),
+      name: createProjectChatWorktreeName('feat'),
       nameWasGenerated: true,
       setupDecision: 'inherit',
       hookPreparation: { executionHostId: hostId },
