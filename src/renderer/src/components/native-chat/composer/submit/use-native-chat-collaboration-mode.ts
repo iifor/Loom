@@ -96,7 +96,8 @@ export function useNativeChatCollaborationMode({
           flow,
           available: choice.available,
           instructions: choice.coordinatorInstructions,
-          capabilityRouting: choice.capabilityRouting
+          capabilityRouting: choice.capabilityRouting,
+          customCapabilities: choice.customCapabilities
         },
         text
       )

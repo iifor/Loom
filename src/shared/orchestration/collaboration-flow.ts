@@ -1,6 +1,8 @@
 import {
   normalizeCollaborationCapabilityOverrides,
-  type CollaborationCapabilityOverrides
+  normalizeCustomCollaborationCapabilities,
+  type CollaborationCapabilityOverrides,
+  type CustomCollaborationCapability
 } from './collaboration-capability-routing'
 
 /** Stage agent meaning the coordinating chat does the stage itself. */
@@ -36,8 +38,10 @@ export type CollaborationFlowSettings = {
   defaultFlowId?: string
   /** Replaces the built-in coordinator instructions; the workflow and request are always appended. */
   coordinatorInstructions?: string
-  /** Preferred agent overrides per collaboration capability; absent keys use built-in defaults. */
+  /** Preferred agent/model overrides per built-in collaboration capability; absent keys use built-in defaults. */
   capabilityRouting?: CollaborationCapabilityOverrides
+  /** User-defined collaboration capabilities (e.g. image, video, audio) with optional agent/model targets. */
+  customCapabilities?: CustomCollaborationCapability[]
 }
 
 const MAX_SEND_BACKS = 9
@@ -108,13 +112,15 @@ export function normalizeCollaborationFlowSettings(
   )
   const instructions = text(settings.coordinatorInstructions).trim()
   const capabilityRouting = normalizeCollaborationCapabilityOverrides(settings.capabilityRouting)
-  if (flows.length === 0 && !instructions && !capabilityRouting) {
+  const customCapabilities = normalizeCustomCollaborationCapabilities(settings.customCapabilities)
+  if (flows.length === 0 && !instructions && !capabilityRouting && !customCapabilities) {
     return undefined
   }
   return {
     flows,
     defaultFlowId: text(settings.defaultFlowId) || undefined,
     coordinatorInstructions: instructions || undefined,
-    capabilityRouting
+    capabilityRouting,
+    customCapabilities
   }
 }

@@ -69,7 +69,10 @@ export function CollaborationFlowsSettings({ settings, updateSettings }: Props):
     <>
       <CollaborationCapabilityRoutingSettings
         overrides={choice.capabilityRouting}
-        onChange={(capabilityRouting) => save((current) => ({ ...current, capabilityRouting }))}
+        customCapabilities={choice.customCapabilities}
+        onChange={({ capabilityRouting, customCapabilities }) =>
+          save((current) => ({ ...current, capabilityRouting, customCapabilities }))
+        }
       />
       <SettingsGroup
         title={t('orchestration.flow.title', 'Collaboration flows')}

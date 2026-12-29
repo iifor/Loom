@@ -2,7 +2,8 @@ import { translate } from '@/i18n/i18n'
 import type { CollaborationFlow } from '../../../../shared/orchestration/collaboration-flow'
 import {
   formatCapabilityRoutingPromptSection,
-  type CollaborationCapabilityOverrides
+  type CollaborationCapabilityOverrides,
+  type CustomCollaborationCapability
 } from '../../../../shared/orchestration/collaboration-capability-routing'
 import { wrapCollaborationCoordinatorPrompt } from '../../../../shared/orchestration/collaboration-prompt-envelope'
 import { collaborationWorkflowText } from '../../../../shared/orchestration/collaboration-workflow-text'
@@ -23,13 +24,15 @@ export function collaborationCoordinatorPrompt(
     available: readonly string[]
     instructions?: string
     capabilityRouting?: CollaborationCapabilityOverrides
+    customCapabilities?: readonly CustomCollaborationCapability[]
   },
   request: string
 ): string {
   const routing = formatCapabilityRoutingPromptSection(
     input.available,
     stageAgentLabel,
-    input.capabilityRouting
+    input.capabilityRouting,
+    input.customCapabilities
   )
   const workflow =
     input.flow && input.flow.stages.length > 0

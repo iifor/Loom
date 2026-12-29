@@ -170,7 +170,10 @@ export function builtInCollaborationFlows(t: CopyTranslate): CollaborationFlow[]
   ]
 }
 
-import type { CollaborationCapabilityOverrides } from './collaboration-capability-routing'
+import type {
+  CollaborationCapabilityOverrides,
+  CustomCollaborationCapability
+} from './collaboration-capability-routing'
 
 export type CollaborationFlowChoice = {
   flows: CollaborationFlow[]
@@ -178,6 +181,7 @@ export type CollaborationFlowChoice = {
   /** Set only when the user replaced the built-in coordinator instructions. */
   coordinatorInstructions?: string
   capabilityRouting?: CollaborationCapabilityOverrides
+  customCapabilities?: CustomCollaborationCapability[]
 }
 
 /** The user's flows, or the built-in ones before any were saved. */
@@ -189,7 +193,8 @@ export function readCollaborationFlows(stored: unknown, t: CopyTranslate): Colla
     flows,
     defaultFlow: flows.find((flow) => flow.id === settings?.defaultFlowId) ?? flows[0],
     coordinatorInstructions: settings?.coordinatorInstructions,
-    capabilityRouting: settings?.capabilityRouting
+    capabilityRouting: settings?.capabilityRouting,
+    customCapabilities: settings?.customCapabilities
   }
 }
 
