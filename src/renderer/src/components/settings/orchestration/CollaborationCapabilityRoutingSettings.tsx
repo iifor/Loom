@@ -256,7 +256,7 @@ export function CollaborationCapabilityRoutingSettings({
                   setDraftModel(DEFAULT_MODEL_VALUE)
                 }}
               >
-                <SelectTrigger className="w-36">
+                <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

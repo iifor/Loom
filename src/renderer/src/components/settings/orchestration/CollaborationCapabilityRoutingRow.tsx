@@ -2,6 +2,7 @@ import React from 'react'
 import { Trash2 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -89,7 +90,7 @@ export function CollaborationCapabilityRoutingRow({
       </div>
       <div className="flex items-center gap-2">
         <Select value={selectedAgent} onValueChange={onAgentChange}>
-          <SelectTrigger className="w-36">
+          <SelectTrigger className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -101,23 +102,39 @@ export function CollaborationCapabilityRoutingRow({
             ))}
           </SelectContent>
         </Select>
-        <Select
-          value={selectedModel ?? DEFAULT_MODEL_VALUE}
-          disabled={modelChoices.length === 0}
-          onValueChange={onModelChange}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={DEFAULT_MODEL_VALUE}>{defaultModelLabel}</SelectItem>
-            {modelChoices.map((model) => (
-              <SelectItem key={model.id} value={model.id}>
-                {model.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {modelChoices.length > 0 ? (
+          <Select value={selectedModel ?? DEFAULT_MODEL_VALUE} onValueChange={onModelChange}>
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={DEFAULT_MODEL_VALUE}>{defaultModelLabel}</SelectItem>
+              {modelChoices.map((model) => (
+                <SelectItem key={model.id} value={model.id}>
+                  {model.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <Input
+            density="compact"
+            variant="code"
+            className="w-44"
+            defaultValue={selectedModel ?? ''}
+            key={`${effectiveAgent ?? 'none'}:${selectedModel ?? ''}`}
+            placeholder={defaultModelLabel}
+            onBlur={(event) => {
+              const trimmed = event.target.value.trim()
+              onModelChange(trimmed || DEFAULT_MODEL_VALUE)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.currentTarget.blur()
+              }
+            }}
+          />
+        )}
         {onRemove ? (
           <Button
             type="button"

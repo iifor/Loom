@@ -8,8 +8,10 @@ import { useCoordinatorRun } from '@/components/orchestration/run-view/use-coord
 import { useRunActivity } from '@/components/orchestration/run-view/use-run-activity'
 import { sendToCoordinatorChat } from '@/components/orchestration/run-view/coordinator-chat-message'
 import {
+  isCollaborationSessionPending,
   readCollaborationRunAccepted,
-  rememberCollaborationRunAccepted
+  rememberCollaborationRunAccepted,
+  subscribeCollaborationSessionPending
 } from '@/lib/orchestration/collaboration-session-flow'
 import { useCollaborationFlows } from '@/lib/orchestration/use-collaboration-flows'
 import { NativeChatViewTabContext } from '../pane/ownership/native-chat-view-memory'
@@ -26,10 +28,35 @@ export function NativeChatCollaborationShell({
   transport: { sessionId: string; runtimeEnvironmentId?: string | null }
   children: React.ReactNode
 }): React.JSX.Element {
+  const t = useTranslate()
   const { sessionId, runtimeEnvironmentId } = transport
   const runId = useCoordinatorRun(runtimeEnvironmentId, sessionId)
+  const pending = React.useSyncExternalStore(
+    subscribeCollaborationSessionPending,
+    () => isCollaborationSessionPending(sessionId),
+    () => false
+  )
   if (!runId) {
-    return <NativeChatDockTranscript>{children}</NativeChatDockTranscript>
+    if (!pending) {
+      return <NativeChatDockTranscript>{children}</NativeChatDockTranscript>
+    }
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div
+          data-native-chat-collaboration-bar=""
+          className="flex h-8 shrink-0 items-center gap-2 border-b border-border bg-muted/40 px-3 text-xs"
+        >
+          <span className="size-2 shrink-0 animate-pulse rounded-full bg-status-info" aria-hidden />
+          <span className="truncate font-medium text-foreground">
+            {t(
+              'components.native-chat.collaboration.barPlanning',
+              'Collaborating · Analyzing codebase and drafting plan…'
+            )}
+          </span>
+        </div>
+        <NativeChatDockTranscript>{children}</NativeChatDockTranscript>
+      </div>
+    )
   }
   return (
     <ActiveCollaborationShell

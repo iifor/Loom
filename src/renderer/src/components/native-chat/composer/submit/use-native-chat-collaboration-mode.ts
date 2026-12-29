@@ -1,7 +1,10 @@
 import { useCallback, useContext, useMemo, type RefObject } from 'react'
 import { collaborationCoordinatorPrompt } from '@/lib/orchestration/collaboration-prompt'
 import { useCollaborationFlows } from '@/lib/orchestration/use-collaboration-flows'
-import { rememberCollaborationSessionFlow } from '@/lib/orchestration/collaboration-session-flow'
+import {
+  markCollaborationSessionPending,
+  rememberCollaborationSessionFlow
+} from '@/lib/orchestration/collaboration-session-flow'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { structuredAgentSessionModePickDraft } from '../../../../../../shared/agent-session/view/structured-agent-session-goal-mode'
 import { STRUCTURED_AGENT_SESSION_COLLABORATE_COMMAND } from '../../../../../../shared/agent-session/view/structured-agent-session-slash-menu'
@@ -105,8 +108,11 @@ export function useNativeChatCollaborationMode({
       const accepted = await sendStructured(prompt, attachments, intent)
       if (accepted) {
         setEntered(false)
-        if (sessionId && flow) {
-          rememberCollaborationSessionFlow(sessionId, flow)
+        if (sessionId) {
+          markCollaborationSessionPending(sessionId)
+          if (flow) {
+            rememberCollaborationSessionFlow(sessionId, flow)
+          }
         }
       }
       return accepted

@@ -21823,6 +21823,7 @@
         "send": "Send"
       },
       "collaboration": {
+        "barPlanning": "Collaborating · Analyzing codebase and drafting plan…",
         "barAttention": "Collaboration · {{count}} item(s) need your decision",
         "barPlanGate": "Plan Gate · {{count}} task(s) awaiting confirmation",
         "barAccepted": "Collaboration accepted · {{done}}/{{total}} tasks",
@@ -30904,7 +30905,7 @@
         "stageSendBack": "If it finds problems: send the work of \"{{stage}}\" back, at most {{count}} times.",
         "flowCoordination": "How to run this workflow:",
         "workflow": "Workflow \"{{name}}\", after the requirement is confirmed:",
-        "instructions": "You coordinate a Chat-First multi-agent collaboration in this workspace. Keep all user interaction concise inside this chat.\n1. Read the relevant code first. Only ask clarifying questions if a product ambiguity would materially change the plan.\n2. Propose a concise dynamic Task DAG directly in this chat (Plan Gate): list each task's goal, capability tag (modeling / backend / ui / general / verify), assigned agent, file scope, dependencies, and verification command. Wait once for the user to confirm or tweak the plan.\n3. After the user confirms, use the Loom orchestration skill to create the Run and dynamic Task DAG. Prefer Type-First handoffs (land shared types/contracts first), run parallel write tasks in isolated worktrees, and assign each task to the best available provider.\n4. When a worker asks a question that code or the confirmed plan answers, reply directly. Only open a decision gate when a real product decision is needed, then resolve it with the user's answer.\n5. Once implementation tasks finish, dispatch an independent cross-model Verifier (using a different provider than the implementers when available) to run real checks and review the full diff. Send concrete defects back with `orchestration task-send-back` (up to 2 rounds; escalate via a decision gate if still failing).\n6. Present a concise final Acceptance Summary with the changed files, verification evidence, and ask the user to accept or request targeted changes.\nIf the user sends `[Steer <task>]` or `[Retry <task>]`, apply that instruction to the named task immediately."
+        "instructions": "You coordinate a Chat-First multi-agent collaboration in this workspace. Keep all user interaction concise inside this chat.\n1. Read the relevant code first. Only ask clarifying questions if a product ambiguity would materially change the plan.\n2. Create the Run and dynamic Task DAG in `pending` state using the Loom orchestration skill (do not dispatch workers yet) so Loom shows the interactive Plan Gate card for one-click model overrides and confirmation, and post a short summary here. Wait once for the user to confirm or tweak the plan.\n3. After the user confirms, dispatch tasks in dependency order (honoring any per-task model overrides from the user). Prefer Type-First handoffs (land shared types/contracts first), run parallel write tasks in isolated worktrees, and assign each task to the best available provider and model.\n4. When a worker asks a question that code or the confirmed plan answers, reply directly. Only open a decision gate when a real product decision is needed, then resolve it with the user's answer.\n5. Once implementation tasks finish, dispatch an independent cross-model Verifier (using a different provider than the implementers when available) to run real checks and review the full diff. Send concrete defects back with `orchestration task-send-back` (up to 2 rounds; escalate via a decision gate if still failing).\n6. Present a concise final Acceptance Summary with the changed files, verification evidence, and ask the user to accept or request targeted changes.\nIf the user sends `[Steer <task>]` or `[Retry <task>]`, apply that instruction to the named task immediately."
       },
       "chip": "Multi-agent",
       "dynamicMode": "Dynamic plan",
@@ -30984,16 +30985,17 @@
       "addStage": "Add stage",
       "cancel": "Cancel",
       "save": "Save",
-      "title": "Collaboration flows",
-      "settingsDescription": "Choose a flow when you start /collaborate. Each stage says who does it, what they are told, when it is done and what to send back on failure.",
+      "presetsTitle": "Optional workflow presets",
+      "presetsDescription": "Dynamic planning is used by default. Expand here only if you want reusable fixed-stage templates.",
+      "collapse": "Collapse",
+      "expandPresets": "Manage ({{count}})",
       "new": "New flow",
-      "default": "Default",
       "edit": "Edit",
-      "makeDefault": "Make default",
       "copy": "Copy",
       "delete": "Delete",
       "instructionsTitle": "Coordinator instructions",
-      "instructionsDescription": "What the coordinating chat is told when a collaboration starts. The chosen flow and your request are always added after it.",
+      "instructionsCustomSummary": "Using custom coordinator instructions. Expand to edit or restore the built-in default.",
+      "instructionsDefaultSummary": "Using built-in dynamic planning instructions. Usually no changes are needed.",
       "resetInstructions": "Restore default",
       "saveInstructions": "Save instructions",
       "stage": {

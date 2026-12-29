@@ -92,3 +92,30 @@ export function rememberSentGate(scope: string, key: string): void {
     // The mounted view still tracks delivery when storage is unavailable.
   }
 }
+
+const pendingSessions = new Set<string>()
+const pendingListeners = new Set<() => void>()
+
+function emitPendingSessions(): void {
+  for (const listener of pendingListeners) {
+    listener()
+  }
+}
+
+export function markCollaborationSessionPending(sessionId: string): void {
+  if (!pendingSessions.has(sessionId)) {
+    pendingSessions.add(sessionId)
+    emitPendingSessions()
+  }
+}
+
+export function isCollaborationSessionPending(sessionId: string): boolean {
+  return pendingSessions.has(sessionId)
+}
+
+export function subscribeCollaborationSessionPending(listener: () => void): () => void {
+  pendingListeners.add(listener)
+  return () => {
+    pendingListeners.delete(listener)
+  }
+}
