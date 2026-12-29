@@ -117,7 +117,7 @@ function openNativeChatFileHref(
   })
 }
 
-/** Honor terminal link-click settings: plain-click popover, modifier opens in Loom, Shift uses the default app. */
+/** Chat file links open directly on plain click, open the action popover on Shift+Click, and use the default app on Shift+Cmd/Ctrl+Click. */
 export function useNativeChatFileLinkClick(
   context: NativeChatFileLinkContext | null,
   request?: (request: LinkActionRequest) => void,
@@ -135,16 +135,23 @@ export function useNativeChatFileLinkClick(
       event.preventDefault()
       event.stopPropagation()
       const state = useAppStore.getState()
-      const behavior = isTerminalLinkActionActivation(event)
-        ? nativeChatPlainLinkClickBehavior(state.settings)
-        : 'open'
+      const isShiftOnlyClick = event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey
+      const plainBehavior = nativeChatPlainLinkClickBehavior(state.settings)
+      const behavior = isShiftOnlyClick
+        ? 'actions'
+        : isTerminalLinkActionActivation(event)
+          ? plainBehavior === 'none'
+            ? 'none'
+            : 'open'
+          : 'open'
       if (behavior === 'none') {
         return
       }
       const anchor = event.currentTarget
       const chatRoot = nativeChatLinkRoot(anchor)
+      const openWithSystemDefault = event.shiftKey && (event.metaKey || event.ctrlKey)
       const openInEditor = (): void =>
-        openNativeChatFileHref(href, context, { openWithSystemDefault: event.shiftKey })
+        openNativeChatFileHref(href, context, { openWithSystemDefault })
       const resolved = resolveNativeChatFileLink(href, context)
       // The path on this computer, as the editor route maps it (a WSL worktree's POSIX path).
       const videoPath = !resolved
@@ -154,9 +161,9 @@ export function useNativeChatFileLinkClick(
             context.worktreePath,
             terminalLinkWslDistro(undefined, context.runtimeEnvironmentId)
           )
-      // A video opens where notes can be made on its frames; Shift keeps the default app.
+      // A video opens where notes can be made on its frames; Shift+Cmd/Ctrl keeps the default app.
       const videoRoute =
-        videoPath && !event.shiftKey
+        videoPath && !openWithSystemDefault
           ? nativeChatVideoLinkRoute(state, {
               absolutePath: videoPath,
               worktreeId: context.worktreeId,
