@@ -1,5 +1,6 @@
 import React from 'react'
 import { toast } from 'sonner'
+import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
@@ -153,11 +154,20 @@ function ActiveCollaborationShell({
     toast.success(t('components.native-chat.collaboration.acceptedToast', 'Collaboration accepted'))
   }
 
-  const handleSendBackRun = (feedback: string): void => {
+  const handleOpenDiff = (): void => {
+    const store = useAppStore.getState()
+    store.setRightSidebarTab('source-control')
+    store.setRightSidebarOpen(true)
+  }
+
+  const handleSendBackRun = (feedback: string, targetTaskId?: string): void => {
+    const prefix = targetTaskId
+      ? `[Acceptance feedback -> ${targetTaskId}]`
+      : '[Acceptance feedback]'
     sendToCoordinatorChat({
       sessionId,
       runtimeEnvironmentId,
-      text: `[Acceptance feedback] ${feedback}`
+      text: `${prefix} ${feedback}`
     })
     toast.success(
       t('components.native-chat.collaboration.sendBackToast', 'Feedback sent to coordinator')
@@ -185,6 +195,7 @@ function ActiveCollaborationShell({
             onAdjustPlan={handleAdjustPlan}
             onResolveGate={(gateId, answer) => void handleResolveGate(gateId, answer)}
             onAcceptRun={handleAcceptRun}
+            onOpenDiff={handleOpenDiff}
             onSendBackRun={handleSendBackRun}
           />
         </div>

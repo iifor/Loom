@@ -36,6 +36,8 @@ export type NativeChatCollaborationView = {
   failedCount: number
   pendingGates: readonly CollaborationPendingGate[]
   pendingQuestions: readonly RunQuestion[]
+  sendBackCount: number
+  distinctAgents: readonly string[]
   awaitingPlanApproval: boolean
   allCompleted: boolean
   completionSignature: string
@@ -105,6 +107,12 @@ export function buildNativeChatCollaborationView(
   const failedCount = tasks.filter((t) => t.status === 'failed').length
   const pendingGates = snapshot.gates.filter((g) => g.status === 'pending').map(toPendingGate)
   const pendingQuestions = snapshot.questions.filter((q) => q.status === 'pending')
+  const sendBackCount = snapshot.messages.filter(
+    (message) => message.type === 'send_back' || message.type === 'task_send_back'
+  ).length
+  const distinctAgents = Array.from(
+    new Set(tasks.map((task) => task.agent).filter((agent): agent is string => agent !== null))
+  )
   const awaitingPlanApproval =
     tasks.length > 0 &&
     completedCount === 0 &&
@@ -127,6 +135,8 @@ export function buildNativeChatCollaborationView(
     failedCount,
     pendingGates,
     pendingQuestions,
+    sendBackCount,
+    distinctAgents,
     awaitingPlanApproval,
     allCompleted,
     completionSignature

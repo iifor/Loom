@@ -62,6 +62,8 @@ const RUNNING_VIEW: NativeChatCollaborationView = {
   failedCount: 0,
   pendingGates: [],
   pendingQuestions: [],
+  sendBackCount: 0,
+  distinctAgents: ['codex', 'claude', 'gemini'],
   awaitingPlanApproval: false,
   allCompleted: false,
   completionSignature: 't1:done'
@@ -102,10 +104,17 @@ const ACCEPTANCE_VIEW: NativeChatCollaborationView = {
   tasks: RUNNING_VIEW.tasks.map((task) => ({
     ...task,
     status: 'completed' as const,
+    result:
+      task.result ??
+      (task.id === 't4'
+        ? 'pnpm check:changed passed (14 unit tests, 0 lint warnings). Verified modal submit debounce.'
+        : 'Implemented and verified against shared contract.'),
     completedAt: '2026-12-29T02:10:00Z'
   })),
   completedCount: 4,
   runningCount: 0,
+  sendBackCount: 1,
+  distinctAgents: ['codex', 'claude', 'gemini'],
   allCompleted: true,
   completionSignature: 't1:done|t2:done|t3:done|t4:done'
 }
@@ -155,6 +164,7 @@ export const planGate = defineFixture({
         onAdjustPlan={() => {}}
         onResolveGate={() => {}}
         onAcceptRun={() => {}}
+        onOpenDiff={() => {}}
         onSendBackRun={() => {}}
       />
     </div>
@@ -182,6 +192,7 @@ export const decisionGate = defineFixture({
         onAdjustPlan={() => {}}
         onResolveGate={() => {}}
         onAcceptRun={() => {}}
+        onOpenDiff={() => {}}
         onSendBackRun={() => {}}
       />
     </div>
@@ -209,6 +220,7 @@ export const readyForAcceptance = defineFixture({
         onAdjustPlan={() => {}}
         onResolveGate={() => {}}
         onAcceptRun={() => {}}
+        onOpenDiff={() => {}}
         onSendBackRun={() => {}}
       />
     </div>
